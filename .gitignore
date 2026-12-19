@@ -1,0 +1,7 @@
+# npm'in indirdiği kütüphaneler (her bilgisayarda "npm install" ile yeniden iner)
+node_modules/
+# Vite'in ürettiği yayın paketi (her seferinde yeniden üretilir)
+dist/
+# Gizli bilgiler asla repoya girmesin
+.env
+.env.*

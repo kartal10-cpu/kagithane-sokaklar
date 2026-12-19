@@ -6,6 +6,7 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 - Kartal. Yazılım bilmiyor, yeni öğreniyor.
 - İki hedefi var: oyunu gerçekten yayınlanabilir hale getirmek ve bu süreçte yazılım öğrenmek.
 - Her şeyi **sade Türkçe** ile, yazılım bilmeyen birine anlatır gibi anlat. Teknik bir terim kullanırsan ne demek olduğunu bir cümleyle açıkla.
+- Öğretme tarzı: **işi uzatma, ders moduna geçme.** Geliştirmeyi yaparken yol üstünde küçük, kısa bilgiler ver; uzun vadede yavaş yavaş seviye atlasın. Gereken işi kendin yap, her adımda soru sorup işi yavaşlatma.
 
 ## Projenin durumu (başlangıç: Aralık 2026)
 - Repo: github.com/kartal10-cpu/kagithane-sokaklar. GitHub Pages'te yayında.
@@ -25,8 +26,8 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 
 ## Yol haritası (bu sırayla; bir adım bitmeden diğerine geçme)
 1. [x] Projeyi bilgisayara indir, Git'i kur (Git, Node.js, GitHub CLI, VS Code kuruldu)
-2. [ ] Bu CLAUDE.md dosyasını oluştur
-3. [ ] Oyunun davranışını değiştirmeden kodu Vite + ES modülleri yapısına taşı. Klasörler: `core` (renderer, oyun döngüsü, girdi), `world`, `player`, `vehicles`, `npc`, `story`, `systems` (para, kayıt, zaman, yakıt), `ui`. Sonra kısa değişken adlarını anlaşılır isimlerle değiştir ve her dosyanın başına ne işe yaradığını anlatan kısa bir açıklama ekle
+2. [x] Bu CLAUDE.md dosyasını oluştur
+3. [ ] (Vite kurulumu tamam; bölme sırada) Oyunun davranışını değiştirmeden kodu Vite + ES modülleri yapısına taşı. Klasörler: `core` (renderer, oyun döngüsü, girdi), `world`, `player`, `vehicles`, `npc`, `story`, `systems` (para, kayıt, zaman, yakıt), `ui`. Sonra kısa değişken adlarını anlaşılır isimlerle değiştir ve her dosyanın başına ne işe yaradığını anlatan kısa bir açıklama ekle
 4. [ ] GitHub Actions ile her `main`'e push'ta build alıp GitHub Pages'e yayınlayan otomatik yayını kur
 5. [ ] Boş catch bloklarını düzelt. WebGL yoksa oyuncuya anlaşılır bir mesaj göster
 6. [ ] Three.js'i güncel sürüme yükselt, npm'den kullan, kırılan yerleri düzelt
@@ -51,6 +52,10 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 
 ## Teknik notlar
 - Bilgisayar Windows 11. Komutlar PowerShell'de çalışıyor.
+- Proje Vite ile çalışıyor: `npm run dev` → http://localhost:5173. Yayın paketi: `npm run build` (çıktı `dist/`).
+- Kod şu an `src/main.js` içinde tek parça (CSS `src/style.css`'te); Adım 3'te klasörlere bölünecek. Kodun "AŞAMA A–F" katmanları önceki fonksiyonların üzerine yazıyor (ör. `renderPhone`, `jobPrompt`); bölerken bu düzen dosyalar arası çalışan bir sisteme çevrilmeli.
+- Three.js şimdilik CDN'den (r128, global `THREE`); Adım 6'da npm'e taşınacak.
+- **Test:** Kartal oyunu normal Chrome'da `localhost:5173` adresinde test eder. Claude uygulamasının içindeki tarayıcı paneli fare kilidine (pointer lock) izin vermez; bu oyunun hatası değil.
 - Git commit e-postası olarak GitHub'ın gizli (noreply) adresi kullanılıyor. Gerçek e-posta repoya girmesin.
 
 ## Fikir parkı

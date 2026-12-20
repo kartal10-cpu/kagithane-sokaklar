@@ -33,7 +33,7 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 6. [x] Three.js'i güncel sürüme yükselt, npm'den kullan, kırılan yerleri düzelt
 7. [x] Hikayeyi ve diyalogları `data/story/` altında JSON dosyalarına taşı. Kod sadece bu dosyaları okuyan bir motor olsun
 8. [x] Kayıt sistemine sürüm numarası ekle
-9. [ ] Kenney.nl'den gelen low-poly `.glb` modellerini GLTFLoader ile yükleyip kutu binaların ve arabaların yerine koy. Dosya boyutlarını küçük tut
+9. [ ] (Arabalar ✔: sedan, taksi, panelvan, kamyonet, polis. Binalar sırada) Kenney.nl'den gelen low-poly `.glb` modellerini GLTFLoader ile yükleyip kutu binaların ve arabaların yerine koy. Dosya boyutlarını küçük tut
 10. [ ] Performans: hareket etmeyen geometrileri birleştir, instancing kullan, uzak objeleri gizle ya da basitleştir, gölgeleri sınırla. Hareketin kare hızından bağımsız olduğunu kontrol et
 11. [ ] Bölüm 1'i cilala ve itch.io'ya yükleme için yol göster
 
@@ -56,6 +56,7 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 - **Yayın otomatik.** `main` dalına her gönderişte (push) GitHub Actions (`.github/workflows/deploy.yml`) oyunu paketleyip GitHub Pages'e koyar (1-2 dk). Pages kaynağı "GitHub Actions". Bu yüzden yarım iş `main`'e gitmez: her adım ayrı bir dalda yapılır, test edilince Pull Request ile `main`'e katılır.
 - Kod `src/` altında klasörlere bölündü (core, world, world/events, player, vehicles, npc, story, systems, ui, minigames). Giriş: `src/main.js` (önce Three.js ve WebGL var mı bakar, sorun yoksa `src/boot.js`'i yükler). CSS: `src/style.css`.
 - **Hikâye:** Metinler `data/story/*.json` dosyalarında (biçim: `data/story/README.md`). `src/story/scriptRunner.js` bunları `say()` çağrılarına çevirir; kod gerektiren olaylar JSON'da `{"action": "isim"}` ile çağrılır. Altı bölümün hepsi JSON'da; olaylar ve hareketli hedefler `story.js` içindeki `storyActions` nesnesinde. İmza toplama (`petitionTalk`) ve final (`finale`, `endGame`) hâlâ kodda. Taşıma yöntemi: eski kodu sahte bir ortamda çalıştırıp metni ve etkileri otomatik çıkar, sonra bölümü iki yoldan (hep ilk / hep son seçenek) oynatıp eski ve yeni konuşma kaydının aynı olduğunu doğrula.
+- **3B modeller:** `public/models/cars/` (Kenney Car Kit, CC0). `src/world/vehicleAssets.js` açılışta yükler (`loadCarModels`, boot.js şehirden önce bekler), `buildCarModel` oyun ölçüsüne getirir ve boyar (paletteki boya hücresini yeniden renklendirir). Yüklenemezse eski kutu arabalar çizilir. Motor, otobüs, dolmuş hâlâ kutu.
 - **Kayıt sürümü:** `src/systems/save.js` → `SAVE_VERSION` (şu an 1). Kaydın biçimi değişirse sayıyı artır ve `saveMigrations` listesine eski kaydı çeviren adımı ekle. Sürümsüz eski kayıtlar 0 sayılır; oyundan yeni sürümlü kayıt uyarıyla yüklenir.
 - **Hatalar:** Boş catch yok. Yakalanan hatalar `reportError('nerede', e)` ile konsola yazılır; açılışı durduran hatalar `showFatalError` ile ekranda gösterilir (ikisi de `src/core/errors.js`).
 - **Yüklenme sırası önemli.** `src/game.js` bütün parçaları eski tek dosyadaki sırayla yükler (`export * from ...`). Bir dosya kendinden ÖNCE yüklenen dosyalardan doğrudan, SONRA yüklenenlerden `game.js` üzerinden import eder. Böylece "Cannot access 'X' before initialization" hatası olmaz. Yeni dosya eklerken `game.js`'teki doğru yere yaz.

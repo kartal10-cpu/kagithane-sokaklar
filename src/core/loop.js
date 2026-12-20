@@ -7,6 +7,7 @@ import { cityBlocks, districtInfo, districtAt, neighborhoodAt } from '../world/l
 import { collisionGrid, places, collisionCellKey } from '../world/cityBuild.js';
 import { isInsideCity, pushOutOfObstacles, obstacleAt, streetAt } from '../world/collision.js';
 import { animateWalk } from '../world/models.js';
+import { tickPeopleRigs } from '../world/peopleAssets.js';
 import { npcs, player, parkedCars, storyState, cameraPitch, cameraYaw, clockMinutes, setClockMinutes } from './state.js';
 import { storyFlags, addMoney, dialogue, toast } from '../ui/dialogue.js';
 import { findShop } from '../npc/npcs.js';
@@ -32,6 +33,7 @@ export function updateWorld(dt){const Tm=performance.now()/1000;if(byId('card').
  if(places.buyCar){places.buyCar=false;const s=player.inside?null:{x:player.x,z:player.z};const e=randomEdgeNear(player.x,player.z,0,40,e=>!e.r.main)||randomEdgeNear(player.x,player.z,0,90);if(e){const p=edgePosition(e,e.len/2,1,e.r.w/2-1.1);const c=makeParkedCar(p.x,p.z,Math.atan2(p.fx,p.fz),{col:'#b32b25',name:"Senin Şahin'in",fuel:1});c.keep=true;places.ownCar=c;}}
  updateAiCars(dt);
  updatePedestrians(dt);
+ tickPeopleRigs(dt,player.x,player.z);
  for(const id in npcs){const n=npcs[id];const d=Math.hypot(n.x-player.x,n.z-player.z);if(d<9)n.m.rotation.y+=angleDiff(n.m.rotation.y,Math.atan2(player.x-n.x,player.z-n.z))*Math.min(1,dt*3);n.m.userData.armR.rotation.x=Math.sin(Tm*2+n.x)*.12;}
  populationTimer-=dt;if(populationTimer<=0){populationTimer=.25;updatePopulation();}
  // story checks

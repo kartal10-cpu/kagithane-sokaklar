@@ -1,0 +1,11 @@
+Karakter modelleri ve hareketler (animasyonlar)
+
+Kaynak: Mixamo (Adobe) — https://www.mixamo.com
+Karakterler: Brian, Joe, Josh, Remy, Kate, Megan, Martha, Elizabeth
+Hareketler: Walking, Idle, Standard Run, Sitting Idle, Talking, Waving, Sitting Talking
+
+Mixamo karakterleri ve hareketleri oyunlarda (ticari dahil) ücretsiz kullanılabilir.
+Adobe'nin koşulları gereği bu dosyalar oyunun parçası olarak kullanılmak içindir;
+tek başına model/hareket paketi olarak yeniden dağıtılamaz.
+
+Dosyalar oyun için küçültüldü (FBX -> GLB, dokular 512 piksel, ortak köşeler birleştirildi).

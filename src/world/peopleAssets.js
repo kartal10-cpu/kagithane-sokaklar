@@ -1,0 +1,271 @@
+// İnsan 3B modelleri: Mixamo karakterlerini (.glb) ve hareketlerini yükler, oyundaki insanlara giydirir ve oynatır.
+// Modeller public/models/people/ altında. Yüklenemezse oyun eski kutu insanlarla devam eder.
+//
+// Nasıl çalışır (kısaca):
+// - Her karakter bir "iskelet" (kemikler) ve o iskelete bağlı "deri"den (gövde, gömlek, pantolon...) oluşur.
+// - Hareket dosyası (animations.glb) sadece "hangi kemik ne zaman nasıl döner" bilgisini taşır.
+//   Bütün karakterlerin kemik adları aynı olduğu için aynı hareket hepsine takılır.
+// - Gömlek ve pantolon parçaları gri tonlu bir dokuyla çizilir ve istenen renge boyanır; böylece 8 model
+//   sokakta onlarca farklı insan gibi görünür.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { reportError } from '../core/errors.js';
+import { linearColor, randomPick } from '../core/utils.js';
+
+// Karakterler: dosya adı ve cinsiyet (yaya seçerken "Abla" kadın, "Amca" erkek olsun diye).
+const CHARACTER_LIST = {
+  brian:     { gender: 'm', tags: ['casual', 'worker', 'old'] },
+  joe:       { gender: 'm', tags: ['office', 'old'] },
+  josh:      { gender: 'm', tags: ['office', 'young'] },
+  remy:      { gender: 'm', tags: ['casual', 'young', 'worker', 'kid'] },
+  kate:      { gender: 'f', tags: ['office', 'casual', 'old'] },
+  megan:     { gender: 'f', tags: ['casual', 'young', 'kid'] },
+  martha:    { gender: 'f', tags: ['office', 'old'] },
+  elizabeth: { gender: 'f', tags: ['casual', 'young'] },
+};
+
+// Boyanabilen parçalar: üst (gömlek, ceket) ve alt (pantolon). Parça adları modelden modele değişiyor.
+const TOP_PARTS = /^(Shirt|Tops|Suit)$/;
+const BOTTOM_PARTS = /^_?(Pants|Bottoms)$/;
+const HAIR_PARTS = /^Hair$/;
+
+// Hareket dosyasındaki kalça yüksekliği (Brian'ın iskeleti, santimetre). Başka boydaki iskelete takarken oranlanır.
+const REFERENCE_HIPS_HEIGHT = 99.16;
+
+const templates = {};   // isim → { root, gender, tags, clips }
+let baseClips = null;   // isim → AnimationClip (walk, idle, run, sit, talk, wave, sittalk)
+const tintCache = {};   // "model|parça|renk" → boyanmış malzeme
+const liveRigs = new Set();  // sahnede olan modelli insanlar (her karede hareketleri ilerletilir)
+
+export function peopleModelsReady() { return !!baseClips && Object.keys(templates).length > 0; }
+
+// Bir dokunun gri tonlu, aydınlatılmış kopyasını yapar (boyanacak kıyafetler için).
+function grayTexture(texture) {
+  const img = texture.image;
+  const canvas = document.createElement('canvas');
+  canvas.width = img.width; canvas.height = img.height;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0);
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const p = data.data;
+  for (let i = 0; i < p.length; i += 4) {
+    // Parlaklığı al, açık tonlara doğru it: boya rengi koyulaşmasın, kumaş kıvrımları kalsın.
+    const lum = (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11) / 255;
+    const v = Math.min(255, (0.55 + lum * 0.6) * 255);
+    p[i] = p[i + 1] = p[i + 2] = v;
+  }
+  ctx.putImageData(data, 0, 0);
+  const t = new THREE.CanvasTexture(canvas);
+  t.flipY = texture.flipY; t.colorSpace = texture.colorSpace; t.wrapS = texture.wrapS; t.wrapT = texture.wrapT;
+  return t;
+}
+
+// Bütün insan modellerini ve hareketleri yükler. Hata olursa reddetmez: raporlar, oyun kutu insanlarla açılır.
+export async function loadPeopleModels() {
+  const loader = new GLTFLoader();
+  const base = import.meta.env.BASE_URL + 'models/people/';
+  try {
+    const [anims, ...chars] = await Promise.all([
+      loader.loadAsync(base + 'animations.glb'),
+      ...Object.keys(CHARACTER_LIST).map(name => loader.loadAsync(base + name + '.glb')),
+    ]);
+    const clips = {};
+    for (const c of anims.animations) clips[c.name] = c;
+    Object.keys(CHARACTER_LIST).forEach((name, i) => {
+      const root = chars[i].scene;
+      let hips = null;
+      // Parça adı → gri doku. (userData'ya koymuyoruz: Three.js kopyalarken userData'yı JSON olarak çoğaltır.)
+      const grayMaps = {};
+      const grayByMaterial = new Map();
+      root.traverse(o => {
+        if (o.name === 'mixamorigHips') hips = o;
+        if (!o.isMesh) return;
+        o.castShadow = true;
+        const mat = o.material;
+        mat.envMapIntensity = .6;
+        if ((TOP_PARTS.test(o.name) || BOTTOM_PARTS.test(o.name) || HAIR_PARTS.test(o.name)) && mat.map) {
+          if (!grayByMaterial.has(mat)) grayByMaterial.set(mat, grayTexture(mat.map));
+          grayMaps[o.name] = grayByMaterial.get(mat);
+        }
+      });
+      // Bu karakterin kalçası referanstan ne kadar yüksek/alçak: hareketteki kalça kaymasını ona göre oranla.
+      const factor = hips ? hips.position.y / REFERENCE_HIPS_HEIGHT : 1;
+      const ownClips = {};
+      for (const [k, c] of Object.entries(clips)) {
+        const cc = c.clone();
+        for (const t of cc.tracks) if (t.name === 'mixamorigHips.position') t.values = t.values.map(v => v * factor);
+        ownClips[k] = cc;
+      }
+      // Ekranda mı diye bakmak için sabit bir "kapsayan küre" (kemik birimiyle; kalça yüksekliğine göre).
+      const hipsHeight = hips ? hips.position.y : REFERENCE_HIPS_HEIGHT;
+      const bounds = new THREE.Sphere(new THREE.Vector3(0, hipsHeight * .9, 0), hipsHeight * 1.2);
+      templates[name] = { root, ...CHARACTER_LIST[name], clips: ownClips, grayMaps, bounds };
+    });
+    baseClips = clips;
+  } catch (error) {
+    reportError('İnsan modelleri yüklenemedi, kutu insanlar kullanılacak', error);
+    for (const k in templates) delete templates[k];
+    baseClips = null;
+  }
+}
+
+// Bir kıyafet parçasını istenen renge boyar (aynı model+parça+renk için malzeme bir kez yapılır).
+function tintPart(mesh, modelName, color, grayMap) {
+  if (!color || !grayMap) return;
+  const key = modelName + '|' + mesh.name + '|' + color;
+  if (!tintCache[key]) {
+    const m = mesh.material.clone();
+    m.map = grayMap;
+    m.color = linearColor(color);
+    tintCache[key] = m;
+  }
+  mesh.material = tintCache[key];
+}
+
+// Görünüşe (look) göre bir karakter seçer. look.gender: 'm' / 'f' (yoksa ikisi de olur).
+function pickTemplate(look) {
+  let tag = null;
+  if (look.kid) tag = 'kid';
+  else if (look.scarf || look.hairc === '#cccccc' || look.hairc === '#bbbbbb') tag = 'old';
+  else if (look.jacket && look.shirt === '#f2f2f0') tag = 'office';
+  else if (look.worker) tag = 'worker';
+  else if (look.young) tag = 'young';
+  let gender = look.gender || (look.scarf ? 'f' : look.mustache ? 'm' : null);
+  let list = Object.entries(templates).filter(([, t]) => (!gender || t.gender === gender) && (!tag || t.tags.includes(tag)));
+  if (!list.length) list = Object.entries(templates).filter(([, t]) => !gender || t.gender === gender);
+  if (!list.length) list = Object.entries(templates);
+  return randomPick(list);
+}
+
+// Başörtüsü: kafa kemiğine takılan örtü (teyzeler için). Ölçüler santimetre (kemik birimi).
+// Üç parça: başın üstünü saran kubbe, yüzü açık bırakıp yanları ve enseyi kapatan kısım, boyna inen etek.
+let scarfGeometry = null;
+function headscarfGeometry() {
+  if (scarfGeometry) return scarfGeometry;
+  const R = 12, faceGap = .9;  // yüz açıklığının yarı genişliği (radyan)
+  const top = new THREE.SphereGeometry(R, 16, 6, 0, Math.PI * 2, 0, Math.PI * .5);
+  const sides = new THREE.SphereGeometry(R, 16, 6, Math.PI / 2 + faceGap, Math.PI * 2 - faceGap * 2, Math.PI * .5, Math.PI * .37);
+  const neck = new THREE.CylinderGeometry(9.5, 15, 13, 16, 1, true);
+  neck.translate(0, -15, -1);
+  scarfGeometry = mergeGeometries([top, sides, neck]);
+  return scarfGeometry;
+}
+function addHeadscarf(model, color) {
+  let head = null;
+  model.traverse(o => { if (o.name === 'mixamorigHead') head = o; });
+  if (!head) return;
+  const key = 'scarf|' + color;
+  const mat = tintCache[key] || (tintCache[key] = new THREE.MeshStandardMaterial({ color: linearColor(color), roughness: .9, side: THREE.DoubleSide }));
+  const s = new THREE.Mesh(headscarfGeometry(), mat);
+  s.position.set(0, 9.5, -1);  // kafa kemiğinin biraz üstü ve arkası
+  s.scale.set(.98, 1.12, 1.08);
+  s.castShadow = true;
+  head.add(s);
+  // saçlar örtünün altından çıkmasın
+  model.traverse(o => { if (o.isMesh && HAIR_PARTS.test(o.name)) o.visible = false; });
+}
+
+// Görünüşe göre modelli bir insan kurar. Modeller yüklenmemişse null döner (çağıran kutu insanı kullanır).
+// Dönen grup eski kutu insanla aynı şekilde kullanılır: ayaklar y=0'da, yüzü +z yönünde.
+export function createPersonModel(look = {}) {
+  if (!peopleModelsReady()) return null;
+  const [name, t] = pickTemplate(look);
+  const model = cloneSkinned(t.root);
+  const top = look.jacket || look.shirt;
+  model.traverse(o => {
+    if (!o.isMesh) return;
+    // Hareket eden deri için kutu her karede hesaplanmasın: sabit küreyi kullan. Böylece ekran dışındakiler çizilmez.
+    o.boundingSphere = t.bounds.clone();
+    const gray = t.grayMaps[o.name];
+    if (TOP_PARTS.test(o.name)) tintPart(o, name, top, gray);
+    else if (BOTTOM_PARTS.test(o.name)) tintPart(o, name, look.pants, gray);
+    else if (HAIR_PARTS.test(o.name)) tintPart(o, name, look.hairc, gray);
+  });
+  if (look.scarf) addHeadscarf(model, look.scarf);
+
+  const g = new THREE.Group();
+  g.add(model);
+  const mixer = new THREE.AnimationMixer(model);
+  const actions = {};
+  for (const [k, c] of Object.entries(t.clips)) actions[k] = mixer.clipAction(c);
+  const meshes = [];
+  model.traverse(o => { if (o.isMesh) meshes.push(o); });
+  const rig = { mixer, actions, clips: t.clips, mode: null, current: null, offset: Math.random() * 20, root: g, model, meshes, band: -1 };
+  // Eski kodun kol/bacak döndürdüğü yerler bozulmasın diye boş "kemik" yerleri (dokunulursa bir şey olmaz).
+  const dummy = () => new THREE.Object3D();
+  let handR = null;
+  model.traverse(o => { if (o.name === 'mixamorigRightHand') handR = o; });
+  g.userData = { rig, handR, legL: dummy(), legR: dummy(), armL: dummy(), armR: dummy(), kneeL: dummy(), kneeR: dummy(), elbL: dummy(), elbR: dummy(), head: dummy(), hair: null, torso: dummy() };
+  const s = look.scale || 1;
+  g.scale.set(s, s, s);
+  setRigMode(g, 'idle');
+  liveRigs.add(rig);
+  return g;
+}
+
+// Modelli insanın hareketini değiştirir: 'walk', 'idle', 'run', 'sit', 'talk', 'wave', 'sittalk'.
+export function setRigMode(g, mode) {
+  const rig = g.userData && g.userData.rig;
+  if (!rig || rig.mode === mode || !rig.actions[mode]) return;
+  if (rig.current) rig.current.stop();
+  rig.mode = mode;
+  rig.current = rig.actions[mode];
+  rig.current.reset().play();
+  rig.current.time = rig.offset % rig.current.getClip().duration;
+  rig.mixer.update(0);
+}
+
+// Yürüme: adım "evresi" t'den hesaplanır (eski kutu insandaki gibi). Böylece hızlı yürüyen hızlı adım atar.
+// a = 0 ise insan duruyordur; oturan / sohbet eden insanın hareketi bozulmaz.
+export function driveRigWalk(g, t, a) {
+  const rig = g.userData.rig;
+  if (a > 0) {
+    setRigMode(g, 'walk');
+    const d = rig.current.getClip().duration;
+    rig.current.time = ((t / (Math.PI * 2)) % 1 + 1) % 1 * d;
+    rig.mixer.update(0);
+  } else if (rig.mode === 'walk' || rig.mode === 'run') {
+    setRigMode(g, 'idle');
+  }
+}
+
+// Sağ ele bir eşya (poşet, çanta) takar. Eşyanın ölçüsü metre cinsinden verilir.
+export function attachToRightHand(g, object, offsetY = -.15) {
+  const hand = g.userData.handR;
+  if (!hand) return false;
+  // Kemikler santimetre ile çalışıyor (model 0,01 ile küçültülmüş): eşyayı 100 kat büyütüp yerleştir.
+  object.scale.multiplyScalar(100);
+  object.position.set(0, offsetY * 100, 0);
+  hand.add(object);
+  return true;
+}
+
+// Uzaklık kuşakları: 0 = yakın (gölge düşürür), 1 = orta (gölgesiz), 2 = uzak (çizilmez; sis zaten kapatıyor).
+const NEAR = 30, FAR = 95;
+const HIDDEN_LAYER = 31;  // core/distanceCulling.js ile aynı "gizli" katman
+function setBand(rig, band) {
+  if (rig.band === band) return;
+  rig.band = band;
+  for (const m of rig.meshes) {
+    m.castShadow = band === 0;
+    m.layers.set(band === 2 ? HIDDEN_LAYER : 0);
+  }
+}
+
+// Her karede: yürümeyen (duran, oturan, sohbet eden) modelli insanların hareketini ilerletir,
+// uzaklığa göre gölgeyi açar/kapatır, çok uzaktakileri gizler. Sahneden çıkarılmış insanları listeden düşer.
+const tmpPos = new THREE.Vector3();
+export function tickPeopleRigs(dt, px, pz) {
+  for (const rig of liveRigs) {
+    if (!rig.root.parent) { liveRigs.delete(rig); rig.mixer.stopAllAction(); continue; }
+    rig.root.getWorldPosition(tmpPos);
+    const d = Math.hypot(tmpPos.x - px, tmpPos.z - pz);
+    setBand(rig, d < NEAR ? 0 : d < FAR ? 1 : 2);
+    if (rig.mode === 'walk' || d > 60) continue;  // yürüyenleri driveRigWalk sürüyor; uzaktakiler donar
+    rig.mixer.update(dt);
+  }
+}
+
+export function liveRigCount() { return liveRigs.size; }

@@ -4,27 +4,27 @@ import { isTouch } from '../core/renderer.js';
 import { storyState, clockMinutes, money } from '../core/state.js';
 import { CH } from '../story/story.js';
 import { isDragging, keysDown, setIsDragging, gameStarted } from '../core/input.js';
-import { save } from '../systems/save.js';
-import { SET, applySet, saveSet } from '../systems/settings.js';
-import { showSeri, sndVol, tryLockPointer, unlockPointer } from '../game.js';
+import { saveGame } from '../systems/save.js';
+import { settings, applySettings, saveSettings } from '../systems/settings.js';
+import { showSeri, applyVolume, tryLockPointer, unlockPointer } from '../game.js';
 
 // ---------- duraklatma ----------
 export let paused=false;
 export function clearKeys(){for(const k in keysDown)keysDown[k]=false;setIsDragging(false);}
-export function setPause(v){if(!gameStarted)return;paused=v;clearKeys();if(v)unlockPointer();else setTimeout(tryLockPointer,0);byId('pause').style.display=v?'flex':'none';if(v)showPause('main');else{saveSet();}}
+export function setPause(v){if(!gameStarted)return;paused=v;clearKeys();if(v)unlockPointer();else setTimeout(tryLockPointer,0);byId('pause').style.display=v?'flex':'none';if(v)showPause('main');else{saveSettings();}}
 export const fmtT=m=>{const h=Math.floor(m/60)%24,mm=Math.floor(m%60);return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0');};
 export const dayN=()=>Math.floor(clockMinutes/1440)+1;
 export function showPause(v){const p=byId('ppan');const c=CH[storyState.ch];
  if(v==='main'){p.innerHTML=`<h3>DURAKLATILDI</h3><div class="pinfo">${c?escapeHtml(c.k+' · '+c.t):'Serbest mod'} · Gün ${dayN()}, ${fmtT(clockMinutes)} · ₺ ${money.toLocaleString('tr-TR')}</div>
   <button class="mb" data-a="resume">Devam et</button><button class="mb" data-a="set">Ayarlar</button><button class="mb" data-a="save">Kaydet</button><button class="mb" data-a="keys">Kontroller</button><button class="mb" data-a="seri">2. oyun için devam kodu</button><button class="mb" data-a="quit">Ana menüye dön</button><div class="pnote" id="pnote"></div>`;}
- else if(v==='set'){const seg=(key,opts)=>`<div class="seg">${opts.map(([val,lab])=>`<button data-s="${key}" data-v="${val}" class="${String(SET[key])===String(val)?'on':''}">${lab}</button>`).join('')}</div>`;
+ else if(v==='set'){const seg=(key,opts)=>`<div class="seg">${opts.map(([val,lab])=>`<button data-s="${key}" data-v="${val}" class="${String(settings[key])===String(val)?'on':''}">${lab}</button>`).join('')}</div>`;
   p.innerHTML=`<h3>AYARLAR</h3>
   <div class="row"><span>Grafik kalitesi<small>Düşük: telefon ve eski bilgisayar</small></span>${seg('q',[['dusuk','Düşük'],['orta','Orta'],['yuksek','Yüksek']])}</div>
-  <div class="row"><span>Kamera hassasiyeti</span><input type="range" min="0.3" max="2.2" step="0.1" value="${SET.sens}" data-r="sens" aria-label="Kamera hassasiyeti"></div>
+  <div class="row"><span>Kamera hassasiyeti</span><input type="range" min="0.3" max="2.2" step="0.1" value="${settings.sens}" data-r="sens" aria-label="Kamera hassasiyeti"></div>
   <div class="row"><span>Kamerayı dikeyde ters çevir</span>${seg('invY',[['false','Kapalı'],['true','Açık']])}</div>
   <div class="row"><span>Diyalog yazı boyutu</span>${seg('txt',[['1','Normal'],['1.18','Büyük'],['1.36','Çok büyük']])}</div>
   <div class="row"><span>Mini harita</span>${seg('mini',[['true','Açık'],['false','Kapalı']])}</div>
-  <div class="row"><span>FPS göstergesi</span>${seg('fps',[['false','Kapalı'],['true','Açık']])}</div><div class="psub">SES</div><div class="row"><span>Ana ses</span><input type="range" min="0" max="1" step="0.05" value="${SET.vol}" data-r="vol" aria-label="Ana ses"></div><div class="row"><span>Müzik ve radyo</span><input type="range" min="0" max="1" step="0.05" value="${SET.mus}" data-r="mus" aria-label="Müzik"></div><div class="row"><span>Efektler</span><input type="range" min="0" max="1" step="0.05" value="${SET.sfx}" data-r="sfx" aria-label="Efektler"></div><div class="row"><span>Ortam sesleri</span><input type="range" min="0" max="1" step="0.05" value="${SET.amb}" data-r="amb" aria-label="Ortam sesleri"></div><div class="row"><span>Yürürken müzik<small>Kulaklık: radyo yürürken de çalar</small></span>${seg('walkMus',[['false','Kapalı'],['true','Açık']])}</div><div class="psub">DÜNYA</div><div class="row"><span>Hava durumu<small>Yağmur, sis, kar, fırtına</small></span>${seg('wxOn',[['true','Değişken'],['false','Hep açık']])}</div>
+  <div class="row"><span>FPS göstergesi</span>${seg('fps',[['false','Kapalı'],['true','Açık']])}</div><div class="psub">SES</div><div class="row"><span>Ana ses</span><input type="range" min="0" max="1" step="0.05" value="${settings.vol}" data-r="vol" aria-label="Ana ses"></div><div class="row"><span>Müzik ve radyo</span><input type="range" min="0" max="1" step="0.05" value="${settings.mus}" data-r="mus" aria-label="Müzik"></div><div class="row"><span>Efektler</span><input type="range" min="0" max="1" step="0.05" value="${settings.sfx}" data-r="sfx" aria-label="Efektler"></div><div class="row"><span>Ortam sesleri</span><input type="range" min="0" max="1" step="0.05" value="${settings.amb}" data-r="amb" aria-label="Ortam sesleri"></div><div class="row"><span>Yürürken müzik<small>Kulaklık: radyo yürürken de çalar</small></span>${seg('walkMus',[['false','Kapalı'],['true','Açık']])}</div><div class="psub">DÜNYA</div><div class="row"><span>Hava durumu<small>Yağmur, sis, kar, fırtına</small></span>${seg('wxOn',[['true','Değişken'],['false','Hep açık']])}</div>
   <button class="mb" data-a="main">← Geri</button>`;}
  else if(v==='keys'){p.innerHTML=`<h3>KONTROLLER</h3><div class="klist">
   <div><kbd>W A S D</kbd><span>Yürü / sür</span></div><div><kbd>Shift</kbd><span>Koş</span></div><div><kbd>Fare</kbd><span>Etrafa bak (imleç kilitli)</span></div><div><kbd>Tıkla</kbd><span>Fareyi yeniden kilitle</span></div>
@@ -35,8 +35,8 @@ export function showPause(v){const p=byId('ppan');const c=CH[storyState.ch];
  const f=p.querySelector('button');if(f&&!isTouch)f.focus({preventScroll:true});}
 byId('pause').addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.id==='pause')setPause(false);return;}
  const a=b.dataset.a;if(a==='resume')setPause(false);else if(a==='set'||a==='main'||a==='keys'||a==='quit')showPause(a);
- else if(a==='save'){save();byId('pnote').textContent='Kaydedildi · Gün '+dayN()+', '+fmtT(clockMinutes);}
- else if(a==='seri'){setPause(false);showSeri();}else if(a==='quitok'){save();saveSet();location.reload();}
- if(b.dataset.s){const k=b.dataset.s;let v=b.dataset.v;SET[k]=v==='true'?true:v==='false'?false:(k==='txt'?+v:v);saveSet();applySet();showPause('set');}});
-byId('pause').addEventListener('input',e=>{const r=e.target.dataset.r;if(r){SET[r]=+e.target.value;saveSet();sndVol();}});
+ else if(a==='save'){saveGame();byId('pnote').textContent='Kaydedildi · Gün '+dayN()+', '+fmtT(clockMinutes);}
+ else if(a==='seri'){setPause(false);showSeri();}else if(a==='quitok'){saveGame();saveSettings();location.reload();}
+ if(b.dataset.s){const k=b.dataset.s;let v=b.dataset.v;settings[k]=v==='true'?true:v==='false'?false:(k==='txt'?+v:v);saveSettings();applySettings();showPause('set');}});
+byId('pause').addEventListener('input',e=>{const r=e.target.dataset.r;if(r){settings[r]=+e.target.value;saveSettings();applyVolume();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&gameStarted&&!paused)setPause(true);});

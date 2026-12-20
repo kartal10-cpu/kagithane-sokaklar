@@ -6,7 +6,7 @@ import { inCity } from '../world/collision.js';
 import { player, cameraYaw } from '../core/state.js';
 import { toast } from './dialogue.js';
 import { stepTarget } from '../story/story.js';
-import { JOB } from '../systems/jobs.js';
+import { currentJob } from '../systems/jobs.js';
 import { MS, drawBig } from './minimap.js';
 import { objectiveBeam } from '../core/loop.js';
 
@@ -17,7 +17,7 @@ export function nearestNodeTo(x,z){let b=null,bd=1e9;for(const n of NODES.values
 export function dijkstra(a,b){const dist=new Map([[a.k,0]]),prev=new Map(),done=new Set();const open=[[0,a]];while(open.length){let mi=0;for(let i=1;i<open.length;i++)if(open[i][0]<open[mi][0])mi=i;const [d,n]=open[mi];open[mi]=open[open.length-1];open.pop();if(done.has(n.k))continue;done.add(n.k);if(n===b)break;
  for(const e of n.e){const o=e.A===n?e.B:e.A;const nd=d+e.len;if(nd<(dist.has(o.k)?dist.get(o.k):1e9)){dist.set(o.k,nd);prev.set(o.k,n);open.push([nd,o]);}}}
  if(!done.has(b.k))return null;const path=[];let c=b;while(c&&path.length<5000){path.unshift(c);c=prev.get(c.k);}return path;}
-export function routeTarget(){if(WP)return WP;const t=stepTarget();if(t)return t;if(JOB)return {x:JOB.to.x,z:JOB.to.z};return null;}
+export function routeTarget(){if(WP)return WP;const t=stepTarget();if(t)return t;if(currentJob)return {x:currentJob.to.x,z:currentJob.to.z};return null;}
 export function updateRoute(){const t=routeTarget();routeTgt=t;if(!t||player.inside){ROUTE=null;return;}const d=Math.hypot(t.x-player.x,t.z-player.z);if(d<35){ROUTE=[{x:player.x,z:player.z},{x:t.x,z:t.z}];return;}
  const a=nearestNodeTo(player.x,player.z),b=nearestNodeTo(t.x,t.z);const path=a&&b?dijkstra(a,b):null;if(!path){ROUTE=null;return;}const pts=[{x:player.x,z:player.z}];
  // ilk düğüm arkadaysa atla

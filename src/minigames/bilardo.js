@@ -1,7 +1,7 @@
 // Bilardo mini oyunu.
 import { byId } from '../core/utils.js';
 import { randomRange } from '../core/periodic.js';
-import { AC, SFXB, tone } from '../systems/audio.js';
+import { audioCtx, sfxBus, playTone } from '../systems/audio.js';
 import { MG, closeMG, mgMsg, rrect, setButtons } from './core.js';
 
 // ---------- BİLARDO ----------
@@ -13,12 +13,12 @@ BL.move=function(x,y){if(this.turn!==0||this.state!=='aim')return;const c=this.b
 BL.down=function(x,y){if(this.done||this.turn!==0||this.state!=='aim')return;this.move(x,y);this.charge=true;this.ct=0;};
 BL.up=function(){if(!this.charge)return;this.charge=false;this.shoot(this.aim,Math.max(.08,this.power));};
 BL.key=function(k){if(k===' '&&this.turn===0&&this.state==='aim'){if(!this.charge){this.charge=true;this.ct=0;}else{this.charge=false;this.shoot(this.aim,Math.max(.08,this.power));}}if(k==='a'||k==='arrowleft')this.aim-=.03;if(k==='d'||k==='arrowright')this.aim+=.03;};
-BL.shoot=function(a,p){const c=this.b[0];const sp=p*1500;c.vx=Math.cos(a)*sp;c.vy=Math.sin(a)*sp;this.state='move';this.first=null;this.potted=[];if(AC)tone('sine',300,AC.currentTime,.002,.15,.05,SFXB,150);};
+BL.shoot=function(a,p){const c=this.b[0];const sp=p*1500;c.vx=Math.cos(a)*sp;c.vy=Math.sin(a)*sp;this.state='move';this.first=null;this.potted=[];if(audioCtx)playTone('sine',300,audioCtx.currentTime,.002,.15,.05,sfxBus,150);};
 BL.update=function(dt){if(this.charge){this.ct+=dt;this.power=(1-Math.cos(this.ct*2.6))/2;}if(this.state!=='move')return;const r=this.r,S=8;const h=Math.min(dt,.03)/S;let moving=false;
  for(let s=0;s<S;s++){for(const b of this.b){if(b.in)continue;b.x+=b.vx*h;b.y+=b.vy*h;const f=Math.exp(-1.6*h);b.vx*=f;b.vy*=f;if(Math.hypot(b.vx,b.vy)<9){b.vx=b.vy=0;}
-   for(const [px,py] of this.pk){if(Math.hypot(b.x-px,b.y-py)<(px===450?18:21)){b.in=true;b.vx=b.vy=0;this.potted.push(b.n);if(AC)tone('sine',180,AC.currentTime,.003,.12,.15,SFXB,90);break;}}if(b.in)continue;
+   for(const [px,py] of this.pk){if(Math.hypot(b.x-px,b.y-py)<(px===450?18:21)){b.in=true;b.vx=b.vy=0;this.potted.push(b.n);if(audioCtx)playTone('sine',180,audioCtx.currentTime,.003,.12,.15,sfxBus,90);break;}}if(b.in)continue;
    if(b.x<this.X0+r){b.x=this.X0+r;b.vx=-b.vx*.82;}if(b.x>this.X1-r){b.x=this.X1-r;b.vx=-b.vx*.82;}if(b.y<this.Y0+r){b.y=this.Y0+r;b.vy=-b.vy*.82;}if(b.y>this.Y1-r){b.y=this.Y1-r;b.vy=-b.vy*.82;}}
-  for(let i=0;i<this.b.length;i++){const a=this.b[i];if(a.in)continue;for(let j=i+1;j<this.b.length;j++){const c=this.b[j];if(c.in)continue;const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy);if(d<2*r&&d>0){const nx=dx/d,ny=dy/d;const ov=2*r-d;a.x-=nx*ov/2;a.y-=ny*ov/2;c.x+=nx*ov/2;c.y+=ny*ov/2;const rv=(a.vx-c.vx)*nx+(a.vy-c.vy)*ny;if(rv>0){a.vx-=rv*nx*.98;a.vy-=rv*ny*.98;c.vx+=rv*nx*.98;c.vy+=rv*ny*.98;if(this.first==null&&(a.n===0||c.n===0))this.first=a.n===0?c.n:a.n;if(AC&&rv>60)tone('sine',1400,AC.currentTime,.001,Math.min(.1,rv/4000),.03,SFXB);}}}}}
+  for(let i=0;i<this.b.length;i++){const a=this.b[i];if(a.in)continue;for(let j=i+1;j<this.b.length;j++){const c=this.b[j];if(c.in)continue;const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy);if(d<2*r&&d>0){const nx=dx/d,ny=dy/d;const ov=2*r-d;a.x-=nx*ov/2;a.y-=ny*ov/2;c.x+=nx*ov/2;c.y+=ny*ov/2;const rv=(a.vx-c.vx)*nx+(a.vy-c.vy)*ny;if(rv>0){a.vx-=rv*nx*.98;a.vy-=rv*ny*.98;c.vx+=rv*nx*.98;c.vy+=rv*ny*.98;if(this.first==null&&(a.n===0||c.n===0))this.first=a.n===0?c.n:a.n;if(audioCtx&&rv>60)playTone('sine',1400,audioCtx.currentTime,.001,Math.min(.1,rv/4000),.03,sfxBus);}}}}}
  for(const b of this.b)if(!b.in&&(b.vx||b.vy))moving=true;if(!moving)this.resolve();};
 export const blGrp=n=>n===0||n===8?null:n<8?'düz':'çizgili';
 BL.resolve=function(){const t=this.turn,me=this.grp[t];let foul=false,keep=false,why='';const cueIn=this.potted.includes(0);if(cueIn){foul=true;why='Beyaz top deliğe gitti, faul!';}else if(this.first==null){foul=true;why='Hiçbir topa değmedi, faul!';}else if(me&&blGrp(this.first)!==me&&!(this.first===8&&this.cleared(t))){foul=true;why='Önce kendi grubuna vurmalıydı, faul!';}

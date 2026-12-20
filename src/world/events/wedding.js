@@ -6,9 +6,9 @@ import { person, walkAnim } from '../models.js';
 import { aiCars, player, cameraYaw, setCameraYaw } from '../../core/state.js';
 import { toast } from '../../ui/dialogue.js';
 import { nightK } from '../../npc/population.js';
-import { SET } from '../../systems/settings.js';
+import { settings } from '../../systems/settings.js';
 import { paused } from '../../ui/pause.js';
-import { AC, DR, MASTER, envG, mtof } from '../../systems/audio.js';
+import { audioCtx, drums, masterGain, envelopeGain, midiToFreq } from '../../systems/audio.js';
 import { seatPerson } from '../../npc/routines.js';
 import { EVDEF, evActive } from './calendar.js';
 import { addCol0 } from './market.js';
@@ -44,11 +44,11 @@ export function weddingTick(dt){if(!WED.e)return;const open=evActive(EVDEF[1]);c
  if(player.danceT>0){player.danceT-=dt;const a=wedRot-.45;player.x=cx+Math.sin(a)*R_;player.z=cz+Math.cos(a)*R_;player.m.position.set(player.x,.05,player.z);player.m.rotation.y=Math.atan2(cx-player.x,cz-player.z)+Math.PI/4;const st=Math.sin(tt*4.6);const u=player.m.userData;u.legL.rotation.x=st*.35;u.legR.rotation.x=-st*.35;u.armL.rotation.x=u.armR.rotation.x=-1.05;u.armL.rotation.z=.85;u.armR.rotation.z=-.85;setCameraYaw(cameraYaw + (dt*.25));
   if(player.danceT<=0){u.armL.rotation.z=u.armR.rotation.z=0;walkAnim(player.m,0,0);toast('Halay bitti','Ayakların yoruldu ama gönlün şen');}}
  // davul zurna
- if(AC){if(!WED.bus){WED.bus=AC.createGain();WED.bus.gain.value=0;WED.bus.connect(MASTER);}const k=Math.max(0,1-d/170);WED.bus.gain.setTargetAtTime(Math.pow(k,1.5)*SET.mus*1.1*(player.inside?.25:1)*(paused?0:1),AC.currentTime,.3);
-  if(k>0){const t=AC.currentTime,sd=60/138/4;if(WED.music.next<t)WED.music.next=t+.05;let n=0;while(WED.music.next<t+.2&&n<10){zurnaStep(WED.music.step,WED.music.next);WED.music.next+=sd;WED.music.step++;n++;}}}}
+ if(audioCtx){if(!WED.bus){WED.bus=audioCtx.createGain();WED.bus.gain.value=0;WED.bus.connect(masterGain);}const k=Math.max(0,1-d/170);WED.bus.gain.setTargetAtTime(Math.pow(k,1.5)*settings.mus*1.1*(player.inside?.25:1)*(paused?0:1),audioCtx.currentTime,.3);
+  if(k>0){const t=audioCtx.currentTime,sd=60/138/4;if(WED.music.next<t)WED.music.next=t+.05;let n=0;while(WED.music.next<t+.2&&n<10){zurnaStep(WED.music.step,WED.music.next);WED.music.next+=sd;WED.music.step++;n++;}}}}
 export const ZMEL=[62,63,66,67,69,70,72,74];export let zm=4;
-export function zurnaStep(stp,t){const B=WED.bus;const s=stp%16;if(s===0||s===6||s===8||(s===14&&random()<.5))DR.dum(t,1.1,B);if(s===4||s===12)DR.tek(t,1,B);if(s%2===1&&random()<.35)DR.ka(t,.6,B);
- if(s%2===0){zm=Math.max(0,Math.min(ZMEL.length-1,zm+(random()<.5?-1:1)*(random()<.75?1:2)));if(stp%64>=56)zm=Math.max(0,zm-1);const f=mtof(ZMEL[zm]+12);const o=AC.createOscillator(),o2=AC.createOscillator();o.type='sawtooth';o2.type='square';o.frequency.value=f;o2.frequency.value=f*1.003;const lfo=AC.createOscillator();lfo.frequency.value=6.5;const lg=AC.createGain();lg.gain.value=f*.012;lfo.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);
-  const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=1800;fl.Q.value=1.2;const g=envG(t,.01,.05,60/138/4*1.9);o.connect(fl);o2.connect(fl);fl.connect(g).connect(B);o.start(t);o2.start(t);lfo.start(t);const e=t+.3;o.stop(e);o2.stop(e);lfo.stop(e);}}
+export function zurnaStep(stp,t){const B=WED.bus;const s=stp%16;if(s===0||s===6||s===8||(s===14&&random()<.5))drums.dum(t,1.1,B);if(s===4||s===12)drums.tek(t,1,B);if(s%2===1&&random()<.35)drums.ka(t,.6,B);
+ if(s%2===0){zm=Math.max(0,Math.min(ZMEL.length-1,zm+(random()<.5?-1:1)*(random()<.75?1:2)));if(stp%64>=56)zm=Math.max(0,zm-1);const f=midiToFreq(ZMEL[zm]+12);const o=audioCtx.createOscillator(),o2=audioCtx.createOscillator();o.type='sawtooth';o2.type='square';o.frequency.value=f;o2.frequency.value=f*1.003;const lfo=audioCtx.createOscillator();lfo.frequency.value=6.5;const lg=audioCtx.createGain();lg.gain.value=f*.012;lfo.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);
+  const fl=audioCtx.createBiquadFilter();fl.type='bandpass';fl.frequency.value=1800;fl.Q.value=1.2;const g=envelopeGain(t,.01,.05,60/138/4*1.9);o.connect(fl);o2.connect(fl);fl.connect(g).connect(B);o.start(t);o2.start(t);lfo.start(t);const e=t+.3;o.stop(e);o2.stop(e);lfo.stop(e);}}
 export function nearHalay(){return WED.open&&Math.hypot(WED.cx-3-player.x,WED.cz-player.z)<6.5;}
 export function nearCouple(){return WED.open&&WED.couple&&Math.hypot(WED.couple.x-player.x,WED.couple.z-player.z)<3;}

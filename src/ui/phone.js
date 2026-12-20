@@ -4,10 +4,10 @@ import { PL } from '../world/cityBuild.js';
 import { bag, npcs, player, storyState, clockMinutes, money } from '../core/state.js';
 import { F, dlg, say, toast } from './dialogue.js';
 import { CH, curStep, stepTarget } from '../story/story.js';
-import { JOB } from '../systems/jobs.js';
+import { currentJob } from '../systems/jobs.js';
 import { isMapOpen, toggleMap } from '../core/input.js';
 import { clearKeys, dayN, fmtT, setPause, showPause } from './pause.js';
-import { SFX, WP, setWP, tryLockPointer, unlockPointer } from '../game.js';
+import { soundEffects, WP, setWP, tryLockPointer, unlockPointer } from '../game.js';
 
 // ---------- telefon ----------
 export const CONTACTS={anne:{n:'Annem',r:'Lale Apartmanı No:7',c:'#c0567a',home:true},elif:{n:'Elif',r:'Kız kardeşin',c:'#2c6fbb',home:true},
@@ -23,7 +23,7 @@ export function badge(){const u=unread();for(const id of ['hbPhoneBd']){const e=
 export function sendMsg(from,t){PH.msgs.push({from,t,time:clockMinutes,read:false});PH.met[from]=true;badge();notify(from,t);if(PH.open&&PH.view==='msgs')renderPhone();}
 export let notifQ=[],notifOn=false;
 export function notify(from,t){notifQ.push([from,t]);if(!notifOn)nextNotif();}
-export function nextNotif(){const n=notifQ.shift();if(!n){notifOn=false;return;}notifOn=true;const c=CONTACTS[n[0]]||{n:n[0],c:'#555'};const e=byId('notif');e.innerHTML='';const av=document.createElement('div');av.className='nav';av.style.background=c.c;av.textContent=c.n[0];const tx=document.createElement('div');const b=document.createElement('b');b.textContent=c.n;const s=document.createElement('span');s.textContent=n[1].length>90?n[1].slice(0,88)+'…':n[1];tx.append(b,s);const h=document.createElement('small');h.textContent='T: oku';e.append(av,tx,h);e.classList.add('on');SFX.ping();setTimeout(()=>{e.classList.remove('on');setTimeout(nextNotif,450);},4200);}
+export function nextNotif(){const n=notifQ.shift();if(!n){notifOn=false;return;}notifOn=true;const c=CONTACTS[n[0]]||{n:n[0],c:'#555'};const e=byId('notif');e.innerHTML='';const av=document.createElement('div');av.className='nav';av.style.background=c.c;av.textContent=c.n[0];const tx=document.createElement('div');const b=document.createElement('b');b.textContent=c.n;const s=document.createElement('span');s.textContent=n[1].length>90?n[1].slice(0,88)+'…':n[1];tx.append(b,s);const h=document.createElement('small');h.textContent='T: oku';e.append(av,tx,h);e.classList.add('on');soundEffects.ping();setTimeout(()=>{e.classList.remove('on');setTimeout(nextNotif,450);},4200);}
 export let actx=null;export function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;for(const [f,d] of [[880,0],[1320,.12]]){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.08,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);o.connect(g).connect(actx.destination);o.start(t+d);o.stop(t+d+.2);}}catch(e){}}
 // hikâyeye bağlı mesajlar
 export const MSGS={
@@ -57,7 +57,7 @@ export function renderPhone(){const B=byId('pBody');B.innerHTML='';byId('pTime')
   const st=curStep();if(st){const cd=phEl('div','pcard');cd.append(phEl('b','',CH[storyState.ch].k+' · '+CH[storyState.ch].t),phEl('div','',st.d));cd.onclick=()=>openApp('tasks');cd.style.cursor='pointer';B.append(cd);}}
  else if(v==='tasks'){B.append(phHead('Görevler'));const c=CH[storyState.ch];const st=curStep();const t=stepTarget();
   const cd=phEl('div','pcard hi');cd.append(phEl('small','',c?c.k+' · '+c.t:'SERBEST MOD'),phEl('div','',st?byId('oD').textContent:'Hikâye bitti. Kuyulu\'da hayat devam ediyor.'));if(t){cd.append(phEl('small','',Math.round(Math.hypot(t.x-player.x,t.z-player.z))+' m uzakta'));const b=phEl('button','pbtn',WP?'Hikâye rotasına dön':'Rota açık');b.disabled=!WP;b.onclick=()=>{setWP(null);renderPhone();};cd.append(b);}B.append(cd);
-  if(JOB){const j=phEl('div','pcard');j.append(phEl('small','','YAN İŞ'),phEl('div','',`${JOB.item}: ${JOB.from.name} → ${JOB.to.name} · ${JOB.pay} ₺`));const b=phEl('button','pbtn','Rotayı göster');b.onclick=()=>{setWP({x:JOB.to.x,z:JOB.to.z});renderPhone();};j.append(b);B.append(j);}
+  if(currentJob){const j=phEl('div','pcard');j.append(phEl('small','','YAN İŞ'),phEl('div','',`${currentJob.item}: ${currentJob.from.name} → ${currentJob.to.name} · ${currentJob.pay} ₺`));const b=phEl('button','pbtn','Rotayı göster');b.onclick=()=>{setWP({x:currentJob.to.x,z:currentJob.to.z});renderPhone();};j.append(b);B.append(j);}
   if(PL.repairJob){const j=phEl('div','pcard');j.append(phEl('small','','TAMİR İŞİ'),phEl('div','','Arızalı arabayı Kemal Usta\'ya götür.'));const b=phEl('button','pbtn','Arabayı işaretle');b.onclick=()=>{setWP({x:PL.repairJob.x,z:PL.repairJob.z});renderPhone();};j.append(b);B.append(j);}
   B.append(phEl('div','psec','BÖLÜMLER'));CH.forEach((ch,i)=>{const r=phEl('div','prow'+(i<storyState.ch?' done':i===storyState.ch?' cur':' lock'));r.append(phEl('span','',i<storyState.ch?'✓':i===storyState.ch?'▶':'·'),phEl('span','',i<=storyState.ch?ch.k+' · '+ch.t:ch.k+' · ???'));B.append(r);});
   B.append(phEl('div','psec','KARARLARIN'));const dec=[];if(F.itibar!==0||storyState.ch>0)dec.push('Mahallede itibarın: '+(F.itibar>=2?'yüksek':F.itibar>=1?'iyi':F.itibar<0?'düşük':'orta'));if(F.kadirOfke)dec.push("Sarı Kadir'e kafa tuttun");if(F.takip===true)dec.push('Minibüsün peşine düştün');if(F.takip===false)dec.push('Minibüsü kovalamak yerine mahalleye haber verdin');if(F.depoBiliniyor)dec.push("Kadir'in deposunu buldun");if(F.rusvet)dec.push("Tuna'nın 10.000 ₺'sini aldın");else if(storyState.ch>2||(storyState.ch===2&&storyState.st>3))dec.push('Rüşveti reddettin');if(F.imzaBelediye)dec.push('Dilekçeyi belediyeye teslim ettin');if(F.odedi)dec.push('Babanın borcunu ödedin');if(F.kanit)dec.push('Sahte senedin kanıtını buldun');if(F.hastane)dec.push("Hüsnü Amca'yı zamanında yetiştirdin");if(F.tanik)dec.push('Tuna mecliste konuşmayı kabul etti');if(F.itiraf)dec.push('Mecliste itiraf ettin');

@@ -9,13 +9,13 @@ import { F, addItem, toast } from '../ui/dialogue.js';
 import { shop } from './npcs.js';
 import { edgePos } from './population.js';
 import { keysDown, runToggle } from '../core/input.js';
-import { Q } from '../systems/settings.js';
+import { quality } from '../systems/settings.js';
 import { PH } from '../ui/phone.js';
 import { randomRange } from '../core/periodic.js';
-import { AC, BNB, SFX, SFXB, envG, nhit } from '../systems/audio.js';
+import { audioCtx, brownNoise, soundEffects, sfxBus, envelopeGain, playNoiseHit } from '../systems/audio.js';
 import { WX } from '../world/weather.js';
 import { boxM } from '../vehicles/vehicleModels.js';
-import { hourF } from '../systems/calendar.js';
+import { hourOfDay } from '../systems/calendar.js';
 import { MK } from '../game.js';
 
 // ---------- hayvanlar ----------
@@ -27,7 +27,7 @@ export function dogMesh(){const g=new THREE.Group();const c=randomPick(['#c9a46a
  const body=boxM(g,.32,.3,.78,m1,0,.5,0);const head=boxM(g,.24,.24,.28,m1,0,.68,.48);boxM(g,.14,.11,.16,m1,0,.62,.66);boxM(g,.06,.05,.04,dk,0,.66,.75);for(const s of [-1,1]){boxM(g,.06,.12,.04,m1,s*.1,.84,.42);}
  const tag=boxM(g,.05,.03,.08,new THREE.MeshStandardMaterial({color:linearColor('#e0a02a')}),.13,.84,.44);const legs=[];for(const [x,z] of [[-.11,.28],[.11,.28],[-.11,-.28],[.11,-.28]])legs.push(boxM(g,.08,.36,.08,m1,x,.18,z));const tail=boxM(g,.05,.05,.32,m1,0,.62,-.5);tail.rotation.x=-.6;scene.add(g);g.userData={legs,tail,head,body};return g;}
 export function edgeAround(x,z,r0,r1){const a=random()*Math.PI*2,r=randomRange(r0,r1);const px=x+Math.sin(a)*r,pz=z+Math.cos(a)*r;let best=null,bd=1e9;for(const e of EDGES){const r_=e.r;let d;if(r_.v){const z0=Math.min(e.A.z,e.B.z),z1=Math.max(e.A.z,e.B.z);d=Math.abs(px-r_.c)+Math.max(0,z0-pz,pz-z1);}else{const x0=Math.min(e.A.x,e.B.x),x1=Math.max(e.A.x,e.B.x);d=Math.abs(pz-r_.c)+Math.max(0,x0-px,px-x1);}if(d<bd){bd=d;best=e;}}return bd<40?best:null;}
-export function animTarget(){const h=hourF();const night=h<6||h>=21;return {cat:Math.round((night?7:5)*(Q.pop>.7?1:.6)),dog:WX.rain>.5?1:3};}
+export function animTarget(){const h=hourOfDay();const night=h<6||h>=21;return {cat:Math.round((night?7:5)*(quality.pop>.7?1:.6)),dog:WX.rain>.5?1:3};}
 export function spawnAnimals(){const T_=animTarget();for(const kind of ['cat','dog']){const n=ANIM.filter(a=>a.kind===kind).length;if(n>=T_[kind])continue;const e=edgeAround(player.x,player.z,28,100);if(!e||e.len<10||e===MK.e&&MK.open)continue;const d=dOf((e.A.x+e.B.x)/2,(e.A.z+e.B.z)/2);if(kind==='dog'&&!['dere','sanayi','park','bahce','kuyulu'].includes(d)&&random()<.6)continue;
   const side=random()<.5?1:-1;const off=e.r.w/2+SW*(kind==='cat'?.82:.7);const m=kind==='cat'?catMesh():dogMesh();const s0=randomRange(3,e.len-3);const q0=edgePos(e,s0,1,side*off);m.position.set(q0.x,.16,q0.z);ANIM.push({kind,m,e,s:s0,dir:1,side,off,st:'sit',t:randomRange(1,6),ph:random()*6,free:false,follow:0,v:kind==='cat'?.55:.75,name:kind==='cat'?randomPick(['Sarman','Tekir','Pamuk','Duman','Karabaş','Minnoş']):randomPick(['Karabaş','Çomar','Paşa','Boncuk'])});}}
 export function animTick(dt){for(let i=ANIM.length-1;i>=0;i--){const a=ANIM[i],m=a.m,u=m.userData;if(Math.hypot(m.position.x-player.x,m.position.z-player.z)>140&&!a.follow&&!a.keep){scene.remove(m);ANIM.splice(i,1);continue;}
@@ -44,11 +44,11 @@ export function animTick(dt){for(let i=ANIM.length-1;i>=0;i--){const a=ANIM[i],m
   else{const lie=a.st==='lie'&&!a.moving;m.position.y=lie?.0:.16;u.body.position.y=lie?.22:.5;u.head.position.y=lie?.36:.68;u.legs.forEach(l=>l.visible=!lie);u.tail.rotation.y=Math.sin(a.ph*(a.follow>0?14:3))*.5;}}}
 export function nearAnimal(){let b=null,bd=2.2;for(const a of ANIM){const d=Math.hypot(a.m.position.x-player.x,a.m.position.z-player.z);if(d<bd){bd=d;b=a;}}return b;}
 export function animalPrompt(){const a=nearAnimal();if(!a)return '';if(a.kind==='cat')return bag['Kedi maması']?'<kbd>E</kbd>'+a.name+'\'a mama ver':'<kbd>E</kbd>Kediyi sev ('+a.name+')';return '<kbd>E</kbd>Köpeği sev ('+a.name+')';}
-export function meow(){if(!AC)return;const t=AC.currentTime;const o=AC.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(620,t);o.frequency.linearRampToValueAtTime(980,t+.15);o.frequency.exponentialRampToValueAtTime(520,t+.5);const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=1400;fl.Q.value=3;const g=envG(t,.05,.06,.45);o.connect(fl).connect(g).connect(SFXB);o.start(t);o.stop(t+.6);}
-export function purr(){if(!AC)return;const t=AC.currentTime;const s=AC.createBufferSource();s.buffer=BNB;const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=140;const g=AC.createGain();g.gain.setValueAtTime(0,t);const lfo=AC.createOscillator();lfo.frequency.value=24;const lg=AC.createGain();lg.gain.value=.12;lfo.connect(lg).connect(g.gain);g.gain.linearRampToValueAtTime(.14,t+.2);g.gain.linearRampToValueAtTime(0,t+1.8);s.connect(fl).connect(g).connect(SFXB);s.start(t,0,2);lfo.start(t);lfo.stop(t+2);}
+export function meow(){if(!audioCtx)return;const t=audioCtx.currentTime;const o=audioCtx.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(620,t);o.frequency.linearRampToValueAtTime(980,t+.15);o.frequency.exponentialRampToValueAtTime(520,t+.5);const fl=audioCtx.createBiquadFilter();fl.type='bandpass';fl.frequency.value=1400;fl.Q.value=3;const g=envelopeGain(t,.05,.06,.45);o.connect(fl).connect(g).connect(sfxBus);o.start(t);o.stop(t+.6);}
+export function purr(){if(!audioCtx)return;const t=audioCtx.currentTime;const s=audioCtx.createBufferSource();s.buffer=brownNoise;const fl=audioCtx.createBiquadFilter();fl.type='lowpass';fl.frequency.value=140;const g=audioCtx.createGain();g.gain.setValueAtTime(0,t);const lfo=audioCtx.createOscillator();lfo.frequency.value=24;const lg=audioCtx.createGain();lg.gain.value=.12;lfo.connect(lg).connect(g.gain);g.gain.linearRampToValueAtTime(.14,t+.2);g.gain.linearRampToValueAtTime(0,t+1.8);s.connect(fl).connect(g).connect(sfxBus);s.start(t,0,2);lfo.start(t);lfo.stop(t+2);}
 export function animalInteract(){const a=nearAnimal();if(!a)return false;if(a.special){if(!(a.follow>0)){a.follow=1e9;a.free=false;meow();toast('Sarman peşinden geliyor',"Ali'ye götür");}return true;}PH.stats.pets=(PH.stats.pets||0)+1;
  if(a.kind==='cat'){if(bag['Kedi maması']){addItem('Kedi maması',-1);a.follow=70;meow();toast(a.name+' mamayı bayıldı!','Bir süre peşinden gelecek');PH.stats.fed=(PH.stats.fed||0)+1;if(PH.stats.fed===3){F.itibar++;toast('Mahallenin kedi dostu','İtibarın arttı');}}else{a.st='sit';a.t=5;purr();toast('Mırrr…',a.name+' başını eline sürttü');}}
- else{a.follow=40;a.st='sit';SFX.dog&&random()<.4&&SFX.dog();toast(a.name+' kuyruk sallıyor','Kulağındaki küpe: belediye aşılı');}return true;}
+ else{a.follow=40;a.st='sit';soundEffects.dog&&random()<.4&&soundEffects.dog();toast(a.name+' kuyruk sallıyor','Kulağındaki küpe: belediye aşılı');}return true;}
 // ---------- güvercinler ----------
 export const FLOCKS=[];
 export function flockSpots(){const L=[];if(PL.plaza)L.push([PL.plaza.x+14,PL.plaza.z+10]);if(PL.park)L.push([PL.park.x+44,PL.park.z+4]);const sk=shop('cinaralti');if(sk)L.push([sk.x+sk.nx*4,sk.z+sk.nz*4]);return L;}
@@ -57,7 +57,7 @@ export function flockTick(dt){if(!FLOCKS.spots)FLOCKS.spots=flockSpots();for(con
     const x=sp[0]+randomRange(-3,3),z=sp[1]+randomRange(-3,3);g.position.set(x,.2,z);g.rotation.y=random()*6;scene.add(g);birds.push({g,h,wl,wr,hx:x,hz:z,vy:0,vx:0,vz:0,t:random()*2,fly:0});}F_={sp,birds,cool:0};FLOCKS.push(F_);}
   if(!F_)continue;if(d>190){F_.birds.forEach(b=>scene.remove(b.g));FLOCKS.splice(FLOCKS.indexOf(F_),1);continue;}
   F_.cool-=dt;const run=(keysDown['shift']||runToggle)&&!player.car;const scare=(d<(run?9:5))||(player.car&&d<12&&Math.abs(player.car.v)>3);
-  if(scare&&F_.cool<=0){F_.cool=14;for(const b of F_.birds){const a=Math.atan2(b.g.position.x-player.x,b.g.position.z-player.z)+randomRange(-.6,.6);b.vx=Math.sin(a)*randomRange(3,5);b.vz=Math.cos(a)*randomRange(3,5);b.vy=randomRange(3,5);b.fly=randomRange(4,7);}if(AC){const t=AC.currentTime;for(let i=0;i<10;i++)nhit(t+i*.03+random()*.1,.05,.08,'bandpass',900,1.5,SFXB);}}
+  if(scare&&F_.cool<=0){F_.cool=14;for(const b of F_.birds){const a=Math.atan2(b.g.position.x-player.x,b.g.position.z-player.z)+randomRange(-.6,.6);b.vx=Math.sin(a)*randomRange(3,5);b.vz=Math.cos(a)*randomRange(3,5);b.vy=randomRange(3,5);b.fly=randomRange(4,7);}if(audioCtx){const t=audioCtx.currentTime;for(let i=0;i<10;i++)playNoiseHit(t+i*.03+random()*.1,.05,.08,'bandpass',900,1.5,sfxBus);}}
   for(const b of F_.birds){const g=b.g;if(b.fly>0){b.fly-=dt;b.vy-=dt*.6;g.position.x+=b.vx*dt;g.position.z+=b.vz*dt;g.position.y=Math.max(.2,g.position.y+b.vy*dt);const fl=Math.sin(performance.now()/40+b.hx)*.9;b.wl.rotation.z=fl;b.wr.rotation.z=-fl;g.rotation.y=Math.atan2(b.vx,b.vz);if(b.fly<=0){b.ret=true;}}
    else if(b.ret){const dx=b.hx-g.position.x,dz=b.hz-g.position.z,dd=Math.hypot(dx,dz);if(dd>.3||g.position.y>.25){g.position.x+=dx*dt*.8;g.position.z+=dz*dt*.8;g.position.y+=(.2-g.position.y)*dt*1.2;const fl=Math.sin(performance.now()/50+b.hx)*.8;b.wl.rotation.z=fl;b.wr.rotation.z=-fl;}else{b.ret=false;b.wl.rotation.z=b.wr.rotation.z=0;}}
    else{b.t-=dt;b.h.position.z=.12+Math.max(0,Math.sin(performance.now()/120+b.hx*3))*.05;b.h.position.y=.2-Math.max(0,Math.sin(performance.now()/120+b.hx*3))*.08;if(b.t<=0){b.t=randomRange(.6,2.4);const nx=b.g.position.x+randomRange(-.4,.4),nz=b.g.position.z+randomRange(-.4,.4);if(Math.hypot(nx-sp[0],nz-sp[1])<4.5){g.rotation.y=Math.atan2(nx-g.position.x,nz-g.position.z);g.position.x=nx;g.position.z=nz;}}}}}}

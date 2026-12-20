@@ -4,14 +4,14 @@ import { player, clockMinutes } from './state.js';
 import { dlg, toast } from '../ui/dialogue.js';
 import { curStep } from '../story/story.js';
 import { gameStarted } from './input.js';
-import { SET } from '../systems/settings.js';
+import { settings } from '../systems/settings.js';
 import { fmtT, paused, setPause } from '../ui/pause.js';
 import { PH, phone, phoneHook } from '../ui/phone.js';
 import { WP, beamWP, routeLen, routeT, setRouteT, setWP, updateRoute } from '../ui/gps.js';
 
 // ---------- periyodik güncelleme ----------
 export let periodicTimer=0,fpsFrames=0,fpsTime=0;
-export function periodicTick(dt){fpsFrames++;fpsTime+=dt;if(fpsTime>=.5){if(SET.fps)byId('fps').textContent=Math.round(fpsFrames/fpsTime)+' FPS';fpsFrames=0;fpsTime=0;}
+export function periodicTick(dt){fpsFrames++;fpsTime+=dt;if(fpsTime>=.5){if(settings.fps)byId('fps').textContent=Math.round(fpsFrames/fpsTime)+' FPS';fpsFrames=0;fpsTime=0;}
  if(!gameStarted||paused)return;periodicTimer-=dt;setRouteT(routeT - (dt));
  if(routeT<=0){setRouteT(.8);updateRoute();}
  if(periodicTimer<=0){periodicTimer=.5;phoneHook();if(WP&&!player.inside&&Math.hypot(WP.x-player.x,WP.z-player.z)<12){setWP(null);toast('Vardın','İşaret kaldırıldı');}

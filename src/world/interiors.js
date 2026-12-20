@@ -7,8 +7,8 @@ import { CARCOL, carMesh, person, walkAnim } from './models.js';
 import { player, storyState, cameraYaw, clockMinutes, money, setCameraYaw, setClockMinutes } from '../core/state.js';
 import { addItem, addMoney, dlg, fadeDo, say, toast } from '../ui/dialogue.js';
 import { curStep, updateObj } from '../story/story.js';
-import { JOB, offerJob, setJOB, sideText } from '../systems/jobs.js';
-import { NEED, OWN, applyTime, barberMenu, extraKeeperChoices, galeriMenu, homeFurniture, homeInteract, homePrompt, makeParked, mgKeeperChoices, save, sellMenu, showPrompt, shopGate, standUp } from '../game.js';
+import { currentJob, offerJob, setCurrentJob, updateSideJobText } from '../systems/jobs.js';
+import { NEED, OWN, applyTime, barberMenu, extraKeeperChoices, galeriMenu, homeFurniture, homeInteract, homePrompt, makeParked, mgKeeperChoices, saveGame, sellMenu, showPrompt, shopGate, standUp } from '../game.js';
 
 // ---------------- interiors ----------------
 export const ISC=new THREE.Scene();ISC.background=new THREE.Color(0x15110d);ISC.add(new THREE.HemisphereLight(0xfff3e0,0x5a4a3a,0.9));export const iL=new THREE.PointLight(0xfff0d6,1.4,40);iL.position.set(0,3.2,0);ISC.add(iL);export let ROOM=null;
@@ -49,8 +49,8 @@ export function talkKeeper(){const Sh=ROOM.sh,T_=ROOM.T;const [who,hello]=KEEP[T
  if(T_==='berber')ch.unshift({t:'Saç ve sakal',go:()=>barberMenu()});
  if(T_==='galeri'){ch.push({t:'Araç satın al',go:()=>galeriMenu()});if(OWN.some(c=>c!==player.car))ch.push({t:'Aracımı sat',go:()=>sellMenu()});}
  if(T_==='tamir'&&Sh.id==='kemal')ch.push({t:'Tamir işi var mı? (araba getir)',go:()=>{if(PL.repairJob)return['Önce elindekini bitir.'];spawnRepairJob();return['Var! Bir müşterinin arabası yolda kalmış. Haritada işaretli, getir buraya.'];}});
- if(JOB&&JOB.to===Sh)ch.unshift({t:`${JOB.item} teslim et`,go:()=>{addMoney(JOB.pay);const f=JOB.from.name;setJOB(null);sideText();return[`${f} mi yolladı? Sağ ol kardeşim.`];}});
- else if(!JOB&&!['saglik','ofis'].includes(T_))ch.push({t:'Teslimat işi var mı?',go:()=>{const j=offerJob(Sh);if(!j)return['Şu an yok.'];return[{t:`${j.to.name} için bir ${j.item} var, ${Math.round(j.d)} metre. ${j.pay} ₺ veririm.`,ch:[{t:'Tamam, götürürüm.',go:()=>{setJOB(j);sideText();return['Eyvallah.'];}},{t:'Şimdi olmaz.',go:()=>['Peki.']}]}];}});
+ if(currentJob&&currentJob.to===Sh)ch.unshift({t:`${currentJob.item} teslim et`,go:()=>{addMoney(currentJob.pay);const f=currentJob.from.name;setCurrentJob(null);updateSideJobText();return[`${f} mi yolladı? Sağ ol kardeşim.`];}});
+ else if(!currentJob&&!['saglik','ofis'].includes(T_))ch.push({t:'Teslimat işi var mı?',go:()=>{const j=offerJob(Sh);if(!j)return['Şu an yok.'];return[{t:`${j.to.name} için bir ${j.item} var, ${Math.round(j.d)} metre. ${j.pay} ₺ veririm.`,ch:[{t:'Tamam, götürürüm.',go:()=>{setCurrentJob(j);updateSideJobText();return['Eyvallah.'];}},{t:'Şimdi olmaz.',go:()=>['Peki.']}]}];}});
  extraKeeperChoices(T_,Sh,ch);mgKeeperChoices(T_,Sh,ch);ch.push({t:'Sohbet et',go:()=>[keeperChat(T_)]});ch.push({t:'Görüşürüz',go:()=>[]});say(who+' · '+Sh.name,[{t:hello,ch}]);}
 export function keeperChat(T_){const base=['Bu mahallede esnaflık zor iş, ama komşuluk var.','Kira, fatura... Allah kerim.','Ferhat İnşaat\'ın adamları geçen gün yine geldi, ölçü aldılar.','Hüsnü Amca olmasa bu mahalle çoktan dağılırdı.','Sarı Kadir\'den uzak dur evlat, faizi faiz doğurur.','Gençler hep Yenikent\'e gidiyo, yeni siteler, kafeler...','Akşamları millet meydana iner, dükkân boşalır.'];if(storyState.ending==='zafer')return randomPick(['Duydun mu, proje iptal! Sen yaptın bunu evlat.','Demir Oto açılmış, hayırlı olsun!']);if(storyState.ending==='yalniz')return randomPick(['...Buyur. Başka bir şey?','Sizin gibilere satış yapmak zorundayız.']);return randomPick(base);}
 export function spawnRepairJob(){const l=randomPick(LOTS.filter(l=>l.d!=='sanayi'));const f=frontOf(l);const c=makeParked(f.x+f.nx*(SW+2.2),f.z+f.nz*(SW+2.2),f.nz?Math.PI/2:0,{col:randomPick(CARCOL),name:'Arızalı müşteri arabası'});c.keep=true;c.job=true;PL.repairJob=c;toast('Tamir işi','Arabayı Kemal Usta\'ya getir');}
@@ -61,5 +61,5 @@ export function stepInside(dt,ix,iz){const Rm=ROOM;const l=Math.hypot(ix,iz);if(
 export function interactInside(){const Rm=ROOM;const dD=Math.hypot(Rm.door[0]-player.ix,Rm.door[1]-player.iz);if(dD<1.6){exitShop();return;}
  if(Rm.keeper&&Math.hypot(Rm.keeper.position.x-player.ix,Rm.keeper.position.z-player.iz)<3){talkKeeper();return;}
  if(Rm.T==='depo'&&Math.hypot(PL.desk.x-player.ix,PL.desk.z-player.iz)<2.2){const st=curStep();if(st&&st.desk)st.act();else say('Barış',['(Masada boş kâğıtlar var.)']);return;}
- if(Rm.T==='home'){if(homeInteract())return;if(Math.hypot(PL.bed.x-player.ix,PL.bed.z-player.iz)<2.2){fadeDo('Uyudun… Sabah oldu.',()=>{NEED.en=PL.furn.has('yatak')?100:85;NEED.hun=Math.max(0,NEED.hun-15);standUp();setClockMinutes(Math.floor(clockMinutes/1440)*1440+1440+8*60);save();applyTime();});return;}
+ if(Rm.T==='home'){if(homeInteract())return;if(Math.hypot(PL.bed.x-player.ix,PL.bed.z-player.iz)<2.2){fadeDo('Uyudun… Sabah oldu.',()=>{NEED.en=PL.furn.has('yatak')?100:85;NEED.hun=Math.max(0,NEED.hun-15);standUp();setClockMinutes(Math.floor(clockMinutes/1440)*1440+1440+8*60);saveGame();applyTime();});return;}
   if(storyState.ch<=1&&Math.hypot(-2-player.ix,-.5-player.iz)<2.5){say('Annen Nermin',[randomPick(["Yemek ocakta oğlum, karnını doyur.","Kemal Usta'ya git dedim, gittin mi?","Baban da böyle geç gelirdi eve. Dikkat et kendine."])]);}}}

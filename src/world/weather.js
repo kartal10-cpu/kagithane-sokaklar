@@ -7,10 +7,10 @@ import { player, pedestrians } from '../core/state.js';
 import { toast } from '../ui/dialogue.js';
 import { nightK } from '../npc/population.js';
 import { gameStarted } from '../core/input.js';
-import { SET } from '../systems/settings.js';
+import { settings } from '../systems/settings.js';
 import { randomRange } from '../core/periodic.js';
-import { SFX } from '../systems/audio.js';
-import { sfxTick } from '../game.js';
+import { soundEffects } from '../systems/audio.js';
+import { ambientSoundTick } from '../game.js';
 
 // ================= HAVA DURUMU =================
 export const WXS={acik:{n:'Açık',i:'☀',cloud:.08,rain:0,snow:0,fog:0,storm:0,tmp:20},bulutlu:{n:'Bulutlu',i:'☁',cloud:.72,rain:0,snow:0,fog:0,storm:0,tmp:15},yagmur:{n:'Yağmurlu',i:'☂',cloud:.95,rain:1,snow:0,fog:.15,storm:0,tmp:11},
@@ -28,7 +28,7 @@ export function snowify(m,wetK,snK){snK=snK||1;m.onBeforeCompile=sh=>{sh.uniform
 export const nightLamp=new THREE.PointLight(0xffd29a,0,44,1.4);scene.add(nightLamp);
 // yağmur ve kar parçacıkları
 export const RB={x:34,y0:-14,y1:26};export let RAIN=null,SNOW=null,rainN=0,snowN=0;
-export function buildPrecip(){if(RAIN){scene.remove(RAIN.m);scene.remove(SNOW.m);}const qn={dusuk:900,orta:2200,yuksek:3800}[SET.q]||2200;rainN=qn;snowN=Math.round(qn*.6);
+export function buildPrecip(){if(RAIN){scene.remove(RAIN.m);scene.remove(SNOW.m);}const qn={dusuk:900,orta:2200,yuksek:3800}[settings.q]||2200;rainN=qn;snowN=Math.round(qn*.6);
  const rp=new Float32Array(rainN*6),rd=new Float32Array(rainN*3);for(let i=0;i<rainN;i++){rd[i*3]=randomRange(-RB.x,RB.x);rd[i*3+1]=randomRange(RB.y0,RB.y1);rd[i*3+2]=randomRange(-RB.x,RB.x);}
  const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rp,3));const rm=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0xb4c4d4,transparent:true,opacity:0,depthWrite:false}));rm.frustumCulled=false;rm.visible=false;scene.add(rm);RAIN={m:rm,p:rp,d:rd};
  const sp=new Float32Array(snowN*3),ph=new Float32Array(snowN);for(let i=0;i<snowN;i++){sp[i*3]=randomRange(-RB.x,RB.x);sp[i*3+1]=randomRange(RB.y0,RB.y1);sp[i*3+2]=randomRange(-RB.x,RB.x);ph[i]=random()*6.28;}
@@ -56,12 +56,12 @@ export function wxApplyTime(nk,el,dusk){const c=WX.cloud,f=WX.fog;_gC.set(nk>.5?
 export let lightT=5,ambT=0,lastStepPh=0,lastCar=null,lastInside=null,prevV=0;
 export function wxTick(dt){if(!gameStarted)return;
  // durum makinesi
- if(SET.wxOn){WX.tLeft-=dt;if(WX.tLeft<=0)setWeather(WX.next);}else if(WX.cur!=='acik')setWeather('acik');
+ if(settings.wxOn){WX.tLeft-=dt;if(WX.tLeft<=0)setWeather(WX.next);}else if(WX.cur!=='acik')setWeather('acik');
  const T=WXS[WX.cur];const k=Math.min(1,dt/35);for(const p of ['cloud','rain','snow','fog','storm'])WX[p]+=(T[p]-WX[p])*k;
  WX.wet=Math.max(0,Math.min(1,WX.wet+(WX.rain>.2?dt/18:-dt/200)));WX.acc=Math.max(0,Math.min(1,WX.acc+(WX.snow>.3?dt/70:-dt/320)));WX.popK=1-.5*Math.min(1,WX.rain)-.35*WX.snow;
  const nk=nightK();
  // şimşek
- if(WX.storm>.5){lightT-=dt;if(lightT<=0){lightT=randomRange(5,16);WX.flash=1;SFX.thunder(Math.min(1,WX.storm));}}
+ if(WX.storm>.5){lightT-=dt;if(lightT<=0){lightT=randomRange(5,16);WX.flash=1;soundEffects.thunder(Math.min(1,WX.storm));}}
  if(WX.flash>0){WX.flash=Math.max(0,WX.flash-dt*5);const fl=WX.flash>.5||WX.flash<.2&&WX.flash>.1?WX.flash:WX.flash*.3;hemiLight.intensity=WX.baseHemi+fl*2.6;skyUniforms.top.value.copy(_skyBaseT).lerp(new THREE.Color(.8,.82,.9),fl*.7);skyUniforms.hor.value.copy(_skyBaseH).lerp(new THREE.Color(.9,.9,1),fl*.7);}
  // parçacıklar
  const vis=!player.inside;const cp=camera.position;
@@ -73,7 +73,7 @@ export function wxTick(dt){if(!gameStarted)return;
  // şemsiyeler
  for(const a of pedestrians){if(WX.rain>.35&&!a.umb&&a.noUmb===undefined){a.noUmb=random()<.3;if(!a.noUmb){const g=new THREE.Group();const top=new THREE.Mesh(PL.umbG||(PL.umbG=new THREE.ConeGeometry(.78,.38,8,1,true)),new THREE.MeshStandardMaterial({color:linearColor(randomPick(['#1f1f22','#7a1f2b','#1f3a6b','#2f5f3f','#5a3a6a','#c9a43a'])),side:THREE.DoubleSide,roughness:.6}));top.position.y=2.45;const st=new THREE.Mesh(PL.umbS||(PL.umbS=new THREE.CylinderGeometry(.015,.015,1.1,4)),MAT.dark);st.position.set(.18,1.9,.1);g.add(top,st);top.castShadow=true;a.m.add(g);a.umb=g;}}
   else if(WX.rain<.15&&(a.umb||a.noUmb!==undefined)){if(a.umb){a.m.remove(a.umb);a.umb=null;}a.noUmb=undefined;}}
- sfxTick(dt,nk);}
+ ambientSoundTick(dt,nk);}
 
 // Başka dosyalardan değiştirilebilmesi için (import edilen değişkene doğrudan atama yapılamaz):
 export function setAmbT(value) { return (ambT = value); }

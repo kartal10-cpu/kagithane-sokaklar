@@ -4,7 +4,7 @@ import { BLOCKS, DI, DMAP, MX, MZ, ROADS, RX } from '../world/layout.js';
 import { BLD, PL, SHOPS } from '../world/cityBuild.js';
 import { player, cameraYaw } from '../core/state.js';
 import { stepTarget } from '../story/story.js';
-import { JOB } from '../systems/jobs.js';
+import { currentJob } from '../systems/jobs.js';
 import { WP, drawBusesMini, drawOwnedBig, drawOwnedMini, drawRouteBig, drawRouteMini, staticIcons } from '../game.js';
 
 // ---------------- minimap ----------------
@@ -20,7 +20,7 @@ export const mc=byId('mini').getContext('2d'),bc=byId('bigc').getContext('2d');
 export function drawMini(){const W=380;const z=1.9;mc.save();mc.fillStyle='#4d5a3a';mc.fillRect(0,0,W,W);mc.translate(W/2,W/2);mc.rotate(-cameraYaw+Math.PI);mc.scale(z,z);mc.drawImage(miniC,-(player.x+850)*MS,-(player.z+850)*MS);mc.restore();
  mc.save();mc.translate(W/2,W/2);mc.rotate(-(player.car?player.car.h:player.h)+cameraYaw);mc.fillStyle='#fff';mc.strokeStyle='#000';mc.lineWidth=2;mc.beginPath();mc.moveTo(0,-13);mc.lineTo(9,10);mc.lineTo(0,5);mc.lineTo(-9,10);mc.closePath();mc.fill();mc.stroke();mc.restore();
  const mk=(t,col)=>{if(!t)return;const dx=(t.x-player.x)*MS*z,dz=(t.z-player.z)*MS*z;const a=-cameraYaw+Math.PI,c=Math.cos(a),s=Math.sin(a);let rx=c*dx-s*dz,rz=s*dx+c*dz;const l=Math.hypot(rx,rz);if(l>W/2-16){rx*=(W/2-16)/l;rz*=(W/2-16)/l;}mc.fillStyle=col;mc.strokeStyle='#000';mc.lineWidth=2;mc.beginPath();mc.arc(W/2+rx,W/2+rz,10,0,7);mc.fill();mc.stroke();};
- drawRouteMini(mc,W,z);drawBusesMini(mc,W,z);drawOwnedMini(mc,W,z);mk(stepTarget(),'#f2b134');if(WP)mk(WP,'#c08cff');if(JOB)mk({x:JOB.to.x,z:JOB.to.z},'#63b3ff');if(PL.repairJob)mk({x:PL.repairJob.x,z:PL.repairJob.z},'#9be37a');
+ drawRouteMini(mc,W,z);drawBusesMini(mc,W,z);drawOwnedMini(mc,W,z);mk(stepTarget(),'#f2b134');if(WP)mk(WP,'#c08cff');if(currentJob)mk({x:currentJob.to.x,z:currentJob.to.z},'#63b3ff');if(PL.repairJob)mk({x:PL.repairJob.x,z:PL.repairJob.z},'#9be37a');
  mc.save();mc.translate(W/2,W/2);mc.rotate(-cameraYaw+Math.PI);mc.fillStyle='#f2c14e';mc.font='bold 22px sans-serif';mc.textAlign='center';mc.textBaseline='middle';mc.fillText('K',0,-W/2+20);mc.restore();}
 export function drawBig(){const W=1000,s=W/1700;bc.fillStyle='#4d5a3a';bc.fillRect(0,0,W,W);bc.drawImage(miniC,0,0,W,W);const T_=(x,z)=>[(x+850)*s,(z+850)*s];bc.textAlign='center';bc.textBaseline='middle';
  const seen=new Set();for(let j=0;j<5;j++)for(let i=0;i<5;i++){const d=DI[DMAP[j][i]];const [x,y]=T_((MX[i]+MX[i+1])/2,(MZ[j]+MZ[j+1])/2);const k=d.n+Math.floor(i/2)+Math.floor(j/2);if(seen.has(d.n+i+j))continue;seen.add(d.n+i+j);bc.font='800 18px Barlow,system-ui';bc.fillStyle='rgba(0,0,0,.55)';bc.fillText(d.n.toUpperCase(),x+1,y+1);bc.fillStyle='#ffe2a8';bc.fillText(d.n.toUpperCase(),x,y);}

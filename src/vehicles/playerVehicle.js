@@ -13,7 +13,7 @@ import { MS } from '../ui/minimap.js';
 import { applyTime } from '../systems/time.js';
 import { paused } from '../ui/pause.js';
 import { PH, phEl, renderPhone, sendMsg, setRenderPhone } from '../ui/phone.js';
-import { SFX } from '../systems/audio.js';
+import { soundEffects } from '../systems/audio.js';
 import { WX } from '../world/weather.js';
 import { KMH, VS, seatPose } from './vehicleModels.js';
 import { SIG, buildSignals, setSigT, sigState, sigT, updateLamps } from './trafficLights.js';
@@ -37,7 +37,7 @@ export function driveCar(dt,ix,iz){const c=player.car,sp=c.spec||VS.sedan;const 
  for(const a of aiCars)col(a.m.position.x,a.m.position.z,(a.L+sp.L)/4+.7,a);for(const o of parkedCars)if(o!==c)col(o.x,o.z,(o.spec?o.spec.L:4.3)/4+sp.L/4+.6);for(const b of BUSES){for(const k of [-3.5,0,3.5])col(b.x+Math.sin(b.h)*k,b.z+Math.cos(b.h)*k,2.2+sp.rad*.6);}
  if(impact>4.5){c.dmg=Math.min(1,c.dmg+(impact-3.5)/38);if(c.dmg>=1)toast('Araç hurdaya döndü','Motor çalışmıyor, tamir lazım');}
  // yaya çarpması
- if(Math.abs(c.v)>3)for(const a of pedestrians){if(a.knock>0)continue;if(Math.hypot(a.m.position.x-nx,a.m.position.z-nz)<sp.rad+.9){a.knock=3.2;c.v*=.6;SFX.crash(.4);violation('yaya');}}
+ if(Math.abs(c.v)>3)for(const a of pedestrians){if(a.knock>0)continue;if(Math.hypot(a.m.position.x-nx,a.m.position.z-nz)<sp.rad+.9){a.knock=3.2;c.v*=.6;soundEffects.crash(.4);violation('yaya');}}
  if(inCity(nx,nz)){c.x=nx;c.z=nz;}else c.v*=-.3;
  c.fuel=Math.max(0,c.fuel-Math.abs(c.v)*dt/7000*sp.fuel);if(c.fuel<=0&&!c.dryT){c.dryT=1;}
  c.m.position.set(c.x,0,c.z);const lean=sp.moto?-ix*Math.min(1,Math.abs(c.v)/10)*.4:Math.max(-.05,Math.min(.05,-ix*c.v*.004));c.m.rotation.set(0,c.h,lean,'YXZ');player.x=c.x;player.z=c.z;
@@ -50,7 +50,7 @@ export function driveCar(dt,ix,iz){const c=player.car,sp=c.spec||VS.sedan;const 
  const kmh=Math.abs(c.v)*KMH,lim=limitAt(c.x,c.z);if(kmh>lim+8){setOverT(overT + (dt));if(overT>1.5){setOverT(0);violation('hiz');}}else setOverT(Math.max(0,overT-dt));
  for(const k in SIG){const sg=SIG[k];const n=sg.n;if(Math.abs(c.x-n.x)<sg.vw/2&&Math.abs(c.z-n.z)<sg.hw/2&&Math.abs(c.v)>4){const alongX=Math.abs(Math.sin(c.h))>Math.abs(Math.cos(c.h));if(sigState(sg,!alongX)==='r'&&!(sg.last.t>performance.now()/1000-8)){sg.last.t=performance.now()/1000;violation('kirmizi');}}}
  for(const r of RADARS){if(Math.hypot(c.x-r.x,c.z-r.z)<16&&kmh>lim+5&&performance.now()/1000-r.last>25){r.last=performance.now()/1000;const fine=250+Math.round((kmh-lim)*12/10)*10;PH.fines+=fine;flash();sendMsg('trafik',`Radar: ${r.r.name}, ${Math.round(kmh)} km/sa (sınır ${lim}). Ceza ₺ ${fine.toLocaleString('tr-TR')} ödenmemiş cezalarına eklendi.`);}}
- if(c.blink){c.blinkT=(c.blinkT||0)+dt;const on=(c.blinkT*2.6)%1<.5;if(on!==c.blinkOn){c.blinkOn=on;if(on)SFX.click();}for(const b of c.blinkM||[])b.material.emissiveIntensity=b.userData.side===c.blink&&on?3:0;if(c.blinkT>14||(Math.abs(angleDiff(c.blinkH,c.h))>1.1&&Math.abs(ix)<.1)){c.blink=null;for(const b of c.blinkM||[])b.material.emissiveIntensity=0;}}}
+ if(c.blink){c.blinkT=(c.blinkT||0)+dt;const on=(c.blinkT*2.6)%1<.5;if(on!==c.blinkOn){c.blinkOn=on;if(on)soundEffects.click();}for(const b of c.blinkM||[])b.material.emissiveIntensity=b.userData.side===c.blink&&on?3:0;if(c.blinkT>14||(Math.abs(angleDiff(c.blinkH,c.h))>1.1&&Math.abs(ix)<.1)){c.blink=null;for(const b of c.blinkM||[])b.material.emissiveIntensity=0;}}}
 export function flash(){const f=byId('flashFx');f.style.transition='none';f.style.opacity=.85;requestAnimationFrame(()=>{f.style.transition='opacity .6s';f.style.opacity=0;});}
 // farlar ve sinyal
 export const spot=new THREE.SpotLight(0xfff1d6,0,55,.5,.5,1.3);export const spotT=new THREE.Object3D();spot.target=spotT;

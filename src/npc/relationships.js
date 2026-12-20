@@ -3,7 +3,7 @@ import { randomPick } from '../core/utils.js';
 import { bag, storyState } from '../core/state.js';
 import { F, addItem, say, toast } from '../ui/dialogue.js';
 import { CONTACTS, PH } from '../ui/phone.js';
-import { dayI } from '../systems/calendar.js';
+import { dayIndex } from '../systems/calendar.js';
 import { NEED } from '../player/stats.js';
 import { EDIBLE } from '../player/needs.js';
 import { SQ, SQDEF, sqStart, sqTalk, startGame } from '../game.js';
@@ -16,7 +16,7 @@ export const relLv=v=>v>=75?'Can dostu':v>=50?'Yakın dost':v>=25?'Dost':'Tanıd
 export function relAdd(id,v){if(REL[id]==null)return;const b=relOf(id);REL[id]+=v;const a=relOf(id);if(Math.floor(a/25)>Math.floor(b/25)){toast((CONTACTS[id]||{n:id}).n+': '+relLv(a),a>=50&&SQDEF[id]&&!SQ.done.has(id)?'Sana özel bir derdi var, konuş':'Aranız daha iyi');}}
 export const LIKES={cengo:['Çikolata','Dürüm','Pide'],deniz:['Çiçek buketi','Latte','Limonata'],husnu:['Türk kahvesi','Simit','Çay'],kemal:['Çay','Simit','Poğaça'],sukru:['Çikolata','Kolonya'],yasar:['Kolonya','Türk kahvesi'],gulsum:['Çiçek buketi','Kolonya','Beyaz peynir'],ali:['Çikolata','Bayram şekeri','Simit'],elif:['Çikolata','Çiçek buketi'],anne:['Çiçek buketi','Kolonya']};
 export const GIFTABLE=n=>!!(EDIBLE[n]||['Çiçek buketi','Kolonya','Hediyelik'].includes(n));
-export function relTalk(n,line){const id=n.id,day=dayI();if(REL[id]==null){say(n.name,[line]);return;}if(!PH.sent['rt'+id+day]){PH.sent['rt'+id+day]=1;relAdd(id,2);}
+export function relTalk(n,line){const id=n.id,day=dayIndex();if(REL[id]==null){say(n.name,[line]);return;}if(!PH.sent['rt'+id+day]){PH.sent['rt'+id+day]=1;relAdd(id,2);}
  // yan görev adımı?
  if(SQ.active&&sqTalk(id))return;
  const ch=[];const gifts=Object.keys(bag).filter(k=>bag[k]>0&&GIFTABLE(k));

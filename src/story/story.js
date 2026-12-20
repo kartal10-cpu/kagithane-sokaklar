@@ -12,49 +12,52 @@ import { buildChapter } from './scriptRunner.js';
 // Hikâye metinleri: data/story/ (bölüm kartları + Bölüm 1). Bölüm 2–6 henüz burada, kodun içinde.
 import chapterCards from '../../data/story/chapters.json';
 import chapter1Data from '../../data/story/chapter1.json';
+import chapter2Data from '../../data/story/chapter2.json';
+import chapter3Data from '../../data/story/chapter3.json';
+import chapter4Data from '../../data/story/chapter4.json';
+import chapter5Data from '../../data/story/chapter5.json';
+import chapter6Data from '../../data/story/chapter6.json';
 import { currentJob, soundEffects, exitShop, makeParkedCar, playChapterCutscene, playEndingCutscene, saveGame, showSeri, spawnStoryCar, unlockPointer } from '../game.js';
 
 // ---------------- STORY ----------------
 // step: {d, who|goto|enter|multi|drive, tgt()->{x,z}, act()}
 export const homePosition=()=>places.home;
 export let chapters=[];
-export function defineStory(){const sh=id=>{const s=findShop(id);return {x:s.x,z:s.z};};
+// Hikâye JSON dosyalarının ({"action": "isim"}) ile çağırdığı, kod gerektiren olaylar ve hedefler.
+const storyActions={
+ advance:()=>advanceStory(),
+ spawnCustomerCar:()=>spawnCustomerCar(),
+ lockCustomerCar:()=>{places.custCar.locked=true;},
+ spawnVanEvent:()=>spawnVanEvent(),
+ removeVan:()=>removeVan(),
+ exitShop:()=>exitShop(),
+ startFire:()=>startFire(),
+ stopFire:()=>stopFire(),
+ hideHusnu:()=>{npcs.husnu.m.visible=false;},
+ showHusnu:()=>{npcs.husnu.m.visible=true;},
+ spawnCengoCar:()=>spawnStoryCar('cinaralti',"Cengo'nun Doğan'ı"),
+ petitionTalk:id=>petitionTalk(id),
+ finale:()=>finale(),
+ // { shop } / { place } / { nearestShopType } biçimindeki hedefleri haritadaki noktaya çevirir
+ targetOf(spec){
+  if(spec.shop){const s=findShop(spec.shop);return {x:s.x,z:s.z};}
+  if(spec.place){const p=places[spec.place];return {x:p.x,z:p.z};}
+  if(spec.nearestShopType){const g=shops.filter(s=>s.type===spec.nearestShopType).sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z))[0];return {x:g.x,z:g.z};}
+ },
+ // hareket eden şeyler: JSON'da adıyla ("tgt": "van") çağrılır
+ targets:{
+  customerCar:()=>places.custCar&&{x:places.custCar.x,z:places.custCar.z},
+  van:()=>places.van&&{x:places.van.m.position.x,z:places.van.m.position.z},
+ },
+};
+export function defineStory(){
 chapters=[
-buildChapter(chapterCards[0],chapter1Data,{advance:()=>advanceStory()}),
-{...chapterCards[1],steps:[
- {d:"Sanayi'de Kemal Usta'yı bul.",who:'kemal',act:()=>say('Kemal Usta',["Hele hele... Hayri'nin oğlu. Gel bakayım ışığa. Tıpkı babası, aynı kaşlar.","Dükkânı ben kapatmadım, Kadir mühürletti. Ama kapının anahtarı bende. Önce para kazanman lazım, değil mi?","İşim çok, elim az. Ihlamurlu'da bir müşterinin arabası yolda kalmış. Git, getir buraya. Ama önce yedek parçacıdan bir triger kayışı al, Usta Yedek Parça. Parası benden."],()=>{addMoney(300);advanceStory();})},
- {d:"Usta Yedek Parça'ya git (Sanayi) ve parçayı al.",goto:()=>sh('parca'),r:5,act:()=>say('Yedek Parçacı',["Kemal Usta mı yolladı? Al, triger kayışı. 250 lira, ustaya özel fiyat."],()=>{addMoney(-250);addItem('Triger kayışı');advanceStory();spawnCustomerCar();})},
- {d:"Müşterinin arabası Ihlamurlu'da. Arabaya bin (F).",tgt:()=>places.custCar&&{x:places.custCar.x,z:places.custCar.z},car:'cust',act:()=>{toast('Müşteri arabası','Kemal Usta\'nın dükkânına götür');advanceStory();}},
- {d:"Arabayı Kemal Usta'nın dükkânına götür.",goto:()=>sh('kemal'),r:12,needCar:'cust',act:()=>say('Kemal Usta',["Getirdin mi? Bak sen, tek çizik yok. Babası gibi ince eller.","Al bu da emeğinin karşılığı. Yarın gene gel, iş bitmez burada.","Bu arada... gece dükkânına bi bak. Kepenk açıldı açılmasına ama mahallede gözler var."],()=>{addMoney(600);addItem('Triger kayışı',-1);if(clockMinutes%1440<21*60){setClockMinutes(Math.floor(clockMinutes/1440)*1440+21*60+30);}advanceStory();places.custCar.locked=true;})},
- {d:"Gece oldu. Babanın dükkânı Demir Oto'ya git.",goto:()=>sh('demir'),r:8,act:()=>{spawnVanEvent();say('Barış',["(Demir Oto'nun camı kırılmış. Kepengin üstüne kırmızı spreyle SATILIK yazmışlar.)","(Köşede bir minibüs çalışıyor. İki adam aceleyle biniyor.)",{t:"Ne yapacaksın?",ch:[{t:"Bir arabaya atla, minibüsü takip et.",go:()=>{storyFlags.takip=true;return["(Hızlı ol, gözden kaybetme!)"];}},{t:"Peşlerine düşme. Hüsnü Amca'ya haber ver.",go:()=>{storyFlags.itibar++;storyFlags.takip=false;return["(Telefonu açtın. Hüsnü Amca: \"Sakın peşlerine düşme evlat. Sabah mahalle toplanacak. Biz buradayız.\")"];}}]}],()=>{if(storyFlags.takip){advanceStory();}else{removeVan();storyState.st++;advanceStory();}});}},
- {d:"Minibüsü takip et! Çok uzaklaşma.",follow:true,tgt:()=>places.van&&{x:places.van.m.position.x,z:places.van.m.position.z},act:()=>{}},
- {d:"Kemal Usta'ya olanları anlat.",who:'kemal',act:()=>say('Kemal Usta',[storyFlags.depoBiliniyor?"Yıldırım Lojistik Deposu'na mı girdiler? Kadir'in deposu. Demek o kadar açık oynuyor.":"Camı kırmışlar ha? Bu Kadir'in işi, başka kimse cesaret edemez.",storyFlags.depoBiliniyor?"Bu bilgi kıymetli. Bir gün işimize yarar. Ama yalnız oraya gitme.":"Hüsnü'yü aradın, iyi ettin. Mahalle bir olursa Kadir'in kolu kısalır.","Camı ben taktırırım. Sen işine bak. Deniz diye bir kız var, Köşe Kafe'nin sahibi, Çarşı'da. Seni görmek istiyor. Ferhat İnşaat meselesi."],()=>{setClockMinutes(Math.floor(clockMinutes/1440)*1440+1440+9*60);advanceStory();})}
-]},
-{...chapterCards[2],steps:[
- {d:"Çarşı'da Köşe Kafe'nin önünde Deniz ile konuş.",who:'deniz',act:()=>say('Deniz',["Barış, değil mi? Cengo bahsetti. Otur, kahve ısmarlıyorum.","Ferhat İnşaat projeyi belediyeye sundu. Derenin iki yakası, kırk yıllık dükkânlar. 'Kentsel dönüşüm' diyorlar, ama içinde kimse için yer yok.","Mahalle Meclisi'ne dilekçe vereceğiz. Beş esnaf imzası lazım. Ben çok uğraştım, bana kapıyı kapatıyorlar. Seni tanıyorlar, babanı seviyorlardı.",{t:"Hüsnü Amca, Bakkal Şükrü, Berber Yaşar, Kemal Usta ve Gülsüm Teyze. Yardım eder misin?",ch:[{t:"\"Tabii. Bu benim de mahallem.\"",go:()=>{storyFlags.deniz++;return["Teşekkür ederim. Gerçekten."];}},{t:"\"Bende ne çıkar?\"",go:()=>["...Babanın dükkânının olduğu sokak da projede, biliyor musun? Ama peki, düşün."]}]}],()=>{advanceStory();})},
- {d:"5 imza topla: Hüsnü Amca, Bakkal Şükrü, Berber Yaşar, Kemal Usta, Gülsüm Teyze.",multi:['husnu','sukru','yasar','kemal','gulsum'],act:id=>petitionTalk(id)},
- {d:"İmzalar tamam. Deniz'e dön.",who:'deniz',act:()=>{setNpcPosition('tuna',findShop('kose').x+5,findShop('kose').z+3);say('Deniz',["Beşi de mi? Barış, sen bir mucizesin!","Yarın belediyeye götür. Ben de afişleri asarım."],()=>{advanceStory();toast('Biri seni çağırıyor','Takım elbiseli bir adam');});}},
- {d:"Takım elbiseli biri seni çağırıyor: Tuna.",who:'tuna',act:()=>say('Tuna',["Barış! Kanka! Liseden Tuna, hatırladın mı? Ne değişmişsin yahu.","Şimdi Ferhat İnşaat'ta proje müdürüyüm. Takım elbise falan, alıştık.","Bak, dolandırmayayım: O imzalar Ferhat Bey'e çok değerli. Sen o dosyayı bana verirsen, on bin lira. Peşin. Babanın borcu kapanır, üstüne kalır.",{t:"Kimse bilmez. Deniz'e 'kaybettim' dersin. Ne dersin?",ch:[{t:"Dosyayı ver, 10.000 ₺ al.",go:()=>{storyFlags.rusvet=true;storyFlags.deniz-=2;storyFlags.cengo-=1;addMoney(10000);addItem('İmza dosyası',-1);return["Akıllısın kanka. Gerçekten. Bu mahalle zaten bitmiş, sen kendini kurtardın.","(Tuna dosyayı çantasına koydu. İçinde bir şey ağırlaştı.)"];}},{t:"\"Babamın oğluyum Tuna. Satılık değilim.\"",go:()=>{storyFlags.deniz++;storyFlags.cengo++;storyFlags.itibar++;return["...Peki. Pişman olacaksın. Ferhat Bey hayır cevabını sevmez.","(Tuna gitti. Ellerin titriyordu ama doğru olanı yaptığını biliyordun.)"];}}]}],()=>{clearNpcOverride('tuna');if(storyFlags.rusvet){storyState.st++;}advanceStory();})},
- {d:"İmza dosyasını Çarşı Meydanı'ndaki Kuyulu Belediyesi'ne teslim et.",goto:()=>({x:places.belediye.x,z:places.belediye.z}),r:7,act:()=>say('Belediye Memuru',["Dilekçe mi? Beş esnaf imzalı. Tamam, Mahalle Meclisi gündemine alınacak.","Toplantı tarihi size bildirilecek. Kolay gelsin."],()=>{storyFlags.imzaBelediye=true;addItem('İmza dosyası',-1);advanceStory();})}
-]},
-{...chapterCards[3],steps:[
- {d:"Kemal Usta ile konuş: Kadir meselesi.",who:'kemal',act:()=>say('Kemal Usta',["Süre doluyor evlat. Kaç paran var?",`(Cebinde ${money.toLocaleString('tr-TR')} lira var.)`,"Bir şey daha var. Baban o senedi imzalamış olamaz. O gün hastanedeydi, ben yanındaydım. Senet sahte olabilir.",{t:"Ne yapacaksın?",ch:[{t:"Parayı öderim, bu iş kapansın. (5.000 ₺ lazım)",go:()=>{storyFlags.yol='ode';return["Peki. Parayı denkleştir, Kadir'e götür. Eksikse iş var: dükkânlardan teslimat alabilirsin, bende de tamir işi hep var."];}},{t:"Kanıt bulalım. Kadir'in deposuna gece girerim.",go:()=>{storyFlags.yol='kanit';return["Deli misin sen? ...Babası gibi. Peki. Gece git, Yıldırım Lojistik Deposu, Sanayi'nin dibinde. Masasında bir defter tutar, herkesin senedi orada.","Kimseye zarar verme, yakalanma. Gördüğünü al, çık."];}}]}],()=>{if(storyFlags.yol==='kanit')storyState.st++;advanceStory();})},
- {d:"5.000 ₺ biriktir ve Sarı Kadir'e götür (Sanayi, depo önü).",who:'kadir',act:()=>{if(money<5000){say('Sarı Kadir',[`Beş bin dedim, ${money.toLocaleString('tr-TR')} değil. Para tamamlanınca gel. Saat işliyor.`]);return;}say('Sarı Kadir',["Bak sen. Tam beş bin. Babanın oğlu çıktın.",{t:"(Kadir senedi uzattı.)",ch:[{t:"Parayı ver, senedi al.",go:()=>{addMoney(-5000);storyFlags.odedi=true;return["Bitti. Dükkân senin. Ama bu mahallede işler daha bitmedi delikanlı. Ferhat Bey seni sordu.","(Senet artık sende. Ama Kadir'in son sözü kulağında kaldı: Ferhat Bey...)"];}}]}],()=>{if(storyFlags.odedi){storyState.st+=2;advanceStory();}});}},
- {d:"Gece Yıldırım Lojistik Deposu'na gir (Sanayi). Gece olmasını bekle ya da evde uyu.",enter:'depo',night:true,act:()=>say('Barış',["(Depo karanlık. Yağ, lastik, karton kokusu. Masanın üstünde bir lamba yanıyor.)","(E ile masadaki defteri incele.)"],()=>{advanceStory();})},
- {d:"Depoda Kadir'in masasındaki defteri bul (iç mekânda masaya git, E).",desk:true,act:()=>say('Barış',["(Defterde mahallenin yarısının adı var. Senetler, faiz hesapları...)","(Babanın senedinin fotokopisi. İmza tarihi: babanın hastanede olduğu hafta. Altında bir not: 'F.B. talimatı – dere hattı'.)","(F.B. ... Ferhat Bey. Kadir, Ferhat'ın tetikçisi.)",{t:"(Dışarıda ayak sesleri!)",ch:[{t:"Defterin sayfalarının fotoğrafını çek, arka kapıdan çık.",go:()=>{storyFlags.kanit=true;return["(Telefonla fotoğrafladın. Arka kapı... dışarıdasın. Kalbin göğsünden çıkacak.)"];}},{t:"Defteri komple al, koş!",go:()=>{storyFlags.kanit=true;storyFlags.kadirOfke=true;return["(Defteri kaptın, kapıdan fırladın. Arkanda bir ses: \"Hey! Kim var orda!\")"];}}]}],()=>{exitShop();setTimeout(advanceStory,1200);})},
- {d:"Kemal Usta'ya dön, ne bulduğunu anlat.",who:'kemal',act:()=>say('Kemal Usta',[storyFlags.kanit?"Bu... bu her şeyi değiştirir. Senet sahte, arkasında da Ferhat var. Meclis toplantısında bunu herkes duymalı.":"Borcu kapattın ha? Helal olsun. Ama Kadir'in 'Ferhat Bey' demesi boşuna değil.","Dükkânın anahtarı. Al. Hayri'nin dükkânı artık senin.","Bu gece dinlen evlat. Yarın... yarın Dereboyu'nda bir şey olacak gibi içim sıkılıyor."],()=>{addItem('Demir Oto anahtarı');setClockMinutes(Math.floor(clockMinutes/1440)*1440+22*60);advanceStory();})}
-]},
-{...chapterCards[4],on:()=>{startFire();},steps:[
- {d:"Çınaraltı Kahvesi yanıyor! Hemen git.",goto:()=>sh('cinaralti'),r:14,act:()=>say('Cengo',["Barış! Hüsnü Amca içerideydi, dumandan bayıldı! Çıkardık ama nefesi zor!","İtfaiye köprüde sıkıştı! Yangın tüpü lazım, benzinlikte var!"],()=>{setNpcPosition('husnu',findShop('cinaralti').x+5,findShop('cinaralti').z+5);advanceStory();})},
- {d:"En yakın benzinlikten yangın tüpü getir.",goto:()=>{const g=shops.filter(s=>s.type==='benzin').sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z))[0];return {x:g.x,z:g.z};},r:7,act:()=>say('Pompacı',["Yangın mı? Al abi, iki tüp! Koş!"],()=>{addItem('Yangın tüpü',2);advanceStory();})},
- {d:"Tüplerle kahveye dön ve yangını söndür.",goto:()=>sh('cinaralti'),r:10,act:()=>{stopFire();say('Barış',["(Tüpün pimini çektin. Beyaz bulut... Cengo ikinci tüple yanında. Alevler sönüyor.)",messageLine('Cengo',"Söndü! Söndü lan! Kardeşim benim!"),messageLine('Cengo',"Hüsnü Amca'yı Sağlık Merkezi'ne götürmemiz lazım. Benim Doğan kahvenin önünde, anahtar üstünde! Sen sür, ben amcayı yanına oturturum.")],()=>{addItem('Yangın tüpü',-2);advanceStory();});}},
- {d:"Cengo'nun arabasına (ya da kendi aracına) bin, Hüsnü Amca'yı Aile Sağlığı Merkezi'ne (Çarşı) götür.",goto:()=>sh('saglik'),r:12,needCar:'any',onStart:()=>{npcs.husnu.m.visible=false;spawnStoryCar('cinaralti',"Cengo'nun Doğan'ı");},act:()=>say('Doktor',["Duman zehirlenmesi, ama zamanında getirmişsiniz. Yaşlı ama sağlam bir yürek.",messageLine('Hüsnü Amca',"(Zayıf bir sesle) Evlat... su yatağını buldu yine. Sağ ol.")],()=>{storyFlags.hastane=true;npcs.husnu.m.visible=true;advanceStory();})},
- {d:"Cengo'yla konuş. Bir şey görmüş.",who:'cengo',act:()=>say('Cengo',["Barış, yangından hemen önce bir araba gördüm. Siyah cip. Tuna'nın arabası.",{t:"Kafam atıyor. Ne yapalım?",ch:[{t:"\"Tuna'yla ben konuşurum. Sakin.\"",go:()=>{storyFlags.tunaYol='konus';return["Peki. Ama yanında ben de olurum, uzaktan."];}},{t:"\"Bırak, meclis toplantısında hesabını veririz.\"",go:()=>{storyFlags.tunaYol='birak';return["...Haklısın. Kafa kafaya girmeyelim."];}}]}],()=>{if(storyFlags.tunaYol==='birak')storyState.st++;advanceStory();})},
- {d:"Yenikent'te Dem Kafe'nin önünde Tuna'yı bul.",who:'tuna',act:()=>say('Tuna',[storyFlags.rusvet?"Barış? Ne işin var burada? Sen de bizdensin artık kanka, unutma. Parayı aldın.":"Barış... Ne istiyorsun?",storyFlags.rusvet?"Yangın mı? Bilmem. Ben sadece... Ferhat Bey 'kahveyi boşaltın' dedi. Yakmak... yakmak benim fikrim değildi.":"Yangın... Yemin ederim ben yakmadım. Kadir'in adamları. Ferhat Bey 'boşaltın' dedi, ben de arabayla onları getirdim. Bilmiyordum böyle olacağını.",{t:"Tuna'nın gözleri doldu.",ch:[{t:"\"Meclis toplantısında bunu anlatırsan, belki temize çıkarsın.\"",go:()=>{if(!storyFlags.rusvet||storyFlags.itibar>=2){storyFlags.tanik=true;return["...Tamam. Anlatacağım. Herkes bilsin. Lisedeki Tuna'yı hatırlıyor musun? O hâlâ burada bir yerde."];}return["Sana mı güveneyim? Sen de parayı aldın. İkimiz de aynı gemideyiz kanka. Hayır."];}},{t:"Bir şey demeden git.",go:()=>["(Arkanı döndün. Tuna arkandan bir şey söyledi ama duymadın.)"]}]}],advanceStory)}
-]},
-{...chapterCards[5],steps:[
- {d:"Çarşı Meydanı'ndaki Kuyulu Belediyesi'ne git. Toplantı başlıyor.",goto:()=>({x:places.belediye.x,z:places.belediye.z}),r:8,act:()=>finale()}
-]}];}
+buildChapter(chapterCards[0],chapter1Data,storyActions),
+buildChapter(chapterCards[1],chapter2Data,storyActions),
+buildChapter(chapterCards[2],chapter3Data,storyActions),
+buildChapter(chapterCards[3],chapter4Data,storyActions),
+buildChapter(chapterCards[4],chapter5Data,storyActions),
+buildChapter(chapterCards[5],chapter6Data,storyActions)];}
 export function petitionTalk(id){const done=()=>{storyState.sig[id]=true;const n=Object.keys(storyState.sig).length;toast(`İmza ${n}/5`,npcs[id].name);addItem('İmza dosyası',bag['İmza dosyası']?0:1);if(n>=5)advanceStory();};
  if(id==='husnu')return say('Hüsnü Amca',["İmza mı? Kırk yıldır bu kahvenin önünde çınar gölgesinde oturuyorum. Ver kalemi.","(Hüsnü Amca titrek bir elle imzaladı.)"],done);
  if(id==='kemal')return say('Kemal Usta',["Ferhat'a karşı mı? Ver bakayım. Hayri olsa ilk o imzalardı."],done);

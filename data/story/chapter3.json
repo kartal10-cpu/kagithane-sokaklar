@@ -1,0 +1,102 @@
+{
+  "steps": [
+    {
+      "d": "Çarşı'da Köşe Kafe'nin önünde Deniz ile konuş.",
+      "who": "deniz",
+      "speaker": "Deniz",
+      "lines": [
+        "Barış, değil mi? Cengo bahsetti. Otur, kahve ısmarlıyorum.",
+        "Ferhat İnşaat projeyi belediyeye sundu. Derenin iki yakası, kırk yıllık dükkânlar. 'Kentsel dönüşüm' diyorlar, ama içinde kimse için yer yok.",
+        "Mahalle Meclisi'ne dilekçe vereceğiz. Beş esnaf imzası lazım. Ben çok uğraştım, bana kapıyı kapatıyorlar. Seni tanıyorlar, babanı seviyorlardı.",
+        {
+          "t": "Hüsnü Amca, Bakkal Şükrü, Berber Yaşar, Kemal Usta ve Gülsüm Teyze. Yardım eder misin?",
+          "choices": [
+            {
+              "t": "\"Tabii. Bu benim de mahallem.\"",
+              "effects": { "flags": { "deniz": 1 } },
+              "then": ["Teşekkür ederim. Gerçekten."]
+            },
+            {
+              "t": "\"Bende ne çıkar?\"",
+              "then": ["...Babanın dükkânının olduğu sokak da projede, biliyor musun? Ama peki, düşün."]
+            }
+          ]
+        }
+      ],
+      "after": ["advance"]
+    },
+    {
+      "d": "5 imza topla: Hüsnü Amca, Bakkal Şükrü, Berber Yaşar, Kemal Usta, Gülsüm Teyze.",
+      "multi": ["husnu", "sukru", "yasar", "kemal", "gulsum"],
+      "act": "petitionTalk"
+    },
+    {
+      "d": "İmzalar tamam. Deniz'e dön.",
+      "who": "deniz",
+      "before": [{ "placeNpc": "tuna", "nearShop": "kose", "dx": 5, "dz": 3 }],
+      "speaker": "Deniz",
+      "lines": [
+        "Beşi de mi? Barış, sen bir mucizesin!",
+        "Yarın belediyeye götür. Ben de afişleri asarım."
+      ],
+      "after": [
+        "advance",
+        { "toast": ["Biri seni çağırıyor", "Takım elbiseli bir adam"] }
+      ]
+    },
+    {
+      "d": "Takım elbiseli biri seni çağırıyor: Tuna.",
+      "who": "tuna",
+      "speaker": "Tuna",
+      "lines": [
+        "Barış! Kanka! Liseden Tuna, hatırladın mı? Ne değişmişsin yahu.",
+        "Şimdi Ferhat İnşaat'ta proje müdürüyüm. Takım elbise falan, alıştık.",
+        "Bak, dolandırmayayım: O imzalar Ferhat Bey'e çok değerli. Sen o dosyayı bana verirsen, on bin lira. Peşin. Babanın borcu kapanır, üstüne kalır.",
+        {
+          "t": "Kimse bilmez. Deniz'e 'kaybettim' dersin. Ne dersin?",
+          "choices": [
+            {
+              "t": "Dosyayı ver, 10.000 ₺ al.",
+              "effects": {
+                "flags": { "rusvet": true, "deniz": -2, "cengo": -1 },
+                "money": 10000,
+                "item": ["İmza dosyası", -1]
+              },
+              "then": [
+                "Akıllısın kanka. Gerçekten. Bu mahalle zaten bitmiş, sen kendini kurtardın.",
+                "(Tuna dosyayı çantasına koydu. İçinde bir şey ağırlaştı.)"
+              ]
+            },
+            {
+              "t": "\"Babamın oğluyum Tuna. Satılık değilim.\"",
+              "effects": { "flags": { "deniz": 1, "cengo": 1, "itibar": 1 } },
+              "then": [
+                "...Peki. Pişman olacaksın. Ferhat Bey hayır cevabını sevmez.",
+                "(Tuna gitti. Ellerin titriyordu ama doğru olanı yaptığını biliyordun.)"
+              ]
+            }
+          ]
+        }
+      ],
+      "after": [
+        { "clearNpc": "tuna" },
+        { "when": { "flag": "rusvet" }, "then": [{ "skipSteps": 1 }] },
+        "advance"
+      ]
+    },
+    {
+      "d": "İmza dosyasını Çarşı Meydanı'ndaki Kuyulu Belediyesi'ne teslim et.",
+      "goto": { "place": "belediye" },
+      "r": 7,
+      "speaker": "Belediye Memuru",
+      "lines": [
+        "Dilekçe mi? Beş esnaf imzalı. Tamam, Mahalle Meclisi gündemine alınacak.",
+        "Toplantı tarihi size bildirilecek. Kolay gelsin."
+      ],
+      "after": [
+        { "effects": { "flags": { "imzaBelediye": true }, "item": ["İmza dosyası", -1] } },
+        "advance"
+      ]
+    }
+  ]
+}

@@ -7,9 +7,9 @@ yazıyı değiştir, kaydet. `npm run dev` açıksa oyun kendiliğinden yenileni
 | Dosya | İçinde ne var |
 |---|---|
 | `chapters.json` | 6 bölümün kartı: `k` (BÖLÜM 1), `t` (başlık), `p` (açılış yazısı) |
-| `chapter1.json` | Bölüm 1'in bütün adımları ve konuşmaları |
+| `chapter1.json` … `chapter6.json` | Her bölümün bütün adımları ve konuşmaları |
 
-Bölüm 2–6 şimdilik `src/story/story.js` içinde; sırayla buraya taşınacak.
+İmza toplama konuşmaları (`petitionTalk`) ve final toplantısı (`finale`) şimdilik kodda (`src/story/story.js`); JSON onları `"act"` ile çağırır.
 
 ## JSON'da dikkat edilecekler
 - Yazılar **çift tırnak** `"…"` içinde olur. Yazının içinde çift tırnak lazımsa önüne ters eğik çizgi koy: `\"`.
@@ -27,7 +27,13 @@ Bölüm 2–6 şimdilik `src/story/story.js` içinde; sırayla buraya taşınaca
 }
 ```
 - `d`: ekranda görünen görev yazısı.
-- Adımın nasıl başlayacağı: `"who": "sukru"` (bu karakterle konuş) ya da `"enter": "home"` (bu yere gir).
+- Adımın nasıl başlayacağı: `"who": "sukru"` (bu karakterle konuş), `"enter": "home"` (bu yere gir) ya da `"goto"` (bir noktaya git; `"r"` o noktaya ne kadar yaklaşınca başlayacağı).
+- `goto` hedefleri: `{ "shop": "parca" }` (dükkân), `{ "place": "belediye" }` (özel yer), `{ "nearestShopType": "benzin" }` (en yakın o türden dükkân). Hareket eden hedefler (minibüs, müşteri arabası) kodda isimle tanımlı: `"tgt": "van"`.
+- Oyunun kendi tanıdığı diğer alanlar olduğu gibi kalır: `needCar`, `car`, `follow`, `night`, `desk`, `multi`.
+- `before`: konuşmadan hemen önce yapılacaklar (`after` ile aynı komutlar).
+- `onStart`: adım başlar başlamaz yapılacaklar. Bölüm dosyasının en üstündeki `onStart` ise bölüm başlarken çalışır.
+- `guard`: koşul tutmazsa başka bir konuşma yapılır, adım ilerlemez. Ör. `{ "if": { "money": 5000 }, "lines": ["Para tamamlanınca gel."] }`
+- `act`: adım tamamen kodda yazılıysa onun adı (ör. `"finale"`).
 - `speaker`: konuşmayı başlatan kişinin ekranda görünen adı.
 - `lines`: konuşma satırları (aşağıda).
 - `after`: konuşma bitince yapılacaklar (aşağıda).
@@ -39,6 +45,20 @@ Bölüm 2–6 şimdilik `src/story/story.js` içinde; sırayla buraya taşınaca
 | `{ "who": "Elif", "t": "Abi!" }` | başka biri söyler |
 | `{ "who": "", "t": "(Annen 60 lira verdi.)", "effects": { "money": 60 } }` | satır görünürken bir etki olur |
 | `{ "t": "Ne diyorsun?", "choices": [ ... ] }` | oyuncuya seçenek sunulur |
+| `{ "effects": { ... } }` | yazı göstermeden, sıra gelince etki uygulanır |
+| `{ "when": {koşul}, "then": [ ... ], "else": [ ... ] }` | koşula göre farklı satırlar |
+
+Yazının içine `{money}` koyarsan oyuncunun o anki parası yazılır (ör. `"(Cebinde {money} lira var.)"`).
+
+## Koşullar
+| Yazış | Anlamı |
+|---|---|
+| `{ "money": 50 }` | en az 50 lira varsa |
+| `{ "flag": "kanit" }` | işaret açıksa |
+| `{ "flag": "yol", "is": "kanit" }` | işaret tam olarak bu değerse |
+| `{ "flag": "itibar", "atLeast": 2 }` | işaret en az bu sayıysa |
+| `{ "hourBefore": 21 }` | saat 21:00'den önceyse |
+| `{ "not": {…} }`, `{ "any": [ … ] }`, `{ "all": [ … ] }` | değil / herhangi biri / hepsi |
 
 ## Seçenekler (`choices`)
 ```json
@@ -50,17 +70,22 @@ Bölüm 2–6 şimdilik `src/story/story.js` içinde; sırayla buraya taşınaca
 }
 ```
 - `t`: düğmenin yazısı.
-- `if` (isteğe bağlı): seçilebilme koşulu. `{ "money": 50 }` → en az 50 lira varsa.
+- `if` (isteğe bağlı): seçilebilme koşulu (yukarıdaki koşullardan biri).
 - `effects` (isteğe bağlı): seçince olanlar, yazıldığı sırayla:
   - `"money": -50` → para ekle/düş
   - `"flags": { "itibar": 1 }` → hikâye işareti; sayıysa eklenir, `true`/`false` ise olduğu gibi atanır
-  - `"item": "Ekmek"` → çantaya eklenir
+  - `"item": "Ekmek"` → çantaya eklenir; `"item": ["Yangın tüpü", -2]` → bu kadar eklenir/çıkarılır
+  - `"flags": { "yol": "kanit" }` → yazı da atanabilir
 - `then` (isteğe bağlı): seçtikten sonra söylenecek satırlar (yukarıdaki satır kurallarıyla).
 
-## Konuşma bitince (`after`)
+## Komutlar (`after`, `before`, `onStart`)
 | Yazış | Anlamı |
 |---|---|
 | `"advance"` | hikâyede sonraki adıma geç |
+| `{ "skipSteps": 1 }` | sonraki adımı atla (ardından genelde `"advance"`) |
+| `{ "effects": { ... } }` | para, eşya, işaret değiştir |
+| `{ "setTime": { "hour": 21.5, "addDays": 0 } }` | saati ayarla (21.5 = 21:30) |
+| `{ "when": {koşul}, "then": [ ... ], "else": [ ... ] }` | koşula göre farklı komutlar |
 | `{ "clearNpc": "kadir" }` | karakteri normal yerine geri gönder |
 | `{ "placeNpc": "kadir", "nearShop": "cinaralti", "dx": 6, "dz": 4 }` | karakteri bir dükkânın yanına koy |
 | `{ "toast": ["Başlık", "Açıklama"] }` | ekranın üstünde bildirim göster |

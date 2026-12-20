@@ -1,0 +1,123 @@
+{
+  "steps": [
+    {
+      "d": "Kemal Usta ile konuş: Kadir meselesi.",
+      "who": "kemal",
+      "speaker": "Kemal Usta",
+      "lines": [
+        "Süre doluyor evlat. Kaç paran var?",
+        "(Cebinde {money} lira var.)",
+        "Bir şey daha var. Baban o senedi imzalamış olamaz. O gün hastanedeydi, ben yanındaydım. Senet sahte olabilir.",
+        {
+          "t": "Ne yapacaksın?",
+          "choices": [
+            {
+              "t": "Parayı öderim, bu iş kapansın. (5.000 ₺ lazım)",
+              "effects": { "flags": { "yol": "ode" } },
+              "then": ["Peki. Parayı denkleştir, Kadir'e götür. Eksikse iş var: dükkânlardan teslimat alabilirsin, bende de tamir işi hep var."]
+            },
+            {
+              "t": "Kanıt bulalım. Kadir'in deposuna gece girerim.",
+              "effects": { "flags": { "yol": "kanit" } },
+              "then": [
+                "Deli misin sen? ...Babası gibi. Peki. Gece git, Yıldırım Lojistik Deposu, Sanayi'nin dibinde. Masasında bir defter tutar, herkesin senedi orada.",
+                "Kimseye zarar verme, yakalanma. Gördüğünü al, çık."
+              ]
+            }
+          ]
+        }
+      ],
+      "after": [
+        { "when": { "flag": "yol", "is": "kanit" }, "then": [{ "skipSteps": 1 }] },
+        "advance"
+      ]
+    },
+    {
+      "d": "5.000 ₺ biriktir ve Sarı Kadir'e götür (Sanayi, depo önü).",
+      "who": "kadir",
+      "guard": {
+        "if": { "money": 5000 },
+        "lines": ["Beş bin dedim, {money} değil. Para tamamlanınca gel. Saat işliyor."]
+      },
+      "speaker": "Sarı Kadir",
+      "lines": [
+        "Bak sen. Tam beş bin. Babanın oğlu çıktın.",
+        {
+          "t": "(Kadir senedi uzattı.)",
+          "choices": [
+            {
+              "t": "Parayı ver, senedi al.",
+              "effects": { "money": -5000, "flags": { "odedi": true } },
+              "then": [
+                "Bitti. Dükkân senin. Ama bu mahallede işler daha bitmedi delikanlı. Ferhat Bey seni sordu.",
+                "(Senet artık sende. Ama Kadir'in son sözü kulağında kaldı: Ferhat Bey...)"
+              ]
+            }
+          ]
+        }
+      ],
+      "after": [
+        { "when": { "flag": "odedi" }, "then": [{ "skipSteps": 2 }, "advance"] }
+      ]
+    },
+    {
+      "d": "Gece Yıldırım Lojistik Deposu'na gir (Sanayi). Gece olmasını bekle ya da evde uyu.",
+      "enter": "depo",
+      "night": true,
+      "speaker": "Barış",
+      "lines": [
+        "(Depo karanlık. Yağ, lastik, karton kokusu. Masanın üstünde bir lamba yanıyor.)",
+        "(E ile masadaki defteri incele.)"
+      ],
+      "after": ["advance"]
+    },
+    {
+      "d": "Depoda Kadir'in masasındaki defteri bul (iç mekânda masaya git, E).",
+      "desk": true,
+      "speaker": "Barış",
+      "lines": [
+        "(Defterde mahallenin yarısının adı var. Senetler, faiz hesapları...)",
+        "(Babanın senedinin fotokopisi. İmza tarihi: babanın hastanede olduğu hafta. Altında bir not: 'F.B. talimatı – dere hattı'.)",
+        "(F.B. ... Ferhat Bey. Kadir, Ferhat'ın tetikçisi.)",
+        {
+          "t": "(Dışarıda ayak sesleri!)",
+          "choices": [
+            {
+              "t": "Defterin sayfalarının fotoğrafını çek, arka kapıdan çık.",
+              "effects": { "flags": { "kanit": true } },
+              "then": ["(Telefonla fotoğrafladın. Arka kapı... dışarıdasın. Kalbin göğsünden çıkacak.)"]
+            },
+            {
+              "t": "Defteri komple al, koş!",
+              "effects": { "flags": { "kanit": true, "kadirOfke": true } },
+              "then": ["(Defteri kaptın, kapıdan fırladın. Arkanda bir ses: \"Hey! Kim var orda!\")"]
+            }
+          ]
+        }
+      ],
+      "after": [
+        { "action": "exitShop" },
+        { "wait": 1200, "then": ["advance"] }
+      ]
+    },
+    {
+      "d": "Kemal Usta'ya dön, ne bulduğunu anlat.",
+      "who": "kemal",
+      "speaker": "Kemal Usta",
+      "lines": [
+        {
+          "when": { "flag": "kanit" },
+          "then": ["Bu... bu her şeyi değiştirir. Senet sahte, arkasında da Ferhat var. Meclis toplantısında bunu herkes duymalı."],
+          "else": ["Borcu kapattın ha? Helal olsun. Ama Kadir'in 'Ferhat Bey' demesi boşuna değil."]
+        },
+        "Dükkânın anahtarı. Al. Hayri'nin dükkânı artık senin.",
+        "Bu gece dinlen evlat. Yarın... yarın Dereboyu'nda bir şey olacak gibi içim sıkılıyor."
+      ],
+      "after": [
+        { "effects": { "item": "Demir Oto anahtarı" } },
+        { "setTime": { "hour": 22 } },
+        "advance"
+      ]
+    }
+  ]
+}

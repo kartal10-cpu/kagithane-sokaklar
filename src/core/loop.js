@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { byId, angleDiff, escapeHtml, seededInt } from './utils.js';
 import { camera, isTouch, renderWithLegacyLights, scene, skyDome, sunLight } from './renderer.js';
+import { updateDistanceCulling } from './distanceCulling.js';
 import { cityBlocks, districtInfo, districtAt } from '../world/layout.js';
 import { collisionGrid, places, collisionCellKey } from '../world/cityBuild.js';
 import { isInsideCity, pushOutOfObstacles, obstacleAt, streetAt } from '../world/collision.js';
@@ -54,4 +55,4 @@ export function updateVanChase(dt){const V=places.van;const tgt=V.path[V.i+1];co
  const sp=d>110?2:d>70?6:10;const vx=tgt.x-V.m.position.x,vz=tgt.z-V.m.position.z;const l=Math.hypot(vx,vz);if(l<1.5){V.i++;return;}V.m.position.x+=vx/l*sp*dt;V.m.position.z+=vz/l*sp*dt;V.m.rotation.y=Math.atan2(vx,vz);if(d>260){removeVan();toast('Gözden kaybettin','');advanceStory();}}
 export const objectiveBeam=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,60,16,1,true),new THREE.MeshBasicMaterial({color:0xf2b134,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide,fog:false}));scene.add(objectiveBeam);export const jobBeam=objectiveBeam.clone();jobBeam.material=objectiveBeam.material.clone();jobBeam.material.color.set(0x63b3ff);scene.add(jobBeam);
 export function gameLoop(){requestAnimationFrame(gameLoop);const dt=Math.min(.05,frameClock.getDelta());periodicTick(dt);if(miniGame.on){miniGameTick(dt);}else if(gameStarted&&!isPaused){updateWorld(dt);weatherTick(dt);vehiclesTick(dt);liveCityTick(dt);economyTick(dt);sideQuestTick(dt);if(cutscene.on)cutsceneTick(dt);else dialogCamera(dt);}else if(!gameStarted){const T_=performance.now()/1000;camera.position.set(Math.sin(T_*.05)*260+80,120,Math.cos(T_*.05)*260+200);camera.lookAt(0,0,100);skyDome.position.copy(camera.position);}
- renderWithLegacyLights(player.inside?interiorScene:scene,camera);frameCount++;if(gameStarted&&!player.inside&&frameCount%2===0)drawMiniMap();if(isMapOpen&&frameCount%20===0)drawBigMap();}
+ if(!player.inside)updateDistanceCulling(scene,camera,dt);renderWithLegacyLights(player.inside?interiorScene:scene,camera);frameCount++;if(gameStarted&&!player.inside&&frameCount%2===0)drawMiniMap();if(isMapOpen&&frameCount%20===0)drawBigMap();}

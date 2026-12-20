@@ -28,7 +28,7 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 1. [x] Projeyi bilgisayara indir, Git'i kur (Git, Node.js, GitHub CLI, VS Code kuruldu)
 2. [x] Bu CLAUDE.md dosyasını oluştur
 3. [x] Oyunun davranışını değiştirmeden kodu Vite + ES modülleri yapısına taşı. Klasörler: `core` (renderer, oyun döngüsü, girdi), `world`, `player`, `vehicles`, `npc`, `story`, `systems` (para, kayıt, zaman, yakıt), `ui`. Sonra kısa değişken adlarını anlaşılır isimlerle değiştir ve her dosyanın başına ne işe yaradığını anlatan kısa bir açıklama ekle
-4. [ ] GitHub Actions ile her `main`'e push'ta build alıp GitHub Pages'e yayınlayan otomatik yayını kur
+4. [x] GitHub Actions ile her `main`'e push'ta build alıp GitHub Pages'e yayınlayan otomatik yayını kur
 5. [ ] Boş catch bloklarını düzelt. WebGL yoksa oyuncuya anlaşılır bir mesaj göster
 6. [ ] Three.js'i güncel sürüme yükselt, npm'den kullan, kırılan yerleri düzelt
 7. [ ] Hikayeyi ve diyalogları `data/story/` altında JSON dosyalarına taşı. Kod sadece bu dosyaları okuyan bir motor olsun
@@ -53,6 +53,7 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 ## Teknik notlar
 - Bilgisayar Windows 11. Komutlar PowerShell'de çalışıyor.
 - Proje Vite ile çalışıyor: `npm run dev` → http://localhost:5173. Yayın paketi: `npm run build` (çıktı `dist/`).
+- **Yayın otomatik.** `main` dalına her gönderişte (push) GitHub Actions (`.github/workflows/deploy.yml`) oyunu paketleyip GitHub Pages'e koyar (1-2 dk). Pages kaynağı "GitHub Actions". Bu yüzden yarım iş `main`'e gitmez: her adım ayrı bir dalda yapılır, test edilince Pull Request ile `main`'e katılır.
 - Kod `src/` altında klasörlere bölündü (core, world, world/events, player, vehicles, npc, story, systems, ui, minigames). Giriş: `src/main.js`. CSS: `src/style.css`.
 - **Yüklenme sırası önemli.** `src/game.js` bütün parçaları eski tek dosyadaki sırayla yükler (`export * from ...`). Bir dosya kendinden ÖNCE yüklenen dosyalardan doğrudan, SONRA yüklenenlerden `game.js` üzerinden import eder. Böylece "Cannot access 'X' before initialization" hatası olmaz. Yeni dosya eklerken `game.js`'teki doğru yere yaz.
 - Başka dosyadan değiştirilen değişkenler için "setter" fonksiyonları var (ör. `setMoney`, `setClockMinutes`, `setRenderPhone`); import edilen değişkene doğrudan atama yapılamaz. Kodun "AŞAMA A–F" katmanlarındaki "üzerine yazma" düzeni (ör. `renderPhone`, `jobPrompt`) bu setter'larla çalışıyor.

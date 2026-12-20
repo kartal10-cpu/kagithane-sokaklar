@@ -6,8 +6,8 @@ import { places } from '../world/cityBuild.js';
 import { aiCars, player, pedestrians, clockMinutes } from '../core/state.js';
 import { joystick, keysDown, runToggle } from '../core/input.js';
 import { settings, saveSettings } from './settings.js';
-import { fmtT, paused } from '../ui/pause.js';
-import { APPS, PH, phEl, phHead, renderPhone, setRenderPhone } from '../ui/phone.js';
+import { formatTime, isPaused } from '../ui/pause.js';
+import { phoneApps, phoneState, phoneElement, phoneHeader, renderPhone, setRenderPhone } from '../ui/phone.js';
 import { randomRange } from '../core/periodic.js';
 import { audioCtx, ambienceFilter, soundEffects, ambientSounds } from './audio.js';
 import { musicState, radioStations, radioStation, setRadioStation, showRadioName } from './radio.js';
@@ -31,20 +31,20 @@ export function ambientSoundTick(dt,nk){if(!audioCtx)return;const t=audioCtx.cur
  // araç: kapı, motor, kayma, çarpma
  if(player.car!==lastPlayerCar){soundEffects.carDoor();if(player.car){showRadioName();}setLastPlayerCar(player.car);}
  const E=ambientSounds.eng;if(player.car){const v=Math.abs(player.car.v);const gear=Math.min(4,Math.floor(v/6.5));const rpm=(v-gear*6.5)/6.5;const thr=(keysDown['w']||keysDown['arrowup']||keysDown['s']||keysDown['arrowdown']||(isTouch&&Math.abs(joystick.y)>.2))?1:0;
-  const f=38+rpm*48+gear*9+thr*6;E.e1.frequency.setTargetAtTime(f,t,.06);E.e2.frequency.setTargetAtTime(f*.5,t,.06);E.ef.frequency.setTargetAtTime(300+rpm*600+thr*500,t,.08);E.eg.gain.setTargetAtTime((.045+thr*.04)*(paused?0:1),t,.08);
+  const f=38+rpm*48+gear*9+thr*6;E.e1.frequency.setTargetAtTime(f,t,.06);E.e2.frequency.setTargetAtTime(f*.5,t,.06);E.ef.frequency.setTargetAtTime(300+rpm*600+thr*500,t,.08);E.eg.gain.setTargetAtTime((.045+thr*.04)*(isPaused?0:1),t,.08);
   const turn=(keysDown['a']||keysDown['d']||keysDown['arrowleft']||keysDown['arrowright']||(isTouch&&Math.abs(joystick.x)>.6));ambientSounds.skid.gain.setTargetAtTime(turn&&v>13?Math.min(.08,(v-13)*.01):0,t,.05);
   if(prevSpeed>5&&v<prevSpeed*.45)soundEffects.crash(Math.min(1,prevSpeed/18));setPrevSpeed(v);}else{E.eg.gain.setTargetAtTime(0,t,.1);ambientSounds.skid.gain.setTargetAtTime(0,t,.05);setPrevSpeed(0);}
  if(player.inside!==lastInsideState){soundEffects.door(!!(player.inside&&player.inside!=='home')||!!(lastInsideState&&lastInsideState!=='home'));setLastInsideState(player.inside);}}
 export function honkHorn(){if(player.car){soundEffects.horn();for(const a of pedestrians){if(Math.hypot(a.m.position.x-player.x,a.m.position.z-player.z)<14)a.pause=.8;}}}
 // telefon: hava ve radyo uygulamaları
-APPS.splice(4,0,['wx','Hava','#3a8fd0','☁'],['radio','Radyo','#c0392b','♫']);
+phoneApps.splice(4,0,['wx','Hava','#3a8fd0','☁'],['radio','Radyo','#c0392b','♫']);
 export const renderPhoneBeforeWeather=renderPhone;
-setRenderPhone(function(){if(PH.view==='wx'){const B=byId('pBody');B.innerHTML='';byId('pTime').textContent=fmtT(clockMinutes);B.append(phHead('Hava Durumu'));const T=weatherTypes[weather.cur],N=weatherTypes[weather.next];const cd=phEl('div','pcard hi');cd.append(phEl('small','','ŞU AN · KUYULU'),phEl('div','pbig',T.i+' '+byId('wx').textContent.split('·')[1]),phEl('div','',T.n));B.append(cd);
-  const n=phEl('div','pcard');n.append(phEl('small','','SIRADAKİ'),phEl('div','',N.i+' '+N.n+' · yaklaşık '+Math.max(1,Math.round(weather.tLeft/60))+' saat sonra'));B.append(n);
-  const tip={acik:'Bisiklet havası. Gülbahçe parkı kalabalık olur.',bulutlu:'Şemsiyeni yanına al, belli olmaz.',yagmur:'Yollar kaygan, yavaş sür. Esnaf erken kapatabilir.',firtina:'Dışarı çıkma diyeceğim ama sen yine çıkarsın.',sis:'Görüş düşük, farlarını yak, yavaş git.',kar:'Kar yağıyor! Çocuklar sokakta, yollar buz.'}[weather.cur];B.append(phEl('div','pcard',tip));
-  if(!settings.wxOn)B.append(phEl('div','pempty','Hava değişimi ayarlardan kapalı.'));return;}
- if(PH.view==='radio'){const B=byId('pBody');B.innerHTML='';byId('pTime').textContent=fmtT(clockMinutes);B.append(phHead('Radyo'));radioStations.forEach((s,i)=>{const r=phEl('button','pthr');const av=phEl('i','pav',s.id==='off'?'×':'♫');av.style.background=i===radioStation?'#f2b134':'#3a3a42';const tx=phEl('div','');tx.append(phEl('b','',s.n),phEl('span','',s.s||'Sessizlik'));r.append(av,tx);r.onclick=()=>{setRadioStation(i);musicState.st=i;showRadioName();renderPhone();};B.append(r);});
-  const k=phEl('div','pcard');const b=phEl('button','pbtn'+(settings.walkMus?'':' alt'),settings.walkMus?'Kulaklık: açık':'Kulaklık: kapalı');b.onclick=()=>{settings.walkMus=!settings.walkMus;saveSettings();renderPhone();};k.append(phEl('div','','Yürürken de dinlemek için kulaklığı tak. Arabada radyo kendiliğinden çalar.'),b);B.append(k);return;}
+setRenderPhone(function(){if(phoneState.view==='wx'){const B=byId('pBody');B.innerHTML='';byId('pTime').textContent=formatTime(clockMinutes);B.append(phoneHeader('Hava Durumu'));const T=weatherTypes[weather.cur],N=weatherTypes[weather.next];const cd=phoneElement('div','pcard hi');cd.append(phoneElement('small','','ŞU AN · KUYULU'),phoneElement('div','pbig',T.i+' '+byId('wx').textContent.split('·')[1]),phoneElement('div','',T.n));B.append(cd);
+  const n=phoneElement('div','pcard');n.append(phoneElement('small','','SIRADAKİ'),phoneElement('div','',N.i+' '+N.n+' · yaklaşık '+Math.max(1,Math.round(weather.tLeft/60))+' saat sonra'));B.append(n);
+  const tip={acik:'Bisiklet havası. Gülbahçe parkı kalabalık olur.',bulutlu:'Şemsiyeni yanına al, belli olmaz.',yagmur:'Yollar kaygan, yavaş sür. Esnaf erken kapatabilir.',firtina:'Dışarı çıkma diyeceğim ama sen yine çıkarsın.',sis:'Görüş düşük, farlarını yak, yavaş git.',kar:'Kar yağıyor! Çocuklar sokakta, yollar buz.'}[weather.cur];B.append(phoneElement('div','pcard',tip));
+  if(!settings.wxOn)B.append(phoneElement('div','pempty','Hava değişimi ayarlardan kapalı.'));return;}
+ if(phoneState.view==='radio'){const B=byId('pBody');B.innerHTML='';byId('pTime').textContent=formatTime(clockMinutes);B.append(phoneHeader('Radyo'));radioStations.forEach((s,i)=>{const r=phoneElement('button','pthr');const av=phoneElement('i','pav',s.id==='off'?'×':'♫');av.style.background=i===radioStation?'#f2b134':'#3a3a42';const tx=phoneElement('div','');tx.append(phoneElement('b','',s.n),phoneElement('span','',s.s||'Sessizlik'));r.append(av,tx);r.onclick=()=>{setRadioStation(i);musicState.st=i;showRadioName();renderPhone();};B.append(r);});
+  const k=phoneElement('div','pcard');const b=phoneElement('button','pbtn'+(settings.walkMus?'':' alt'),settings.walkMus?'Kulaklık: açık':'Kulaklık: kapalı');b.onclick=()=>{settings.walkMus=!settings.walkMus;saveSettings();renderPhone();};k.append(phoneElement('div','','Yürürken de dinlemek için kulaklığı tak. Arabada radyo kendiliğinden çalar.'),b);B.append(k);return;}
  renderPhoneBeforeWeather();});
 
 buildPrecipitation();

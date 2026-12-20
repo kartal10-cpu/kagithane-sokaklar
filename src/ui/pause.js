@@ -2,20 +2,20 @@
 import { byId, escapeHtml } from '../core/utils.js';
 import { isTouch } from '../core/renderer.js';
 import { storyState, clockMinutes, money } from '../core/state.js';
-import { CH } from '../story/story.js';
+import { chapters } from '../story/story.js';
 import { isDragging, keysDown, setIsDragging, gameStarted } from '../core/input.js';
 import { saveGame } from '../systems/save.js';
 import { settings, applySettings, saveSettings } from '../systems/settings.js';
 import { showSeri, applyVolume, tryLockPointer, unlockPointer } from '../game.js';
 
 // ---------- duraklatma ----------
-export let paused=false;
+export let isPaused=false;
 export function clearKeys(){for(const k in keysDown)keysDown[k]=false;setIsDragging(false);}
-export function setPause(v){if(!gameStarted)return;paused=v;clearKeys();if(v)unlockPointer();else setTimeout(tryLockPointer,0);byId('pause').style.display=v?'flex':'none';if(v)showPause('main');else{saveSettings();}}
-export const fmtT=m=>{const h=Math.floor(m/60)%24,mm=Math.floor(m%60);return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0');};
-export const dayN=()=>Math.floor(clockMinutes/1440)+1;
-export function showPause(v){const p=byId('ppan');const c=CH[storyState.ch];
- if(v==='main'){p.innerHTML=`<h3>DURAKLATILDI</h3><div class="pinfo">${c?escapeHtml(c.k+' · '+c.t):'Serbest mod'} · Gün ${dayN()}, ${fmtT(clockMinutes)} · ₺ ${money.toLocaleString('tr-TR')}</div>
+export function setPause(v){if(!gameStarted)return;isPaused=v;clearKeys();if(v)unlockPointer();else setTimeout(tryLockPointer,0);byId('pause').style.display=v?'flex':'none';if(v)showPause('main');else{saveSettings();}}
+export const formatTime=m=>{const h=Math.floor(m/60)%24,mm=Math.floor(m%60);return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0');};
+export const dayNumber=()=>Math.floor(clockMinutes/1440)+1;
+export function showPause(v){const p=byId('ppan');const c=chapters[storyState.ch];
+ if(v==='main'){p.innerHTML=`<h3>DURAKLATILDI</h3><div class="pinfo">${c?escapeHtml(c.k+' · '+c.t):'Serbest mod'} · Gün ${dayNumber()}, ${formatTime(clockMinutes)} · ₺ ${money.toLocaleString('tr-TR')}</div>
   <button class="mb" data-a="resume">Devam et</button><button class="mb" data-a="set">Ayarlar</button><button class="mb" data-a="save">Kaydet</button><button class="mb" data-a="keys">Kontroller</button><button class="mb" data-a="seri">2. oyun için devam kodu</button><button class="mb" data-a="quit">Ana menüye dön</button><div class="pnote" id="pnote"></div>`;}
  else if(v==='set'){const seg=(key,opts)=>`<div class="seg">${opts.map(([val,lab])=>`<button data-s="${key}" data-v="${val}" class="${String(settings[key])===String(val)?'on':''}">${lab}</button>`).join('')}</div>`;
   p.innerHTML=`<h3>AYARLAR</h3>
@@ -35,8 +35,8 @@ export function showPause(v){const p=byId('ppan');const c=CH[storyState.ch];
  const f=p.querySelector('button');if(f&&!isTouch)f.focus({preventScroll:true});}
 byId('pause').addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.id==='pause')setPause(false);return;}
  const a=b.dataset.a;if(a==='resume')setPause(false);else if(a==='set'||a==='main'||a==='keys'||a==='quit')showPause(a);
- else if(a==='save'){saveGame();byId('pnote').textContent='Kaydedildi · Gün '+dayN()+', '+fmtT(clockMinutes);}
+ else if(a==='save'){saveGame();byId('pnote').textContent='Kaydedildi · Gün '+dayNumber()+', '+formatTime(clockMinutes);}
  else if(a==='seri'){setPause(false);showSeri();}else if(a==='quitok'){saveGame();saveSettings();location.reload();}
  if(b.dataset.s){const k=b.dataset.s;let v=b.dataset.v;settings[k]=v==='true'?true:v==='false'?false:(k==='txt'?+v:v);saveSettings();applySettings();showPause('set');}});
 byId('pause').addEventListener('input',e=>{const r=e.target.dataset.r;if(r){settings[r]=+e.target.value;saveSettings();applyVolume();}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&gameStarted&&!paused)setPause(true);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&gameStarted&&!isPaused)setPause(true);});

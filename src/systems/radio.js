@@ -4,7 +4,7 @@ import { isTouch } from '../core/renderer.js';
 import { player } from '../core/state.js';
 import { toast } from '../ui/dialogue.js';
 import { settings } from './settings.js';
-import { paused } from '../ui/pause.js';
+import { isPaused } from '../ui/pause.js';
 import { audioCtx, drums, musicBus, soundEffects, ambientSounds, playBass, playEPiano, midiToFreq, playPad, playPluck, playTone } from './audio.js';
 
 // ---- radyo istasyonları (üretken müzik) ----
@@ -29,7 +29,7 @@ export function musicStep(stp,t){const st=radioStations[musicState.st];const s16
   if(s16===0||s16===7||s16===10)drums.kick(t,1,D);if(s16===4||s16===12)drums.snare(t,.8,D);drums.hat(t,[.8,.35,.55,.35][s16%4],D,s16===14);
   if([0,3,6,10].includes(s16))playBass(t,midiToFreq(r-12),sd*2.5,.3,D);if(s16===0||s16===6){const mn=[r+12,r+15,r+19];mn.forEach(m=>playEPiano(t,midiToFreq(m),sd*3,.045,D));}
   if(bar%4===2&&s16%2===0&&Math.random()<.6){const pen=[69,72,74,76,79];playTone('square',midiToFreq(pen[Math.floor(Math.random()*5)]),t,.005,.025,sd*1.6,D);}}}
-export function desiredMusic(){if(!audioCtx)return 0;if(paused)return 0;if(player.inside&&player.inside!=='home'){const it=player.inside.int;if(it==='kafe'){return {st:1,v:.45};}if(it==='kahve')return {st:0,v:.4};return 0;}
+export function desiredMusic(){if(!audioCtx)return 0;if(isPaused)return 0;if(player.inside&&player.inside!=='home'){const it=player.inside.int;if(it==='kafe'){return {st:1,v:.45};}if(it==='kahve')return {st:0,v:.4};return 0;}
  if(player.car&&radioStations[musicState.st].id!=='off')return {st:musicState.st,v:1};if(settings.walkMus&&radioStations[musicState.st].id!=='off')return {st:musicState.st,v:.6};return 0;}
 export let radioStation=0;
 export function musicTick(){if(!audioCtx)return;const w=desiredMusic();const t=audioCtx.currentTime;const target=w?w.v*settings.mus:0;musicBus.gain.setTargetAtTime(target,t,.25);

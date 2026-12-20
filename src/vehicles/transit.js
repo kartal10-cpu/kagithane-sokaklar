@@ -7,7 +7,7 @@ import { districtInfo, mainRoadWidth, districtEdgesX, districtEdgesZ, roads, dis
 import { addCollider, signTexture } from '../world/cityBuild.js';
 import { pushOutOfObstacles } from '../world/collision.js';
 import { aiCars, player, cameraYaw, clockMinutes, money, setCameraYaw, setClockMinutes } from '../core/state.js';
-import { addMoney, fadeDo, say } from '../ui/dialogue.js';
+import { addMoney, fadeThen, say } from '../ui/dialogue.js';
 import { applyTime } from '../systems/time.js';
 import { createBusMesh } from './vehicleModels.js';
 
@@ -52,9 +52,9 @@ export let waitingAtStop=null;
 export function findNearbyStop(){let b=null,bd=5;for(const s of busStops){const d=Math.hypot(s.x-player.x,s.z-player.z);if(d<bd){bd=d;b=s;}}return b;}
 export function findNearbyMetro(){let b=null,bd=4;for(const s of metroStations){const d=Math.hypot(s.x-player.x,s.z-player.z);if(d<bd){bd=d;b=s;}}return b;}
 export function rideBus(b,stop){const L=b.L;const so=L.stops.find(o=>o.stop===stop);const list=[];for(let k=1;k<L.stops.length;k++){const i=(L.stops.indexOf(so)+k)%L.stops.length;list.push(L.stops[i]);}
- const ch=list.slice(0,7).map(o=>{let d=o.s-so.s;if(d<0)d+=L.len;const mins=Math.max(2,Math.round(d/220));return {t:`${o.stop.name} · ${mins} dk`,go:()=>{if(money<15)return['(Kartında yeterli bakiye yok. Bilet 15 ₺.)'];addMoney(-15);waitingAtStop=null;fadeDo('Hat '+L.id+' · '+o.stop.name,()=>{player.x=o.stop.x;player.z=o.stop.z;[player.x,player.z]=pushOutOfObstacles(player.x,player.z,.4);setClockMinutes(clockMinutes + (mins));b.s=o.s+.7;b.dwell=4;b.lastStop=o;b.atStop=o.stop;setCameraYaw(Math.atan2(-o.stop.fz,o.stop.fx));applyTime();});return[];}};});
+ const ch=list.slice(0,7).map(o=>{let d=o.s-so.s;if(d<0)d+=L.len;const mins=Math.max(2,Math.round(d/220));return {t:`${o.stop.name} · ${mins} dk`,go:()=>{if(money<15)return['(Kartında yeterli bakiye yok. Bilet 15 ₺.)'];addMoney(-15);waitingAtStop=null;fadeThen('Hat '+L.id+' · '+o.stop.name,()=>{player.x=o.stop.x;player.z=o.stop.z;[player.x,player.z]=pushOutOfObstacles(player.x,player.z,.4);setClockMinutes(clockMinutes + (mins));b.s=o.s+.7;b.dwell=4;b.lastStop=o;b.atStop=o.stop;setCameraYaw(Math.atan2(-o.stop.fz,o.stop.fx));applyTime();});return[];}};});
  ch.push({t:'Vazgeç',go:()=>{waitingAtStop=null;return[];}});say('Otobüs şoförü · Hat '+L.id,[{t:randomPick(['Buyur abla, buyur abi, arkaya doğru ilerleyelim!','Kartını bas, geç. Nereye?','Hadi hadi, kapı kapanıyor!'])+' (Bilet 15 ₺)',ch}]);}
-export function rideMetro(st){const ch=metroStations.filter(m=>m!==st).map(m=>{const d=Math.hypot(m.x-st.x,m.z-st.z);const mins=Math.max(3,Math.round(d/300)+2);return {t:`${m.name} · ${mins} dk`,go:()=>{if(money<20)return['(Bakiye yetersiz. Metro 20 ₺.)'];addMoney(-20);fadeDo('Metro · '+st.name+' → '+m.name,()=>{player.x=m.x+(random()-.5);player.z=m.z+5;[player.x,player.z]=pushOutOfObstacles(player.x,player.z,.4);setClockMinutes(clockMinutes + (mins));setCameraYaw(0);applyTime();});return[];}};});ch.push({t:'Vazgeç',go:()=>[]});
+export function rideMetro(st){const ch=metroStations.filter(m=>m!==st).map(m=>{const d=Math.hypot(m.x-st.x,m.z-st.z);const mins=Math.max(3,Math.round(d/300)+2);return {t:`${m.name} · ${mins} dk`,go:()=>{if(money<20)return['(Bakiye yetersiz. Metro 20 ₺.)'];addMoney(-20);fadeThen('Metro · '+st.name+' → '+m.name,()=>{player.x=m.x+(random()-.5);player.z=m.z+5;[player.x,player.z]=pushOutOfObstacles(player.x,player.z,.4);setClockMinutes(clockMinutes + (mins));setCameraYaw(0);applyTime();});return[];}};});ch.push({t:'Vazgeç',go:()=>[]});
  say('Metro · '+st.name,[{t:'Turnikeden geçtin. Hangi istasyona? (Tek biniş 20 ₺)',ch}]);}
 
 // Başka dosyalardan değiştirilebilmesi için (import edilen değişkene doğrudan atama yapılamaz):

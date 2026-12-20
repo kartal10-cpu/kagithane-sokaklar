@@ -6,22 +6,22 @@ import { collisionGrid, places, collisionCellKey } from '../world/cityBuild.js';
 import { isInsideCity, pushOutOfObstacles, obstacleAt, streetAt } from '../world/collision.js';
 import { animateWalk } from '../world/models.js';
 import { npcs, player, parkedCars, storyState, cameraPitch, cameraYaw, clockMinutes, setClockMinutes } from './state.js';
-import { F, addMoney, dlg, toast } from '../ui/dialogue.js';
+import { storyFlags, addMoney, dialogue, toast } from '../ui/dialogue.js';
 import { findShop } from '../npc/npcs.js';
-import { FIRE, adv, curStep, removeVan, stepTarget } from '../story/story.js';
+import { fire, advanceStory, currentStep, removeVan, stepTarget } from '../story/story.js';
 import { currentJob, updateSideJobText } from '../systems/jobs.js';
 import { interiorScene, updateInside } from '../world/interiors.js';
 import { edgePosition, makeParkedCar, randomEdgeNear, updatePopulation } from '../npc/population.js';
 import { joystick, keysDown, isMapOpen, findNearbyCar, findNearbyNpc, findNearbyPedestrian, findNearbyShop, runToggle, gameStarted, enterOrExitCar } from './input.js';
-import { drawBig, drawMini } from '../ui/minimap.js';
+import { drawBigMap, drawMiniMap } from '../ui/minimap.js';
 import { applyTime } from '../systems/time.js';
-import { CUT, careerState, MG, isPointerLocked, needs, PH, animalPrompt, canRun, carPrompt, cutTick, dialogCam, driveCar, eventPrompt, hoursText, jobPrompt, mgTick, paused, periodicTick, vehiclesTick, liveCityTick, economyTick, sideQuestTick, skillMultiplier, addSkillXp, updateAiCars, updatePedestrians, transportPrompt, weatherTick } from '../game.js';
+import { cutscene, careerState, miniGame, isPointerLocked, needs, phoneState, animalPrompt, canRun, carPrompt, cutsceneTick, dialogCamera, driveCar, eventPrompt, hoursText, jobPrompt, miniGameTick, isPaused, periodicTick, vehiclesTick, liveCityTick, economyTick, sideQuestTick, skillMultiplier, addSkillXp, updateAiCars, updatePedestrians, transportPrompt, weatherTick } from '../game.js';
 
 // ---------------- main loop ----------------
 export let populationTimer=0,hudTimer=0,lastDistrictName='',frameCount=0;export const frameClock=new THREE.Clock();
 export function showPrompt(pr){const e=byId('prompt');e.style.display=pr?'block':'none';if(e.innerHTML!==pr)e.innerHTML=pr;}
 export function updateWorld(dt){const Tm=performance.now()/1000;if(byId('card').style.display!=='flex')setClockMinutes(clockMinutes + (dt));
- let ix=0,iz=0;if(keysDown['w']||keysDown['arrowup'])iz+=1;if(keysDown['s']||keysDown['arrowdown'])iz-=1;if(keysDown['a']||keysDown['arrowleft'])ix-=1;if(keysDown['d']||keysDown['arrowright'])ix+=1;if(isTouch&&joystick.id!==null){ix+=joystick.x;iz-=joystick.y;}if(dlg.open||isMapOpen||PH.open||player.danceT>0||CUT.on||byId('card').style.display==='flex'){ix=0;iz=0;}
+ let ix=0,iz=0;if(keysDown['w']||keysDown['arrowup'])iz+=1;if(keysDown['s']||keysDown['arrowdown'])iz-=1;if(keysDown['a']||keysDown['arrowleft'])ix-=1;if(keysDown['d']||keysDown['arrowright'])ix+=1;if(isTouch&&joystick.id!==null){ix+=joystick.x;iz-=joystick.y;}if(dialogue.open||isMapOpen||phoneState.open||player.danceT>0||cutscene.on||byId('card').style.display==='flex'){ix=0;iz=0;}
  if(player.inside){updateInside(dt,ix,iz);return;}
  if(player.car){driveCar(dt,ix,iz);}
  else{const run=(keysDown['shift']||runToggle)&&canRun();const l=Math.hypot(ix,iz);if(l>.05){const fx=Math.sin(cameraYaw),fz=Math.cos(cameraYaw);let vx=fx*iz-fz*ix,vz=fz*iz+fx*ix;const vl=Math.hypot(vx,vz)||1;vx/=vl;vz/=vl;const k=Math.min(1,l);const sp=(run?7.5*skillMultiplier('stam',.04):3.6)*k*(needs.hun<8?.85:1);
@@ -33,13 +33,13 @@ export function updateWorld(dt){const Tm=performance.now()/1000;if(byId('card').
  for(const id in npcs){const n=npcs[id];const d=Math.hypot(n.x-player.x,n.z-player.z);if(d<9)n.m.rotation.y+=angleDiff(n.m.rotation.y,Math.atan2(player.x-n.x,player.z-n.z))*Math.min(1,dt*3);n.m.userData.armR.rotation.x=Math.sin(Tm*2+n.x)*.12;}
  populationTimer-=dt;if(populationTimer<=0){populationTimer=.25;updatePopulation();}
  // story checks
- const st=curStep();
- if(st&&(st.goto)&&!dlg.open){const t=st.goto();const okCar=!st.needCar||(st.needCar==='any'?!!player.car:player.car&&player.car.story===st.needCar);if(t&&Math.hypot(player.x-t.x,player.z-t.z)<st.r&&okCar){if(st.needCar&&player.car){player.car.v=0;}st.act();}else if(t&&Math.hypot(player.x-t.x,player.z-t.z)<st.r&&!okCar){showPrompt(st.needCar==='cust'?'<kbd>!</kbd>Müşteri arabasıyla gelmelisin':'<kbd>!</kbd>Bir arabayla gelmelisin');}}
+ const st=currentStep();
+ if(st&&(st.goto)&&!dialogue.open){const t=st.goto();const okCar=!st.needCar||(st.needCar==='any'?!!player.car:player.car&&player.car.story===st.needCar);if(t&&Math.hypot(player.x-t.x,player.z-t.z)<st.r&&okCar){if(st.needCar&&player.car){player.car.v=0;}st.act();}else if(t&&Math.hypot(player.x-t.x,player.z-t.z)<st.r&&!okCar){showPrompt(st.needCar==='cust'?'<kbd>!</kbd>Müşteri arabasıyla gelmelisin':'<kbd>!</kbd>Bir arabayla gelmelisin');}}
  if(st&&st.follow&&places.van)updateVanChase(dt);
  if(places.repairJob&&player.car===places.repairJob){const k=findShop('kemal');if(Math.hypot(player.x-k.x,player.z-k.z)<14&&Math.abs(player.car.v)<2){enterOrExitCar();const c=places.repairJob;scene.remove(c.m);parkedCars.splice(parkedCars.indexOf(c),1);places.repairJob=null;const rp=Math.round(seededInt(350,650)*skillMultiplier('usta',.1));addMoney(rp);careerState.earn.tamir+=rp;addSkillXp('usta',50);toast('Tamir işi tamam','Kemal Usta ödedi');}}
- if(FIRE){for(const f of FIRE.flames){f.scale.y=1+Math.sin(Tm*12+f.position.x*3)*.3;}for(const p of FIRE.smoke){p.position.y+=p.userData.v*dt;if(p.position.y>30)p.position.y=4;}FIRE.light.intensity=2.5+Math.sin(Tm*20)*.8;}
+ if(fire){for(const f of fire.flames){f.scale.y=1+Math.sin(Tm*12+f.position.x*3)*.3;}for(const p of fire.smoke){p.position.y+=p.userData.v*dt;if(p.position.y>30)p.position.y=4;}fire.light.intensity=2.5+Math.sin(Tm*20)*.8;}
  // prompt
- let pr='';if(!dlg.open&&!isMapOpen){if(player.car)pr=carPrompt();else{const n=findNearbyNpc(),s=findNearbyShop(),p=findNearbyPedestrian(),c=findNearbyCar();if(jobPrompt())pr=jobPrompt();else if(n)pr='<kbd>E</kbd>Konuş: '+escapeHtml(n.name)+(st&&(st.who===n.id||(st.multi&&st.multi.includes(n.id)&&!storyState.sig[n.id]))?' ★':'');else if(s)pr='<kbd>E</kbd>Gir: '+escapeHtml(s==='home'?'Evin (Lale Apt.)':s.name+' · '+hoursText(s));else if(eventPrompt())pr=eventPrompt();else if(p)pr='<kbd>E</kbd>Konuş: '+escapeHtml(p.name);else if(c)pr='<kbd>F</kbd>Bin: '+escapeHtml(c.name);if(!pr)pr=eventPrompt()||transportPrompt()||animalPrompt();}}
+ let pr='';if(!dialogue.open&&!isMapOpen){if(player.car)pr=carPrompt();else{const n=findNearbyNpc(),s=findNearbyShop(),p=findNearbyPedestrian(),c=findNearbyCar();if(jobPrompt())pr=jobPrompt();else if(n)pr='<kbd>E</kbd>Konuş: '+escapeHtml(n.name)+(st&&(st.who===n.id||(st.multi&&st.multi.includes(n.id)&&!storyState.sig[n.id]))?' ★':'');else if(s)pr='<kbd>E</kbd>Gir: '+escapeHtml(s==='home'?'Evin (Lale Apt.)':s.name+' · '+hoursText(s));else if(eventPrompt())pr=eventPrompt();else if(p)pr='<kbd>E</kbd>Konuş: '+escapeHtml(p.name);else if(c)pr='<kbd>F</kbd>Bin: '+escapeHtml(c.name);if(!pr)pr=eventPrompt()||transportPrompt()||animalPrompt();}}
  if(!(st&&st.goto&&byId('prompt').innerHTML.includes('!')&&!pr))showPrompt(pr);
  hudTimer-=dt;if(hudTimer<=0){hudTimer=.4;const d=districtAt(player.x,player.z);const nm=districtInfo[d].n;if(nm!==lastDistrictName){lastDistrictName=nm;byId('loc').textContent=nm;toast(nm,'Kağıthane Sokaklar');}const r=streetAt(player.x,player.z);byId('street').textContent=r?r.name:'';applyTime();updateSideJobText();const t=stepTarget();byId('oX').textContent=t?(()=>{const dd=Math.hypot(t.x-player.x,t.z-player.z);return dd>1000?(dd/1000).toFixed(1)+' km':Math.round(dd)+' m';})():'';}
  // marker
@@ -49,8 +49,8 @@ export function updateWorld(dt){const Tm=performance.now()/1000;if(byId('card').
  const want=new THREE.Vector3(tx+(cxp-tx)*f,ty+(cyp-ty)*f,tz+(czp-tz)*f);if(camera.position.distanceTo(want)>30)camera.position.copy(want);else camera.position.lerp(want,Math.min(1,dt*(f<1?14:8)));camera.lookAt(tx+Math.sin(cameraYaw)*2,ty-.1+Math.max(0,.2-cameraPitch)*7,tz+Math.cos(cameraYaw)*2);
  const sd=places.sunDir||new THREE.Vector3(-.5,.8,.4);sunLight.position.set(tx+sd.x*250,sd.y*250,tz+sd.z*250);sunLight.target.position.set(tx,0,tz);skyDome.position.set(camera.position.x,0,camera.position.z);}
 export function updateVanChase(dt){const V=places.van;const tgt=V.path[V.i+1];const d=Math.hypot(player.x-V.m.position.x,player.z-V.m.position.z);
- if(!tgt){if(d<70){F.depoBiliniyor=true;removeVan();toast('Minibüs depoya girdi','Yıldırım Lojistik Deposu');adv();}else{removeVan();toast('Gözden kaybettin','Ama yönünü gördün: Sanayi');adv();}return;}
- const sp=d>110?2:d>70?6:10;const vx=tgt.x-V.m.position.x,vz=tgt.z-V.m.position.z;const l=Math.hypot(vx,vz);if(l<1.5){V.i++;return;}V.m.position.x+=vx/l*sp*dt;V.m.position.z+=vz/l*sp*dt;V.m.rotation.y=Math.atan2(vx,vz);if(d>260){removeVan();toast('Gözden kaybettin','');adv();}}
+ if(!tgt){if(d<70){storyFlags.depoBiliniyor=true;removeVan();toast('Minibüs depoya girdi','Yıldırım Lojistik Deposu');advanceStory();}else{removeVan();toast('Gözden kaybettin','Ama yönünü gördün: Sanayi');advanceStory();}return;}
+ const sp=d>110?2:d>70?6:10;const vx=tgt.x-V.m.position.x,vz=tgt.z-V.m.position.z;const l=Math.hypot(vx,vz);if(l<1.5){V.i++;return;}V.m.position.x+=vx/l*sp*dt;V.m.position.z+=vz/l*sp*dt;V.m.rotation.y=Math.atan2(vx,vz);if(d>260){removeVan();toast('Gözden kaybettin','');advanceStory();}}
 export const objectiveBeam=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,60,16,1,true),new THREE.MeshBasicMaterial({color:0xf2b134,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide,fog:false}));scene.add(objectiveBeam);export const jobBeam=objectiveBeam.clone();jobBeam.material=objectiveBeam.material.clone();jobBeam.material.color.set(0x63b3ff);scene.add(jobBeam);
-export function gameLoop(){requestAnimationFrame(gameLoop);const dt=Math.min(.05,frameClock.getDelta());periodicTick(dt);if(MG.on){mgTick(dt);}else if(gameStarted&&!paused){updateWorld(dt);weatherTick(dt);vehiclesTick(dt);liveCityTick(dt);economyTick(dt);sideQuestTick(dt);if(CUT.on)cutTick(dt);else dialogCam(dt);}else if(!gameStarted){const T_=performance.now()/1000;camera.position.set(Math.sin(T_*.05)*260+80,120,Math.cos(T_*.05)*260+200);camera.lookAt(0,0,100);skyDome.position.copy(camera.position);}
- renderer.render(player.inside?interiorScene:scene,camera);frameCount++;if(gameStarted&&!player.inside&&frameCount%2===0)drawMini();if(isMapOpen&&frameCount%20===0)drawBig();}
+export function gameLoop(){requestAnimationFrame(gameLoop);const dt=Math.min(.05,frameClock.getDelta());periodicTick(dt);if(miniGame.on){miniGameTick(dt);}else if(gameStarted&&!isPaused){updateWorld(dt);weatherTick(dt);vehiclesTick(dt);liveCityTick(dt);economyTick(dt);sideQuestTick(dt);if(cutscene.on)cutsceneTick(dt);else dialogCamera(dt);}else if(!gameStarted){const T_=performance.now()/1000;camera.position.set(Math.sin(T_*.05)*260+80,120,Math.cos(T_*.05)*260+200);camera.lookAt(0,0,100);skyDome.position.copy(camera.position);}
+ renderer.render(player.inside?interiorScene:scene,camera);frameCount++;if(gameStarted&&!player.inside&&frameCount%2===0)drawMiniMap();if(isMapOpen&&frameCount%20===0)drawBigMap();}

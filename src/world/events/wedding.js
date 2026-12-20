@@ -7,7 +7,7 @@ import { aiCars, player, cameraYaw, setCameraYaw } from '../../core/state.js';
 import { toast } from '../../ui/dialogue.js';
 import { nightFactor } from '../../npc/population.js';
 import { settings } from '../../systems/settings.js';
-import { paused } from '../../ui/pause.js';
+import { isPaused } from '../../ui/pause.js';
 import { audioCtx, drums, masterGain, envelopeGain, midiToFreq } from '../../systems/audio.js';
 import { applySittingPose } from '../../npc/routines.js';
 import { eventDefs, isEventActive } from './calendar.js';
@@ -44,7 +44,7 @@ export function weddingTick(dt){if(!wedding.e)return;const open=isEventActive(ev
  if(player.danceT>0){player.danceT-=dt;const a=danceRotation-.45;player.x=cx+Math.sin(a)*R_;player.z=cz+Math.cos(a)*R_;player.m.position.set(player.x,.05,player.z);player.m.rotation.y=Math.atan2(cx-player.x,cz-player.z)+Math.PI/4;const st=Math.sin(tt*4.6);const u=player.m.userData;u.legL.rotation.x=st*.35;u.legR.rotation.x=-st*.35;u.armL.rotation.x=u.armR.rotation.x=-1.05;u.armL.rotation.z=.85;u.armR.rotation.z=-.85;setCameraYaw(cameraYaw + (dt*.25));
   if(player.danceT<=0){u.armL.rotation.z=u.armR.rotation.z=0;animateWalk(player.m,0,0);toast('Halay bitti','Ayakların yoruldu ama gönlün şen');}}
  // davul zurna
- if(audioCtx){if(!wedding.bus){wedding.bus=audioCtx.createGain();wedding.bus.gain.value=0;wedding.bus.connect(masterGain);}const k=Math.max(0,1-d/170);wedding.bus.gain.setTargetAtTime(Math.pow(k,1.5)*settings.mus*1.1*(player.inside?.25:1)*(paused?0:1),audioCtx.currentTime,.3);
+ if(audioCtx){if(!wedding.bus){wedding.bus=audioCtx.createGain();wedding.bus.gain.value=0;wedding.bus.connect(masterGain);}const k=Math.max(0,1-d/170);wedding.bus.gain.setTargetAtTime(Math.pow(k,1.5)*settings.mus*1.1*(player.inside?.25:1)*(isPaused?0:1),audioCtx.currentTime,.3);
   if(k>0){const t=audioCtx.currentTime,sd=60/138/4;if(wedding.music.next<t)wedding.music.next=t+.05;let n=0;while(wedding.music.next<t+.2&&n<10){zurnaStep(wedding.music.step,wedding.music.next);wedding.music.next+=sd;wedding.music.step++;n++;}}}}
 export const zurnaScale=[62,63,66,67,69,70,72,74];export let zurnaNote=4;
 export function zurnaStep(stp,t){const B=wedding.bus;const s=stp%16;if(s===0||s===6||s===8||(s===14&&random()<.5))drums.dum(t,1.1,B);if(s===4||s===12)drums.tek(t,1,B);if(s%2===1&&random()<.35)drums.ka(t,.6,B);

@@ -2,11 +2,11 @@
 import { randomPick } from '../core/utils.js';
 import { places } from '../world/cityBuild.js';
 import { player, clockMinutes, money, setClockMinutes } from '../core/state.js';
-import { addMoney, fadeDo, toast } from '../ui/dialogue.js';
+import { addMoney, fadeThen, toast } from '../ui/dialogue.js';
 import { currentRoom } from '../world/interiors.js';
 import { applyTime } from '../systems/time.js';
 import { saveGame } from '../systems/save.js';
-import { PH } from '../ui/phone.js';
+import { phoneState } from '../ui/phone.js';
 import { weather, weatherTypes } from '../world/weather.js';
 import { dayIndex } from '../systems/calendar.js';
 import { needs } from './stats.js';
@@ -21,9 +21,9 @@ export function homeFurniture(add,w,d){const F_=places.furn;if(F_.has('hali'))ad
 export const homeSpots={tv:[-3.6,0],koltuk:[-2.3,-1.2],buzdolabi:[4.6,-3.3],kitaplik:[3.1,-3.9],konsol:[-4.9,.5]};
 export function homePrompt(){if(!currentRoom||currentRoom.T!=='home')return '';for(const k in homeSpots){if(!places.furn.has(k))continue;const [x,z]=homeSpots[k];if(Math.hypot(x-player.ix,z-player.iz)<1.6)return '<kbd>E</kbd>'+{tv:'Televizyon izle',koltuk:'Koltuğa otur',buzdolabi:'Buzdolabından atıştır',kitaplik:'Kitap oku',konsol:'Oyun oyna'}[k];}return '';}
 export function homeInteract(){if(!currentRoom||currentRoom.T!=='home')return false;for(const k in homeSpots){if(!places.furn.has(k))continue;const [x,z]=homeSpots[k];if(Math.hypot(x-player.ix,z-player.iz)>=1.6)continue;const day=dayIndex();
-  if(k==='tv'){fadeDo('Haberler…',()=>{setClockMinutes(clockMinutes + (30));needs.en=Math.min(100,needs.en+10);applyTime();});setTimeout(()=>toast('Haber bülteni',randomPick(['Kentsel dönüşüm tartışmaları sürüyor.','Yarın hava '+weatherTypes[weather.next].n.toLowerCase()+' olacak.','Kuyulu halı saha turnuvası başlıyor!'])),900);}
+  if(k==='tv'){fadeThen('Haberler…',()=>{setClockMinutes(clockMinutes + (30));needs.en=Math.min(100,needs.en+10);applyTime();});setTimeout(()=>toast('Haber bülteni',randomPick(['Kentsel dönüşüm tartışmaları sürüyor.','Yarın hava '+weatherTypes[weather.next].n.toLowerCase()+' olacak.','Kuyulu halı saha turnuvası başlıyor!'])),900);}
   else if(k==='koltuk'){needs.en=Math.min(100,needs.en+8);toast('Koltuğa gömüldün','Enerji +8');}
-  else if(k==='buzdolabi'){if(PH.sent['fr'+day]){toast('Buzdolabı boş','Yarın annen yine doldurur');}else{PH.sent['fr'+day]=1;needs.hun=Math.min(100,needs.hun+40);toast('Annenin dolmaları!','Tokluk +40');}}
-  else if(k==='kitaplik'){if(PH.sent['bk'+day]){toast('Bugün yeterince okudun','');}else{PH.sent['bk'+day]=1;fadeDo('Kitap okuyorsun…',()=>{setClockMinutes(clockMinutes + (45));applyTime();});addSkillXp('ikna',40);}}
-  else if(k==='konsol'){fadeDo('Bir maç daha…',()=>{setClockMinutes(clockMinutes + (60));needs.en=Math.max(0,needs.en-5);applyTime();});setTimeout(()=>toast(randomPick(['Kazandın!','Kıl payı kaybettin.','Elif\'e yenildin!']),'Moral yerinde'),900);}
+  else if(k==='buzdolabi'){if(phoneState.sent['fr'+day]){toast('Buzdolabı boş','Yarın annen yine doldurur');}else{phoneState.sent['fr'+day]=1;needs.hun=Math.min(100,needs.hun+40);toast('Annenin dolmaları!','Tokluk +40');}}
+  else if(k==='kitaplik'){if(phoneState.sent['bk'+day]){toast('Bugün yeterince okudun','');}else{phoneState.sent['bk'+day]=1;fadeThen('Kitap okuyorsun…',()=>{setClockMinutes(clockMinutes + (45));applyTime();});addSkillXp('ikna',40);}}
+  else if(k==='konsol'){fadeThen('Bir maç daha…',()=>{setClockMinutes(clockMinutes + (60));needs.en=Math.max(0,needs.en-5);applyTime();});setTimeout(()=>toast(randomPick(['Kazandın!','Kıl payı kaybettin.','Elif\'e yenildin!']),'Moral yerinde'),900);}
   return true;}return false;}

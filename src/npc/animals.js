@@ -5,12 +5,12 @@ import { roadEdges, sidewalkWidth, districtAt } from '../world/layout.js';
 import { places } from '../world/cityBuild.js';
 import { pushOutOfObstacles } from '../world/collision.js';
 import { bag, player } from '../core/state.js';
-import { F, addItem, toast } from '../ui/dialogue.js';
+import { storyFlags, addItem, toast } from '../ui/dialogue.js';
 import { findShop } from './npcs.js';
 import { edgePosition } from './population.js';
 import { keysDown, runToggle } from '../core/input.js';
 import { quality } from '../systems/settings.js';
-import { PH } from '../ui/phone.js';
+import { phoneState } from '../ui/phone.js';
 import { randomRange } from '../core/periodic.js';
 import { audioCtx, brownNoise, soundEffects, sfxBus, envelopeGain, playNoiseHit } from '../systems/audio.js';
 import { weather } from '../world/weather.js';
@@ -46,8 +46,8 @@ export function findNearbyAnimal(){let b=null,bd=2.2;for(const a of animals){con
 export function animalPrompt(){const a=findNearbyAnimal();if(!a)return '';if(a.kind==='cat')return bag['Kedi maması']?'<kbd>E</kbd>'+a.name+'\'a mama ver':'<kbd>E</kbd>Kediyi sev ('+a.name+')';return '<kbd>E</kbd>Köpeği sev ('+a.name+')';}
 export function playMeow(){if(!audioCtx)return;const t=audioCtx.currentTime;const o=audioCtx.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(620,t);o.frequency.linearRampToValueAtTime(980,t+.15);o.frequency.exponentialRampToValueAtTime(520,t+.5);const fl=audioCtx.createBiquadFilter();fl.type='bandpass';fl.frequency.value=1400;fl.Q.value=3;const g=envelopeGain(t,.05,.06,.45);o.connect(fl).connect(g).connect(sfxBus);o.start(t);o.stop(t+.6);}
 export function playPurr(){if(!audioCtx)return;const t=audioCtx.currentTime;const s=audioCtx.createBufferSource();s.buffer=brownNoise;const fl=audioCtx.createBiquadFilter();fl.type='lowpass';fl.frequency.value=140;const g=audioCtx.createGain();g.gain.setValueAtTime(0,t);const lfo=audioCtx.createOscillator();lfo.frequency.value=24;const lg=audioCtx.createGain();lg.gain.value=.12;lfo.connect(lg).connect(g.gain);g.gain.linearRampToValueAtTime(.14,t+.2);g.gain.linearRampToValueAtTime(0,t+1.8);s.connect(fl).connect(g).connect(sfxBus);s.start(t,0,2);lfo.start(t);lfo.stop(t+2);}
-export function animalInteract(){const a=findNearbyAnimal();if(!a)return false;if(a.special){if(!(a.follow>0)){a.follow=1e9;a.free=false;playMeow();toast('Sarman peşinden geliyor',"Ali'ye götür");}return true;}PH.stats.pets=(PH.stats.pets||0)+1;
- if(a.kind==='cat'){if(bag['Kedi maması']){addItem('Kedi maması',-1);a.follow=70;playMeow();toast(a.name+' mamayı bayıldı!','Bir süre peşinden gelecek');PH.stats.fed=(PH.stats.fed||0)+1;if(PH.stats.fed===3){F.itibar++;toast('Mahallenin kedi dostu','İtibarın arttı');}}else{a.st='sit';a.t=5;playPurr();toast('Mırrr…',a.name+' başını eline sürttü');}}
+export function animalInteract(){const a=findNearbyAnimal();if(!a)return false;if(a.special){if(!(a.follow>0)){a.follow=1e9;a.free=false;playMeow();toast('Sarman peşinden geliyor',"Ali'ye götür");}return true;}phoneState.stats.pets=(phoneState.stats.pets||0)+1;
+ if(a.kind==='cat'){if(bag['Kedi maması']){addItem('Kedi maması',-1);a.follow=70;playMeow();toast(a.name+' mamayı bayıldı!','Bir süre peşinden gelecek');phoneState.stats.fed=(phoneState.stats.fed||0)+1;if(phoneState.stats.fed===3){storyFlags.itibar++;toast('Mahallenin kedi dostu','İtibarın arttı');}}else{a.st='sit';a.t=5;playPurr();toast('Mırrr…',a.name+' başını eline sürttü');}}
  else{a.follow=40;a.st='sit';soundEffects.dog&&random()<.4&&soundEffects.dog();toast(a.name+' kuyruk sallıyor','Kulağındaki küpe: belediye aşılı');}return true;}
 // ---------- güvercinler ----------
 export const pigeonFlocks=[];

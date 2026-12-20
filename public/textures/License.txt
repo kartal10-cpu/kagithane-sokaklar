@@ -1,0 +1,4 @@
+Asfalt ve kaldirim dokulari: Poly Haven (polyhaven.com), CC0 lisansli.
+- asphalt_color.jpg / asphalt_normal.jpg  <- asphalt_02
+- pavement_color.jpg / pavement_normal.jpg <- herringbone_pavement_04
+512x512 boyutuna kucultuldu.

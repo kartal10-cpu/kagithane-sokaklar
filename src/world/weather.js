@@ -1,4 +1,5 @@
 // Hava durumu: yağmur, kar, bulutlar ve bunların ışığa etkisi.
+import * as THREE from 'three';
 import { byId, linearColor, randomPick, random } from '../core/utils.js';
 import { camera, hemiLight, scene, skyUniforms, sunLight } from '../core/renderer.js';
 import { materials, makeCanvas } from './textures.js';

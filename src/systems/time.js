@@ -1,4 +1,5 @@
 // Günün saati: gökyüzü renkleri ve ışığın saate göre değişmesi.
+import * as THREE from 'three';
 import { byId } from '../core/utils.js';
 import { hemiLight, renderer, scene, skyUniforms, sunLight } from '../core/renderer.js';
 import { facadeTextures, materials } from '../world/textures.js';

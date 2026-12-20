@@ -1,4 +1,5 @@
 // Şehri inşa eder: binalar, parklar, meydan, tabelalar, ağaçlar, lambalar.
+import * as THREE from 'three';
 import { linearColor, seededRandom, seededPick, seededInt, seededRange } from '../core/utils.js';
 import { camera, scene } from '../core/renderer.js';
 import { facadeTextures, materials, textures } from './textures.js';
@@ -123,7 +124,7 @@ export function buildSpecial(S,white,roofG,dark,glass){if(S.type==='belediye'){c
 export function signTexture(text,col,big){const fs=big?60:52;const c=document.createElement('canvas');const ctx=c.getContext('2d');ctx.font=`800 ${fs}px Barlow,system-ui,sans-serif`;const w=Math.min(1024,Math.max(320,ctx.measureText(text).width+fs));c.width=w;c.height=fs*1.6;
  const g=ctx.createLinearGradient(0,0,0,c.height);const base=new THREE.Color(col);g.addColorStop(0,'#'+base.clone().offsetHSL(0,0,.08).getHexString());g.addColorStop(1,'#'+base.clone().offsetHSL(0,0,-.06).getHexString());ctx.fillStyle=g;ctx.fillRect(0,0,w,c.height);ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=4;ctx.strokeRect(5,5,w-10,c.height-10);
  let f=fs;ctx.font=`800 ${f}px Barlow,system-ui,sans-serif`;while(ctx.measureText(text).width>w-fs*.6&&f>16){f-=2;ctx.font=`800 ${f}px Barlow,system-ui,sans-serif`;}ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=4;ctx.fillText(text,w/2,c.height/2+2);
- const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return [t,w/c.height];}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return [t,w/c.height];}
 export const signMaterials=[];
 export function buildSigns(){const geo=new THREE.PlaneGeometry(1,1);for(const S of signs){const [t,asp]=signTexture(S.name,S.col,S.big);const m=new THREE.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.05,roughness:.6});signMaterials.push(m);const h=S.big?1.6:0.95;const w=Math.min(S.big?18:8.5,h*asp);const me=new THREE.Mesh(geo,m);me.scale.set(w,h,1);
  const y=S.big?11:3.85;me.position.set(S.fx+S.nx*1.48,y,S.fz+S.nz*1.48);me.rotation.y=Math.atan2(S.nx,S.nz);scene.add(me);}}

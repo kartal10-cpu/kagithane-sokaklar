@@ -1,4 +1,5 @@
 // Bayram süslemeleri ve bayram günü olayları.
+import * as THREE from 'three';
 import { linearColor, randomPick } from '../../core/utils.js';
 import { scene } from '../../core/renderer.js';
 import { materials } from '../textures.js';

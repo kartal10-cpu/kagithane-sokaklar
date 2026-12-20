@@ -1,4 +1,5 @@
 // Ana hikaye: bölümler, adımlar, hedefler, olaylar ve final.
+import * as THREE from 'three';
 import { byId, seededPick, seededRange } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
 import { roadNodes, sidewalkWidth } from '../world/layout.js';
@@ -79,7 +80,7 @@ export function findPath(a,b){const prev=new Map([[a.k,null]]);const q=[a];while
 export let fire=null;export function startFire(){const s=findShop('cinaralti');const g=new THREE.Group();const fm=new THREE.MeshBasicMaterial({color:0xff7a1a,transparent:true,opacity:.85}),sm=new THREE.MeshBasicMaterial({color:0x333333,transparent:true,opacity:.45,depthWrite:false});const flames=[],smoke=[];
  for(let i=0;i<14;i++){const f=new THREE.Mesh(new THREE.ConeGeometry(seededRange(.4,.9),seededRange(1.5,3),6),fm);f.position.set(s.fx-s.nx*seededRange(1,4)+seededRange(-3,3)*(s.nz?1:0),seededRange(.5,4),s.fz-s.nz*seededRange(1,4)+seededRange(-3,3)*(s.nx?1:0));g.add(f);flames.push(f);}
  for(let i=0;i<22;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(seededRange(1,2.2),8,6),sm);p.position.set(s.fx,seededRange(4,25),s.fz);p.userData.v=seededRange(1.5,3);g.add(p);smoke.push(p);}
- const light=new THREE.PointLight(0xff7a2a,3,40);light.position.set(s.fx-s.nx*2,4,s.fz-s.nz*2);g.add(light);scene.add(g);fire={g,flames,smoke,light,s};}
+ const light=new THREE.PointLight(0xff7a2a,3,40,1);light.position.set(s.fx-s.nx*2,4,s.fz-s.nz*2);g.add(light);scene.add(g);fire={g,flames,smoke,light,s};}
 export function stopFire(){if(fire){scene.remove(fire.g);fire=null;}}
 export function finale(){const sc=(storyFlags.rusvet?0:2)+(storyFlags.kanit?2:0)+(storyFlags.tanik?1:0)+(storyFlags.imzaBelediye?1:0)+(storyFlags.itibar>=2?1:0)+(storyFlags.odedi?0:0);
  const lines=["(Salon kalabalık. Başkan masaya vurdu: \"Dere Rezidans projesi hakkında söz almak isteyen?\")",messageLine('Ferhat Bey',"Sayın başkan, bu proje mahalleye değer katacak. Çürük binalar, plansız dükkânlar... Biz geleceği getiriyoruz."),messageLine('Deniz',storyFlags.rusvet?"(Deniz salonun arkasında, kollarını kavuşturmuş, sana bakmıyor.)":"Mahallenin söyleyecekleri var. Barış Demir söz istiyor.")];

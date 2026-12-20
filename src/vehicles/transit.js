@@ -1,4 +1,5 @@
 // Toplu taşıma: otobüs hatları, duraklar ve metro.
+import * as THREE from 'three';
 import { linearColor, angleDiff, randomPick, random } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
 import { materials } from '../world/textures.js';

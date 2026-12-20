@@ -1,4 +1,5 @@
 // İnsan ve araba 3B modellerini kutulardan oluşturur, yürüme animasyonu.
+import * as THREE from 'three';
 import { linearColor, randomPick } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
 import { places } from './cityBuild.js';

@@ -1,4 +1,5 @@
 // Oyuncunun aracı: sürüş, farlar, yakıt, hasar, tamir ve araç göstergesi.
+import * as THREE from 'three';
 import { byId, angleDiff, escapeHtml, randomPick, random } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
 import { materials } from '../world/textures.js';

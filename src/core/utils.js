@@ -1,4 +1,5 @@
 // Küçük yardımcılar: sayfadan öğe bulma, rastgele sayı üretme, renk ve açı hesapları.
+import * as THREE from 'three';
 
 export const byId=id=>document.getElementById(id);
 // ---------------- RNG / helpers ----------------

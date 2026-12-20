@@ -1,16 +1,17 @@
-// Giriş noktası: önce tarayıcı oyunu çalıştırabilir mi diye bakar (3D desteği, Three.js yüklendi mi),
+// Giriş noktası: önce tarayıcı oyunu çalıştırabilir mi diye bakar (3D desteği),
 // sorun yoksa oyunu (boot.js) yükler; sorun varsa ekranda anlaşılır bir mesaj gösterir.
 import './style.css';
+import * as THREE from 'three';
 import { hasWebGL, showFatalError } from './core/errors.js';
 
-if (typeof THREE === 'undefined') {
+// Oyun renkleri kendisi dönüştürüyor (core/utils.js → linearColor). Three.js'in otomatik
+// dönüşümü de açık kalırsa renkler iki kez dönüşür ve her şey koyulaşır; bu yüzden kapalı.
+// Bu satır, oyunun hiçbir parçası yüklenmeden ÖNCE çalışmalı.
+THREE.ColorManagement.enabled = false;
+
+if (!hasWebGL()) {
   showFatalError(
-    'Oyun dosyaları indirilemedi.',
-    'İnternet bağlantını kontrol edip sayfayı yenile (F5).'
-  );
-} else if (!hasWebGL()) {
-  showFatalError(
-    'Tarayıcın 3D grafiği (WebGL) desteklemiyor.',
+    'Tarayıcın 3D grafiği (WebGL 2) desteklemiyor.',
     "Chrome ya da Edge'in güncel sürümünü dene. Tarayıcı ayarlarında \"donanım hızlandırma\"nın açık olduğundan emin ol."
   );
 } else {

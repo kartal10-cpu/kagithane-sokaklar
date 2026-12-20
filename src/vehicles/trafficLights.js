@@ -1,4 +1,5 @@
 // Trafik ışıkları ve sokak lambaları.
+import * as THREE from 'three';
 import { linearColor } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
 import { materials } from '../world/textures.js';

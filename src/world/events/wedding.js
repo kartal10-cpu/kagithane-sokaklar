@@ -1,4 +1,5 @@
 // Sokak düğünü: halay, zurna.
+import * as THREE from 'three';
 import { linearColor, randomPick, random } from '../../core/utils.js';
 import { scene } from '../../core/renderer.js';
 import { GeometryBuilder } from '../geometry.js';

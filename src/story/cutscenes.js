@@ -1,4 +1,5 @@
 // Ara sahneler ve konuşma kamerası.
+import * as THREE from 'three';
 import { byId } from '../core/utils.js';
 import { camera, scene, skyDome } from '../core/renderer.js';
 import { riverX } from '../world/layout.js';

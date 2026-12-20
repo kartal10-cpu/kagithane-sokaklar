@@ -1,4 +1,5 @@
 // Dükkânların açılış-kapanış saatleri, kepenkler ve vitrin ışıkları.
+import * as THREE from 'three';
 import { scene } from '../core/renderer.js';
 import { makeCanvas, canvasTexture } from './textures.js';
 import { shops, signMaterials, signs, lotFront } from './cityBuild.js';

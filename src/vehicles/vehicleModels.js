@@ -1,4 +1,5 @@
 // Araç türleri ve 3B modelleri: otomobil, kamyonet, motor, otobüs, dolmuş, polis.
+import * as THREE from 'three';
 import { linearColor, randomPick, random } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
 import { materials } from '../world/textures.js';

@@ -15,7 +15,9 @@ contacts.trafik={n:'Trafik Denetim',r:'Otomatik bildirim',c:'#1f4e79'};nameToId[
 phoneState.fines=phoneState.fines||0;phoneState.wanted=phoneState.wanted||0;
 export let chase=null,speedingTimer=0,lastViolationTime={},knockToastTime=0;
 export const speedLimitAt=(x,z)=>{const r=streetAt(x,z);return r&&r.main?70:50;};
-export function reportViolation(kind,info){const now_=performance.now()/1000;if(lastViolationTime[kind]&&now_-lastViolationTime[kind]<12)return;lastViolationTime[kind]=now_;
+// Bisiklette trafik cezası yok, polis de peşine düşmez.
+export const onBike=()=>!!(player.car&&player.car.spec&&player.car.spec.bike);
+export function reportViolation(kind,info){if(onBike())return;const now_=performance.now()/1000;if(lastViolationTime[kind]&&now_-lastViolationTime[kind]<12)return;lastViolationTime[kind]=now_;
  const fine={hiz:400,kirmizi:600,yaya:1500}[kind]||0;const label={hiz:'Hız sınırı aşıldı',kirmizi:'Kırmızı ışıkta geçtin',yaya:'Yayaya çarptın'}[kind];
  const cop=aiCars.filter(a=>a.police).sort((a,b)=>Math.hypot(a.m.position.x-player.x,a.m.position.z-player.z)-Math.hypot(b.m.position.x-player.x,b.m.position.z-player.z))[0];const cd=cop?Math.hypot(cop.m.position.x-player.x,cop.m.position.z-player.z):1e9;
  if(cop&&!chase&&(cd<95||(kind==='yaya'&&cd<220)))startChase(cop,kind,fine);else if(!chase)toast(label,kind==='kirmizi'?'Polis görseydi ceza yerdin':'Dikkatli ol');}

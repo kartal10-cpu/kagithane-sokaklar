@@ -5,6 +5,7 @@ import { scene } from '../core/renderer.js';
 import { materials } from '../world/textures.js';
 import { places, signTexture } from '../world/cityBuild.js';
 import { createCarMesh, createPerson } from '../world/models.js';
+import { carModelsReady } from '../world/vehicleAssets.js';
 import { makeParkedCar } from '../npc/population.js';
 
 // ================= AŞAMA C: araç çeşitleri, trafik ışıkları, yakıt/hasar/tamir, toplu taşıma, polis =================
@@ -22,10 +23,14 @@ export function addBox(g,w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGe
 export const wheelAssets=()=>{places.wg=places.wg||new THREE.CylinderGeometry(.34,.34,.24,14);places.wm=places.wm||new THREE.MeshStandardMaterial({color:0x151515,roughness:.8});return [places.wg,places.wm];};
 export function addWheels(g,xs,zs,r){const [wg,wm]=wheelAssets();for(const x of xs)for(const z of zs){const w=new THREE.Mesh(wg,wm);w.rotation.z=Math.PI/2;w.position.set(x,r||.34,z);if(r)w.scale.set(r/.34,1,r/.34);g.add(w);}}
 export function addLights(g,L,y,wd){for(const x of [-wd,wd]){const h=new THREE.Mesh(new THREE.BoxGeometry(.32,.14,.04),places.hlm);h.position.set(x,y,L/2+.01);g.add(h);const r=new THREE.Mesh(new THREE.BoxGeometry(.3,.12,.04),places.tlm);r.position.set(x,y,-L/2-.01);g.add(r);}}
-export function createPickupMesh(o){const g=new THREE.Group();const col=linearColor(o.col||randomPick(['#e8e4da','#3a5a8a','#8a2a22','#4a4a4a','#6b7f4a']));const body=new THREE.MeshStandardMaterial({color:col,roughness:.4,metalness:.45});const glass=new THREE.MeshStandardMaterial({color:0x1d2630,roughness:.08,metalness:.6});
+export function createPickupMesh(o){const mg=createModelPickup(o);if(mg)return mg;const g=new THREE.Group();const col=linearColor(o.col||randomPick(['#e8e4da','#3a5a8a','#8a2a22','#4a4a4a','#6b7f4a']));const body=new THREE.MeshStandardMaterial({color:col,roughness:.4,metalness:.45});const glass=new THREE.MeshStandardMaterial({color:0x1d2630,roughness:.08,metalness:.6});
  addBox(g,1.85,.55,5,body,0,.75,0);addBox(g,1.8,.75,1.7,body,0,1.38,1.05);addBox(g,1.82,.5,1.2,glass,0,1.42,1.12);addBox(g,1.85,.42,.08,body,0,1.24,-2.46);addBox(g,.08,.42,2.6,body,-.89,1.24,-1.2);addBox(g,.08,.42,2.6,body,.89,1.24,-1.2);
  if(random()<.6){const cargo=new THREE.MeshStandardMaterial({color:linearColor(randomPick(['#9a7b52','#5a8a3a','#c9a43a','#7a6a5a'])),roughness:.9});addBox(g,.7,.5,.7,cargo,-.4,1.28,-1.4);addBox(g,.6,.6,.6,cargo,.35,1.33,-.9);if(random()<.5)addBox(g,.6,.45,.6,cargo,.3,1.25,-1.9);}
  addWheels(g,[-.88,.88],[1.65,-1.6]);places.hlm=places.hlm||new THREE.MeshStandardMaterial({color:0xfff6dd,emissive:0xfff1c8,emissiveIntensity:.3});places.tlm=places.tlm||new THREE.MeshStandardMaterial({color:0x8a1010,emissive:0xff2020,emissiveIntensity:.3});addLights(g,5,.85,.6);scene.add(g);g.userData.L=5;return g;}
+// Kenney modeliyle kamyonet: kasaya rastgele yük koyar. Model yoksa null döner (kutu kamyonet çizilir).
+function createModelPickup(o){if(!carModelsReady())return null;const g=createCarMesh({pickup:true,col:o.col||randomPick(['#e8e4da','#3a5a8a','#8a2a22','#4a4a4a','#6b7f4a'])});
+ if(random()<.6){const cargo=new THREE.MeshStandardMaterial({color:linearColor(randomPick(['#9a7b52','#5a8a3a','#c9a43a','#7a6a5a'])),roughness:.9});const y=g.userData.top*.55;addBox(g,.7,.5,.7,cargo,-.4,y+.25,-1.4);addBox(g,.6,.6,.6,cargo,.35,y+.3,-.9);if(random()<.5)addBox(g,.6,.45,.6,cargo,.3,y+.22,-1.9);}
+ return g;}
 export function createMotoMesh(o){const g=new THREE.Group();const col=linearColor(o.col||randomPick(['#b32b25','#1f1f1f','#2a4d8a','#d9d9d9','#3a6a3a','#e0a02a']));const body=new THREE.MeshStandardMaterial({color:col,roughness:.35,metalness:.5});const dark=materials.dark;
  const wg=places.mwg||(places.mwg=new THREE.CylinderGeometry(.33,.33,.12,16));for(const z of [.72,-.7]){const w=new THREE.Mesh(wg,places.wm||(places.wm=new THREE.MeshStandardMaterial({color:0x151515,roughness:.8})));w.rotation.z=Math.PI/2;w.position.set(0,.33,z);w.castShadow=true;g.add(w);}
  addBox(g,.16,.26,1.05,dark,0,.56,0);addBox(g,.34,.24,.5,body,0,.82,.18);addBox(g,.3,.1,.62,new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:.9}),0,.86,-.3);addBox(g,.26,.18,.42,body,0,.74,-.62);
@@ -43,10 +48,15 @@ export function createBusMesh(line){const g=new THREE.Group();const L=11,W=2.5;c
 export function createDolmusMesh(){const g=new THREE.Group();const L=5.8,W=2;const body=new THREE.MeshStandardMaterial({color:linearColor('#f0c419'),roughness:.4,metalness:.35});addBox(g,W,1.7,L,body,0,1.25,0);addBox(g,W+.02,.6,L-1.2,materials.glass,0,1.75,-.3);addBox(g,W-.15,.6,.06,materials.glass,0,1.75,L/2+.01);
  const [t,a]=signTexture('DOLMUŞ','#1b1b1b');const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.38),new THREE.MeshBasicMaterial({map:t,color:0xffe680}));sg.position.set(0,2.32,L/2-.6);g.add(sg);const sg2=sg.clone();sg2.rotation.y=Math.PI;sg2.position.z=L/2-.62;g.add(sg2);
  addWheels(g,[-.92,.92],[1.9,-1.9]);addLights(g,L,.85,.7);scene.add(g);return g;}
-export function createPoliceMesh(){const g=createCarMesh({col:'#f4f4f2'});const blue=new THREE.MeshStandardMaterial({color:linearColor('#1f4e9a'),roughness:.5});addBox(g,1.83,.16,3.6,blue,0,.78,0);
+export function createPoliceMesh(){if(carModelsReady())return createModelPolice();const g=createCarMesh({col:'#f4f4f2'});const blue=new THREE.MeshStandardMaterial({color:linearColor('#1f4e9a'),roughness:.5});addBox(g,1.83,.16,3.6,blue,0,.78,0);
  places.polR=places.polR||new THREE.MeshStandardMaterial({color:0x550000,emissive:0xff1a1a,emissiveIntensity:0});places.polB=places.polB||new THREE.MeshStandardMaterial({color:0x000055,emissive:0x2a6aff,emissiveIntensity:0});
  addBox(g,1.2,.14,.32,materials.dark,0,1.66,-.12);addBox(g,.5,.12,.28,places.polR,-.3,1.76,-.12);addBox(g,.5,.12,.28,places.polB,.3,1.76,-.12);
  const [t]=signTexture('POLİS','#1f4e9a');for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.32),new THREE.MeshBasicMaterial({map:t}));p.position.set(s*.92,.98,-.2);p.rotation.y=s*Math.PI/2;g.add(p);}return g;}
+// Kenney polis modeli + oyunun yanıp sönen tepe lambaları ve POLİS yazısı
+function createModelPolice(){const g=createCarMesh({police:true});const top=g.userData.top||1.6;
+ places.polR=places.polR||new THREE.MeshStandardMaterial({color:0x550000,emissive:0xff1a1a,emissiveIntensity:0});places.polB=places.polB||new THREE.MeshStandardMaterial({color:0x000055,emissive:0x2a6aff,emissiveIntensity:0});
+ addBox(g,.5,.12,.28,places.polR,-.3,top+.04,-.12);addBox(g,.5,.12,.28,places.polB,.3,top+.04,-.12);
+ const [t]=signTexture('POLİS','#1f4e9a');for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.32),new THREE.MeshBasicMaterial({map:t}));p.position.set(s*.94,top*.42,-.2);p.rotation.y=s*Math.PI/2;g.add(p);}return g;}
 export function createVehicleMesh(type,o){o=o||{};if(type==='taxi')return createCarMesh({taxi:true,col:'#f2c200'});if(type==='panelvan')return createCarMesh({van:true,col:o.col});if(type==='kamyonet')return createPickupMesh(o);if(type==='moto')return createMotoMesh(o);if(type==='dolmus')return createDolmusMesh();if(type==='police')return createPoliceMesh();return createCarMesh(o);}
 export const vehicleNames={sedan:['Tofaş Şahin','Tofaş Doğan','Renault Toros','Fiat Tempra','Opel Astra','Eski Sedan'],taxi:['Taksi'],panelvan:['Ford Transit','Fiat Doblo','Panelvan'],kamyonet:['Kamyonet','Açık Kasa Kamyonet'],moto:['Motosiklet 125cc','Kurye Motoru','Scooter']};
 export function spawnParkedCar(p,e){const r=random();const type=r<.62?'sedan':r<.7?'taxi':r<.8?'panelvan':r<.87?'kamyonet':'moto';let x=p.x,z=p.z,h=Math.atan2(p.fx,p.fz)+(random()<.5?Math.PI:0);

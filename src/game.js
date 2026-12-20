@@ -10,6 +10,7 @@ export * from './world/layout.js';
 export * from './world/businesses.js';
 export * from './world/cityBuild.js';
 export * from './world/collision.js';
+export * from './world/vehicleAssets.js';
 export * from './world/models.js';
 export * from './core/state.js';
 export * from './ui/dialogue.js';

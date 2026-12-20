@@ -7,6 +7,7 @@ import { GeometryBuilder, whiteColor } from './geometry.js';
 import { cityBlocks, districtInfo, mainRoadWidth, districtEdgesZ, roadNodes, roads, riverX, sidewalkWidth } from './layout.js';
 import { businessList, businessTypes } from './businesses.js';
 import { houseModelsReady, placeHouseModels } from './houseAssets.js';
+import { ChunkedInstances, addSplitByArea } from './chunkedInstances.js';
 
 // ---------------- city build ----------------
 export const buildings=[];export const buildingLots=[];export const shops=[];export const collisionGrid={};export const collisionCellSize=32;export const collisionCellKey=(x,z)=>Math.floor(x/collisionCellSize)+','+Math.floor(z/collisionCellSize);
@@ -117,7 +118,7 @@ const G={apt:new GeometryBuilder(),old:new GeometryBuilder(),tower:new GeometryB
   else if(kind==='ware'){const w=Math.min(6,f.w-2);if(f.nz){const z=f.nz<0?z0:z1;metal.box(f.x-w/2,.16,Math.min(z,z+f.nz*.08),f.x+w/2,4.5,Math.max(z,z+f.nz*.08),whiteColor);}else{const x=f.nx<0?x0:x1;metal.box(Math.min(x,x+f.nx*.08),.16,f.z-w/2,Math.max(x,x+f.nx*.08),4.5,f.z+w/2,whiteColor);}if(l.shop)signs.push(l.shop);}}
 placeHouseModels(houseSpots);
  for(const S of specialLots)buildSpecial(S,white,roofG,dark,glass);
- for(const k in G){const m=G[k].mesh(facadeTextures[k]);if(m)scene.add(m);}const m2=[[roofG,materials.roof],[dark,materials.dark],[glass,materials.glass],[white,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8})],[awn,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7})],[metal,materials.metal]];for(const [g,mm] of m2){const m=g.mesh(mm);if(m)scene.add(m);}
+ for(const k in G){const m=G[k].mesh(facadeTextures[k]);if(m)addSplitByArea(scene,m);}const m2=[[roofG,materials.roof],[dark,materials.dark],[glass,materials.glass],[white,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8})],[awn,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7})],[metal,materials.metal]];for(const [g,mm] of m2){const m=g.mesh(mm);if(m)addSplitByArea(scene,m);}
  buildSigns();}
 export const signs=[];
 export function buildGas(l,white,metal){const f=lotFront(l);const x0=l.x0,x1=l.x1,z0=l.z0,z1=l.z1;const cx=(x0+x1)/2,cz=(z0+z1)/2;white.box(cx-9,5.2,cz-6,cx+9,5.8,cz+6,linearColor('#f4f4f4'));metal.box(cx-9,4.9,cz-6.05,cx+9,5.2,cz+6.05,whiteColor);
@@ -134,16 +135,18 @@ export function signTexture(text,col,big){const fs=big?60:52;const c=document.cr
 export const signMaterials=[];
 export function buildSigns(){const geo=new THREE.PlaneGeometry(1,1);for(const S of signs){const [t,asp]=signTexture(S.name,S.col,S.big);const m=new THREE.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.05,roughness:.6});signMaterials.push(m);const h=S.big?1.6:0.95;const w=Math.min(S.big?18:8.5,h*asp);const me=new THREE.Mesh(geo,m);me.scale.set(w,h,1);
  const y=S.big?11:3.85;me.position.set(S.fx+S.nx*1.48,y,S.fz+S.nz*1.48);me.rotation.y=Math.atan2(S.nx,S.nz);scene.add(me);}}
+// Ağaçların bölge bölge çizimleri (halı saha kurulurken bazı ağaçları gizlemek için dışarıya açık)
+export let treeTrunks=null,treeCrowns=null;
 export function buildProps(){
  // trees
- const n=trees.length;const tr=new THREE.InstancedMesh(new THREE.CylinderGeometry(.16,.24,2.6,6),materials.trunk,n);const cr=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.9,1),materials.leaf,n*2);const o=new THREE.Object3D();
+ const n=trees.length;const tr=new ChunkedInstances(new THREE.CylinderGeometry(.16,.24,2.6,6),materials.trunk,n);const cr=new ChunkedInstances(new THREE.IcosahedronGeometry(1.9,1),materials.leaf,n*2);const o=new THREE.Object3D();
  trees.forEach(([x,z,s],i)=>{o.position.set(x,1.3*s+.16,z);o.scale.set(s,s,s);o.rotation.set(0,seededRandom()*6,0);o.updateMatrix();tr.setMatrixAt(i,o.matrix);for(let k=0;k<2;k++){o.position.set(x+seededRange(-.5,.5)*s,(3.2+k*1.1)*s+.16,z+seededRange(-.5,.5)*s);const q=s*(k?.75:1);o.scale.set(q,q*.85,q);o.updateMatrix();cr.setMatrixAt(i*2+k,o.matrix);cr.setColorAt(i*2+k,linearColor(seededPick(['#4f7a32','#5d8a3a','#46702e','#6b8f3e','#3f6a2e'])));}addCollider({x0:x-.3,x1:x+.3,z0:z-.3,z1:z+.3,h:3,kind:'tree'});addCollider({x0:x-1.5*s,x1:x+1.5*s,z0:z-1.5*s,z1:z+1.5*s,y0:2.1*s,h:6*s,kind:'crown',cam:true});});
- tr.castShadow=cr.castShadow=true;tr.receiveShadow=cr.receiveShadow=true;scene.add(tr,cr);
+ tr.castShadow=cr.castShadow=true;tr.receiveShadow=cr.receiveShadow=true;tr.addTo(scene);cr.addTo(scene);treeTrunks=tr;treeCrowns=cr;
  // lamps
- const lp=new THREE.InstancedMesh(new THREE.CylinderGeometry(.07,.11,6.5,6),materials.metal,lamps.length),la=new THREE.InstancedMesh(new THREE.BoxGeometry(.25,.15,1.4),materials.metal,lamps.length),lh=new THREE.InstancedMesh(new THREE.BoxGeometry(.4,.12,.6),materials.lamp,lamps.length);
- lamps.forEach(([x,z,f],i)=>{o.scale.set(1,1,1);o.rotation.set(0,f==='n'||f==='s'?0:Math.PI/2,0);o.position.set(x,3.4,z);o.updateMatrix();lp.setMatrixAt(i,o.matrix);const dx=f==='w'?-.7:f==='e'?.7:0,dz=f==='n'?-.7:f==='s'?.7:0;o.position.set(x+dx,6.6,z+dz);o.updateMatrix();la.setMatrixAt(i,o.matrix);o.position.set(x+dx*1.6,6.5,z+dz*1.6);o.updateMatrix();lh.setMatrixAt(i,o.matrix);});lp.castShadow=true;scene.add(lp,la,lh);
+ const lp=new ChunkedInstances(new THREE.CylinderGeometry(.07,.11,6.5,6),materials.metal,lamps.length),la=new ChunkedInstances(new THREE.BoxGeometry(.25,.15,1.4),materials.metal,lamps.length),lh=new ChunkedInstances(new THREE.BoxGeometry(.4,.12,.6),materials.lamp,lamps.length);
+ lamps.forEach(([x,z,f],i)=>{o.scale.set(1,1,1);o.rotation.set(0,f==='n'||f==='s'?0:Math.PI/2,0);o.position.set(x,3.4,z);o.updateMatrix();lp.setMatrixAt(i,o.matrix);const dx=f==='w'?-.7:f==='e'?.7:0,dz=f==='n'?-.7:f==='s'?.7:0;o.position.set(x+dx,6.6,z+dz);o.updateMatrix();la.setMatrixAt(i,o.matrix);o.position.set(x+dx*1.6,6.5,z+dz*1.6);o.updateMatrix();lh.setMatrixAt(i,o.matrix);});lp.castShadow=true;lp.addTo(scene);la.addTo(scene);lh.addTo(scene);
  // benches
- const bg=new THREE.BoxGeometry(1.8,.08,.5),bl=new THREE.InstancedMesh(bg,new THREE.MeshStandardMaterial({color:0x7a5236,roughness:.9}),benches.length);benches.forEach(([x,z,a],i)=>{o.position.set(x,.62,z);o.rotation.set(0,a,0);o.scale.set(1,1,1);o.updateMatrix();bl.setMatrixAt(i,o.matrix);});scene.add(bl);
+ const bg=new THREE.BoxGeometry(1.8,.08,.5),bl=new ChunkedInstances(bg,new THREE.MeshStandardMaterial({color:0x7a5236,roughness:.9}),benches.length);benches.forEach(([x,z,a],i)=>{o.position.set(x,.62,z);o.rotation.set(0,a,0);o.scale.set(1,1,1);o.updateMatrix();bl.setMatrixAt(i,o.matrix);});bl.addTo(scene);
  // decor
  const g=new GeometryBuilder(),gm=new GeometryBuilder(),gw=new GeometryBuilder();const tanks=[],dishes=[],rails=[];
  for(const d of decorations){if(d[0]==='tank')tanks.push(d);else if(d[0]==='dish')dishes.push(d);else if(d[0]==='rail')rails.push(d);
@@ -154,8 +157,8 @@ export function buildProps(){
   else if(d[0]==='dome'){const [_,x,y,z,r]=d;const m=new THREE.Mesh(new THREE.SphereGeometry(r,24,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x7c8a92,roughness:.4,metalness:.4}));m.position.set(x,y,z);m.castShadow=true;scene.add(m);}
   else if(d[0]==='minaret'){const [_,x,z,h]=d;const m=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.1,h,12),new THREE.MeshStandardMaterial({color:0xf0ebe0,roughness:.7}));m.position.set(x,h/2,z);m.castShadow=true;scene.add(m);const c=new THREE.Mesh(new THREE.ConeGeometry(1.1,4,12),new THREE.MeshStandardMaterial({color:0x7c8a92,metalness:.4,roughness:.4}));c.position.set(x,h+2,z);scene.add(c);const b=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,.4,12),new THREE.MeshStandardMaterial({color:0xf0ebe0}));b.position.set(x,h*.75,z);scene.add(b);}}
  const mm=g.mesh(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8}));if(mm)scene.add(mm);const fm=gm.mesh(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8}));if(fm)scene.add(fm);const wm=gw.mesh(materials.water,false);if(wm)scene.add(wm);
- const tk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.6,.6,1.6,10),new THREE.MeshStandardMaterial({color:0xe0ddd4,roughness:.6}),tanks.length);tanks.forEach((d,i)=>{o.position.set(d[1],d[2]+.9,d[3]);o.rotation.set(Math.PI/2,0,seededRandom()*3);o.scale.set(1,1,1);o.updateMatrix();tk.setMatrixAt(i,o.matrix);});scene.add(tk);
- const ds=new THREE.InstancedMesh(new THREE.CylinderGeometry(.45,.08,.2,10),new THREE.MeshStandardMaterial({color:0xf2f2f2}),dishes.length);dishes.forEach((d,i)=>{o.position.set(d[1],d[2]+.6,d[3]);o.rotation.set(.9,seededRandom()*6,0);o.updateMatrix();ds.setMatrixAt(i,o.matrix);});scene.add(ds);
- const rl=new THREE.InstancedMesh(new THREE.BoxGeometry(.08,1,.08),materials.metal,rails.length);rails.forEach((d,i)=>{o.position.set(d[1],.9,d[2]);o.rotation.set(0,0,0);o.updateMatrix();rl.setMatrixAt(i,o.matrix);});scene.add(rl);
+ const tk=new ChunkedInstances(new THREE.CylinderGeometry(.6,.6,1.6,10),new THREE.MeshStandardMaterial({color:0xe0ddd4,roughness:.6}),tanks.length);tanks.forEach((d,i)=>{o.position.set(d[1],d[2]+.9,d[3]);o.rotation.set(Math.PI/2,0,seededRandom()*3);o.scale.set(1,1,1);o.updateMatrix();tk.setMatrixAt(i,o.matrix);});tk.addTo(scene);
+ const ds=new ChunkedInstances(new THREE.CylinderGeometry(.45,.08,.2,10),new THREE.MeshStandardMaterial({color:0xf2f2f2}),dishes.length);dishes.forEach((d,i)=>{o.position.set(d[1],d[2]+.6,d[3]);o.rotation.set(.9,seededRandom()*6,0);o.updateMatrix();ds.setMatrixAt(i,o.matrix);});ds.addTo(scene);
+ const rl=new ChunkedInstances(new THREE.BoxGeometry(.08,1,.08),materials.metal,rails.length);rails.forEach((d,i)=>{o.position.set(d[1],.9,d[2]);o.rotation.set(0,0,0);o.updateMatrix();rl.setMatrixAt(i,o.matrix);});rl.addTo(scene);
  // river collision
  for(const [a,b] of places.riverSeg||[])addCollider({x0:riverX-10,x1:riverX+10,z0:a,z1:b,h:.5,kind:'water'});}

@@ -1,0 +1,54 @@
+# Otomatik yayın: main dalına her gönderişte (push) oyunu paketler ve GitHub Pages'e koyar.
+# Elle çalıştırmak için GitHub'da Actions sekmesinden "Run workflow" da kullanılabilir.
+name: Yayınla
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Pages'e yazabilmek için gereken izinler
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Aynı anda iki yayın çakışmasın; yenisi gelirse sıradakini bekletir
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Paketleri kur
+        run: npm ci
+
+      - name: Oyunu paketle
+        run: npm run build
+
+      - name: Paketi Pages için hazırla
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Yayınla
+        id: deployment
+        uses: actions/deploy-pages@v4

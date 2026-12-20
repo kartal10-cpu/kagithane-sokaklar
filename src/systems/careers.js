@@ -10,8 +10,8 @@ import { edgePos } from '../npc/population.js';
 import { sendMsg } from '../ui/phone.js';
 import { setWP } from '../ui/gps.js';
 import { randomRange } from '../core/periodic.js';
-import { KMH } from '../vehicles/vehicleModels.js';
-import { limitAt } from '../vehicles/police.js';
+import { msToKmh } from '../vehicles/vehicleModels.js';
+import { speedLimitAt } from '../vehicles/police.js';
 import { edgeAround } from '../npc/animals.js';
 import { JB } from '../player/stats.js';
 import { skLvl, skXP } from '../player/skills.js';
@@ -25,7 +25,7 @@ export function taxiTick(dt){if(!JB.taxi)return;const c=player.car;const inTaxi=
  if(F_.st==='pickup'){const u=F_.m.userData;u.armR.rotation.x=-2.6+Math.sin(tt*6)*.3;F_.m.rotation.y=Math.atan2(player.x-F_.x,player.z-F_.z);const d=Math.hypot(player.x-F_.x,player.z-F_.z);if(inTaxi&&d<9&&Math.abs(c.v)<1){scene.remove(F_.m);F_.st='ride';const e=edgeAround(player.x,player.z,350,900);const p=e?sidewalkSpot(e,random()<.5?1:-1):{x:places.home.x,z:places.home.z};F_.dx=p.x;F_.dz=p.z;F_.t0=tt;F_.dist=Math.hypot(p.x-player.x,p.z-player.z);setWP({x:p.x,z:p.z});F_.dname=districtInfo[districtAt(p.x,p.z)].n;toast(F_.name+' bindi',F_.dname+"'na gidiyor"+(F_.rushed?' · acelesi var!':''));F_.talkT=6;}
   else if(d>700){scene.remove(F_.m);JB.fare=null;}return;}
  if(F_.st==='ride'){if(!inTaxi){toast('Yolcu indi','Taksiden çıktın, yolcu başka taksiye bindi');JB.fare=null;return;}
-  const kmh=Math.abs(c.v)*KMH,lim=limitAt(c.x,c.z);if(kmh>lim+15&&!F_.rushed)F_.comfort-=dt*6;if(c.dmg>F_.dmg0+.02){F_.comfort-=25;F_.dmg0=c.dmg;toast('Yolcu: "Kardeşim dikkat et!"','');}
+  const kmh=Math.abs(c.v)*msToKmh,lim=speedLimitAt(c.x,c.z);if(kmh>lim+15&&!F_.rushed)F_.comfort-=dt*6;if(c.dmg>F_.dmg0+.02){F_.comfort-=25;F_.dmg0=c.dmg;toast('Yolcu: "Kardeşim dikkat et!"','');}
   F_.talkT-=dt;if(F_.talkT<=0){F_.talkT=randomRange(14,25);toast(F_.name,randomPick(F_.rushed?[["Abi biraz bas, geç kalıyorum!"],["Hadi hadi, yeşil yandı!"]]:passengerLines)[0]);}
   const d=Math.hypot(player.x-F_.dx,player.z-F_.dz);if(d<10&&Math.abs(c.v)<1){const time=tt-F_.t0;const base=Math.round(35+F_.dist*.2);let tip=F_.comfort>85?Math.round(base*.15):0;if(F_.rushed&&time<F_.dist/12)tip+=Math.round(base*.25);const tot=base+tip;addMoney(tot);JB.earn.taxi+=tot;skXP('drive',35);skXP('ikna',8);
    const m=createPerson({});m.position.set(F_.dx,.16,F_.dz);setTimeout(()=>scene.remove(m),5000);toast('Yolculuk tamam · ₺ '+tot,tip?'Bahşiş: ₺ '+tip+(F_.comfort>85?' (rahat yolculuk)':''):'Bahşiş yok · yolcu memnun değildi');setWP(null);JB.fare=null;JB.cool=4;}}}

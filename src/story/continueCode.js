@@ -6,7 +6,7 @@ import { F } from '../ui/dialogue.js';
 import { gameStarted } from '../core/input.js';
 import { paused, setPause } from '../ui/pause.js';
 import { CONTACTS } from '../ui/phone.js';
-import { OWN } from '../vehicles/ownership.js';
+import { ownedVehicles } from '../vehicles/ownership.js';
 import { dayIndex } from '../systems/calendar.js';
 import { BANK, SK } from '../player/stats.js';
 import { skLvl } from '../player/skills.js';
@@ -14,7 +14,7 @@ import { REL, relLv, relOf } from '../npc/relationships.js';
 import { SQ } from './sideQuests.js';
 
 // ---------- 2. OYUNA DEVAM KODU ----------
-export function seriData(){return {v:1,g:'KS1',ending:storyState.ending,ch:storyState.ch,f:{rusvet:!!F.rusvet,kanit:!!F.kanit,tanik:!!F.tanik,odedi:!!F.odedi,itiraf:!!F.itiraf,hastane:!!F.hastane,itibar:F.itibar|0},rel:Object.fromEntries(Object.keys(REL).map(k=>[k,Math.round(relOf(k))])),money,bank:BANK.acct,loan:BANK.loan,props:BANK.props,veh:OWN.map(c=>c.type+':'+c.name),sk:Object.fromEntries(Object.keys(SK).map(k=>[k,skLvl(k)])),look:places.look,furn:[...places.furn],sq:[...SQ.done],day:dayIndex()};}
+export function seriData(){return {v:1,g:'KS1',ending:storyState.ending,ch:storyState.ch,f:{rusvet:!!F.rusvet,kanit:!!F.kanit,tanik:!!F.tanik,odedi:!!F.odedi,itiraf:!!F.itiraf,hastane:!!F.hastane,itibar:F.itibar|0},rel:Object.fromEntries(Object.keys(REL).map(k=>[k,Math.round(relOf(k))])),money,bank:BANK.acct,loan:BANK.loan,props:BANK.props,veh:ownedVehicles.map(c=>c.type+':'+c.name),sk:Object.fromEntries(Object.keys(SK).map(k=>[k,skLvl(k)])),look:places.look,furn:[...places.furn],sq:[...SQ.done],day:dayIndex()};}
 export function seriCode(){const j=JSON.stringify(seriData());const b=btoa(unescape(encodeURIComponent(j)));let h=7;for(let i=0;i<b.length;i++)h=(h*31+b.charCodeAt(i))>>>0;return 'KS1-'+b+'-'+(h%65536).toString(16).padStart(4,'0');}
 export function showSeri(){const code=seriCode();try{localStorage.setItem('ks1_seri',code);}catch(e){}const d=seriData();byId('seriTxt').value=code;
  const sum=byId('seriSum');sum.textContent='';const L=[['Son',d.ending?{zafer:'Zafer',yarim:'Yarım zafer',kurtulus:'Geç gelen doğru',yalniz:'Yalnız'}[d.ending]:'Hikâye henüz bitmedi (bölüm '+(Math.min(d.ch,5)+1)+')'],['Rüşvet',d.f.rusvet?'Aldın':(storyState.ch>2||(storyState.ch===2&&storyState.st>3))?'Reddettin':'Henüz karar verilmedi'],['Kanıt',d.f.kanit?'Buldun':storyState.ch>3?'Bulunmadı':'Henüz yok'],['En yakın dost',Object.entries(d.rel).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,v])=>(CONTACTS[k]||{n:k}).n+' ('+relLv(v)+')').join(', ')],['Varlık','₺ '+(d.money+d.bank).toLocaleString('tr-TR')+' · '+d.veh.length+' araç · '+d.props.length+' mülk']];for(const [a,b] of L){const r=document.createElement('div');const x=document.createElement('b');x.textContent=a+': ';r.append(x,b);sum.append(r);}

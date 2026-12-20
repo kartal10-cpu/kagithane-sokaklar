@@ -15,7 +15,7 @@ import { edgePos, makeParked, randomEdgeNear, updatePop } from '../npc/populatio
 import { joystick, keysDown, isMapOpen, findNearbyCar, findNearbyNpc, findNearbyPedestrian, findNearbyShop, runToggle, gameStarted, enterOrExitCar } from './input.js';
 import { drawBig, drawMini } from '../ui/minimap.js';
 import { applyTime } from '../systems/time.js';
-import { CUT, JB, MG, isPointerLocked, NEED, PH, animalPrompt, canRun, carPrompt, cutTick, dialogCam, driveCar, eventPrompt, hoursText, jobPrompt, mgTick, paused, periodicTick, phaseCTick, liveCityTick, economyTick, sideQuestTick, skMul, skXP, stepAI, stepPeds, transportPrompt, weatherTick } from '../game.js';
+import { CUT, JB, MG, isPointerLocked, NEED, PH, animalPrompt, canRun, carPrompt, cutTick, dialogCam, driveCar, eventPrompt, hoursText, jobPrompt, mgTick, paused, periodicTick, vehiclesTick, liveCityTick, economyTick, sideQuestTick, skMul, skXP, updateAiCars, stepPeds, transportPrompt, weatherTick } from '../game.js';
 
 // ---------------- main loop ----------------
 export let populationTimer=0,hudTimer=0,lastDistrictName='',frameCount=0;export const frameClock=new THREE.Clock();
@@ -28,7 +28,7 @@ export function updateWorld(dt){const Tm=performance.now()/1000;if(byId('card').
    let nx=player.x+vx*sp*dt,nz=player.z+vz*sp*dt;[nx,nz]=pushOutOfObstacles(nx,nz,.35);for(const c of parkedCars){const d=Math.hypot(c.x-nx,c.z-nz);if(d<1.9){nx=c.x+(nx-c.x)/d*1.9;nz=c.z+(nz-c.z)/d*1.9;}}if(isInsideCity(nx,nz)){player.x=nx;player.z=nz;}player.h=Math.atan2(vx,vz);player.t+=dt*(run?11:7.5)*k;animateWalk(player.m,player.t,(run?.85:.6)*k);if(isPointerLocked())player.h=cameraYaw;}else{animateWalk(player.m,0,0);if(isPointerLocked()&&!player.seat)player.h=cameraYaw;}
   const onWalk=cityBlocks.some(b=>player.x>b.x0&&player.x<b.x1&&player.z>b.z0&&player.z<b.z1);player.m.position.set(player.x,onWalk?.16:0,player.z);player.m.rotation.y+=angleDiff(player.m.rotation.y,player.h)*Math.min(1,dt*12);}
  if(places.buyCar){places.buyCar=false;const s=player.inside?null:{x:player.x,z:player.z};const e=randomEdgeNear(player.x,player.z,0,40,e=>!e.r.main)||randomEdgeNear(player.x,player.z,0,90);if(e){const p=edgePos(e,e.len/2,1,e.r.w/2-1.1);const c=makeParked(p.x,p.z,Math.atan2(p.fx,p.fz),{col:'#b32b25',name:"Senin Şahin'in",fuel:1});c.keep=true;places.ownCar=c;}}
- stepAI(dt);
+ updateAiCars(dt);
  stepPeds(dt);
  for(const id in npcs){const n=npcs[id];const d=Math.hypot(n.x-player.x,n.z-player.z);if(d<9)n.m.rotation.y+=angleDiff(n.m.rotation.y,Math.atan2(player.x-n.x,player.z-n.z))*Math.min(1,dt*3);n.m.userData.armR.rotation.x=Math.sin(Tm*2+n.x)*.12;}
  populationTimer-=dt;if(populationTimer<=0){populationTimer=.25;updatePop();}
@@ -52,5 +52,5 @@ export function updateVanChase(dt){const V=places.van;const tgt=V.path[V.i+1];co
  if(!tgt){if(d<70){F.depoBiliniyor=true;removeVan();toast('Minibüs depoya girdi','Yıldırım Lojistik Deposu');adv();}else{removeVan();toast('Gözden kaybettin','Ama yönünü gördün: Sanayi');adv();}return;}
  const sp=d>110?2:d>70?6:10;const vx=tgt.x-V.m.position.x,vz=tgt.z-V.m.position.z;const l=Math.hypot(vx,vz);if(l<1.5){V.i++;return;}V.m.position.x+=vx/l*sp*dt;V.m.position.z+=vz/l*sp*dt;V.m.rotation.y=Math.atan2(vx,vz);if(d>260){removeVan();toast('Gözden kaybettin','');adv();}}
 export const objectiveBeam=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,60,16,1,true),new THREE.MeshBasicMaterial({color:0xf2b134,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide,fog:false}));scene.add(objectiveBeam);export const jobBeam=objectiveBeam.clone();jobBeam.material=objectiveBeam.material.clone();jobBeam.material.color.set(0x63b3ff);scene.add(jobBeam);
-export function gameLoop(){requestAnimationFrame(gameLoop);const dt=Math.min(.05,frameClock.getDelta());periodicTick(dt);if(MG.on){mgTick(dt);}else if(gameStarted&&!paused){updateWorld(dt);weatherTick(dt);phaseCTick(dt);liveCityTick(dt);economyTick(dt);sideQuestTick(dt);if(CUT.on)cutTick(dt);else dialogCam(dt);}else if(!gameStarted){const T_=performance.now()/1000;camera.position.set(Math.sin(T_*.05)*260+80,120,Math.cos(T_*.05)*260+200);camera.lookAt(0,0,100);skyDome.position.copy(camera.position);}
+export function gameLoop(){requestAnimationFrame(gameLoop);const dt=Math.min(.05,frameClock.getDelta());periodicTick(dt);if(MG.on){mgTick(dt);}else if(gameStarted&&!paused){updateWorld(dt);weatherTick(dt);vehiclesTick(dt);liveCityTick(dt);economyTick(dt);sideQuestTick(dt);if(CUT.on)cutTick(dt);else dialogCam(dt);}else if(!gameStarted){const T_=performance.now()/1000;camera.position.set(Math.sin(T_*.05)*260+80,120,Math.cos(T_*.05)*260+200);camera.lookAt(0,0,100);skyDome.position.copy(camera.position);}
  renderer.render(player.inside?interiorScene:scene,camera);frameCount++;if(gameStarted&&!player.inside&&frameCount%2===0)drawMini();if(isMapOpen&&frameCount%20===0)drawBig();}

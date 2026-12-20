@@ -14,7 +14,7 @@ import { saveGame } from '../systems/save.js';
 import { sendMsg } from '../ui/phone.js';
 import { setWP } from '../ui/gps.js';
 import { randomRange } from '../core/periodic.js';
-import { curbSpot } from '../vehicles/ownership.js';
+import { findCurbSpot } from '../vehicles/ownership.js';
 import { ANIM, catMesh, edgeAround } from '../npc/animals.js';
 import { speechBubble } from '../world/events/market.js';
 import { skXP } from '../player/skills.js';
@@ -38,7 +38,7 @@ export function sqStep(){const s=sqCur();if(!s)return;toast('Yan görev: '+SQDEF
  if(s.collect){SQX.trash=[];const segs=places.riverSeg||[[districtEdgesZ[2]+20,780]];for(let i=0;i<s.collect;i++){const sg=randomPick(segs);const z=randomRange(sg[0]+5,sg[1]-5);const x=riverX+(random()<.5?-1:1)*randomRange(10.6,12.4);const m=new THREE.Mesh(new THREE.SphereGeometry(.38,8,6),personMaterial('#1f2a1f'));m.scale.set(1,1.15,1);m.position.set(x,.5,z);m.castShadow=true;scene.add(m);SQX.trash.push(m);}setWP({x:riverX+11,z:SQX.trash[0].position.z});}
  if(s.escort){const h=places.home;SQX.elif=createPerson({shirt:'#2c6fbb',pants:'#2a2a2a',hairc:'#3b2a1d',hs:'long'});SQX.elif.position.set(h.x+1,.16,h.z);setWP({x:h.x,z:h.z});SQX.met=false;}
  if(s.cat){const e=edgeAround(districtEdgesX[4]+150,districtEdgesZ[2]-140,10,160)||roadEdges[5];const off=e.r.w/2+sidewalkWidth*.8;const q=edgePos(e,randomRange(5,e.len-5),1,off);const m=catMesh();m.traverse(o=>{if(o.isMesh)o.material=personMaterial('#d9822b');});m.position.set(q.x,.16,q.z);const a={kind:'cat',m,e,s:0,dir:1,side:1,off,st:'sit',t:1e9,ph:0,free:true,follow:0,v:.5,name:'Sarman',keep:true,special:true};ANIM.push(a);SQX.cat=a;sendMsg('ali',"Abi Sarman'ı Sanayi'de, Fabrika Caddesi taraflarında görmüşler! Sarı kuyruklu, unutma!");}
- if(s.tow){const l=randomPick(buildingLots.filter(l=>l.d==='ihlamur'));const sp=curbSpot(lotFront(l).x,lotFront(l).z)||{x:lotFront(l).x,z:lotFront(l).z,h:0};const c=makeParked(sp.x,sp.z,sp.h,{type:'sedan',name:'Şanzımanı dağılan Doğan',col:'#8a6a4a',fuel:.5});c.keep=true;c.job=true;SQX.car=c;setWP({x:sp.x,z:sp.z});}}
+ if(s.tow){const l=randomPick(buildingLots.filter(l=>l.d==='ihlamur'));const sp=findCurbSpot(lotFront(l).x,lotFront(l).z)||{x:lotFront(l).x,z:lotFront(l).z,h:0};const c=makeParked(sp.x,sp.z,sp.h,{type:'sedan',name:'Şanzımanı dağılan Doğan',col:'#8a6a4a',fuel:.5});c.keep=true;c.job=true;SQX.car=c;setWP({x:sp.x,z:sp.z});}}
 export function sqNext(){SQ.active.st++;if(SQ.active.st>=SQDEF[SQ.active.id].steps.length){return;}sqStep();saveGame();}
 export function sqFinish(){const id=SQ.active.id,q=SQDEF[id];SQ.done.add(id);SQ.active=null;setWP(null);const n=npcs[id];say(n?n.name:'',[q.done],()=>{q.reward();toast('Yan görev tamam: '+q.t,'İlişkin güçlendi');saveGame();});}
 export function sqTalk(id){const s=sqCur();if(s&&s.talk===id){if(s.item&&!bag[s.item]){}const need=SQDEF[SQ.active.id].steps[SQ.active.st-1];if(need&&need.item&&!bag[need.item]){say(npcs[id].name,['Hani getirecektin? '+need.item+' sende değil gibi.']);return true;}if(need&&need.item)addItem(need.item,-1);SQ.active.st++;sqFinish();return true;}return false;}

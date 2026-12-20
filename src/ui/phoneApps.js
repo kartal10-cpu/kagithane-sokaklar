@@ -8,7 +8,7 @@ import { saveGame } from '../systems/save.js';
 import { fmtT } from './pause.js';
 import { APPS, PH, phEl, phHead, renderPhone, sendMsg, setRenderPhone } from './phone.js';
 import { setWP } from './gps.js';
-import { OWN } from '../vehicles/ownership.js';
+import { ownedVehicles } from '../vehicles/ownership.js';
 import { dayNames, dayOfWeek } from '../systems/calendar.js';
 import { BANK, JB, NEED, SK } from '../player/stats.js';
 import { SKN, SKT, skLvl } from '../player/skills.js';
@@ -26,7 +26,7 @@ export const _rpF=renderPhone;setRenderPhone(function(){const v=PH.view;if(!['pr
   B.append(phEl('div','psec','İSTATİSTİK'));const st=PH.stats;for(const [a,b] of [['Toplam kazanç','₺ '+(st.earn||0).toLocaleString('tr-TR')],['Toplam harcama','₺ '+(st.spend||0).toLocaleString('tr-TR')],['Sevilen hayvan',st.pets||0],['Beslenen kedi',st.fed||0],['Taksi kazancı','₺ '+JB.earn.taxi],['Kurye kazancı','₺ '+JB.earn.kurye]])B.append(phEl('div','prow',a+': '+b));}
  else if(v==='jobs'){B.append(phHead('İşler'));
   const card=(title,desc,btn,act,extra)=>{const c=phEl('div','pcard');c.append(phEl('b','',title),phEl('div','',desc));if(extra)c.append(phEl('small','',extra));if(btn){const b=phEl('button','pbtn'+(btn.alt?' alt':''),btn.t);b.disabled=!!btn.dis;b.onclick=()=>{act();renderPhone();};c.append(b);}B.append(c);};
-  const hasTaxi=OWN.some(c=>c.type==='taxi');card('Taksicilik','Kendi taksinle yolcu taşı. Rahat ve hızlı yolculuk bahşiş getirir.',{t:JB.taxi?'Vardiyayı bitir':'Vardiyaya başla',dis:!hasTaxi&&!JB.taxi,alt:JB.taxi},()=>{JB.taxi=!JB.taxi;if(!JB.taxi&&JB.fare){if(JB.fare.m)scene.remove(JB.fare.m);JB.fare=null;setWP(null);}toast(JB.taxi?'Taksi vardiyası başladı':'Vardiya bitti',JB.taxi?'Taksine bin, çağrılar gelecek':'');},hasTaxi?(JB.fare?(JB.fare.st==='pickup'?'Yolcu seni bekliyor':'Yolcu '+JB.fare.dname+"'na gidiyor"):'Kazanç: ₺ '+JB.earn.taxi):'Taksi gerekli · Kent Oto Galeri ₺ 9.000');
+  const hasTaxi=ownedVehicles.some(c=>c.type==='taxi');card('Taksicilik','Kendi taksinle yolcu taşı. Rahat ve hızlı yolculuk bahşiş getirir.',{t:JB.taxi?'Vardiyayı bitir':'Vardiyaya başla',dis:!hasTaxi&&!JB.taxi,alt:JB.taxi},()=>{JB.taxi=!JB.taxi;if(!JB.taxi&&JB.fare){if(JB.fare.m)scene.remove(JB.fare.m);JB.fare=null;setWP(null);}toast(JB.taxi?'Taksi vardiyası başladı':'Vardiya bitti',JB.taxi?'Taksine bin, çağrılar gelecek':'');},hasTaxi?(JB.fare?(JB.fare.st==='pickup'?'Yolcu seni bekliyor':'Yolcu '+JB.fare.dname+"'na gidiyor"):'Kazanç: ₺ '+JB.earn.taxi):'Taksi gerekli · Kent Oto Galeri ₺ 9.000');
   card('Kuryelik','Paketleri kapıya teslim et. Motorla %30 fazla kazanırsın.',{t:JB.kurye?'Kuryeliği bırak':'Kurye ol',alt:JB.kurye},()=>{JB.kurye=!JB.kurye;if(JB.kurye)courierTick();else{JB.kjob=null;setWP(null);}},JB.kjob?`Şu an: ${JB.kjob.item} → ${JB.kjob.to.name} · ₺ ${JB.kjob.pay}`:'Kazanç: ₺ '+JB.earn.kurye);
   card('Garsonluk','Köşe Kafe, Lezzet Lokantası, Dem Kafe ve lokantalarda vardiya: içeri gir, sahibiyle konuş.',{t:'Köşe Kafe\'yi işaretle'},()=>{const s=shop('kose');setWP({x:s.x,z:s.z});},'Kazanç: ₺ '+JB.earn.garson);
   card('Tamircilik','Kemal Usta\'da atölye vardiyası ve çekici işleri. Ustalık arttıkça yevmiye artar.',{t:'Kemal Usta\'yı işaretle'},()=>{const s=shop('kemal');setWP({x:s.x,z:s.z});},'Kazanç: ₺ '+JB.earn.tamir);

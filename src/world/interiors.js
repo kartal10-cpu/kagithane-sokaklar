@@ -8,7 +8,7 @@ import { player, storyState, cameraYaw, clockMinutes, money, setCameraYaw, setCl
 import { addItem, addMoney, dlg, fadeDo, say, toast } from '../ui/dialogue.js';
 import { curStep, updateObj } from '../story/story.js';
 import { currentJob, offerJob, setCurrentJob, updateSideJobText } from '../systems/jobs.js';
-import { NEED, OWN, applyTime, barberMenu, extraKeeperChoices, galeriMenu, homeFurniture, homeInteract, homePrompt, makeParked, mgKeeperChoices, saveGame, sellMenu, showPrompt, shopGate, standUp } from '../game.js';
+import { NEED, ownedVehicles, applyTime, barberMenu, extraKeeperChoices, dealerMenu, homeFurniture, homeInteract, homePrompt, makeParked, mgKeeperChoices, saveGame, sellMenu, showPrompt, shopGate, standUp } from '../game.js';
 
 // ---------------- interiors ----------------
 export const interiorScene=new THREE.Scene();interiorScene.background=new THREE.Color(0x15110d);interiorScene.add(new THREE.HemisphereLight(0xfff3e0,0x5a4a3a,0.9));export const interiorLight=new THREE.PointLight(0xfff0d6,1.4,40);interiorLight.position.set(0,3.2,0);interiorScene.add(interiorLight);export let currentRoom=null;
@@ -47,7 +47,7 @@ export function talkKeeper(){const Sh=currentRoom.sh,T_=currentRoom.T;const [who
  for(const [it,pr] of (shopItems[T_]||[]))ch.push({t:`${it} al (${pr} ₺)`,if:()=>money>=pr,go:()=>{addMoney(-pr);addItem(it);return[randomPick(['Afiyet olsun!','Güle güle kullan.','Hayırlı olsun abi.','Buyur, başka?'])];}});
  if(Sh.id==='mahmarket'&&storyState.done.gulsumNeed&&!storyState.done.gulsumBag)ch.unshift({t:"Gülsüm Teyze'nin erzakını al (120 ₺)",if:()=>money>=120,go:()=>{addMoney(-120);storyState.done.gulsumBag=true;addItem('Erzak poşeti');updateObj();return["Gülsüm Teyze için mi? Selam söyle, pirincini de koydum."];}});
  if(T_==='berber')ch.unshift({t:'Saç ve sakal',go:()=>barberMenu()});
- if(T_==='galeri'){ch.push({t:'Araç satın al',go:()=>galeriMenu()});if(OWN.some(c=>c!==player.car))ch.push({t:'Aracımı sat',go:()=>sellMenu()});}
+ if(T_==='galeri'){ch.push({t:'Araç satın al',go:()=>dealerMenu()});if(ownedVehicles.some(c=>c!==player.car))ch.push({t:'Aracımı sat',go:()=>sellMenu()});}
  if(T_==='tamir'&&Sh.id==='kemal')ch.push({t:'Tamir işi var mı? (araba getir)',go:()=>{if(places.repairJob)return['Önce elindekini bitir.'];spawnRepairJob();return['Var! Bir müşterinin arabası yolda kalmış. Haritada işaretli, getir buraya.'];}});
  if(currentJob&&currentJob.to===Sh)ch.unshift({t:`${currentJob.item} teslim et`,go:()=>{addMoney(currentJob.pay);const f=currentJob.from.name;setCurrentJob(null);updateSideJobText();return[`${f} mi yolladı? Sağ ol kardeşim.`];}});
  else if(!currentJob&&!['saglik','ofis'].includes(T_))ch.push({t:'Teslimat işi var mı?',go:()=>{const j=offerJob(Sh);if(!j)return['Şu an yok.'];return[{t:`${j.to.name} için bir ${j.item} var, ${Math.round(j.d)} metre. ${j.pay} ₺ veririm.`,ch:[{t:'Tamam, götürürüm.',go:()=>{setCurrentJob(j);updateSideJobText();return['Eyvallah.'];}},{t:'Şimdi olmaz.',go:()=>['Peki.']}]}];}});

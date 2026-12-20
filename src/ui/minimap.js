@@ -5,7 +5,7 @@ import { buildings, places, shops } from '../world/cityBuild.js';
 import { player, cameraYaw } from '../core/state.js';
 import { stepTarget } from '../story/story.js';
 import { currentJob } from '../systems/jobs.js';
-import { WP, drawBusesMini, drawOwnedBig, drawOwnedMini, drawRouteBig, drawRouteMini, staticIcons } from '../game.js';
+import { WP, drawBusesMini, drawOwnedBig, drawOwnedMini, drawRouteBig, drawRouteMini, drawStaticMapIcons } from '../game.js';
 
 // ---------------- minimap ----------------
 export let miniC=null;export const MS=0.25;
@@ -15,7 +15,7 @@ export function buildMini(){const s=MS;const W=Math.ceil(1700*s);const c=documen
  x.fillStyle='#d1c9b8';for(const B of buildings)x.fillRect(B.x0,B.z0,B.x1-B.x0,B.z1-B.z0);x.fillStyle='#3f7fa0';x.fillRect(riverX-7,districtEdgesZ[2],14,1000);
  for(const r of roads){x.fillStyle=r.main?'#efe3c2':'#cfcabe';if(r.v)x.fillRect(r.c-r.w/2,r.a,r.w,r.b-r.a);else x.fillRect(r.a,r.c-r.w/2,r.b-r.a,r.w);}
  for(const S_ of shops){x.fillStyle=S_.col;x.beginPath();x.arc(S_.fx,S_.fz,5,0,7);x.fill();}x.fillStyle='#63b3ff';x.beginPath();x.arc(places.home.fx,places.home.fz,7,0,7);x.fill();
- staticIcons(x);x.restore();miniC=c;}
+ drawStaticMapIcons(x);x.restore();miniC=c;}
 export const mc=byId('mini').getContext('2d'),bc=byId('bigc').getContext('2d');
 export function drawMini(){const W=380;const z=1.9;mc.save();mc.fillStyle='#4d5a3a';mc.fillRect(0,0,W,W);mc.translate(W/2,W/2);mc.rotate(-cameraYaw+Math.PI);mc.scale(z,z);mc.drawImage(miniC,-(player.x+850)*MS,-(player.z+850)*MS);mc.restore();
  mc.save();mc.translate(W/2,W/2);mc.rotate(-(player.car?player.car.h:player.h)+cameraYaw);mc.fillStyle='#fff';mc.strokeStyle='#000';mc.lineWidth=2;mc.beginPath();mc.moveTo(0,-13);mc.lineTo(9,10);mc.lineTo(0,5);mc.lineTo(-9,10);mc.closePath();mc.fill();mc.stroke();mc.restore();

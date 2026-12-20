@@ -14,18 +14,18 @@ import { PH } from '../ui/phone.js';
 import { randomRange } from '../core/periodic.js';
 import { audioCtx, brownNoise, soundEffects, sfxBus, envelopeGain, playNoiseHit } from '../systems/audio.js';
 import { weather } from '../world/weather.js';
-import { boxM } from '../vehicles/vehicleModels.js';
+import { addBox } from '../vehicles/vehicleModels.js';
 import { hourOfDay } from '../systems/calendar.js';
 import { market } from '../game.js';
 
 // ---------- hayvanlar ----------
 export const ANIM=[];
 export function catMesh(){const g=new THREE.Group();const pal=randomPick([['#d9822b','#f0c08a'],['#2a2a2a','#2a2a2a'],['#e8e4dc','#e8e4dc'],['#8a8a8a','#5a5a5a'],['#d9822b','#f4f1ea'],['#6b5240','#3a2a20']]);const m1=new THREE.MeshStandardMaterial({color:linearColor(pal[0]),roughness:.9}),m2=new THREE.MeshStandardMaterial({color:linearColor(pal[1]),roughness:.9});
- const body=boxM(g,.2,.18,.46,m1,0,.25,0);const head=boxM(g,.17,.16,.16,m2,0,.36,.29);for(const s of [-1,1]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.035,.07,4),m1);ear.position.set(s*.055,.47,.29);g.add(ear);}
- const legs=[];for(const [x,z] of [[-.07,.16],[.07,.16],[-.07,-.16],[.07,-.16]]){const l=boxM(g,.05,.17,.05,m1,x,.085,z);legs.push(l);}const tail=boxM(g,.04,.04,.3,m1,0,.36,-.33);tail.rotation.x=-.8;scene.add(g);g.userData={legs,tail,head,body};return g;}
+ const body=addBox(g,.2,.18,.46,m1,0,.25,0);const head=addBox(g,.17,.16,.16,m2,0,.36,.29);for(const s of [-1,1]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.035,.07,4),m1);ear.position.set(s*.055,.47,.29);g.add(ear);}
+ const legs=[];for(const [x,z] of [[-.07,.16],[.07,.16],[-.07,-.16],[.07,-.16]]){const l=addBox(g,.05,.17,.05,m1,x,.085,z);legs.push(l);}const tail=addBox(g,.04,.04,.3,m1,0,.36,-.33);tail.rotation.x=-.8;scene.add(g);g.userData={legs,tail,head,body};return g;}
 export function dogMesh(){const g=new THREE.Group();const c=randomPick(['#c9a46a','#2a2420','#e8e0d0','#8a6a4a','#5a4a3a']);const m1=new THREE.MeshStandardMaterial({color:linearColor(c),roughness:.95});const dk=new THREE.MeshStandardMaterial({color:linearColor('#2a2420'),roughness:.9});
- const body=boxM(g,.32,.3,.78,m1,0,.5,0);const head=boxM(g,.24,.24,.28,m1,0,.68,.48);boxM(g,.14,.11,.16,m1,0,.62,.66);boxM(g,.06,.05,.04,dk,0,.66,.75);for(const s of [-1,1]){boxM(g,.06,.12,.04,m1,s*.1,.84,.42);}
- const tag=boxM(g,.05,.03,.08,new THREE.MeshStandardMaterial({color:linearColor('#e0a02a')}),.13,.84,.44);const legs=[];for(const [x,z] of [[-.11,.28],[.11,.28],[-.11,-.28],[.11,-.28]])legs.push(boxM(g,.08,.36,.08,m1,x,.18,z));const tail=boxM(g,.05,.05,.32,m1,0,.62,-.5);tail.rotation.x=-.6;scene.add(g);g.userData={legs,tail,head,body};return g;}
+ const body=addBox(g,.32,.3,.78,m1,0,.5,0);const head=addBox(g,.24,.24,.28,m1,0,.68,.48);addBox(g,.14,.11,.16,m1,0,.62,.66);addBox(g,.06,.05,.04,dk,0,.66,.75);for(const s of [-1,1]){addBox(g,.06,.12,.04,m1,s*.1,.84,.42);}
+ const tag=addBox(g,.05,.03,.08,new THREE.MeshStandardMaterial({color:linearColor('#e0a02a')}),.13,.84,.44);const legs=[];for(const [x,z] of [[-.11,.28],[.11,.28],[-.11,-.28],[.11,-.28]])legs.push(addBox(g,.08,.36,.08,m1,x,.18,z));const tail=addBox(g,.05,.05,.32,m1,0,.62,-.5);tail.rotation.x=-.6;scene.add(g);g.userData={legs,tail,head,body};return g;}
 export function edgeAround(x,z,r0,r1){const a=random()*Math.PI*2,r=randomRange(r0,r1);const px=x+Math.sin(a)*r,pz=z+Math.cos(a)*r;let best=null,bd=1e9;for(const e of roadEdges){const r_=e.r;let d;if(r_.v){const z0=Math.min(e.A.z,e.B.z),z1=Math.max(e.A.z,e.B.z);d=Math.abs(px-r_.c)+Math.max(0,z0-pz,pz-z1);}else{const x0=Math.min(e.A.x,e.B.x),x1=Math.max(e.A.x,e.B.x);d=Math.abs(pz-r_.c)+Math.max(0,x0-px,px-x1);}if(d<bd){bd=d;best=e;}}return bd<40?best:null;}
 export function animTarget(){const h=hourOfDay();const night=h<6||h>=21;return {cat:Math.round((night?7:5)*(quality.pop>.7?1:.6)),dog:weather.rain>.5?1:3};}
 export function spawnAnimals(){const T_=animTarget();for(const kind of ['cat','dog']){const n=ANIM.filter(a=>a.kind===kind).length;if(n>=T_[kind])continue;const e=edgeAround(player.x,player.z,28,100);if(!e||e.len<10||e===market.e&&market.open)continue;const d=districtAt((e.A.x+e.B.x)/2,(e.A.z+e.B.z)/2);if(kind==='dog'&&!['dere','sanayi','park','bahce','kuyulu'].includes(d)&&random()<.6)continue;

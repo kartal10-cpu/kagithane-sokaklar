@@ -19,7 +19,7 @@ import { weather } from '../world/weather.js';
 import { msToKmh, vehicleSpecs, applySeatPose } from './vehicleModels.js';
 import { signals, buildSignals, setSignalTime, signalState, signalTime, updateSignalLamps } from './trafficLights.js';
 import { buses, metroStations, speedCameras, busStops, waitingAtStop, buildTransit, busArrivalTime, findNearbyMetro, findNearbyStop, rideBus, rideMetro, setWaitingAtStop, updateBuses } from './transit.js';
-import { chase, speedLimitAt, speedingTimer, setSpeedingTimer, updateChase, reportViolation } from './police.js';
+import { chase, speedLimitAt, speedingTimer, setSpeedingTimer, updateChase, reportViolation, onBike } from './police.js';
 import { jobPrompt, skillMultiplier } from '../game.js';
 
 // ---------- oyuncu aracı ----------
@@ -33,12 +33,14 @@ export function driveCar(dt,ix,iz){const c=player.car,sp=c.spec||vehicleSpecs.se
  c.v=Math.max(-sp.rev,Math.min(maxV,c.v));if(Math.abs(c.v)<.05&&!iz)c.v=0;
  c.h+=-ix*dt*sp.turn*skillMultiplier('drive',.03)*Math.max(-1,Math.min(1,c.v/5))*(.75+.25*grip);let nx=c.x+Math.sin(c.h)*c.v*dt,nz=c.z+Math.cos(c.h)*c.v*dt;
  const pr=sp.L*.37;let hit=0,ax=0,az=0;for(const f of [pr,-pr]){const px=nx+Math.sin(c.h)*f,pz=nz+Math.cos(c.h)*f;const [qx,qz]=pushOutOfObstacles(px,pz,sp.rad);hit+=Math.hypot(qx-px,qz-pz);ax+=qx-px;az+=qz-pz;}
- let impact=0;if(hit>.01){nx+=ax/2;nz+=az/2;if(hit>.12){impact=Math.abs(v0);c.v*=-.25;}}
+ // Bisiklette kaza yok: duvardan sadece kayarak itilir; arabalar, otobüs ve yayalar hızını etkilemez.
+ const bikeRide=!!sp.bike;
+ let impact=0;if(hit>.01){nx+=ax/2;nz+=az/2;if(hit>.12&&!bikeRide){impact=Math.abs(v0);c.v*=-.25;}}
  const col=(ox,oz,rad,o)=>{if(Math.hypot(ox-nx,oz-nz)<rad){impact=Math.max(impact,Math.abs(v0));c.v*=-.3;nx=c.x;nz=c.z;if(o)o.cur=0;return true;}return false;};
- for(const a of aiCars)col(a.m.position.x,a.m.position.z,(a.L+sp.L)/4+.7,a);for(const o of parkedCars)if(o!==c)col(o.x,o.z,(o.spec?o.spec.L:4.3)/4+sp.L/4+.6);for(const b of buses){for(const k of [-3.5,0,3.5])col(b.x+Math.sin(b.h)*k,b.z+Math.cos(b.h)*k,2.2+sp.rad*.6);}
+ if(!bikeRide){for(const a of aiCars)col(a.m.position.x,a.m.position.z,(a.L+sp.L)/4+.7,a);for(const o of parkedCars)if(o!==c)col(o.x,o.z,(o.spec?o.spec.L:4.3)/4+sp.L/4+.6);for(const b of buses){for(const k of [-3.5,0,3.5])col(b.x+Math.sin(b.h)*k,b.z+Math.cos(b.h)*k,2.2+sp.rad*.6);}}
  if(impact>4.5){c.dmg=Math.min(1,c.dmg+(impact-3.5)/38);if(c.dmg>=1)toast('Araç hurdaya döndü','Motor çalışmıyor, tamir lazım');}
  // yaya çarpması
- if(Math.abs(c.v)>3)for(const a of pedestrians){if(a.knock>0||a.m.position.y>1)continue;if(Math.hypot(a.m.position.x-nx,a.m.position.z-nz)<sp.rad+.9){a.knock=3.2;c.v*=.6;soundEffects.crash(.4);reportViolation('yaya');}}
+ if(Math.abs(c.v)>3&&!bikeRide)for(const a of pedestrians){if(a.knock>0||a.m.position.y>1)continue;if(Math.hypot(a.m.position.x-nx,a.m.position.z-nz)<sp.rad+.9){a.knock=3.2;c.v*=.6;soundEffects.crash(.4);reportViolation('yaya');}}
  if(isInsideCity(nx,nz)){c.x=nx;c.z=nz;}else c.v*=-.3;
  c.fuel=Math.max(0,c.fuel-Math.abs(c.v)*dt/7000*sp.fuel);if(c.fuel<=0&&!c.dryT){c.dryT=1;}
  c.m.position.set(c.x,0,c.z);const lean=sp.moto?-ix*Math.min(1,Math.abs(c.v)/10)*.4:Math.max(-.05,Math.min(.05,-ix*c.v*.004));c.m.rotation.set(0,c.h,lean,'YXZ');player.x=c.x;player.z=c.z;
@@ -50,7 +52,7 @@ export function driveCar(dt,ix,iz){const c=player.car,sp=c.spec||vehicleSpecs.se
  // kurallar: hız, kırmızı ışık, radar
  const kmh=Math.abs(c.v)*msToKmh,lim=speedLimitAt(c.x,c.z);if(kmh>lim+8){setSpeedingTimer(speedingTimer + (dt));if(speedingTimer>1.5){setSpeedingTimer(0);reportViolation('hiz');}}else setSpeedingTimer(Math.max(0,speedingTimer-dt));
  for(const k in signals){const sg=signals[k];const n=sg.n;if(Math.abs(c.x-n.x)<sg.vw/2&&Math.abs(c.z-n.z)<sg.hw/2&&Math.abs(c.v)>4){const alongX=Math.abs(Math.sin(c.h))>Math.abs(Math.cos(c.h));if(signalState(sg,!alongX)==='r'&&!(sg.last.t>performance.now()/1000-8)){sg.last.t=performance.now()/1000;reportViolation('kirmizi');}}}
- for(const r of speedCameras){if(Math.hypot(c.x-r.x,c.z-r.z)<16&&kmh>lim+5&&performance.now()/1000-r.last>25){r.last=performance.now()/1000;const fine=250+Math.round((kmh-lim)*12/10)*10;phoneState.fines+=fine;cameraFlash();sendMsg('trafik',`Radar: ${r.r.name}, ${Math.round(kmh)} km/sa (sınır ${lim}). Ceza ₺ ${fine.toLocaleString('tr-TR')} ödenmemiş cezalarına eklendi.`);}}
+ for(const r of speedCameras){if(onBike())break;if(Math.hypot(c.x-r.x,c.z-r.z)<16&&kmh>lim+5&&performance.now()/1000-r.last>25){r.last=performance.now()/1000;const fine=250+Math.round((kmh-lim)*12/10)*10;phoneState.fines+=fine;cameraFlash();sendMsg('trafik',`Radar: ${r.r.name}, ${Math.round(kmh)} km/sa (sınır ${lim}). Ceza ₺ ${fine.toLocaleString('tr-TR')} ödenmemiş cezalarına eklendi.`);}}
  if(c.blink){c.blinkT=(c.blinkT||0)+dt;const on=(c.blinkT*2.6)%1<.5;if(on!==c.blinkOn){c.blinkOn=on;if(on)soundEffects.click();}for(const b of c.blinkM||[])b.material.emissiveIntensity=b.userData.side===c.blink&&on?3:0;if(c.blinkT>14||(Math.abs(angleDiff(c.blinkH,c.h))>1.1&&Math.abs(ix)<.1)){c.blink=null;for(const b of c.blinkM||[])b.material.emissiveIntensity=0;}}}
 export function cameraFlash(){const f=byId('flashFx');f.style.transition='none';f.style.opacity=.85;requestAnimationFrame(()=>{f.style.transition='opacity .6s';f.style.opacity=0;});}
 // farlar ve sinyal

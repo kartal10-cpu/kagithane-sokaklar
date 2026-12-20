@@ -9,6 +9,8 @@ export * from './core/skyEnvironment.js';
 export * from './world/textures.js';
 export * from './world/surfaceTextures.js';
 export * from './world/geometry.js';
+export * from './world/apartmentFacades.js';
+export * from './world/apartmentDetails.js';
 export * from './world/layout.js';
 export * from './world/businesses.js';
 export * from './world/paletteColors.js';

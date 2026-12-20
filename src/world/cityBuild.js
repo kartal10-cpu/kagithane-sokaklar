@@ -8,6 +8,8 @@ import { cityBlocks, districtInfo, mainRoadWidth, districtEdgesZ, roadNodes, roa
 import { businessList, businessTypes } from './businesses.js';
 import { houseModelsReady, placeHouseModels } from './houseAssets.js';
 import { ChunkedInstances, addSplitByArea } from './chunkedInstances.js';
+import { apartmentFacadeVariants, railMaterial, paneMaterial } from './apartmentFacades.js';
+import { buildingRng, addFloorBands, addBalcony, pickBalconyType, addAirConditioners, addEntrance } from './apartmentDetails.js';
 
 // ---------------- city build ----------------
 export const buildings=[];export const buildingLots=[];export const shops=[];export const collisionGrid={};export const collisionCellSize=32;export const collisionCellKey=(x,z)=>Math.floor(x/collisionCellSize)+','+Math.floor(z/collisionCellSize);
@@ -91,13 +93,20 @@ export function buildBuildings(){
  const throwaway=new GeometryBuilder(),useHouseModels=houseModelsReady(),houseSpots=[];
 const G={apt:new GeometryBuilder(),old:new GeometryBuilder(),tower:new GeometryBuilder(),ware:new GeometryBuilder(),house:new GeometryBuilder()};const roofG=new GeometryBuilder(),dark=new GeometryBuilder(),glass=new GeometryBuilder(),white=new GeometryBuilder(),awn=new GeometryBuilder(),metal=new GeometryBuilder();
  const FH=3.1;
+ // Apartman ayrıntıları için ek parçalar: cephe çeşitleri, taş kaplama, korkuluk, kapı lambası
+ const aptG=apartmentFacadeVariants.map(()=>new GeometryBuilder()),stoneG=new GeometryBuilder(),railG=new GeometryBuilder(),lampG=new GeometryBuilder(),paneG=new GeometryBuilder();
+ const D={white,glass,pane:paneG,stone:stoneG,rail:railG,lamp:lampG};let prevVariant=-2;
  for(const l of buildingLots){if(l.gas){buildGas(l,white,metal);continue;}const di=districtInfo[l.d];let kind=di.kind;let fl=seededInt(di.fl[0],di.fl[1]);if(l.house)kind='house';if(l.shop&&l.shop.type==='depo'){kind='ware';fl=2;}if(l.shop&&l.shop.type==='ofis'){kind='tower';fl=24;}
   if(l.d==='carsi'&&seededRandom()<.25)fl+=1;if(kind==='apt'&&l.corner&&seededRandom()<.4)fl+=1;
   const h=kind==='ware'?seededRange(6,9):fl*FH+(kind==='house'?.5:0);const inset=kind==='apt'||kind==='old'?0:0;
-  const x0=l.x0+inset,x1=l.x1-inset,z0=l.z0+inset,z1=l.z1-inset;const col=linearColor(seededPick(colorPalettes[kind]));col.offsetHSL(0,0,seededRange(-.03,.03));
-  const asModel=useHouseModels&&kind==='house'&&!l.shop;const g=asModel?throwaway:G[kind];const um=kind==='tower'?[3.2,3.4,0]:kind==='ware'?[4,h,0]:[3.4,FH,0];
+  const x0=l.x0+inset,x1=l.x1-inset,z0=l.z0+inset,z1=l.z1-inset;let col=linearColor(seededPick(colorPalettes[kind]));col.offsetHSL(0,0,seededRange(-.03,.03));
+  // Apartman/eski binaya kendi zarı: cephe çeşidi (yan yanaki iki bina aynı olmasın) ve renk farkı. Şehrin ortak zarına dokunmaz.
+  const rng=(kind==='apt'||kind==='old')?buildingRng(x0,z0):null;let variant=-1;
+  if(kind==='apt'){const n=apartmentFacadeVariants.length+1;variant=Math.floor(rng()*n)-1;if(variant===prevVariant)variant=(variant+2)%n-1;prevVariant=variant;const pal=variant>=0&&apartmentFacadeVariants[variant].palette;if(pal)col=linearColor(rng.pick(pal));col.offsetHSL(rng.range(-.015,.015),rng.range(-.06,.04),rng.range(-.03,.03));}
+  const asModel=useHouseModels&&kind==='house'&&!l.shop;const g=asModel?throwaway:variant>=0?aptG[variant]:G[kind];const um=kind==='tower'?[3.2,3.4,0]:kind==='ware'?[4,h,0]:[3.4,FH,0];
   g.box(x0,0.16,z0,x1,h,z1,col,[um[0]*4,um[1]*4,0.16],false);
-  const B={x0,x1,z0,z1,h,kind,lot:l};buildings.push(B);addCollider(B);if(asModel)houseSpots.push({x0,x1,z0,z1,front:lotFront(l),box:B});
+  const B={x0,x1,z0,z1,h,kind,lot:l};buildings.push(B);addCollider(B);
+  if(rng){addFloorBands(D,x0,x1,z0,z1,fl,col,rng);if(kind==='apt')addAirConditioners(D,lotFront(l),x0,x1,z0,z1,fl,rng);}if(asModel)houseSpots.push({x0,x1,z0,z1,front:lotFront(l),box:B});
   // roof
   if(kind==='house'){const rh=seededRange(2,3),rc=linearColor(seededPick(['#a4513a','#8e4a35','#b0603f','#7d4b3a']));const cx=(x0+x1)/2,cz=(z0+z1)/2;for(const [a,b] of [[[x0-.4,h,z1+.4],[x1+.4,h,z1+.4]],[[x1+.4,h,z1+.4],[x1+.4,h,z0-.4]],[[x1+.4,h,z0-.4],[x0-.4,h,z0-.4]],[[x0-.4,h,z0-.4],[x0-.4,h,z1+.4]]]){(asModel?throwaway:roofG).quad(a,b,[cx,h+rh,cz],[cx,h+rh,cz],[0,1,0],[0,0,1,1],rc);}
    // garden fence & trees
@@ -106,7 +115,7 @@ const G={apt:new GeometryBuilder(),old:new GeometryBuilder(),tower:new GeometryB
    roofG.box(x0,h,z0,x1,h+.9,z0+.3,rc);roofG.box(x0,h,z1-.3,x1,h+.9,z1,rc);roofG.box(x0,h,z0,x0+.3,h+.9,z1,rc);roofG.box(x1-.3,h,z0,x1,h+.9,z1,rc);
    if(kind==='apt'||kind==='old'){if(seededRandom()<.7)decorations.push(['tank',seededRange(x0+1.5,x1-1.5),h,seededRange(z0+1.5,z1-1.5)]);if(seededRandom()<.6)decorations.push(['dish',seededRange(x0+1,x1-1),h,seededRange(z0+1,z1-1)]);if(seededRandom()<.3&&kind==='apt'){const rc2=linearColor(seededPick(['#a4513a','#8e4a35','#b0603f']));const cx=(x0+x1)/2,cz=(z0+z1)/2;for(const [a,b] of [[[x0,h,z1],[x1,h,z1]],[[x1,h,z1],[x1,h,z0]],[[x1,h,z0],[x0,h,z0]],[[x0,h,z0],[x0,h,z1]]])roofG.quad(a,b,[cx,h+2.2,cz],[cx,h+2.2,cz],[0,1,0],[0,0,1,1],rc2);}}}
   // balconies / cumba
-  if(kind==='apt'){const f=lotFront(l);const bc=linearColor(seededPick(['#efe9df','#d9d3c8','#c9c2b5']));for(let k=1;k<fl;k++){const y=k*FH+.16;const nb=Math.floor(f.w/4.5);for(let q=0;q<nb;q++){if(seededRandom()<.45)continue;const t=(q+.5)/nb,w2=1.6;if(f.nz){const x=x0+(x1-x0)*t;const z=f.nz<0?z0:z1;white.box(x-w2,y-.15,Math.min(z,z+f.nz*1.2),x+w2,y+.05,Math.max(z,z+f.nz*1.2),bc);metal.box(x-w2,y+.05,f.nz<0?z-1.2:z+1.15,x+w2,y+1,f.nz<0?z-1.15:z+1.2,whiteColor);}else{const z=z0+(z1-z0)*t;const x=f.nx<0?x0:x1;white.box(Math.min(x,x+f.nx*1.2),y-.15,z-w2,Math.max(x,x+f.nx*1.2),y+.05,z+w2,bc);metal.box(f.nx<0?x-1.2:x+1.15,y+.05,z-w2,f.nx<0?x-1.15:x+1.2,y+1,z+w2,whiteColor);}}}}
+  if(kind==='apt'){const f=lotFront(l);const bc=linearColor(seededPick(['#efe9df','#d9d3c8','#c9c2b5']));const mainType=pickBalconyType(rng),railCol=linearColor(rng.pick(['#2a2a2a','#e8e8e8','#5a4636','#3b4a5a']));for(let k=1;k<fl;k++){const y=k*FH+.16;const nb=Math.floor(f.w/4.5);for(let q=0;q<nb;q++){if(seededRandom()<.45)continue;const t=(q+.5)/nb;const s=f.nz?x0+(x1-x0)*t:z0+(z1-z0)*t;const type=rng()<.2?'camli':mainType;addBalcony(D,f,x0,x1,z0,z1,s,y,type,bc,col,railCol,rng);}}}
   if(kind==='old'&&fl>=2){const f=lotFront(l);const wc=linearColor(seededPick(['#8a5a3a','#a06a45','#7a4e33']));if(f.nz){const z=f.nz<0?z0:z1;const xm=(x0+x1)/2;G.old.box(xm-2.5,FH+.16,Math.min(z,z+f.nz*1.1),xm+2.5,fl*FH,Math.max(z,z+f.nz*1.1),wc,[3.4*4,FH*4,.16],false);}else{const x=f.nx<0?x0:x1;const zm=(z0+z1)/2;G.old.box(Math.min(x,x+f.nx*1.1),FH+.16,zm-2.5,Math.max(x,x+f.nx*1.1),fl*FH,zm+2.5,wc,[3.4*4,FH*4,.16],false);}}
   // ground floor: shopfront or entrance
   const f=lotFront(l);if(kind==='tower'&&!l.shop){continue;}
@@ -114,11 +123,17 @@ const G={apt:new GeometryBuilder(),old:new GeometryBuilder(),tower:new GeometryB
    if(f.nz){const z=f.nz<0?z0:z1,x=f.x;glass.box(x-w/2,.16,Math.min(z,z+f.nz*.08),x+w/2,2.8,Math.max(z,z+f.nz*.08),whiteColor);awn.box(x-w/2-.2,3.0,Math.min(z,z+f.nz*1.4),x+w/2+.2,3.15,Math.max(z,z+f.nz*1.4),col2);addCollider({x0:x-w/2-.2,x1:x+w/2+.2,z0:Math.min(z,z+f.nz*1.4),z1:Math.max(z,z+f.nz*1.4),y0:2.9,h:3.25,kind:'awn',cam:true});}
    else{const x=f.nx<0?x0:x1,z=f.z;glass.box(Math.min(x,x+f.nx*.08),.16,z-w/2,Math.max(x,x+f.nx*.08),2.8,z+w/2,whiteColor);awn.box(Math.min(x,x+f.nx*1.4),3.0,z-w/2-.2,Math.max(x,x+f.nx*1.4),3.15,z+w/2+.2,col2);addCollider({x0:Math.min(x,x+f.nx*1.4),x1:Math.max(x,x+f.nx*1.4),z0:z-w/2-.2,z1:z+w/2+.2,y0:2.9,h:3.25,kind:'awn',cam:true});}
    if(S)signs.push(S);else if(seededRandom()<.6)signs.push({name:seededPick(['Tekel','Kırtasiye','Terzi','Manav','Kuruyemiş','Çay Ocağı','Ayakkabı','Telefon','Emlak','Kuaför','Kasap','Nalbur','Züccaciye','Elektrik']),col:'#'+col2.clone().convertLinearToSRGB().getHexString(),fx:f.x,fz:f.z,nx:f.nx,nz:f.nz,generic:true});}
+  else if(kind!=='ware'&&kind!=='house'&&rng){addEntrance(D,f,x0,x1,z0,z1,rng);}
   else if(kind!=='ware'&&kind!=='house'){const w=1.6;if(f.nz){const z=f.nz<0?z0:z1;dark.box(f.x-w/2,.16,Math.min(z,z+f.nz*.06),f.x+w/2,2.5,Math.max(z,z+f.nz*.06),whiteColor);white.box(f.x-1.4,2.6,Math.min(z,z+f.nz*1.1),f.x+1.4,2.75,Math.max(z,z+f.nz*1.1),whiteColor);}else{const x=f.nx<0?x0:x1;dark.box(Math.min(x,x+f.nx*.06),.16,f.z-w/2,Math.max(x,x+f.nx*.06),2.5,f.z+w/2,whiteColor);white.box(Math.min(x,x+f.nx*1.1),2.6,f.z-1.4,Math.max(x,x+f.nx*1.1),2.75,f.z+1.4,whiteColor);}}
   else if(kind==='ware'){const w=Math.min(6,f.w-2);if(f.nz){const z=f.nz<0?z0:z1;metal.box(f.x-w/2,.16,Math.min(z,z+f.nz*.08),f.x+w/2,4.5,Math.max(z,z+f.nz*.08),whiteColor);}else{const x=f.nx<0?x0:x1;metal.box(Math.min(x,x+f.nx*.08),.16,f.z-w/2,Math.max(x,x+f.nx*.08),4.5,f.z+w/2,whiteColor);}if(l.shop)signs.push(l.shop);}}
 placeHouseModels(houseSpots);
  for(const S of specialLots)buildSpecial(S,white,roofG,dark,glass);
- for(const k in G){const m=G[k].mesh(facadeTextures[k]);if(m)addSplitByArea(scene,m);}const m2=[[roofG,materials.roof],[dark,materials.dark],[glass,materials.glass],[white,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8})],[awn,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7})],[metal,materials.metal]];for(const [g,mm] of m2){const m=g.mesh(mm);if(m)addSplitByArea(scene,m);}
+ for(const k in G){const m=G[k].mesh(facadeTextures[k]);if(m)addSplitByArea(scene,m);}
+ aptG.forEach((g,i)=>{const m=g.mesh(apartmentFacadeVariants[i].material);if(m)addSplitByArea(scene,m);});
+ {const m=stoneG.mesh(new THREE.MeshStandardMaterial({map:textures.stone,vertexColors:true,roughness:.85}));if(m)addSplitByArea(scene,m);}
+ {const m=railG.mesh(railMaterial,false);if(m)addSplitByArea(scene,m);}
+ {const m=lampG.mesh(materials.lamp,false);if(m)addSplitByArea(scene,m);}
+ {const m=paneG.mesh(paneMaterial);if(m)addSplitByArea(scene,m);}const m2=[[roofG,materials.roof],[dark,materials.dark],[glass,materials.glass],[white,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8})],[awn,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7})],[metal,materials.metal]];for(const [g,mm] of m2){const m=g.mesh(mm);if(m)addSplitByArea(scene,m);}
  buildSigns();}
 export const signs=[];
 export function buildGas(l,white,metal){const f=lotFront(l);const x0=l.x0,x1=l.x1,z0=l.z0,z1=l.z1;const cx=(x0+x1)/2,cz=(z0+z1)/2;white.box(cx-9,5.2,cz-6,cx+9,5.8,cz+6,linearColor('#f4f4f4'));metal.box(cx-9,4.9,cz-6.05,cx+9,5.2,cz+6.05,whiteColor);

@@ -8,7 +8,7 @@ import { VS, motoMesh, vehMesh } from './vehicleModels.js';
 import { SIG, sigState } from './trafficLights.js';
 import { BUSES } from './transit.js';
 import { CHASE, startChase } from './police.js';
-import { MK, WED } from '../game.js';
+import { market, wedding } from '../game.js';
 
 // ---------- AI trafik ----------
 export function spawnAI(e){const r=random();const copN=aiCars.filter(a=>a.police).length;let type=r<.58?'sedan':r<.72?'taxi':r<.8?'panelvan':r<.86?'kamyonet':r<.93?(e.r.main?'dolmus':'sedan'):'moto';if(copN<2&&random()<.06)type='police';
@@ -20,7 +20,7 @@ export function stepAI(dt){for(const a of aiCars){if(a.chase)continue;const lane
   const nn=a.dir>0?a.e.B:a.e.A;const sg=SIG[nn.k];if(sg&&desired>0){const rem=a.dir>0?a.e.len-a.s:a.s;const crossHalf=(a.e.r.v?sg.hw:sg.vw)/2;const stopAt=crossHalf+4.2;const st=sigState(sg,a.e.r.v);
    if(st!=='g'&&rem>stopAt-.8&&rem<stopAt+22&&!(st==='y'&&rem<stopAt+5))desired=Math.min(desired,Math.max(0,(rem-stopAt)*1.1));}
   a.cur+=(desired-a.cur)*Math.min(1,dt*(desired<a.cur?4.5:1.3));const ds=a.cur*dt;a.s+=a.dir>0?ds:-ds;
-  if(a.s>a.e.len||a.s<0){const n=a.s>a.e.len?a.e.B:a.e.A;const opts=n.e.filter(e=>e!==a.e&&(a.type!=='dolmus'||e.r.main)&&!(MK.open&&e===MK.e)&&!(WED.open&&e===WED.e));const ne=opts.length?randomPick(opts):a.e;a.dir=ne.A===n?1:-1;a.s=a.dir>0?0:ne.len;if(ne===a.e){a.dir*=-1;a.s=a.dir>0?0:a.e.len;}a.e=ne;}
+  if(a.s>a.e.len||a.s<0){const n=a.s>a.e.len?a.e.B:a.e.A;const opts=n.e.filter(e=>e!==a.e&&(a.type!=='dolmus'||e.r.main)&&!(market.open&&e===market.e)&&!(wedding.open&&e===wedding.e));const ne=opts.length?randomPick(opts):a.e;a.dir=ne.A===n?1:-1;a.s=a.dir>0?0:ne.len;if(ne===a.e){a.dir*=-1;a.s=a.dir>0?0:a.e.len;}a.e=ne;}
   const q=edgePos(a.e,a.s,a.dir,lane);a.m.position.set(q.x,0,q.z);const hh=Math.atan2(q.fx,q.fz);const dh=angleDiff(a.h,hh);a.h+=dh*Math.min(1,dt*7);a.m.rotation.y=a.h;if(a.type==='moto')a.m.rotation.z=-dh*.5;
   // aranan oyuncu: devriye görürse kovalar
   if(a.police&&!CHASE&&PH.wanted>clockMinutes&&player.car&&Math.hypot(player.x-q.x,player.z-q.z)<60){startChase(a,'aranma',0);}}}

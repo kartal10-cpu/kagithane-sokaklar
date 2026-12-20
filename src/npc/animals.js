@@ -1,9 +1,9 @@
 // Sokak hayvanları (kedi, köpek) ve güvercin sürüleri.
 import { linearColor, randomPick, random } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
-import { EDGES, SW, dOf } from '../world/layout.js';
-import { PL } from '../world/cityBuild.js';
-import { pushOut } from '../world/collision.js';
+import { roadEdges, sidewalkWidth, districtAt } from '../world/layout.js';
+import { places } from '../world/cityBuild.js';
+import { pushOutOfObstacles } from '../world/collision.js';
 import { bag, player } from '../core/state.js';
 import { F, addItem, toast } from '../ui/dialogue.js';
 import { shop } from './npcs.js';
@@ -13,10 +13,10 @@ import { quality } from '../systems/settings.js';
 import { PH } from '../ui/phone.js';
 import { randomRange } from '../core/periodic.js';
 import { audioCtx, brownNoise, soundEffects, sfxBus, envelopeGain, playNoiseHit } from '../systems/audio.js';
-import { WX } from '../world/weather.js';
+import { weather } from '../world/weather.js';
 import { boxM } from '../vehicles/vehicleModels.js';
 import { hourOfDay } from '../systems/calendar.js';
-import { MK } from '../game.js';
+import { market } from '../game.js';
 
 // ---------- hayvanlar ----------
 export const ANIM=[];
@@ -26,13 +26,13 @@ export function catMesh(){const g=new THREE.Group();const pal=randomPick([['#d98
 export function dogMesh(){const g=new THREE.Group();const c=randomPick(['#c9a46a','#2a2420','#e8e0d0','#8a6a4a','#5a4a3a']);const m1=new THREE.MeshStandardMaterial({color:linearColor(c),roughness:.95});const dk=new THREE.MeshStandardMaterial({color:linearColor('#2a2420'),roughness:.9});
  const body=boxM(g,.32,.3,.78,m1,0,.5,0);const head=boxM(g,.24,.24,.28,m1,0,.68,.48);boxM(g,.14,.11,.16,m1,0,.62,.66);boxM(g,.06,.05,.04,dk,0,.66,.75);for(const s of [-1,1]){boxM(g,.06,.12,.04,m1,s*.1,.84,.42);}
  const tag=boxM(g,.05,.03,.08,new THREE.MeshStandardMaterial({color:linearColor('#e0a02a')}),.13,.84,.44);const legs=[];for(const [x,z] of [[-.11,.28],[.11,.28],[-.11,-.28],[.11,-.28]])legs.push(boxM(g,.08,.36,.08,m1,x,.18,z));const tail=boxM(g,.05,.05,.32,m1,0,.62,-.5);tail.rotation.x=-.6;scene.add(g);g.userData={legs,tail,head,body};return g;}
-export function edgeAround(x,z,r0,r1){const a=random()*Math.PI*2,r=randomRange(r0,r1);const px=x+Math.sin(a)*r,pz=z+Math.cos(a)*r;let best=null,bd=1e9;for(const e of EDGES){const r_=e.r;let d;if(r_.v){const z0=Math.min(e.A.z,e.B.z),z1=Math.max(e.A.z,e.B.z);d=Math.abs(px-r_.c)+Math.max(0,z0-pz,pz-z1);}else{const x0=Math.min(e.A.x,e.B.x),x1=Math.max(e.A.x,e.B.x);d=Math.abs(pz-r_.c)+Math.max(0,x0-px,px-x1);}if(d<bd){bd=d;best=e;}}return bd<40?best:null;}
-export function animTarget(){const h=hourOfDay();const night=h<6||h>=21;return {cat:Math.round((night?7:5)*(quality.pop>.7?1:.6)),dog:WX.rain>.5?1:3};}
-export function spawnAnimals(){const T_=animTarget();for(const kind of ['cat','dog']){const n=ANIM.filter(a=>a.kind===kind).length;if(n>=T_[kind])continue;const e=edgeAround(player.x,player.z,28,100);if(!e||e.len<10||e===MK.e&&MK.open)continue;const d=dOf((e.A.x+e.B.x)/2,(e.A.z+e.B.z)/2);if(kind==='dog'&&!['dere','sanayi','park','bahce','kuyulu'].includes(d)&&random()<.6)continue;
-  const side=random()<.5?1:-1;const off=e.r.w/2+SW*(kind==='cat'?.82:.7);const m=kind==='cat'?catMesh():dogMesh();const s0=randomRange(3,e.len-3);const q0=edgePos(e,s0,1,side*off);m.position.set(q0.x,.16,q0.z);ANIM.push({kind,m,e,s:s0,dir:1,side,off,st:'sit',t:randomRange(1,6),ph:random()*6,free:false,follow:0,v:kind==='cat'?.55:.75,name:kind==='cat'?randomPick(['Sarman','Tekir','Pamuk','Duman','Karabaş','Minnoş']):randomPick(['Karabaş','Çomar','Paşa','Boncuk'])});}}
+export function edgeAround(x,z,r0,r1){const a=random()*Math.PI*2,r=randomRange(r0,r1);const px=x+Math.sin(a)*r,pz=z+Math.cos(a)*r;let best=null,bd=1e9;for(const e of roadEdges){const r_=e.r;let d;if(r_.v){const z0=Math.min(e.A.z,e.B.z),z1=Math.max(e.A.z,e.B.z);d=Math.abs(px-r_.c)+Math.max(0,z0-pz,pz-z1);}else{const x0=Math.min(e.A.x,e.B.x),x1=Math.max(e.A.x,e.B.x);d=Math.abs(pz-r_.c)+Math.max(0,x0-px,px-x1);}if(d<bd){bd=d;best=e;}}return bd<40?best:null;}
+export function animTarget(){const h=hourOfDay();const night=h<6||h>=21;return {cat:Math.round((night?7:5)*(quality.pop>.7?1:.6)),dog:weather.rain>.5?1:3};}
+export function spawnAnimals(){const T_=animTarget();for(const kind of ['cat','dog']){const n=ANIM.filter(a=>a.kind===kind).length;if(n>=T_[kind])continue;const e=edgeAround(player.x,player.z,28,100);if(!e||e.len<10||e===market.e&&market.open)continue;const d=districtAt((e.A.x+e.B.x)/2,(e.A.z+e.B.z)/2);if(kind==='dog'&&!['dere','sanayi','park','bahce','kuyulu'].includes(d)&&random()<.6)continue;
+  const side=random()<.5?1:-1;const off=e.r.w/2+sidewalkWidth*(kind==='cat'?.82:.7);const m=kind==='cat'?catMesh():dogMesh();const s0=randomRange(3,e.len-3);const q0=edgePos(e,s0,1,side*off);m.position.set(q0.x,.16,q0.z);ANIM.push({kind,m,e,s:s0,dir:1,side,off,st:'sit',t:randomRange(1,6),ph:random()*6,free:false,follow:0,v:kind==='cat'?.55:.75,name:kind==='cat'?randomPick(['Sarman','Tekir','Pamuk','Duman','Karabaş','Minnoş']):randomPick(['Karabaş','Çomar','Paşa','Boncuk'])});}}
 export function animTick(dt){for(let i=ANIM.length-1;i>=0;i--){const a=ANIM[i],m=a.m,u=m.userData;if(Math.hypot(m.position.x-player.x,m.position.z-player.z)>140&&!a.follow&&!a.keep){scene.remove(m);ANIM.splice(i,1);continue;}
   a.t-=dt;a.ph+=dt;const pd=Math.hypot(m.position.x-player.x,m.position.z-player.z);const run=(keysDown['shift']||runToggle)&&!player.car;
-  if(a.follow>0){a.follow-=dt;const dx=player.x-m.position.x,dz=player.z-m.position.z,d=Math.hypot(dx,dz);if(d>1.7){const sp=Math.min(d>8?4:2.2,d);let nx=m.position.x+dx/d*sp*dt,nz=m.position.z+dz/d*sp*dt;[nx,nz]=pushOut(nx,nz,.25);m.position.x=nx;m.position.z=nz;m.rotation.y=Math.atan2(dx,dz);a.moving=true;}else a.moving=false;if(a.follow<=0){a.free=true;a.st='sit';a.t=8;}if(d>60){a.follow=0;a.free=true;}}
+  if(a.follow>0){a.follow-=dt;const dx=player.x-m.position.x,dz=player.z-m.position.z,d=Math.hypot(dx,dz);if(d>1.7){const sp=Math.min(d>8?4:2.2,d);let nx=m.position.x+dx/d*sp*dt,nz=m.position.z+dz/d*sp*dt;[nx,nz]=pushOutOfObstacles(nx,nz,.25);m.position.x=nx;m.position.z=nz;m.rotation.y=Math.atan2(dx,dz);a.moving=true;}else a.moving=false;if(a.follow<=0){a.free=true;a.st='sit';a.t=8;}if(d>60){a.follow=0;a.free=true;}}
   else if(!a.free){if(a.kind==='cat'&&pd<2.8&&(run||player.car&&Math.abs(player.car.v)>2)&&a.st!=='flee'){a.st='flee';a.t=2.5;const pp=edgePos(a.e,a.s,1,0);const dot=(player.x-pp.x)*pp.fx+(player.z-pp.z)*pp.fz;a.dir=dot>0?-1:1;}
    if(a.t<=0){a.st=a.st==='walk'||a.st==='flee'?randomPick(a.kind==='cat'?['sit','groom','sit']:['lie','sit']):'walk';a.t=a.st==='walk'?randomRange(3,9):randomRange(3,10);if(a.st==='walk'&&random()<.5)a.dir*=-1;}
    if(a.st==='walk'||a.st==='flee'){const sp=a.st==='flee'?3.2:a.v;a.s+=a.dir*sp*dt;if(a.s<2||a.s>a.e.len-2){a.dir*=-1;a.s=Math.max(2,Math.min(a.e.len-2,a.s));}a.moving=true;}else a.moving=false;
@@ -51,9 +51,9 @@ export function animalInteract(){const a=nearAnimal();if(!a)return false;if(a.sp
  else{a.follow=40;a.st='sit';soundEffects.dog&&random()<.4&&soundEffects.dog();toast(a.name+' kuyruk sallıyor','Kulağındaki küpe: belediye aşılı');}return true;}
 // ---------- güvercinler ----------
 export const FLOCKS=[];
-export function flockSpots(){const L=[];if(PL.plaza)L.push([PL.plaza.x+14,PL.plaza.z+10]);if(PL.park)L.push([PL.park.x+44,PL.park.z+4]);const sk=shop('cinaralti');if(sk)L.push([sk.x+sk.nx*4,sk.z+sk.nz*4]);return L;}
+export function flockSpots(){const L=[];if(places.plaza)L.push([places.plaza.x+14,places.plaza.z+10]);if(places.park)L.push([places.park.x+44,places.park.z+4]);const sk=shop('cinaralti');if(sk)L.push([sk.x+sk.nx*4,sk.z+sk.nz*4]);return L;}
 export function flockTick(dt){if(!FLOCKS.spots)FLOCKS.spots=flockSpots();for(const sp of FLOCKS.spots){let F_=FLOCKS.find(f=>f.sp===sp);const d=Math.hypot(sp[0]-player.x,sp[1]-player.z);
-  if(!F_&&d<140&&WX.rain<.5){const birds=[];const bm=new THREE.MeshStandardMaterial({color:linearColor('#8a8f96'),roughness:.8}),hm=new THREE.MeshStandardMaterial({color:linearColor('#5a6068'),roughness:.8});for(let i=0;i<12;i++){const g=new THREE.Group();const b=new THREE.Mesh(PL.pgB||(PL.pgB=new THREE.SphereGeometry(.1,8,6)),bm);b.scale.set(1,.9,1.6);b.position.y=.1;g.add(b);const h=new THREE.Mesh(PL.pgH||(PL.pgH=new THREE.SphereGeometry(.055,8,6)),hm);h.position.set(0,.2,.12);g.add(h);const wl=new THREE.Mesh(PL.pgW||(PL.pgW=new THREE.BoxGeometry(.22,.015,.12)),bm);wl.position.set(-.12,.13,0);const wr=wl.clone();wr.position.x=.12;g.add(wl,wr);
+  if(!F_&&d<140&&weather.rain<.5){const birds=[];const bm=new THREE.MeshStandardMaterial({color:linearColor('#8a8f96'),roughness:.8}),hm=new THREE.MeshStandardMaterial({color:linearColor('#5a6068'),roughness:.8});for(let i=0;i<12;i++){const g=new THREE.Group();const b=new THREE.Mesh(places.pgB||(places.pgB=new THREE.SphereGeometry(.1,8,6)),bm);b.scale.set(1,.9,1.6);b.position.y=.1;g.add(b);const h=new THREE.Mesh(places.pgH||(places.pgH=new THREE.SphereGeometry(.055,8,6)),hm);h.position.set(0,.2,.12);g.add(h);const wl=new THREE.Mesh(places.pgW||(places.pgW=new THREE.BoxGeometry(.22,.015,.12)),bm);wl.position.set(-.12,.13,0);const wr=wl.clone();wr.position.x=.12;g.add(wl,wr);
     const x=sp[0]+randomRange(-3,3),z=sp[1]+randomRange(-3,3);g.position.set(x,.2,z);g.rotation.y=random()*6;scene.add(g);birds.push({g,h,wl,wr,hx:x,hz:z,vy:0,vx:0,vz:0,t:random()*2,fly:0});}F_={sp,birds,cool:0};FLOCKS.push(F_);}
   if(!F_)continue;if(d>190){F_.birds.forEach(b=>scene.remove(b.g));FLOCKS.splice(FLOCKS.indexOf(F_),1);continue;}
   F_.cool-=dt;const run=(keysDown['shift']||runToggle)&&!player.car;const scare=(d<(run?9:5))||(player.car&&d<12&&Math.abs(player.car.v)>3);

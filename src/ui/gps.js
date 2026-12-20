@@ -1,8 +1,8 @@
 // Haritada işaret koyma ve en kısa yolu (GPS rotası) bulma.
 import { byId } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
-import { NODES } from '../world/layout.js';
-import { inCity } from '../world/collision.js';
+import { roadNodes } from '../world/layout.js';
+import { isInsideCity } from '../world/collision.js';
 import { player, cameraYaw } from '../core/state.js';
 import { toast } from './dialogue.js';
 import { stepTarget } from '../story/story.js';
@@ -13,7 +13,7 @@ import { objectiveBeam } from '../core/loop.js';
 // ---------- GPS / işaret ----------
 export let WP=null,ROUTE=null,routeT=0,routeTgt=null;
 export function setWP(p){WP=p?{x:p.x,z:p.z}:null;routeT=0;}
-export function nearestNodeTo(x,z){let b=null,bd=1e9;for(const n of NODES.values()){const d=(n.x-x)*(n.x-x)+(n.z-z)*(n.z-z);if(d<bd){bd=d;b=n;}}return b;}
+export function nearestNodeTo(x,z){let b=null,bd=1e9;for(const n of roadNodes.values()){const d=(n.x-x)*(n.x-x)+(n.z-z)*(n.z-z);if(d<bd){bd=d;b=n;}}return b;}
 export function dijkstra(a,b){const dist=new Map([[a.k,0]]),prev=new Map(),done=new Set();const open=[[0,a]];while(open.length){let mi=0;for(let i=1;i<open.length;i++)if(open[i][0]<open[mi][0])mi=i;const [d,n]=open[mi];open[mi]=open[open.length-1];open.pop();if(done.has(n.k))continue;done.add(n.k);if(n===b)break;
  for(const e of n.e){const o=e.A===n?e.B:e.A;const nd=d+e.len;if(nd<(dist.has(o.k)?dist.get(o.k):1e9)){dist.set(o.k,nd);prev.set(o.k,n);open.push([nd,o]);}}}
  if(!done.has(b.k))return null;const path=[];let c=b;while(c&&path.length<5000){path.unshift(c);c=prev.get(c.k);}return path;}
@@ -30,7 +30,7 @@ export function drawRouteBig(ctx,T_){if(!ROUTE)return;ctx.save();ctx.lineJoin=ct
  if(WP){const [x,y]=T_(WP.x,WP.z);ctx.fillStyle='#c08cff';ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y-16,9,Math.PI*.8,Math.PI*2.2);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y-16,3.5,0,7);ctx.fill();}ctx.restore();}
 export const beamWP=objectiveBeam.clone();beamWP.material=objectiveBeam.material.clone();beamWP.material.color.set(0xb97cff);scene.add(beamWP);beamWP.visible=false;
 byId('bigc').addEventListener('click',e=>{e.stopPropagation();const r=byId('bigc').getBoundingClientRect();const x=(e.clientX-r.left)/r.width*1700-850,z=(e.clientY-r.top)/r.height*1700-850;
- if(WP&&Math.hypot(WP.x-x,WP.z-z)<40){setWP(null);toast('İşaret kaldırıldı','');}else if(inCity(x,z)){setWP({x,z});toast('İşaret kondu','Mor rota seni oraya götürür');}updateRoute();drawBig();});
+ if(WP&&Math.hypot(WP.x-x,WP.z-z)<40){setWP(null);toast('İşaret kaldırıldı','');}else if(isInsideCity(x,z)){setWP({x,z});toast('İşaret kondu','Mor rota seni oraya götürür');}updateRoute();drawBig();});
 
 // Başka dosyalardan değiştirilebilmesi için (import edilen değişkene doğrudan atama yapılamaz):
 export function assignWP(value) { return (WP = value); }

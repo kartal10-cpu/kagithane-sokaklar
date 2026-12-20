@@ -1,8 +1,8 @@
 // Polis ve trafik kuralları: hız sınırı, ihlaller, kovalamaca.
 import { byId, angleDiff, random } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
-import { PL } from '../world/cityBuild.js';
-import { inCity, pushOut, streetAt } from '../world/collision.js';
+import { places } from '../world/cityBuild.js';
+import { isInsideCity, pushOutOfObstacles, streetAt } from '../world/collision.js';
 import { aiCars, player, clockMinutes, money } from '../core/state.js';
 import { F, addMoney, dlg, say, toast } from '../ui/dialogue.js';
 import { paused } from '../ui/pause.js';
@@ -20,17 +20,17 @@ export function violation(kind,info){const now_=performance.now()/1000;if(lastVi
  const cop=aiCars.filter(a=>a.police).sort((a,b)=>Math.hypot(a.m.position.x-player.x,a.m.position.z-player.z)-Math.hypot(b.m.position.x-player.x,b.m.position.z-player.z))[0];const cd=cop?Math.hypot(cop.m.position.x-player.x,cop.m.position.z-player.z):1e9;
  if(cop&&!CHASE&&(cd<95||(kind==='yaya'&&cd<220)))startChase(cop,kind,fine);else if(!CHASE)toast(label,kind==='kirmizi'?'Polis görseydi ceza yerdin':'Dikkatli ol');}
 export function startChase(cop,kind,fine){CHASE={cop,kind,fine,t:0,far:0,stopT:0};cop.chase=true;byId('chase').classList.add('on');toast('Polis!','Kenara çek ve dur');}
-export function endChase(){if(!CHASE)return;const c=CHASE.cop;c.chase=false;PL.polR.emissiveIntensity=PL.polB.emissiveIntensity=0;scene.remove(c.m);const ci=aiCars.indexOf(c);if(ci>=0)aiCars.splice(ci,1);CHASE=null;byId('chase').classList.remove('on');if(ambientSounds.siren){ambientSounds.siren.g.gain.setTargetAtTime(0,audioCtx.currentTime,.1);}}
+export function endChase(){if(!CHASE)return;const c=CHASE.cop;c.chase=false;places.polR.emissiveIntensity=places.polB.emissiveIntensity=0;scene.remove(c.m);const ci=aiCars.indexOf(c);if(ci>=0)aiCars.splice(ci,1);CHASE=null;byId('chase').classList.remove('on');if(ambientSounds.siren){ambientSounds.siren.g.gain.setTargetAtTime(0,audioCtx.currentTime,.1);}}
 export function copDialog(){const C_=CHASE;const kindT={hiz:'Hız sınırını epey aşıyordun.',kirmizi:'Kırmızı ışıkta geçtin, gördüm.',yaya:'Bir yayaya çarptın! Çok şükür ciddi değil ama bu iş böyle olmaz.',aranma:'Plakan sistemde çıktı. Ödenmemiş cezaların var.'}[C_.kind]||'';
  const total=C_.fine+PH.fines;const ch=[];ch.push({t:`Cezayı öde (₺ ${total.toLocaleString('tr-TR')})`,if:()=>money>=total,go:()=>{addMoney(-total);PH.fines=0;PH.wanted=0;return['Makbuzun. İyi yolculuklar, dikkatli sür.'];}});
  ch.push({t:'Özür dilerim memur bey, bir daha olmayacak.',go:()=>{if(C_.kind!=='yaya'&&C_.kind!=='aranma'&&(F.itibar>=2||skLvl('ikna')>=3)&&random()<.45+.07*skLvl('ikna')){skXP('ikna',30);return['Seni tanıyorum, Hayri Usta\'nın oğlusun. Bu seferlik uyarı. Bir daha görmeyeyim.'];}PH.fines+=C_.fine;return['Özür kabul ama kural kural. Ceza sistemine işlendi, belediyeden ya da bana ödersin.'];}});
  ch.push({t:'Param yok, borç yazın.',go:()=>{PH.fines+=C_.fine;return['Yazıyorum. Ödenmemiş cezan birikiyor, haberin olsun.'];}});
  say('Trafik Polisi',[kindT,{t:'Ehliyet, ruhsat lütfen.',ch}],()=>{endChase();});}
 export function stepChase(dt){if(!CHASE)return;const c=CHASE.cop,m=c.m;CHASE.t+=dt;const dx=player.x-m.position.x,dz=player.z-m.position.z;const d=Math.hypot(dx,dz);
- const tt=performance.now()/1000;const ph=Math.floor(tt*6)%2;PL.polR.emissiveIntensity=ph?3:0;PL.polB.emissiveIntensity=ph?0:3;
+ const tt=performance.now()/1000;const ph=Math.floor(tt*6)%2;places.polR.emissiveIntensity=ph?3:0;places.polB.emissiveIntensity=ph?0:3;
  if(audioCtx){if(!ambientSounds.siren){const o=audioCtx.createOscillator();o.type='square';const fl=audioCtx.createBiquadFilter();fl.type='lowpass';fl.frequency.value=1600;const g=audioCtx.createGain();g.gain.value=0;o.connect(fl).connect(g).connect(sfxBus);o.start();ambientSounds.siren={o,g};}const k=Math.max(0,1-d/260);ambientSounds.siren.o.frequency.setTargetAtTime(Math.floor(tt*1.6)%2?660:880,audioCtx.currentTime,.02);ambientSounds.siren.g.gain.setTargetAtTime(.05*k*(paused?0:1),audioCtx.currentTime,.1);}
  const want=Math.atan2(dx,dz);c.h=c.h||m.rotation.y;c.h+=Math.max(-2.4*dt,Math.min(2.4*dt,angleDiff(c.h,want)));const tv=d>30?25:d>12?11:0;c.cv=c.cv||0;c.cv+=(tv-c.cv)*Math.min(1,dt*1.8);
- let nx=m.position.x+Math.sin(c.h)*c.cv*dt,nz=m.position.z+Math.cos(c.h)*c.cv*dt;[nx,nz]=pushOut(nx,nz,1);if(inCity(nx,nz)){m.position.x=nx;m.position.z=nz;}m.rotation.y=c.h;
+ let nx=m.position.x+Math.sin(c.h)*c.cv*dt,nz=m.position.z+Math.cos(c.h)*c.cv*dt;[nx,nz]=pushOutOfObstacles(nx,nz,1);if(isInsideCity(nx,nz)){m.position.x=nx;m.position.z=nz;}m.rotation.y=c.h;
  const pv=player.car?Math.abs(player.car.v):0;if(d<14&&pv<.7){CHASE.stopT+=dt;if(CHASE.stopT>1.1&&!dlg.open){if(player.car)player.car.v=0;copDialog();}}else CHASE.stopT=0;
  if(d>230){CHASE.far+=dt;if(CHASE.far>12){PH.fines+=CHASE.fine*2;PH.wanted=clockMinutes+180;sendMsg('trafik',`Polisten kaçma tespit edildi. Cezan iki katına çıkarıldı: ₺ ${(CHASE.fine*2).toLocaleString('tr-TR')}. 3 saat boyunca devriyeler seni arayacak.`);toast('Polisi atlattın','Ama plakan kaydedildi');endChase();}}else CHASE.far=0;
  byId('chase').textContent=d<14?'Dur ve bekle…':'POLİS · Kenara çek ve dur ('+Math.round(d)+' m)';}

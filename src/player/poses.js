@@ -1,20 +1,20 @@
 // Zıplama, oturma ve el sallama.
 import { randomPick } from '../core/utils.js';
-import { BENCHES } from '../world/cityBuild.js';
-import { walkAnim } from '../world/models.js';
+import { benches } from '../world/cityBuild.js';
+import { animateWalk } from '../world/models.js';
 import { player, pedestrians } from '../core/state.js';
 import { dlg, toast } from '../ui/dialogue.js';
-import { ROOM } from '../world/interiors.js';
+import { currentRoom } from '../world/interiors.js';
 import { seatPose } from '../vehicles/vehicleModels.js';
-import { bubble } from '../world/events/market.js';
+import { speechBubble } from '../world/events/market.js';
 
 // ---------- zıplama, oturma, el sallama ----------
 player.jy=0;player.vy=0;player.seat=null;player.wave=0;
 export function jump(){if(player.car||player.inside||player.seat||player.danceT>0||dlg.open)return;if(player.jy<=0.001){player.vy=4.8;}}
-export function sitToggle(){if(player.car||dlg.open)return;if(player.seat){standUp();return;}if(player.inside){if(['kahve','kafe'].includes(ROOM&&ROOM.T)){player.seat={inside:true,y:.0};seatPose(player.m);player.m.position.y=-.35;toast('Oturdun','Hareket edince kalkarsın');}return;}
- const b=BENCHES.find(b=>Math.hypot(b[0]-player.x,b[1]-player.z)<2);if(b){player.seat={x:b[0]-Math.sin(b[2])*.15,z:b[1]-Math.cos(b[2])*.15,h:b[2]+Math.PI,y:.05};}else player.seat={x:player.x,z:player.z,h:player.m.rotation.y,y:-.42,ground:true};player.x=player.seat.x;player.z=player.seat.z;player.h=player.seat.h;toast('Oturdun','Dinlenirken enerjin yavaşça dolar');}
-export function standUp(){if(!player.seat)return;player.seat=null;walkAnim(player.m,0,0);player.m.userData.armL.rotation.x=player.m.userData.armR.rotation.x=0;}
-export function wave(){if(player.car||player.inside||dlg.open)return;player.wave=1.8;let n=0;for(const a of pedestrians){if(n>=2)break;const d=Math.hypot(a.m.position.x-player.x,a.m.position.z-player.z);if(d<10&&!a.custom){n++;if(!a.sit)a.m.rotation.y=Math.atan2(player.x-a.m.position.x,player.z-a.m.position.z);a.pause=Math.max(a.pause,1.5);bubble(a.m,randomPick(['Selam!','Merhaba komşu!','Hayırlı günler!','Ooo Barış!','Selamün aleyküm!']),2.5);}}}
+export function sitToggle(){if(player.car||dlg.open)return;if(player.seat){standUp();return;}if(player.inside){if(['kahve','kafe'].includes(currentRoom&&currentRoom.T)){player.seat={inside:true,y:.0};seatPose(player.m);player.m.position.y=-.35;toast('Oturdun','Hareket edince kalkarsın');}return;}
+ const b=benches.find(b=>Math.hypot(b[0]-player.x,b[1]-player.z)<2);if(b){player.seat={x:b[0]-Math.sin(b[2])*.15,z:b[1]-Math.cos(b[2])*.15,h:b[2]+Math.PI,y:.05};}else player.seat={x:player.x,z:player.z,h:player.m.rotation.y,y:-.42,ground:true};player.x=player.seat.x;player.z=player.seat.z;player.h=player.seat.h;toast('Oturdun','Dinlenirken enerjin yavaşça dolar');}
+export function standUp(){if(!player.seat)return;player.seat=null;animateWalk(player.m,0,0);player.m.userData.armL.rotation.x=player.m.userData.armR.rotation.x=0;}
+export function wave(){if(player.car||player.inside||dlg.open)return;player.wave=1.8;let n=0;for(const a of pedestrians){if(n>=2)break;const d=Math.hypot(a.m.position.x-player.x,a.m.position.z-player.z);if(d<10&&!a.custom){n++;if(!a.sit)a.m.rotation.y=Math.atan2(player.x-a.m.position.x,player.z-a.m.position.z);a.pause=Math.max(a.pause,1.5);speechBubble(a.m,randomPick(['Selam!','Merhaba komşu!','Hayırlı günler!','Ooo Barış!','Selamün aleyküm!']),2.5);}}}
 export function poseTick(dt){if(!player.m)return;const u=player.m.userData;
  if(player.jy>0||player.vy>0){player.vy-=13*dt;player.jy=Math.max(0,player.jy+player.vy*dt);if(player.jy===0)player.vy=0;player.m.position.y+=player.jy;if(u.kneeL){const k=player.jy>0?.7:0;u.kneeL.rotation.x=u.kneeR.rotation.x=k;u.legL.rotation.x=u.legR.rotation.x=-k*.5;}}
  if(player.seat&&!player.seat.inside){if(player.lastMove>0||player.car){standUp();}else{player.x=player.seat.x;player.z=player.seat.z;player.m.position.set(player.x,player.seat.y,player.z);player.m.rotation.y=player.seat.h;seatPose(player.m);u.armL.rotation.x=u.armR.rotation.x=-.4;}}

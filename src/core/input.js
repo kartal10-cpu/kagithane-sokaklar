@@ -1,8 +1,8 @@
 // Klavye, fare ve dokunmatik girdiler; etkileşim tuşu (E) ve araca binme.
 import { byId, randomPick } from './utils.js';
 import { canvas, isTouch } from './renderer.js';
-import { PL, SHOPS } from '../world/cityBuild.js';
-import { pushOut } from '../world/collision.js';
+import { places, shops } from '../world/cityBuild.js';
+import { pushOutOfObstacles } from '../world/collision.js';
 import { npcs, player, parkedCars, pedestrians, storyState, cameraPitch, cameraYaw, setCameraPitch, setCameraYaw } from './state.js';
 import { F, choose, dlg, nextLine, toast } from '../ui/dialogue.js';
 import { curStep } from '../story/story.js';
@@ -26,7 +26,7 @@ if(isTouch){document.body.classList.add('touch');byId('touch').style.display='bl
  byId('tE').addEventListener('touchstart',e=>{e.preventDefault();if(dlg.open){if(!dlg.cur.ch)nextLine();}else interact();},{passive:false});byId('tF').addEventListener('touchstart',e=>{e.preventDefault();enterOrExitCar();},{passive:false});
  byId('tR').addEventListener('touchstart',e=>{e.preventDefault();runToggle=!runToggle;byId('tR').style.background=runToggle?'rgba(242,177,52,.88)':'rgba(255,255,255,.3)';},{passive:false});byId('tM').addEventListener('touchstart',e=>{e.preventDefault();toggleMap();},{passive:false});byId('tJ').addEventListener('touchstart',e=>{e.preventDefault();jump();},{passive:false});}
 export let isMapOpen=false;export function toggleMap(){if(player.inside)return;isMapOpen=!isMapOpen;byId('big').style.display=isMapOpen?'flex':'none';if(isMapOpen)unlockPointer();else tryLockPointer();if(isMapOpen)drawBig();}byId('big').addEventListener('click',e=>{if(e.target.id==='big')toggleMap();});
-export function findNearbyShop(){let b=null,bd=3.2;for(const s of SHOPS){const d=Math.hypot(s.x-player.x,s.z-player.z);if(d<bd){bd=d;b=s;}}const dh=Math.hypot(PL.home.x-player.x,PL.home.z-player.z);if(dh<bd)return 'home';return b;}
+export function findNearbyShop(){let b=null,bd=3.2;for(const s of shops){const d=Math.hypot(s.x-player.x,s.z-player.z);if(d<bd){bd=d;b=s;}}const dh=Math.hypot(places.home.x-player.x,places.home.z-player.z);if(dh<bd)return 'home';return b;}
 export function findNearbyNpc(){let b=null,bd=3;for(const id in npcs){const n=npcs[id];if(!n.m.visible)continue;const d=Math.hypot(n.x-player.x,n.z-player.z);if(d<bd){bd=d;b=n;}}return b;}
 export function findNearbyPedestrian(){let b=null,bd=2.6;for(const a of pedestrians){const d=Math.hypot(a.m.position.x-player.x,a.m.position.z-player.z);if(d<bd){bd=d;b=a;}}return b;}
 export function findNearbyCar(){let b=null,bd=3.8;for(const c of parkedCars){if(c.locked||c.ambient)continue;const d=Math.hypot(c.x-player.x,c.z-player.z);if(d<bd){bd=d;b=c;}}return b;}
@@ -48,8 +48,8 @@ export function chatWithNpc(n){n.m.rotation.y=Math.atan2(player.x-n.x,player.z-n
  let t=randomPick(L);if(E==='zafer'&&['husnu','cengo','deniz','sukru','yasar','kemal','gulsum','ali'].includes(n.id))t=randomPick(["Mahallenin kahramanı geliyor!","Sen olmasan bu mahalle şimdi beton yığınıydı.","Demir Oto açılmış, hayırlı olsun!"]);if(E==='yalniz'&&['husnu','cengo','deniz','sukru'].includes(n.id))t=randomPick(["...","Senin gibilerle konuşacak bir şeyim yok.","Git, paranla mutlu ol."]);
  relTalk(n,t);}
 export function enterOrExitCar(){if(player.inside)return;
- if(player.car){const c=player.car;if(Math.abs(c.v)>3){toast('Önce dur!','');return;}let ex=c.x-Math.cos(c.h)*2.2,ez=c.z+Math.sin(c.h)*2.2;[ex,ez]=pushOut(ex,ez,.45);player.x=ex;player.z=ez;onExitCar(c);player.car=null;player.m.visible=true;c.v=0;byId('speed').style.display='none';return;}
- const c=findNearbyCar();if(!c){lockedHint();return;}player.car=c;player.m.visible=false;onEnterCar(c);byId('speed').style.display='block';toast(c.name,'F ile in');const st=curStep();if(st&&st.car==='cust'&&c===PL.custCar)st.act();}
+ if(player.car){const c=player.car;if(Math.abs(c.v)>3){toast('Önce dur!','');return;}let ex=c.x-Math.cos(c.h)*2.2,ez=c.z+Math.sin(c.h)*2.2;[ex,ez]=pushOutOfObstacles(ex,ez,.45);player.x=ex;player.z=ez;onExitCar(c);player.car=null;player.m.visible=true;c.v=0;byId('speed').style.display='none';return;}
+ const c=findNearbyCar();if(!c){lockedHint();return;}player.car=c;player.m.visible=false;onEnterCar(c);byId('speed').style.display='block';toast(c.name,'F ile in');const st=curStep();if(st&&st.car==='cust'&&c===places.custCar)st.act();}
 
 // Başka dosyalardan değiştirilebilmesi için (import edilen değişkene doğrudan atama yapılamaz):
 export function setIsDragging(value) { return (isDragging = value); }

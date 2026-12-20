@@ -1,8 +1,8 @@
 // Araç sahipliği: galeri, araç alma-satma, park yerleri.
 import { byId, randomPick, random } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
-import { EDGES } from '../world/layout.js';
-import { solidAt } from '../world/collision.js';
+import { roadEdges } from '../world/layout.js';
+import { obstacleAt } from '../world/collision.js';
 import { player, parkedCars, cameraYaw, clockMinutes, money } from '../core/state.js';
 import { addMoney, toast } from '../ui/dialogue.js';
 import { shop } from '../npc/npcs.js';
@@ -15,13 +15,13 @@ import { setWP } from '../ui/gps.js';
 import { randomRange } from '../core/periodic.js';
 import { PNAMES } from './vehicleModels.js';
 import { STOPS } from './transit.js';
-import { MK, WED } from '../game.js';
+import { market, wedding } from '../game.js';
 
 // ================= AŞAMA C+: araç sahipliği, galeri, düzenli park =================
 export const OWN=[];
 export const CATALOG=[{type:'moto',name:'Scooter',price:1200},{type:'moto',name:'Motosiklet 125cc',price:2200},{type:'sedan',name:'Tofaş Şahin',price:4000},{type:'sedan',name:'Fiat Tempra',price:5500},{type:'kamyonet',name:'Kamyonet',price:6500},{type:'panelvan',name:'Panelvan',price:7200},{type:'taxi',name:'Taksi',price:9000}];
 export const COLORS=[['Kırmızı','#b32b25'],['Beyaz','#f1efe8'],['Siyah','#2a2a2a'],['Lacivert','#1f3a6b'],['Gümüş','#a9adb1'],['Yeşil','#3a6a3a']];
-export function curbSpot(x,z,moto){let best=null,bd=1e9;for(const e of EDGES){const r=e.r;const a=Math.min(r.v?e.A.z:e.A.x,r.v?e.B.z:e.B.x),b=Math.max(r.v?e.A.z:e.A.x,r.v?e.B.z:e.B.x);const along=r.v?z:x;if(along<a+12||along>b-12)continue;const d=Math.abs((r.v?x:z)-r.c);if(d<bd){bd=d;best={e,along};}}
+export function curbSpot(x,z,moto){let best=null,bd=1e9;for(const e of roadEdges){const r=e.r;const a=Math.min(r.v?e.A.z:e.A.x,r.v?e.B.z:e.B.x),b=Math.max(r.v?e.A.z:e.A.x,r.v?e.B.z:e.B.x);const along=r.v?z:x;if(along<a+12||along>b-12)continue;const d=Math.abs((r.v?x:z)-r.c);if(d<bd){bd=d;best={e,along};}}
  if(!best||bd>60)return null;const r=best.e.r;const side=Math.sign((r.v?x:z)-r.c)||1;const off=moto?r.w/2+1.3:r.main?r.w/2-1.1:r.w/2+.15;let along=best.along;
  for(let k=0;k<8;k++){const px=r.v?r.c+side*off:along,pz=r.v?along:r.c+side*off;let free=!parkedCars.some(c=>Math.hypot(c.x-px,c.z-pz)<5.5)&&!STOPS.some(s=>Math.hypot(s.x-px,s.z-pz)<9);if(free)return {x:px,z:pz,h:r.v?0:Math.PI/2,half:!r.main&&!moto,side,v:r.v,road:r};along+=(k%2?-1:1)*6*(k+1);}return null;}
 export function placeHalf(c,sp){if(sp&&sp.half){c.m.position.y=.09;c.m.rotation.set(0,c.h,(sp.v?-1:1)*sp.side*.05,'YXZ');}}
@@ -32,8 +32,8 @@ export function galeriMenu(){return [{t:'Hangisini istersin? Hepsi elden geçti,
   return [{t:'Rengi ne olsun?',ch:COLORS.slice(0,6).map(([n,h])=>({t:n,go:()=>{buyVeh(it,h);return[randomPick(['Hayırlı olsun! Kapının önünde, anahtar üstünde. Rotası haritada.','Güle güle kullan kardeşim. Kapının önünde bekliyor.','Hayırlı uğurlu olsun! Bir de çay iç git.'])];}}))}];}})).concat([{t:'Vazgeç',go:()=>['Ne zaman istersen, buradayız.']}])}];}
 export function sellMenu(){const L=OWN.filter(c=>c!==player.car).slice(0,7);return [{t:'Hangisini satıyorsun? Yarı fiyatına alırım, hasarı varsa düşerim.',ch:L.map(c=>{const pr=Math.round(c.price*.5*(1-.6*c.dmg)/50)*50;return {t:`${c.name} · ₺ ${pr.toLocaleString('tr-TR')}`,go:()=>{addMoney(pr);scene.remove(c.m);parkedCars.splice(parkedCars.indexOf(c),1);OWN.splice(OWN.indexOf(c),1);saveGame();return['Anlaştık. Paran burada. Hayırlı olsun bana!'];}};}).concat([{t:'Vazgeç',go:()=>[]}])}];}
 export let lockHintT=0;export function lockedHint(){if(player.car||player.inside)return;const c=parkedCars.find(c=>c.ambient&&Math.hypot(c.x-player.x,c.z-player.z)<3.8);if(c&&performance.now()-lockHintT>2500){lockHintT=performance.now();toast('Bu araç senin değil','Kent Oto Galeri\'den (Sanayi) araç satın alabilirsin');}}
-export function spawnParkedNear(){if(parkedCars.filter(c=>c.ambient).length>=12)return;const e=randomEdgeNear(player.x,player.z,25,200);if(!e||e.len<36||e===MK.e||e===WED.e)return;const s=randomRange(14,e.len-14);const side=random()<.5?1:-1;const r=random();const type=r<.6?'sedan':r<.68?'taxi':r<.78?'panelvan':r<.85?'kamyonet':'moto';const moto=type==='moto';
- const off=moto?e.r.w/2+1.3:e.r.main?e.r.w/2-1.1:e.r.w/2+.15;const p=edgePos(e,s,1,side*off);if(solidAt(p.x,p.z,1.1))return;if(parkedCars.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<6))return;if(STOPS.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<14))return;
+export function spawnParkedNear(){if(parkedCars.filter(c=>c.ambient).length>=12)return;const e=randomEdgeNear(player.x,player.z,25,200);if(!e||e.len<36||e===market.e||e===wedding.e)return;const s=randomRange(14,e.len-14);const side=random()<.5?1:-1;const r=random();const type=r<.6?'sedan':r<.68?'taxi':r<.78?'panelvan':r<.85?'kamyonet':'moto';const moto=type==='moto';
+ const off=moto?e.r.w/2+1.3:e.r.main?e.r.w/2-1.1:e.r.w/2+.15;const p=edgePos(e,s,1,side*off);if(obstacleAt(p.x,p.z,1.1))return;if(parkedCars.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<6))return;if(STOPS.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<14))return;
  const h=Math.atan2(p.fx,p.fz)+(random()<.5?Math.PI:0)+(moto?Math.PI/2*(side>0?1:-1)*.85:0);const c=makeParked(p.x,p.z,h,{type,name:randomPick(PNAMES[type])});c.ambient=true;if(!moto&&!e.r.main){c.m.position.y=.09;c.m.rotation.set(0,h,-side*.05*(e.r.v?1:-1),'YXZ');}if(moto)c.m.position.y=.16;}
 export function spawnStoryCar(shopId,name){const s=shop(shopId);const sp=curbSpot(s.x+s.nx*5,s.z+s.nz*5)||{x:s.x+s.nx*6,z:s.z+s.nz*6,h:0};const c=makeParked(sp.x,sp.z,sp.h,{type:'sedan',name,col:'#7d8d6a',fuel:.8});c.story='cengo';c.keep=true;placeHalf(c,sp);return c;}
 export function drawOwnedBig(ctx,T_){for(const c of OWN){if(c===player.car)continue;const [x,y]=T_(c.x,c.z);ctx.fillStyle='#4caf50';ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(x-8,y-6,16,12,3):ctx.rect(x-8,y-6,16,12);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('A',x,y+1);}}

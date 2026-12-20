@@ -1,0 +1,10 @@
+{
+  "steps": [
+    {
+      "d": "Çarşı Meydanı'ndaki Kuyulu Belediyesi'ne git. Toplantı başlıyor.",
+      "goto": { "place": "belediye" },
+      "r": 8,
+      "act": "finale"
+    }
+  ]
+}

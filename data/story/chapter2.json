@@ -1,0 +1,120 @@
+{
+  "steps": [
+    {
+      "d": "Sanayi'de Kemal Usta'yı bul.",
+      "who": "kemal",
+      "speaker": "Kemal Usta",
+      "lines": [
+        "Hele hele... Hayri'nin oğlu. Gel bakayım ışığa. Tıpkı babası, aynı kaşlar.",
+        "Dükkânı ben kapatmadım, Kadir mühürletti. Ama kapının anahtarı bende. Önce para kazanman lazım, değil mi?",
+        "İşim çok, elim az. Ihlamurlu'da bir müşterinin arabası yolda kalmış. Git, getir buraya. Ama önce yedek parçacıdan bir triger kayışı al, Usta Yedek Parça. Parası benden."
+      ],
+      "after": [
+        { "effects": { "money": 300 } },
+        "advance"
+      ]
+    },
+    {
+      "d": "Usta Yedek Parça'ya git (Sanayi) ve parçayı al.",
+      "goto": { "shop": "parca" },
+      "r": 5,
+      "speaker": "Yedek Parçacı",
+      "lines": [
+        "Kemal Usta mı yolladı? Al, triger kayışı. 250 lira, ustaya özel fiyat."
+      ],
+      "after": [
+        { "effects": { "money": -250, "item": "Triger kayışı" } },
+        "advance",
+        { "action": "spawnCustomerCar" }
+      ]
+    },
+    {
+      "d": "Müşterinin arabası Ihlamurlu'da. Arabaya bin (F).",
+      "tgt": "customerCar",
+      "car": "cust",
+      "after": [
+        { "toast": ["Müşteri arabası", "Kemal Usta'nın dükkânına götür"] },
+        "advance"
+      ]
+    },
+    {
+      "d": "Arabayı Kemal Usta'nın dükkânına götür.",
+      "goto": { "shop": "kemal" },
+      "r": 12,
+      "needCar": "cust",
+      "speaker": "Kemal Usta",
+      "lines": [
+        "Getirdin mi? Bak sen, tek çizik yok. Babası gibi ince eller.",
+        "Al bu da emeğinin karşılığı. Yarın gene gel, iş bitmez burada.",
+        "Bu arada... gece dükkânına bi bak. Kepenk açıldı açılmasına ama mahallede gözler var."
+      ],
+      "after": [
+        { "effects": { "money": 600, "item": ["Triger kayışı", -1] } },
+        { "when": { "hourBefore": 21 }, "then": [{ "setTime": { "hour": 21.5 } }] },
+        "advance",
+        { "action": "lockCustomerCar" }
+      ]
+    },
+    {
+      "d": "Gece oldu. Babanın dükkânı Demir Oto'ya git.",
+      "goto": { "shop": "demir" },
+      "r": 8,
+      "before": [{ "action": "spawnVanEvent" }],
+      "speaker": "Barış",
+      "lines": [
+        "(Demir Oto'nun camı kırılmış. Kepengin üstüne kırmızı spreyle SATILIK yazmışlar.)",
+        "(Köşede bir minibüs çalışıyor. İki adam aceleyle biniyor.)",
+        {
+          "t": "Ne yapacaksın?",
+          "choices": [
+            {
+              "t": "Bir arabaya atla, minibüsü takip et.",
+              "effects": { "flags": { "takip": true } },
+              "then": ["(Hızlı ol, gözden kaybetme!)"]
+            },
+            {
+              "t": "Peşlerine düşme. Hüsnü Amca'ya haber ver.",
+              "effects": { "flags": { "itibar": 1, "takip": false } },
+              "then": ["(Telefonu açtın. Hüsnü Amca: \"Sakın peşlerine düşme evlat. Sabah mahalle toplanacak. Biz buradayız.\")"]
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "when": { "flag": "takip" },
+          "then": ["advance"],
+          "else": [{ "action": "removeVan" }, { "skipSteps": 1 }, "advance"]
+        }
+      ]
+    },
+    {
+      "d": "Minibüsü takip et! Çok uzaklaşma.",
+      "follow": true,
+      "tgt": "van"
+    },
+    {
+      "d": "Kemal Usta'ya olanları anlat.",
+      "who": "kemal",
+      "speaker": "Kemal Usta",
+      "lines": [
+        {
+          "when": { "flag": "depoBiliniyor" },
+          "then": [
+            "Yıldırım Lojistik Deposu'na mı girdiler? Kadir'in deposu. Demek o kadar açık oynuyor.",
+            "Bu bilgi kıymetli. Bir gün işimize yarar. Ama yalnız oraya gitme."
+          ],
+          "else": [
+            "Camı kırmışlar ha? Bu Kadir'in işi, başka kimse cesaret edemez.",
+            "Hüsnü'yü aradın, iyi ettin. Mahalle bir olursa Kadir'in kolu kısalır."
+          ]
+        },
+        "Camı ben taktırırım. Sen işine bak. Deniz diye bir kız var, Köşe Kafe'nin sahibi, Çarşı'da. Seni görmek istiyor. Ferhat İnşaat meselesi."
+      ],
+      "after": [
+        { "setTime": { "addDays": 1, "hour": 9 } },
+        "advance"
+      ]
+    }
+  ]
+}

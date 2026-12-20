@@ -27,7 +27,7 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 ## Yol haritası (bu sırayla; bir adım bitmeden diğerine geçme)
 1. [x] Projeyi bilgisayara indir, Git'i kur (Git, Node.js, GitHub CLI, VS Code kuruldu)
 2. [x] Bu CLAUDE.md dosyasını oluştur
-3. [ ] (Vite kurulumu tamam; bölme sırada) Oyunun davranışını değiştirmeden kodu Vite + ES modülleri yapısına taşı. Klasörler: `core` (renderer, oyun döngüsü, girdi), `world`, `player`, `vehicles`, `npc`, `story`, `systems` (para, kayıt, zaman, yakıt), `ui`. Sonra kısa değişken adlarını anlaşılır isimlerle değiştir ve her dosyanın başına ne işe yaradığını anlatan kısa bir açıklama ekle
+3. [ ] (Vite kurulumu ✔, klasörlere bölme ✔; isim değiştirme ve açıklamalar sırada) Oyunun davranışını değiştirmeden kodu Vite + ES modülleri yapısına taşı. Klasörler: `core` (renderer, oyun döngüsü, girdi), `world`, `player`, `vehicles`, `npc`, `story`, `systems` (para, kayıt, zaman, yakıt), `ui`. Sonra kısa değişken adlarını anlaşılır isimlerle değiştir ve her dosyanın başına ne işe yaradığını anlatan kısa bir açıklama ekle
 4. [ ] GitHub Actions ile her `main`'e push'ta build alıp GitHub Pages'e yayınlayan otomatik yayını kur
 5. [ ] Boş catch bloklarını düzelt. WebGL yoksa oyuncuya anlaşılır bir mesaj göster
 6. [ ] Three.js'i güncel sürüme yükselt, npm'den kullan, kırılan yerleri düzelt
@@ -53,7 +53,10 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 ## Teknik notlar
 - Bilgisayar Windows 11. Komutlar PowerShell'de çalışıyor.
 - Proje Vite ile çalışıyor: `npm run dev` → http://localhost:5173. Yayın paketi: `npm run build` (çıktı `dist/`).
-- Kod şu an `src/main.js` içinde tek parça (CSS `src/style.css`'te); Adım 3'te klasörlere bölünecek. Kodun "AŞAMA A–F" katmanları önceki fonksiyonların üzerine yazıyor (ör. `renderPhone`, `jobPrompt`); bölerken bu düzen dosyalar arası çalışan bir sisteme çevrilmeli.
+- Kod `src/` altında klasörlere bölündü (core, world, world/events, player, vehicles, npc, story, systems, ui, minigames). Giriş: `src/main.js`. CSS: `src/style.css`.
+- **Yüklenme sırası önemli.** `src/game.js` bütün parçaları eski tek dosyadaki sırayla yükler (`export * from ...`). Bir dosya kendinden ÖNCE yüklenen dosyalardan doğrudan, SONRA yüklenenlerden `game.js` üzerinden import eder. Böylece "Cannot access 'X' before initialization" hatası olmaz. Yeni dosya eklerken `game.js`'teki doğru yere yaz.
+- Başka dosyadan değiştirilen değişkenler için "setter" fonksiyonları var (ör. `setMoney`, `setClockMin`, `setRenderPhone`); import edilen değişkene doğrudan atama yapılamaz. Kodun "AŞAMA A–F" katmanlarındaki "üzerine yazma" düzeni (ör. `renderPhone`, `jobPrompt`) bu setter'larla çalışıyor.
+- Kısa değişken adları henüz değiştirilmedi (Adım 3'ün ikinci yarısı).
 - Three.js şimdilik CDN'den (r128, global `THREE`); Adım 6'da npm'e taşınacak.
 - **Test:** Kartal oyunu normal Chrome'da `localhost:5173` adresinde test eder. Claude uygulamasının içindeki tarayıcı paneli fare kilidine (pointer lock) izin vermez; bu oyunun hatası değil.
 - Git commit e-postası olarak GitHub'ın gizli (noreply) adresi kullanılıyor. Gerçek e-posta repoya girmesin.

@@ -1,0 +1,37 @@
+// Meslekler: taksicilik, kuryelik, simit satma.
+import { pk, rnd } from '../core/utils.js';
+import { scene } from '../core/renderer.js';
+import { DI, dOf } from '../world/layout.js';
+import { PL, SHOPS } from '../world/cityBuild.js';
+import { person } from '../world/models.js';
+import { BAG, P } from '../core/state.js';
+import { addItem, addMoney, say, toast } from '../ui/dialogue.js';
+import { edgePos } from '../npc/population.js';
+import { sendMsg } from '../ui/phone.js';
+import { setWP } from '../ui/gps.js';
+import { rrB } from '../core/periodic.js';
+import { KMH } from '../vehicles/vehicleModels.js';
+import { limitAt } from '../vehicles/police.js';
+import { edgeAround } from '../npc/animals.js';
+import { JB } from '../player/stats.js';
+import { skLvl, skXP } from '../player/skills.js';
+
+// ---------- meslekler: taksi ----------
+export const PASL=[["Kardeşim Çarşı'ya, ama acelem var!"],["Abi bu trafik hiç bitmiyor ya."],["Klimayı açar mısın? Yok mu? Peki camı açalım."],["Şuradan sağa dön, kestirmeden gidelim."],["Oğlum askerde, ona hediye götürüyorum."],["Bu mahallede doğdum büyüdüm, her taşını bilirim."],["Yavaş git kardeşim, midem bulanıyor."]];
+export function sidewalkSpot(e,side){const s=rrB(10,e.len-10);return edgePos(e,s,1,side*(e.r.w/2+1.1));}
+export function taxiTick(dt){if(!JB.taxi)return;const c=P.car;const inTaxi=c&&c.type==='taxi'&&c.owned;const F_=JB.fare;
+ if(!F_){if(!inTaxi)return;JB.cool=(JB.cool||0)-dt;if(JB.cool>0)return;const e=edgeAround(P.x,P.z,160,420);if(!e||e.len<24)return;const side=rnd()<.5?1:-1;const p=sidewalkSpot(e,side);const m=person({});m.position.set(p.x,.16,p.z);const rushed=rnd()<.3;JB.fare={st:'pickup',m,x:p.x,z:p.z,rushed,name:pk(['Yolcu','Teyze','Amca','Abla','Genç']),comfort:100,dmg0:c.dmg};setWP({x:p.x,z:p.z});sendMsg('trafik','Taksi çağrısı: '+Math.round(Math.hypot(p.x-P.x,p.z-P.z))+' m uzakta bir yolcu bekliyor. Haritada mor işaret.');return;}
+ const tt=performance.now()/1000;
+ if(F_.st==='pickup'){const u=F_.m.userData;u.armR.rotation.x=-2.6+Math.sin(tt*6)*.3;F_.m.rotation.y=Math.atan2(P.x-F_.x,P.z-F_.z);const d=Math.hypot(P.x-F_.x,P.z-F_.z);if(inTaxi&&d<9&&Math.abs(c.v)<1){scene.remove(F_.m);F_.st='ride';const e=edgeAround(P.x,P.z,350,900);const p=e?sidewalkSpot(e,rnd()<.5?1:-1):{x:PL.home.x,z:PL.home.z};F_.dx=p.x;F_.dz=p.z;F_.t0=tt;F_.dist=Math.hypot(p.x-P.x,p.z-P.z);setWP({x:p.x,z:p.z});F_.dname=DI[dOf(p.x,p.z)].n;toast(F_.name+' bindi',F_.dname+"'na gidiyor"+(F_.rushed?' · acelesi var!':''));F_.talkT=6;}
+  else if(d>700){scene.remove(F_.m);JB.fare=null;}return;}
+ if(F_.st==='ride'){if(!inTaxi){toast('Yolcu indi','Taksiden çıktın, yolcu başka taksiye bindi');JB.fare=null;return;}
+  const kmh=Math.abs(c.v)*KMH,lim=limitAt(c.x,c.z);if(kmh>lim+15&&!F_.rushed)F_.comfort-=dt*6;if(c.dmg>F_.dmg0+.02){F_.comfort-=25;F_.dmg0=c.dmg;toast('Yolcu: "Kardeşim dikkat et!"','');}
+  F_.talkT-=dt;if(F_.talkT<=0){F_.talkT=rrB(14,25);toast(F_.name,pk(F_.rushed?[["Abi biraz bas, geç kalıyorum!"],["Hadi hadi, yeşil yandı!"]]:PASL)[0]);}
+  const d=Math.hypot(P.x-F_.dx,P.z-F_.dz);if(d<10&&Math.abs(c.v)<1){const time=tt-F_.t0;const base=Math.round(35+F_.dist*.2);let tip=F_.comfort>85?Math.round(base*.15):0;if(F_.rushed&&time<F_.dist/12)tip+=Math.round(base*.25);const tot=base+tip;addMoney(tot);JB.earn.taxi+=tot;skXP('drive',35);skXP('ikna',8);
+   const m=person({});m.position.set(F_.dx,.16,F_.dz);setTimeout(()=>scene.remove(m),5000);toast('Yolculuk tamam · ₺ '+tot,tip?'Bahşiş: ₺ '+tip+(F_.comfort>85?' (rahat yolculuk)':''):'Bahşiş yok · yolcu memnun değildi');setWP(null);JB.fare=null;JB.cool=4;}}}
+// ---------- kuryelik ----------
+export function kuryeTick(){if(!JB.kurye||JB.kjob)return;const L=SHOPS.filter(s=>s.type!=='depo'&&s.type!=='ofis').map(s=>[Math.hypot(s.x-P.x,s.z-P.z),s]).filter(a=>a[0]>220&&a[0]<1000);if(!L.length)return;const [d,s]=pk(L);JB.kjob={to:s,pay:Math.round(50+d*.18),item:pk(['paket','yemek siparişi','evrak zarfı','çiçek buketi','ilaç','koli'])};setWP({x:s.x,z:s.z});sendMsg('trafik',`Kurye: ${JB.kjob.item} → ${s.name}. Kapıya teslim · ₺ ${JB.kjob.pay}${P.car&&P.car.type==='moto'?' (+%30 motor bonusu)':''}.`);}
+export function nearKurye(){const j=JB.kjob;if(!j)return false;return Math.hypot(j.to.x-P.x,j.to.z-P.z)<6&&(!P.car||Math.abs(P.car.v)<1);}
+export function kuryeDeliver(){const j=JB.kjob;const bonus=P.car&&P.car.type==='moto'?1.3:1;const tot=Math.round(j.pay*bonus);addMoney(tot);JB.earn.kurye+=tot;skXP('drive',15);JB.kjob=null;setWP(null);toast('Teslim edildi · ₺ '+tot,bonus>1?'Motor bonusu dahil':'Sıradaki iş geliyor…');setTimeout(kuryeTick,2500);}
+// ---------- simit satma ----------
+export function simitTalk(p){if(!(BAG['Satılık simit']>0)||p.sit===undefined&&false)return false;say(p.name,[{t:'Simitçi! Ne var ne yok?',ch:[{t:'Taze simit, tanesi 15 lira!',go:()=>{const ok=rnd()<.45+.06*skLvl('ikna');if(!ok)return[pk(['Yok sağ ol, şimdi yedim.','Diyetteyim evladım.','Sonra belki.'])];addItem('Satılık simit',-1);addMoney(15);JB.earn.simit+=15;skXP('ikna',6);return[pk(['Ver bir tane, sıcacık mı?','İki tane olsaydı… neyse bir tane ver.','Çaya iyi gider, ver bakalım!'])];}},{t:'Sohbet et',go:()=>p.lines.map(l=>l)}]}]);return true;}

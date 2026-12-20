@@ -1,0 +1,24 @@
+// 2. oyuna devam kodu (şimdilik rafta, dokunulmuyor).
+import { $ } from '../core/utils.js';
+import { PL } from '../world/cityBuild.js';
+import { S, money } from '../core/state.js';
+import { F } from '../ui/dialogue.js';
+import { started } from '../core/input.js';
+import { paused, setPause } from '../ui/pause.js';
+import { CONTACTS } from '../ui/phone.js';
+import { OWN } from '../vehicles/ownership.js';
+import { dayI } from '../systems/calendar.js';
+import { BANK, SK } from '../player/stats.js';
+import { skLvl } from '../player/skills.js';
+import { REL, relLv, relOf } from '../npc/relationships.js';
+import { SQ } from './sideQuests.js';
+
+// ---------- 2. OYUNA DEVAM KODU ----------
+export function seriData(){return {v:1,g:'KS1',ending:S.ending,ch:S.ch,f:{rusvet:!!F.rusvet,kanit:!!F.kanit,tanik:!!F.tanik,odedi:!!F.odedi,itiraf:!!F.itiraf,hastane:!!F.hastane,itibar:F.itibar|0},rel:Object.fromEntries(Object.keys(REL).map(k=>[k,Math.round(relOf(k))])),money,bank:BANK.acct,loan:BANK.loan,props:BANK.props,veh:OWN.map(c=>c.type+':'+c.name),sk:Object.fromEntries(Object.keys(SK).map(k=>[k,skLvl(k)])),look:PL.look,furn:[...PL.furn],sq:[...SQ.done],day:dayI()};}
+export function seriCode(){const j=JSON.stringify(seriData());const b=btoa(unescape(encodeURIComponent(j)));let h=7;for(let i=0;i<b.length;i++)h=(h*31+b.charCodeAt(i))>>>0;return 'KS1-'+b+'-'+(h%65536).toString(16).padStart(4,'0');}
+export function showSeri(){const code=seriCode();try{localStorage.setItem('ks1_seri',code);}catch(e){}const d=seriData();$('seriTxt').value=code;
+ const sum=$('seriSum');sum.textContent='';const L=[['Son',d.ending?{zafer:'Zafer',yarim:'Yarım zafer',kurtulus:'Geç gelen doğru',yalniz:'Yalnız'}[d.ending]:'Hikâye henüz bitmedi (bölüm '+(Math.min(d.ch,5)+1)+')'],['Rüşvet',d.f.rusvet?'Aldın':(S.ch>2||(S.ch===2&&S.st>3))?'Reddettin':'Henüz karar verilmedi'],['Kanıt',d.f.kanit?'Buldun':S.ch>3?'Bulunmadı':'Henüz yok'],['En yakın dost',Object.entries(d.rel).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,v])=>(CONTACTS[k]||{n:k}).n+' ('+relLv(v)+')').join(', ')],['Varlık','₺ '+(d.money+d.bank).toLocaleString('tr-TR')+' · '+d.veh.length+' araç · '+d.props.length+' mülk']];for(const [a,b] of L){const r=document.createElement('div');const x=document.createElement('b');x.textContent=a+': ';r.append(x,b);sum.append(r);}
+ $('seri').style.display='flex';if(started&&!paused)setPause(false);}
+$('seriCopy').addEventListener('click',()=>{const t=$('seriTxt');t.select();let ok=false;try{navigator.clipboard.writeText(t.value);ok=true;}catch(e){}try{document.execCommand('copy');ok=true;}catch(e){}$('seriCopy').textContent=ok?'Kopyalandı ✓':'Seçip kopyala';});
+$('seriDl').addEventListener('click',async()=>{const txt=$('seriTxt').value+'\n\nKağıthane Sokaklar 1 · devam kodu\nBu kodu Kağıthane Sokaklar 2\'de "Devam kodu gir" ekranına yapıştır.\n';const btn=$('seriDl');let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;}catch(e){}if(dl){try{await dl.save({filename:'kagithane_sokaklar_1_devam_kodu.txt',data:txt});btn.textContent='İndirildi ✓';}catch(e){btn.textContent='İndirme iptal edildi';}return;}btn.textContent='İndirme burada kullanılamıyor, kopyala';});
+$('seriX').addEventListener('click',()=>{$('seri').style.display='none';$('seriCopy').textContent='Kopyala';});

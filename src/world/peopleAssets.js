@@ -34,6 +34,10 @@ const HAIR_PARTS = /^Hair$/;
 // Hareket dosyasındaki kalça yüksekliği (Brian'ın iskeleti, santimetre). Başka boydaki iskelete takarken oranlanır.
 const REFERENCE_HIPS_HEIGHT = 99.16;
 
+// Oyunun dünyası (kapılar, arabalar, Barış) ~2,05 m boyundaki kutu insanlara göre kurulu; modeller 1,75 m.
+// Aynı boya gelsinler diye büyütülür. Herkes birebir aynı boyda olmasın diye ±%3 oynar.
+export const MODEL_SCALE = 1.17;
+
 const templates = {};   // isim → { root, gender, tags, clips }
 let baseClips = null;   // isim → AnimationClip (walk, idle, run, sit, talk, wave, sittalk)
 const tintCache = {};   // "model|parça|renk" → boyanmış malzeme
@@ -198,7 +202,7 @@ export function createPersonModel(look = {}) {
   let handR = null;
   model.traverse(o => { if (o.name === 'mixamorigRightHand') handR = o; });
   g.userData = { rig, handR, legL: dummy(), legR: dummy(), armL: dummy(), armR: dummy(), kneeL: dummy(), kneeR: dummy(), elbL: dummy(), elbR: dummy(), head: dummy(), hair: null, torso: dummy() };
-  const s = look.scale || 1;
+  const s = (look.scale || 1) * MODEL_SCALE * (0.97 + Math.random() * 0.06);
   g.scale.set(s, s, s);
   setRigMode(g, 'idle');
   liveRigs.add(rig);
@@ -239,6 +243,23 @@ export function attachToRightHand(g, object, offsetY = -.15) {
   object.scale.multiplyScalar(100);
   object.position.set(0, offsetY * 100, 0);
   hand.add(object);
+  return true;
+}
+
+// Sırt çantası gibi eşyaları sırt kemiğine takar: kişiyle birlikte büyür/küçülür ve yürürken gövdeyle sallanır.
+// Ölçüler kişinin kendi ölçüsünde (yetişkin boyu); modellerin kemik birimleri farklı olduğu için
+// eşya önce kişiye göre yerleştirilir, sonra yerini bozmadan kemiğe aktarılır (attach).
+export function attachToBack(g, object, up = 0.02, back = -0.17) {
+  const rig = g.userData.rig;
+  let spine = null;
+  rig && rig.model.traverse(o => { if (!spine && o.name === 'mixamorigSpine2') spine = o; });
+  if (!spine) return false;
+  g.updateMatrixWorld(true);
+  const p = g.worldToLocal(spine.getWorldPosition(new THREE.Vector3()));
+  object.position.set(0, p.y + up, p.z + back);
+  g.add(object);
+  g.updateMatrixWorld(true);
+  spine.attach(object);
   return true;
 }
 

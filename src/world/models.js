@@ -4,11 +4,13 @@ import { linearColor, randomPick } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
 import { places } from './cityBuild.js';
 import { carModelsReady, buildCarModel } from './vehicleAssets.js';
+import { createPersonModel, driveRigWalk } from './peopleAssets.js';
 
 // ---------------- characters & vehicles ----------------
 export const skinTones=['#e2b896','#c99a74','#d8a57e','#b98563','#eac4a0','#a87657'];
 export const personMaterials={},personGeometries={};export const personMaterial=c=>personMaterials[c]||(personMaterials[c]=new THREE.MeshStandardMaterial({color:linearColor(c),roughness:.82}));export const boxGeometry=(w,h,d)=>{const k=w+'_'+h+'_'+d;return personGeometries[k]||(personGeometries[k]=new THREE.BoxGeometry(w,h,d));};export const sphereGeometry=(r,ws,hs,a,b)=>{const k='s'+r+'_'+ws+'_'+(a||0)+'_'+(b||0);return personGeometries[k]||(personGeometries[k]=a!=null?new THREE.SphereGeometry(r,ws,hs,0,6.29,a,b):new THREE.SphereGeometry(r,ws,hs));};
-export function createPerson(o){o=o||{};const g=new THREE.Group();const M=(geo,mat,x,y,z,par,sh)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);(par||g).add(m);if(sh)m.castShadow=true;return m;};
+// o.model: true ise önce hazır 3B modeli (peopleAssets.js) dener; yüklenmemişse kutu insan çizilir.
+export function createPerson(o){o=o||{};if(o.model){const pm=createPersonModel(o);if(pm){scene.add(pm);return pm;}}const g=new THREE.Group();const M=(geo,mat,x,y,z,par,sh)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);(par||g).add(m);if(sh)m.castShadow=true;return m;};
  const shirtC=o.shirt||randomPick(['#7a3b2e','#2e4a7a','#3c3c3c','#6b6b3a','#8a8a8a','#5a2d5a','#c9c2b0','#2f5f4f','#9b4f2a','#2b3a4a']);const shirt=personMaterial(shirtC),pants=personMaterial(o.pants||randomPick(['#2a2a2a','#3a3f55','#4a3c2c','#555555','#2b3a52'])),skinC=o.skin||randomPick(skinTones),skin=personMaterial(skinC),shoe=personMaterial(o.shoe||'#1d1b19'),sleeve=o.jacket?personMaterial(o.jacket):shirt;const dark=personMaterial('#1a1412');
  const hairC=o.hairc||randomPick(['#1d1611','#3b2a1d','#6b6b6b','#2a1c12','#4a3520']);const hairM=personMaterial(hairC);
  // gövde
@@ -33,7 +35,7 @@ export function createPerson(o){o=o||{};const g=new THREE.Group();const M=(geo,m
  const [aL,eL]=arm(-1),[aR,eR]=arm(1),[lL,kL]=leg(-1),[lR,kR]=leg(1);
  g.userData={legL:lL,legR:lR,armL:aL,armR:aR,kneeL:kL,kneeR:kR,elbL:eL,elbR:eR,head,hair,torso};
  const s=o.scale||1;g.scale.set(s,s,s);scene.add(g);return g;}
-export function animateWalk(g,t,a){const u=g.userData;const v=Math.sin(t)*a;u.legL.rotation.x=v;u.legR.rotation.x=-v;u.armL.rotation.x=-v*.8;u.armR.rotation.x=v*.8;
+export function animateWalk(g,t,a){const u=g.userData;if(u.rig){driveRigWalk(g,t,a);return;}const v=Math.sin(t)*a;u.legL.rotation.x=v;u.legR.rotation.x=-v;u.armL.rotation.x=-v*.8;u.armR.rotation.x=v*.8;
  if(u.kneeL){u.kneeL.rotation.x=Math.max(0,Math.sin(t-1.4))*a*1.5;u.kneeR.rotation.x=Math.max(0,Math.sin(t+Math.PI-1.4))*a*1.5;u.elbL.rotation.x=-(.15+Math.max(0,Math.sin(t))*a*.6);u.elbR.rotation.x=-(.15+Math.max(0,-Math.sin(t))*a*.6);}}
 export const carColors=['#f1efe8','#b32b25','#d9c9a3','#3a5a8a','#2f2f2f','#7d8d6a','#9a9a9a','#e8e1cf','#5a3a2a','#1f4e79','#c8c8c8'];
 // Araba: önce Kenney modelini dener (vehicleAssets.js), yüklenmemişse aşağıdaki kutu arabayı çizer.

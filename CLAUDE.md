@@ -1,0 +1,69 @@
+# Kağıthane Sokaklar — Proje Notları
+
+Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlaması içindir.
+
+## Kullanıcı kim?
+- Kartal. Yazılım bilmiyor, yeni öğreniyor.
+- İki hedefi var: oyunu gerçekten yayınlanabilir hale getirmek ve bu süreçte yazılım öğrenmek.
+- Her şeyi **sade Türkçe** ile, yazılım bilmeyen birine anlatır gibi anlat. Teknik bir terim kullanırsan ne demek olduğunu bir cümleyle açıkla.
+- Öğretme tarzı: **işi uzatma, ders moduna geçme.** Geliştirmeyi yaparken yol üstünde küçük, kısa bilgiler ver; uzun vadede yavaş yavaş seviye atlasın. Gereken işi kendin yap, her adımda soru sorup işi yavaşlatma.
+
+## Projenin durumu (başlangıç: Aralık 2026)
+- Repo: github.com/kartal10-cpu/kagithane-sokaklar. GitHub Pages'te yayında.
+- Bütün oyun tek bir `index.html` dosyasında: yaklaşık 2.084 satır. Kod sıkıştırılmış, değişken adları kısa (`R`, `rr`, `pk`, `P`), bazı satırlar 1.000 karakteri geçiyor.
+- Three.js r128 kullanılıyor (eski), CDN'den yükleniyor.
+- Boş catch blokları var (yaklaşık 11-12 tane). WebGL olmayan cihazda oyun "Şehir kuruluyor…" ekranında takılıyor ve hata göstermiyor.
+- Hikaye (`defineStory`) kodun içine gömülü.
+- Binalar, arabalar ve insanlar kodla çizilmiş basit kutulardan oluşuyor.
+- Kayıt `localStorage`'da tutuluyor, sürüm numarası yok.
+- 6 bölüm ve "Kağıthane Sokaklar 2"ye kayıt aktarma sistemi var, ama hiçbir bölüm cilalı değil.
+
+## Alınmış kararlar
+- Oyun web'de kalacak, Three.js ile devam edecek. Motor değişmeyecek.
+- Önce **sadece Bölüm 1** bitirilip cilalanacak. 2. oyun ve devam kodu sistemi rafta: **onlara dokunma**.
+- Şimdilik backend ya da veritabanı yok. İleride bulut kaydı gerekirse Supabase kullanılacak, ama şimdi değil.
+- Her hafta oynanabilir yeni bir sürüm yayınlanacak.
+
+## Yol haritası (bu sırayla; bir adım bitmeden diğerine geçme)
+1. [x] Projeyi bilgisayara indir, Git'i kur (Git, Node.js, GitHub CLI, VS Code kuruldu)
+2. [x] Bu CLAUDE.md dosyasını oluştur
+3. [x] Oyunun davranışını değiştirmeden kodu Vite + ES modülleri yapısına taşı. Klasörler: `core` (renderer, oyun döngüsü, girdi), `world`, `player`, `vehicles`, `npc`, `story`, `systems` (para, kayıt, zaman, yakıt), `ui`. Sonra kısa değişken adlarını anlaşılır isimlerle değiştir ve her dosyanın başına ne işe yaradığını anlatan kısa bir açıklama ekle
+4. [ ] GitHub Actions ile her `main`'e push'ta build alıp GitHub Pages'e yayınlayan otomatik yayını kur
+5. [ ] Boş catch bloklarını düzelt. WebGL yoksa oyuncuya anlaşılır bir mesaj göster
+6. [ ] Three.js'i güncel sürüme yükselt, npm'den kullan, kırılan yerleri düzelt
+7. [ ] Hikayeyi ve diyalogları `data/story/` altında JSON dosyalarına taşı. Kod sadece bu dosyaları okuyan bir motor olsun
+8. [ ] Kayıt sistemine sürüm numarası ekle
+9. [ ] Kenney.nl'den gelen low-poly `.glb` modellerini GLTFLoader ile yükleyip kutu binaların ve arabaların yerine koy. Dosya boyutlarını küçük tut
+10. [ ] Performans: hareket etmeyen geometrileri birleştir, instancing kullan, uzak objeleri gizle ya da basitleştir, gölgeleri sınırla. Hareketin kare hızından bağımsız olduğunu kontrol et
+11. [ ] Bölüm 1'i cilala ve itch.io'ya yükleme için yol göster
+
+## Çalışma kuralları (çok önemli)
+- Büyük bir işe başlamadan önce planı sade dille anlat ve **onay bekle**.
+- Küçük adımlarla ilerle. Her çalışan adımdan sonra oyunun nasıl test edileceğini söyle.
+- Kartal **"çalışıyor"** derse commit at. Commit mesajları **Türkçe** olsun.
+- **"Bunu kaydet"** derse commit at. **"Son kayda geri dön"** derse son commit'e dön.
+- Her değişiklikten sonra ne yaptığını ve neden yaptığını basitçe anlat.
+- Her hafta en az bir küçük özelliği **Kartal'ın kendisinin yazmasını** sağla. O özellikte kodu sen yazma: ipucu ver, o yazsın, sonra kontrol et.
+- Hata çıktığında hemen düzeltme. Önce hata mesajının ne anlama geldiğini anlat, Kartal'a tahmin ettir, sonra birlikte düzeltin.
+- Kodu tek dosyaya yığma. Yeni kütüphane eklemeden önce sor. Boş catch bloğu yazma.
+- İstenmeyen yeni özellik ekleme. İyi bir fikir gelirse sadece öner ve aşağıdaki "Fikir parkı"na yaz.
+- Asla şifre, API anahtarı ya da gizli bilgi koda veya repoya koyma.
+- Her adımın sonunda nerede olduğumuzu ve sıradaki adımın ne olduğunu kısaca hatırlat.
+
+## Teknik notlar
+- Bilgisayar Windows 11. Komutlar PowerShell'de çalışıyor.
+- Proje Vite ile çalışıyor: `npm run dev` → http://localhost:5173. Yayın paketi: `npm run build` (çıktı `dist/`).
+- Kod `src/` altında klasörlere bölündü (core, world, world/events, player, vehicles, npc, story, systems, ui, minigames). Giriş: `src/main.js`. CSS: `src/style.css`.
+- **Yüklenme sırası önemli.** `src/game.js` bütün parçaları eski tek dosyadaki sırayla yükler (`export * from ...`). Bir dosya kendinden ÖNCE yüklenen dosyalardan doğrudan, SONRA yüklenenlerden `game.js` üzerinden import eder. Böylece "Cannot access 'X' before initialization" hatası olmaz. Yeni dosya eklerken `game.js`'teki doğru yere yaz.
+- Başka dosyadan değiştirilen değişkenler için "setter" fonksiyonları var (ör. `setMoney`, `setClockMinutes`, `setRenderPhone`); import edilen değişkene doğrudan atama yapılamaz. Kodun "AŞAMA A–F" katmanlarındaki "üzerine yazma" düzeni (ör. `renderPhone`, `jobPrompt`) bu setter'larla çalışıyor.
+- Kısa isimler klasör klasör İngilizce, anlaşılır isimlerle değiştiriliyor (ekrandaki Türkçe yazılar aynen kalır). Bitti: `core/` (ör. `P`→`player`, `S`→`storyState`, `pk`→`randomPick`, `$`→`byId`, `clockMin`→`clockMinutes`), `systems/` (ör. `SET`→`settings`, `save`→`saveGame`, `JOB`→`currentJob`, `AC`→`audioCtx`, `dayI`→`dayIndex`), `world/` (ör. `SHOPS`→`shops`, `ROADS`→`roads`, `PL`→`places`, `WX`→`weather`, `MK`→`market`, `GB`→`GeometryBuilder`, `pushOut`→`pushOutOfObstacles`), `vehicles/` (ör. `VS`→`vehicleSpecs`, `BUSES`→`buses`, `CHASE`→`chase`, `OWN`→`ownedVehicles`, `stepAI`→`updateAiCars`), `npc/` (ör. `NPC_DEF`→`npcDefs`, `REL`→`relationships`, `ANIM`→`animals`, `nightK`→`nightFactor`), `player/` (ör. `NEED`→`needs`, `SK`→`skills`, `BANK`→`bank`, `JB`→`careerState`, `skXP`→`addSkillXp`), `story/` (ör. `CH`→`chapters`, `adv`→`advanceStory`, `CUT`→`cutscene`, `SQ`→`sideQuest`), `ui/` (ör. `dlg`→`dialogue`, `PH`→`phoneState`, `WP`→`waypoint`, `F`→`storyFlags`, `phone`→`togglePhone`), `minigames/` (ör. `MG`→`miniGame`, `TV`→`tavlaGame`, `OK`→`okeyGame`). Bütün klasörler bitti.
+- İsim değiştirme elle "bul-değiştir" ile yapılmaz; kapsamı (scope) bilen bir araçla yapılır, yoksa başka şeyler de değişir.
+- `window.__g` test/hata ayıklama kapısıdır; anahtar adları (ör. `P`, `S`) bilerek eski haliyle bırakıldı.
+- Three.js şimdilik CDN'den (r128, global `THREE`); Adım 6'da npm'e taşınacak.
+- **Test:** Kartal oyunu normal Chrome'da `localhost:5173` adresinde test eder. Claude uygulamasının içindeki tarayıcı paneli fare kilidine (pointer lock) izin vermez; bu oyunun hatası değil.
+- Git commit e-postası olarak GitHub'ın gizli (noreply) adresi kullanılıyor. Gerçek e-posta repoya girmesin.
+
+## Fikir parkı
+Henüz istenmemiş ama ileride değerlendirilebilecek fikirler. Kartal onay vermeden bunlara başlama.
+
+- (henüz boş)

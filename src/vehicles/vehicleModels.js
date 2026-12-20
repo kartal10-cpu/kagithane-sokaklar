@@ -15,6 +15,7 @@ export const vehicleSpecs={
  panelvan:{n:'Panelvan',max:22,acc:7,rev:6,turn:1.7,L:5.2,rad:1.05,fuel:1.3,cam:11.5,camH:2.8},
  kamyonet:{n:'Kamyonet',max:23,acc:7.5,rev:6,turn:1.75,L:5,rad:1.05,fuel:1.25,cam:11,camH:2.6},
  moto:{n:'Motosiklet',max:30,acc:13,rev:3,turn:2.7,L:2.1,rad:.5,fuel:.45,cam:6.5,camH:1.9,moto:true},
+ bisiklet:{n:'Bisiklet',max:13,acc:5.5,rev:2,turn:2.6,L:1.8,rad:.45,fuel:0,cam:6,camH:1.8,moto:true,bike:true},
  dolmus:{n:'Dolmuş',max:20,acc:6,rev:5,turn:1.5,L:5.8,rad:1.1,fuel:1.4,cam:12,camH:3},
  bus:{n:'Otobüs',L:11,rad:1.3},police:{n:'Polis',max:27,L:4.4,rad:.95}};
 export const msToKmh=3.6;
@@ -31,6 +32,11 @@ export function createPickupMesh(o){const mg=createModelPickup(o);if(mg)return m
 function createModelPickup(o){if(!carModelsReady())return null;const g=createCarMesh({pickup:true,col:o.col||randomPick(['#e8e4da','#3a5a8a','#8a2a22','#4a4a4a','#6b7f4a'])});
  if(random()<.6){const cargo=new THREE.MeshStandardMaterial({color:linearColor(randomPick(['#9a7b52','#5a8a3a','#c9a43a','#7a6a5a'])),roughness:.9});const y=g.userData.top*.55;addBox(g,.7,.5,.7,cargo,-.4,y+.25,-1.4);addBox(g,.6,.6,.6,cargo,.35,y+.3,-.9);if(random()<.5)addBox(g,.6,.45,.6,cargo,.3,y+.22,-1.9);}
  return g;}
+// Bisiklet: iki ince tekerlek, boru gövde, sele ve gidon. Motor, far, yakıt yok.
+export function createBikeMesh(o){const g=new THREE.Group();const frame=new THREE.MeshStandardMaterial({color:linearColor(o.col||'#2a6db0'),roughness:.4,metalness:.4});const tire=places.bikeTire||(places.bikeTire=new THREE.MeshStandardMaterial({color:0x151515,roughness:.85}));const wg=places.bikeWheel||(places.bikeWheel=new THREE.TorusGeometry(.32,.035,6,18));
+ for(const z of [.55,-.55]){const w=new THREE.Mesh(wg,tire);w.rotation.y=Math.PI/2;w.position.set(0,.35,z);w.castShadow=true;g.add(w);addBox(g,.04,.04,.04,materials.metal,0,.35,z);}
+ const tube=(len,x,y,z,rx)=>{const b=addBox(g,.045,len,.045,frame,x,y,z);b.rotation.x=rx;return b;};tube(.62,0,.62,.02,1.15);tube(.5,0,.55,-.28,-.35);tube(.52,0,.55,.42,-.3);tube(.42,0,.38,-.3,1.4);
+ addBox(g,.16,.06,.26,new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:.9}),0,.86,-.3);addBox(g,.05,.3,.05,materials.metal,0,.86,.5);addBox(g,.6,.04,.04,materials.metal,0,1.02,.5);scene.add(g);g.userData.L=1.8;return g;}
 export function createMotoMesh(o){const g=new THREE.Group();const col=linearColor(o.col||randomPick(['#b32b25','#1f1f1f','#2a4d8a','#d9d9d9','#3a6a3a','#e0a02a']));const body=new THREE.MeshStandardMaterial({color:col,roughness:.35,metalness:.5});const dark=materials.dark;
  const wg=places.mwg||(places.mwg=new THREE.CylinderGeometry(.33,.33,.12,16));for(const z of [.72,-.7]){const w=new THREE.Mesh(wg,places.wm||(places.wm=new THREE.MeshStandardMaterial({color:0x151515,roughness:.8})));w.rotation.z=Math.PI/2;w.position.set(0,.33,z);w.castShadow=true;g.add(w);}
  addBox(g,.16,.26,1.05,dark,0,.56,0);addBox(g,.34,.24,.5,body,0,.82,.18);addBox(g,.3,.1,.62,new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:.9}),0,.86,-.3);addBox(g,.26,.18,.42,body,0,.74,-.62);
@@ -57,7 +63,7 @@ function createModelPolice(){const g=createCarMesh({police:true});const top=g.us
  places.polR=places.polR||new THREE.MeshStandardMaterial({color:0x550000,emissive:0xff1a1a,emissiveIntensity:0});places.polB=places.polB||new THREE.MeshStandardMaterial({color:0x000055,emissive:0x2a6aff,emissiveIntensity:0});
  addBox(g,.5,.12,.28,places.polR,-.3,top+.04,-.12);addBox(g,.5,.12,.28,places.polB,.3,top+.04,-.12);
  const [t]=signTexture('POLİS','#1f4e9a');for(const s of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.32),new THREE.MeshBasicMaterial({map:t}));p.position.set(s*.94,top*.42,-.2);p.rotation.y=s*Math.PI/2;g.add(p);}return g;}
-export function createVehicleMesh(type,o){o=o||{};if(type==='taxi')return createCarMesh({taxi:true,col:'#f2c200'});if(type==='panelvan')return createCarMesh({van:true,col:o.col});if(type==='kamyonet')return createPickupMesh(o);if(type==='moto')return createMotoMesh(o);if(type==='dolmus')return createDolmusMesh();if(type==='police')return createPoliceMesh();return createCarMesh(o);}
+export function createVehicleMesh(type,o){o=o||{};if(type==='taxi')return createCarMesh({taxi:true,col:'#f2c200'});if(type==='panelvan')return createCarMesh({van:true,col:o.col});if(type==='kamyonet')return createPickupMesh(o);if(type==='moto')return createMotoMesh(o);if(type==='bisiklet')return createBikeMesh(o);if(type==='dolmus')return createDolmusMesh();if(type==='police')return createPoliceMesh();return createCarMesh(o);}
 export const vehicleNames={sedan:['Tofaş Şahin','Tofaş Doğan','Renault Toros','Fiat Tempra','Opel Astra','Eski Sedan'],taxi:['Taksi'],panelvan:['Ford Transit','Fiat Doblo','Panelvan'],kamyonet:['Kamyonet','Açık Kasa Kamyonet'],moto:['Motosiklet 125cc','Kurye Motoru','Scooter']};
 export function spawnParkedCar(p,e){const r=random();const type=r<.62?'sedan':r<.7?'taxi':r<.8?'panelvan':r<.87?'kamyonet':'moto';let x=p.x,z=p.z,h=Math.atan2(p.fx,p.fz)+(random()<.5?Math.PI:0);
  if(type==='moto'){const k=(e.r.w/2-1.1);x+=Math.sign(x-(e.r.v?e.r.c:x))*0;h+=Math.PI/2*(random()<.5?1:-1)*.9;}return makeParkedCar(x,z,h,{type,name:randomPick(vehicleNames[type])});}

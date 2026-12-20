@@ -30,7 +30,7 @@ export function ambientSoundTick(dt,nk){if(!audioCtx)return;const t=audioCtx.cur
  if(!player.car){const ph=Math.floor(player.t/Math.PI);if(ph!==lastStepPhase){setLastStepPhase(ph);const kind=ins?'wood':weather.acc>.4?'snow':weather.wet>.4?'wet':'hard';soundEffects.step(kind,keysDown['shift']||runToggle);}}
  // araç: kapı, motor, kayma, çarpma
  if(player.car!==lastPlayerCar){soundEffects.carDoor();if(player.car){showRadioName();}setLastPlayerCar(player.car);}
- const E=ambientSounds.eng;if(player.car){const v=Math.abs(player.car.v);const gear=Math.min(4,Math.floor(v/6.5));const rpm=(v-gear*6.5)/6.5;const thr=(keysDown['w']||keysDown['arrowup']||keysDown['s']||keysDown['arrowdown']||(isTouch&&Math.abs(joystick.y)>.2))?1:0;
+ const E=ambientSounds.eng;if(player.car&&!(player.car.spec&&player.car.spec.bike)){const v=Math.abs(player.car.v);const gear=Math.min(4,Math.floor(v/6.5));const rpm=(v-gear*6.5)/6.5;const thr=(keysDown['w']||keysDown['arrowup']||keysDown['s']||keysDown['arrowdown']||(isTouch&&Math.abs(joystick.y)>.2))?1:0;
   const f=38+rpm*48+gear*9+thr*6;E.e1.frequency.setTargetAtTime(f,t,.06);E.e2.frequency.setTargetAtTime(f*.5,t,.06);E.ef.frequency.setTargetAtTime(300+rpm*600+thr*500,t,.08);E.eg.gain.setTargetAtTime((.045+thr*.04)*(isPaused?0:1),t,.08);
   const turn=(keysDown['a']||keysDown['d']||keysDown['arrowleft']||keysDown['arrowright']||(isTouch&&Math.abs(joystick.x)>.6));ambientSounds.skid.gain.setTargetAtTime(turn&&v>13?Math.min(.08,(v-13)*.01):0,t,.05);
   if(prevSpeed>5&&v<prevSpeed*.45)soundEffects.crash(Math.min(1,prevSpeed/18));setPrevSpeed(v);}else{E.eg.gain.setTargetAtTime(0,t,.1);ambientSounds.skid.gain.setTargetAtTime(0,t,.05);setPrevSpeed(0);}

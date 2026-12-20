@@ -77,7 +77,7 @@ export function drawBusesMini(ctx,W,z){for(const b of buses){const dx=(b.x-playe
  if(chase){const m=chase.cop.m;const dx=(m.position.x-player.x)*mapScale*z,dz=(m.position.z-player.z)*mapScale*z;const a=-cameraYaw+Math.PI,c=Math.cos(a),s=Math.sin(a);let rx=c*dx-s*dz,rz=s*dx+c*dz;const l=Math.hypot(rx,rz);if(l>W/2-14){rx*=(W/2-14)/l;rz*=(W/2-14)/l;}ctx.fillStyle=Math.floor(performance.now()/200)%2?'#ff2a2a':'#2a6aff';ctx.beginPath();ctx.arc(W/2+rx,W/2+rz,9,0,7);ctx.fill();}}
 // araç paneli
 export function updateCarHud(){const c=player.car;if(!c)return;const kmh=Math.round(Math.abs(c.v)*msToKmh),lim=speedLimitAt(c.x,c.z);byId('chS').textContent=kmh;byId('chS').style.color=kmh>lim+5?'#ff6b5a':'';byId('chL').textContent=lim;
- byId('chF').style.width=Math.round(c.fuel*100)+'%';byId('chF').style.background=c.fuel<.15?'#e74c3c':'#8fdc7a';byId('chD').style.width=Math.round(c.dmg*100)+'%';byId('chN').textContent=c.name;
+ byId('chF').parentElement.parentElement.style.display=c.spec&&c.spec.bike?'none':'';byId('chF').style.width=Math.round(c.fuel*100)+'%';byId('chF').style.background=c.fuel<.15?'#e74c3c':'#8fdc7a';byId('chD').style.width=Math.round(c.dmg*100)+'%';byId('chN').textContent=c.name;
  byId('chI').textContent=(c.lights?'◉ Far ':'')+(c.blink==='L'?'◀ ':c.blink==='R'?'▶ ':'')+(phoneState.fines>0?'Ceza: ₺'+phoneState.fines.toLocaleString('tr-TR'):'');}
 export let carHudTimer=0;
 export function vehiclesTick(dt){if(!gameStarted||isPaused)return;setSignalTime(signalTime + (dt));updateSignalLamps();updateBuses(dt);updateChase(dt);transitTick(dt);

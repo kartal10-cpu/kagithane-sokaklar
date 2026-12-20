@@ -4,7 +4,7 @@ import { scene } from '../core/renderer.js';
 import { materials } from '../world/textures.js';
 import { places, signTexture } from '../world/cityBuild.js';
 import { createCarMesh, createPerson } from '../world/models.js';
-import { makeParked } from '../npc/population.js';
+import { makeParkedCar } from '../npc/population.js';
 
 // ================= AŞAMA C: araç çeşitleri, trafik ışıkları, yakıt/hasar/tamir, toplu taşıma, polis =================
 export const vehicleSpecs={
@@ -49,4 +49,4 @@ export function createPoliceMesh(){const g=createCarMesh({col:'#f4f4f2'});const 
 export function createVehicleMesh(type,o){o=o||{};if(type==='taxi')return createCarMesh({taxi:true,col:'#f2c200'});if(type==='panelvan')return createCarMesh({van:true,col:o.col});if(type==='kamyonet')return createPickupMesh(o);if(type==='moto')return createMotoMesh(o);if(type==='dolmus')return createDolmusMesh();if(type==='police')return createPoliceMesh();return createCarMesh(o);}
 export const vehicleNames={sedan:['Tofaş Şahin','Tofaş Doğan','Renault Toros','Fiat Tempra','Opel Astra','Eski Sedan'],taxi:['Taksi'],panelvan:['Ford Transit','Fiat Doblo','Panelvan'],kamyonet:['Kamyonet','Açık Kasa Kamyonet'],moto:['Motosiklet 125cc','Kurye Motoru','Scooter']};
 export function spawnParkedCar(p,e){const r=random();const type=r<.62?'sedan':r<.7?'taxi':r<.8?'panelvan':r<.87?'kamyonet':'moto';let x=p.x,z=p.z,h=Math.atan2(p.fx,p.fz)+(random()<.5?Math.PI:0);
- if(type==='moto'){const k=(e.r.w/2-1.1);x+=Math.sign(x-(e.r.v?e.r.c:x))*0;h+=Math.PI/2*(random()<.5?1:-1)*.9;}return makeParked(x,z,h,{type,name:randomPick(vehicleNames[type])});}
+ if(type==='moto'){const k=(e.r.w/2-1.1);x+=Math.sign(x-(e.r.v?e.r.c:x))*0;h+=Math.PI/2*(random()<.5?1:-1)*.9;}return makeParkedCar(x,z,h,{type,name:randomPick(vehicleNames[type])});}

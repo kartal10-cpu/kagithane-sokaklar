@@ -6,8 +6,8 @@ import { randomRange } from '../../core/periodic.js';
 import { audioCtx, sfxBus, playTone } from '../../systems/audio.js';
 import { eventDefs, isEventActive } from './calendar.js';
 import { pitch, updateScoreboard } from './pitch.js';
-import { skXP } from '../../player/skills.js';
-import { relAdd } from '../../npc/relationships.js';
+import { addSkillXp } from '../../player/skills.js';
+import { addRelationship } from '../../npc/relationships.js';
 
 // ---------- HALI SAHA MAÇINA KATILMA ----------
 export function isInPitch(m){return pitch.built&&Math.abs(player.x-pitch.cx)<pitch.W/2+m&&Math.abs(player.z-pitch.cz)<pitch.D/2+m;}
@@ -18,4 +18,4 @@ export function pitchMatchTick(dt){const e=byId('hsHud');if(!pitch.join){e.class
  if(!isInPitch(12)||player.car){endPitchMatch(true);return;}if(pitch.join.t<=0)endPitchMatch(false);}
 export function endPitchMatch(forfeit){const [a,b]=pitch.score;pitch.players.forEach(p=>{p.out=false;});pitch.join=null;byId('hsHud').classList.remove('on');
  if(forfeit){toast('Maçı bıraktın','Saha parasını sen ödedin (₺ 50)');addMoney(-Math.min(50,money));return;}
- if(a>b){addMoney(150);relAdd('cengo',4);skXP('stam',60);toast(`Kazandınız ${a}–${b}!`,'Maç parası karşı takımdan: +₺ 150');}else if(a<b){addMoney(-Math.min(50,money));skXP('stam',40);toast(`Kaybettiniz ${a}–${b}`,'Saha parası senden: ₺ 50');}else{skXP('stam',45);toast(`Berabere ${a}–${b}`,'Rövanş haftaya!');}}
+ if(a>b){addMoney(150);addRelationship('cengo',4);addSkillXp('stam',60);toast(`Kazandınız ${a}–${b}!`,'Maç parası karşı takımdan: +₺ 150');}else if(a<b){addMoney(-Math.min(50,money));addSkillXp('stam',40);toast(`Kaybettiniz ${a}–${b}`,'Saha parası senden: ₺ 50');}else{addSkillXp('stam',45);toast(`Berabere ${a}–${b}`,'Rövanş haftaya!');}}

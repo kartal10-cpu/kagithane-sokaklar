@@ -7,15 +7,15 @@ import { isInsideCity, pushOutOfObstacles, obstacleAt, streetAt } from '../world
 import { animateWalk } from '../world/models.js';
 import { npcs, player, parkedCars, storyState, cameraPitch, cameraYaw, clockMinutes, setClockMinutes } from './state.js';
 import { F, addMoney, dlg, toast } from '../ui/dialogue.js';
-import { shop } from '../npc/npcs.js';
+import { findShop } from '../npc/npcs.js';
 import { FIRE, adv, curStep, removeVan, stepTarget } from '../story/story.js';
 import { currentJob, updateSideJobText } from '../systems/jobs.js';
 import { interiorScene, updateInside } from '../world/interiors.js';
-import { edgePos, makeParked, randomEdgeNear, updatePop } from '../npc/population.js';
+import { edgePosition, makeParkedCar, randomEdgeNear, updatePopulation } from '../npc/population.js';
 import { joystick, keysDown, isMapOpen, findNearbyCar, findNearbyNpc, findNearbyPedestrian, findNearbyShop, runToggle, gameStarted, enterOrExitCar } from './input.js';
 import { drawBig, drawMini } from '../ui/minimap.js';
 import { applyTime } from '../systems/time.js';
-import { CUT, JB, MG, isPointerLocked, NEED, PH, animalPrompt, canRun, carPrompt, cutTick, dialogCam, driveCar, eventPrompt, hoursText, jobPrompt, mgTick, paused, periodicTick, vehiclesTick, liveCityTick, economyTick, sideQuestTick, skMul, skXP, updateAiCars, stepPeds, transportPrompt, weatherTick } from '../game.js';
+import { CUT, careerState, MG, isPointerLocked, needs, PH, animalPrompt, canRun, carPrompt, cutTick, dialogCam, driveCar, eventPrompt, hoursText, jobPrompt, mgTick, paused, periodicTick, vehiclesTick, liveCityTick, economyTick, sideQuestTick, skillMultiplier, addSkillXp, updateAiCars, updatePedestrians, transportPrompt, weatherTick } from '../game.js';
 
 // ---------------- main loop ----------------
 export let populationTimer=0,hudTimer=0,lastDistrictName='',frameCount=0;export const frameClock=new THREE.Clock();
@@ -24,19 +24,19 @@ export function updateWorld(dt){const Tm=performance.now()/1000;if(byId('card').
  let ix=0,iz=0;if(keysDown['w']||keysDown['arrowup'])iz+=1;if(keysDown['s']||keysDown['arrowdown'])iz-=1;if(keysDown['a']||keysDown['arrowleft'])ix-=1;if(keysDown['d']||keysDown['arrowright'])ix+=1;if(isTouch&&joystick.id!==null){ix+=joystick.x;iz-=joystick.y;}if(dlg.open||isMapOpen||PH.open||player.danceT>0||CUT.on||byId('card').style.display==='flex'){ix=0;iz=0;}
  if(player.inside){updateInside(dt,ix,iz);return;}
  if(player.car){driveCar(dt,ix,iz);}
- else{const run=(keysDown['shift']||runToggle)&&canRun();const l=Math.hypot(ix,iz);if(l>.05){const fx=Math.sin(cameraYaw),fz=Math.cos(cameraYaw);let vx=fx*iz-fz*ix,vz=fz*iz+fx*ix;const vl=Math.hypot(vx,vz)||1;vx/=vl;vz/=vl;const k=Math.min(1,l);const sp=(run?7.5*skMul('stam',.04):3.6)*k*(NEED.hun<8?.85:1);
+ else{const run=(keysDown['shift']||runToggle)&&canRun();const l=Math.hypot(ix,iz);if(l>.05){const fx=Math.sin(cameraYaw),fz=Math.cos(cameraYaw);let vx=fx*iz-fz*ix,vz=fz*iz+fx*ix;const vl=Math.hypot(vx,vz)||1;vx/=vl;vz/=vl;const k=Math.min(1,l);const sp=(run?7.5*skillMultiplier('stam',.04):3.6)*k*(needs.hun<8?.85:1);
    let nx=player.x+vx*sp*dt,nz=player.z+vz*sp*dt;[nx,nz]=pushOutOfObstacles(nx,nz,.35);for(const c of parkedCars){const d=Math.hypot(c.x-nx,c.z-nz);if(d<1.9){nx=c.x+(nx-c.x)/d*1.9;nz=c.z+(nz-c.z)/d*1.9;}}if(isInsideCity(nx,nz)){player.x=nx;player.z=nz;}player.h=Math.atan2(vx,vz);player.t+=dt*(run?11:7.5)*k;animateWalk(player.m,player.t,(run?.85:.6)*k);if(isPointerLocked())player.h=cameraYaw;}else{animateWalk(player.m,0,0);if(isPointerLocked()&&!player.seat)player.h=cameraYaw;}
   const onWalk=cityBlocks.some(b=>player.x>b.x0&&player.x<b.x1&&player.z>b.z0&&player.z<b.z1);player.m.position.set(player.x,onWalk?.16:0,player.z);player.m.rotation.y+=angleDiff(player.m.rotation.y,player.h)*Math.min(1,dt*12);}
- if(places.buyCar){places.buyCar=false;const s=player.inside?null:{x:player.x,z:player.z};const e=randomEdgeNear(player.x,player.z,0,40,e=>!e.r.main)||randomEdgeNear(player.x,player.z,0,90);if(e){const p=edgePos(e,e.len/2,1,e.r.w/2-1.1);const c=makeParked(p.x,p.z,Math.atan2(p.fx,p.fz),{col:'#b32b25',name:"Senin Şahin'in",fuel:1});c.keep=true;places.ownCar=c;}}
+ if(places.buyCar){places.buyCar=false;const s=player.inside?null:{x:player.x,z:player.z};const e=randomEdgeNear(player.x,player.z,0,40,e=>!e.r.main)||randomEdgeNear(player.x,player.z,0,90);if(e){const p=edgePosition(e,e.len/2,1,e.r.w/2-1.1);const c=makeParkedCar(p.x,p.z,Math.atan2(p.fx,p.fz),{col:'#b32b25',name:"Senin Şahin'in",fuel:1});c.keep=true;places.ownCar=c;}}
  updateAiCars(dt);
- stepPeds(dt);
+ updatePedestrians(dt);
  for(const id in npcs){const n=npcs[id];const d=Math.hypot(n.x-player.x,n.z-player.z);if(d<9)n.m.rotation.y+=angleDiff(n.m.rotation.y,Math.atan2(player.x-n.x,player.z-n.z))*Math.min(1,dt*3);n.m.userData.armR.rotation.x=Math.sin(Tm*2+n.x)*.12;}
- populationTimer-=dt;if(populationTimer<=0){populationTimer=.25;updatePop();}
+ populationTimer-=dt;if(populationTimer<=0){populationTimer=.25;updatePopulation();}
  // story checks
  const st=curStep();
  if(st&&(st.goto)&&!dlg.open){const t=st.goto();const okCar=!st.needCar||(st.needCar==='any'?!!player.car:player.car&&player.car.story===st.needCar);if(t&&Math.hypot(player.x-t.x,player.z-t.z)<st.r&&okCar){if(st.needCar&&player.car){player.car.v=0;}st.act();}else if(t&&Math.hypot(player.x-t.x,player.z-t.z)<st.r&&!okCar){showPrompt(st.needCar==='cust'?'<kbd>!</kbd>Müşteri arabasıyla gelmelisin':'<kbd>!</kbd>Bir arabayla gelmelisin');}}
  if(st&&st.follow&&places.van)updateVanChase(dt);
- if(places.repairJob&&player.car===places.repairJob){const k=shop('kemal');if(Math.hypot(player.x-k.x,player.z-k.z)<14&&Math.abs(player.car.v)<2){enterOrExitCar();const c=places.repairJob;scene.remove(c.m);parkedCars.splice(parkedCars.indexOf(c),1);places.repairJob=null;const rp=Math.round(seededInt(350,650)*skMul('usta',.1));addMoney(rp);JB.earn.tamir+=rp;skXP('usta',50);toast('Tamir işi tamam','Kemal Usta ödedi');}}
+ if(places.repairJob&&player.car===places.repairJob){const k=findShop('kemal');if(Math.hypot(player.x-k.x,player.z-k.z)<14&&Math.abs(player.car.v)<2){enterOrExitCar();const c=places.repairJob;scene.remove(c.m);parkedCars.splice(parkedCars.indexOf(c),1);places.repairJob=null;const rp=Math.round(seededInt(350,650)*skillMultiplier('usta',.1));addMoney(rp);careerState.earn.tamir+=rp;addSkillXp('usta',50);toast('Tamir işi tamam','Kemal Usta ödedi');}}
  if(FIRE){for(const f of FIRE.flames){f.scale.y=1+Math.sin(Tm*12+f.position.x*3)*.3;}for(const p of FIRE.smoke){p.position.y+=p.userData.v*dt;if(p.position.y>30)p.position.y=4;}FIRE.light.intensity=2.5+Math.sin(Tm*20)*.8;}
  // prompt
  let pr='';if(!dlg.open&&!isMapOpen){if(player.car)pr=carPrompt();else{const n=findNearbyNpc(),s=findNearbyShop(),p=findNearbyPedestrian(),c=findNearbyCar();if(jobPrompt())pr=jobPrompt();else if(n)pr='<kbd>E</kbd>Konuş: '+escapeHtml(n.name)+(st&&(st.who===n.id||(st.multi&&st.multi.includes(n.id)&&!storyState.sig[n.id]))?' ★':'');else if(s)pr='<kbd>E</kbd>Gir: '+escapeHtml(s==='home'?'Evin (Lale Apt.)':s.name+' · '+hoursText(s));else if(eventPrompt())pr=eventPrompt();else if(p)pr='<kbd>E</kbd>Konuş: '+escapeHtml(p.name);else if(c)pr='<kbd>F</kbd>Bin: '+escapeHtml(c.name);if(!pr)pr=eventPrompt()||transportPrompt()||animalPrompt();}}

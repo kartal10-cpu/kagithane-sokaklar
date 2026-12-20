@@ -6,7 +6,7 @@ import { places } from '../world/cityBuild.js';
 import { obstacleAt } from '../world/collision.js';
 import { npcs, player } from '../core/state.js';
 import { dlg } from '../ui/dialogue.js';
-import { shop } from '../npc/npcs.js';
+import { findShop } from '../npc/npcs.js';
 
 // ---------- ARA SAHNELER ----------
 export const CUT={on:false};
@@ -14,7 +14,7 @@ export function playCut(shots,onEnd){if(!shots||!shots.length){onEnd&&onEnd();re
 export function cutTick(dt){const s=CUT.shots[CUT.i];CUT.t+=dt;const k=Math.min(1,CUT.t/s.dur);const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;const f=s.from(),to=s.to?s.to():f,l=s.look(),l2=s.look2?s.look2():l;camera.position.set(f[0]+(to[0]-f[0])*e,f[1]+(to[1]-f[1])*e,f[2]+(to[2]-f[2])*e);camera.lookAt(l[0]+(l2[0]-l[0])*e,l[1]+(l2[1]-l[1])*e,l[2]+(l2[2]-l[2])*e);skyDome.position.set(camera.position.x,0,camera.position.z);
  scene.fog.near=Math.max(scene.fog.near,300);scene.fog.far=Math.max(scene.fog.far,1700);byId('cineTxt').textContent=s.text||'';if(k>=1){CUT.i++;CUT.t=0;if(CUT.i>=CUT.shots.length)endCut();}}
 export function endCut(){if(!CUT.on)return;CUT.on=false;document.body.classList.remove('cine');byId('cineTxt').textContent='';const f=CUT.onEnd;CUT.onEnd=null;if(f)f();}
-export const shopShot=(id,dist,h,side,text,dur)=>{return {from:()=>{const s=shop(id);return [s.fx+s.nx*dist*1.6-s.nz*side*dist,h*1.8,s.fz+s.nz*dist*1.6+s.nx*side*dist];},to:()=>{const s=shop(id);return [s.fx+s.nx*dist-s.nz*side*dist*.3,h,s.fz+s.nz*dist+s.nx*side*dist*.3];},look:()=>{const s=shop(id);return [s.fx,2.4,s.fz];},dur:dur||5,text};};
+export const shopShot=(id,dist,h,side,text,dur)=>{return {from:()=>{const s=findShop(id);return [s.fx+s.nx*dist*1.6-s.nz*side*dist,h*1.8,s.fz+s.nz*dist*1.6+s.nx*side*dist];},to:()=>{const s=findShop(id);return [s.fx+s.nx*dist-s.nz*side*dist*.3,h,s.fz+s.nz*dist+s.nx*side*dist*.3];},look:()=>{const s=findShop(id);return [s.fx,2.4,s.fz];},dur:dur||5,text};};
 export const CUTS={
  0:()=>[{from:()=>[-120,210,720],to:()=>[160,140,420],look:()=>[0,0,0],look2:()=>[0,0,100],dur:6,text:'Kağıthane. Bir İstanbul mahallesi: dere, çarşı, sanayi… ve bitmeyen dertler.'},{from:()=>[riverX+140,70,760],to:()=>[riverX+70,26,780],look:()=>[riverX,0,640],dur:4.5,text:'Dereboyu. Barış iki yıl sonra eve dönüyor.'},{from:()=>[player.x+26,12,player.z+26],to:()=>[player.x+6,3.2,player.z+6],look:()=>[player.x,1.6,player.z],dur:4,text:'"Mahalle aynı mahalle mi?"'}],
  1:()=>[shopShot('demir',22,9,1,'Sanayi. Babasının tamirhanesi Demir Oto. Kepenk paslanmış, kapıda Kadir\'in kâğıdı.',6)],

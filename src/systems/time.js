@@ -4,13 +4,13 @@ import { hemiLight, renderer, scene, skyUniforms, sunLight } from '../core/rende
 import { facadeTextures, materials } from '../world/textures.js';
 import { places, signMaterials } from '../world/cityBuild.js';
 import { npcs, player, clockMinutes } from '../core/state.js';
-import { NPC_OVR, placeNPC } from '../npc/npcs.js';
-import { nightK } from '../npc/population.js';
+import { npcOverrides, placeNpc } from '../npc/npcs.js';
+import { nightFactor } from '../npc/population.js';
 import { dayNamesShort, quality, dayOfWeek, updateShopLights, applyWeatherToTime } from '../game.js';
 
 // ---------------- time of day ----------------
 export const skyDay={top:new THREE.Color(0x4a86c5),hor:new THREE.Color(0xcfdde8)},skySunset={top:new THREE.Color(0x3a4a7a),hor:new THREE.Color(0xf0a070)},skyNight={top:new THREE.Color(0x05070f),hor:new THREE.Color(0x1a2236)};export const tmpTopColor=new THREE.Color(),tmpHorizonColor=new THREE.Color();
-export function applyTime(){const h=(clockMinutes/60)%24;const a=(h-6)/12*Math.PI;const el=Math.sin(a);const nk=nightK();const dusk=Math.max(0,1-Math.abs(el)*3.5);
+export function applyTime(){const h=(clockMinutes/60)%24;const a=(h-6)/12*Math.PI;const el=Math.sin(a);const nk=nightFactor();const dusk=Math.max(0,1-Math.abs(el)*3.5);
  tmpTopColor.copy(skyDay.top).lerp(skySunset.top,dusk*.7).lerp(skyNight.top,nk);tmpHorizonColor.copy(skyDay.hor).lerp(skySunset.hor,dusk).lerp(skyNight.hor,nk);skyUniforms.top.value.copy(tmpTopColor);skyUniforms.hor.value.copy(tmpHorizonColor);scene.fog.color.copy(tmpHorizonColor);
  const sd=new THREE.Vector3(-Math.cos(a)*.8,Math.max(.08,el),.45).normalize();skyUniforms.sunDir.value.copy(el>-0.1?sd:new THREE.Vector3(0,-1,0));places.sunDir=sd;
  sunLight.intensity=Math.max(0,el)*1.7+dusk*.35*(el>-.1?1:0);sunLight.color.setHSL(.09,.6+dusk*.3,.85-dusk*.2);sunLight.castShadow=el>.03&&quality.sh;hemiLight.intensity=.28+.55*(1-nk);hemiLight.color.copy(new THREE.Color(0xdfe9f5)).lerp(new THREE.Color(0x5a6a9a),nk);
@@ -19,4 +19,4 @@ export function applyTime(){const h=(clockMinutes/60)%24;const a=(h-6)/12*Math.P
  scene.fog.near=(180-nk*60)*quality.fog;scene.fog.far=(900-nk*350)*quality.fog;const hh=Math.floor(h),mm=Math.floor(clockMinutes%60);byId('clock').textContent=dayNamesShort[dayOfWeek()]+' '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+(nk>.5?' · gece':el>.25?' · gündüz':' · akşamüstü');
  applyWeatherToTime(nk,el,dusk);updateShopLights();
  // NPC schedules
- for(const id in npcs){if(NPC_OVR[id])continue;const n=npcs[id];const p=n.def.pos(hh);if(Math.hypot(p.x-n.x,p.z-n.z)>4&&Math.hypot(n.x-player.x,n.z-player.z)>60)placeNPC(id);}}
+ for(const id in npcs){if(npcOverrides[id])continue;const n=npcs[id];const p=n.def.pos(hh);if(Math.hypot(p.x-n.x,p.z-n.z)>4&&Math.hypot(n.x-player.x,n.z-player.z)>60)placeNpc(id);}}

@@ -7,7 +7,7 @@ import { isInsideCity, pushOutOfObstacles } from '../world/collision.js';
 import { animateWalk } from '../world/models.js';
 import { aiCars, player, parkedCars, pedestrians, cameraYaw, clockMinutes, money, setCameraYaw, setClockMinutes } from '../core/state.js';
 import { addMoney, dlg, fadeDo, say, toast } from '../ui/dialogue.js';
-import { nightK } from '../npc/population.js';
+import { nightFactor } from '../npc/population.js';
 import { gameStarted } from '../core/input.js';
 import { MS } from '../ui/minimap.js';
 import { applyTime } from '../systems/time.js';
@@ -19,18 +19,18 @@ import { msToKmh, vehicleSpecs, applySeatPose } from './vehicleModels.js';
 import { signals, buildSignals, setSignalTime, signalState, signalTime, updateSignalLamps } from './trafficLights.js';
 import { buses, metroStations, speedCameras, busStops, waitingAtStop, buildTransit, busArrivalTime, findNearbyMetro, findNearbyStop, rideBus, rideMetro, setWaitingAtStop, updateBuses } from './transit.js';
 import { chase, speedLimitAt, speedingTimer, setSpeedingTimer, updateChase, reportViolation } from './police.js';
-import { jobPrompt, skMul } from '../game.js';
+import { jobPrompt, skillMultiplier } from '../game.js';
 
 // ---------- oyuncu aracı ----------
 export function initVehicle(c,o){c.type=(o&&o.type)||'sedan';c.spec=vehicleSpecs[c.type]||vehicleSpecs.sedan;c.fuel=c.fuel!=null?c.fuel:(o&&o.fuel!=null?o.fuel:.25+random()*.65);c.dmg=c.dmg||0;c.body=[];c.m.traverse(x=>{if(x.isMesh&&x.material&&!Array.isArray(x.material)&&x.material.metalness>.4&&x.material.color&&x.material!==places.rim&&x.material!==materials.metal&&!c.body.includes(x.material))c.body.push(x.material);});c.baseCol=c.body.map(m=>m.color.clone());return c;}
 export let lastDamageSmoke=0;export const smokePuffs=[];
 export function spawnSmoke(x,y,z,dark){const m=new THREE.Mesh(places.smg||(places.smg=new THREE.SphereGeometry(.35,7,5)),new THREE.MeshBasicMaterial({color:dark?0x333333:0x9a9a9a,transparent:true,opacity:.55,depthWrite:false}));m.position.set(x,y,z);scene.add(m);smokePuffs.push({m,t:0});}
 export function driveCar(dt,ix,iz){const c=player.car,sp=c.spec||vehicleSpecs.sedan;const dead=c.dmg>=1,dry=c.fuel<=0;const grip=1-.22*weather.wet-.38*weather.acc;
- const maxV=sp.max*skMul('drive',.035)*(1-.42*Math.min(1,c.dmg))*(dry?.07:1);const v0=c.v;
+ const maxV=sp.max*skillMultiplier('drive',.035)*(1-.42*Math.min(1,c.dmg))*(dry?.07:1);const v0=c.v;
  if(iz>0&&!dead)c.v+=(c.v<0?20:sp.acc*(dry?.3:1))*dt;else if(iz<0&&!dead)c.v-=(c.v>0?20*(.55+.45*grip):6)*dt;else c.v*=Math.pow(.55+.2*(1-grip),dt);
  if((dead||dry)&&iz&&!c.warned){c.warned=true;toast(dead?'Motor çalışmıyor':'Benzin bitti',dead?'Arabayı tamirciye götürmen lazım':'Yedek depoyla en yakın benzinliğe yavaşça git');}
  c.v=Math.max(-sp.rev,Math.min(maxV,c.v));if(Math.abs(c.v)<.05&&!iz)c.v=0;
- c.h+=-ix*dt*sp.turn*skMul('drive',.03)*Math.max(-1,Math.min(1,c.v/5))*(.75+.25*grip);let nx=c.x+Math.sin(c.h)*c.v*dt,nz=c.z+Math.cos(c.h)*c.v*dt;
+ c.h+=-ix*dt*sp.turn*skillMultiplier('drive',.03)*Math.max(-1,Math.min(1,c.v/5))*(.75+.25*grip);let nx=c.x+Math.sin(c.h)*c.v*dt,nz=c.z+Math.cos(c.h)*c.v*dt;
  const pr=sp.L*.37;let hit=0,ax=0,az=0;for(const f of [pr,-pr]){const px=nx+Math.sin(c.h)*f,pz=nz+Math.cos(c.h)*f;const [qx,qz]=pushOutOfObstacles(px,pz,sp.rad);hit+=Math.hypot(qx-px,qz-pz);ax+=qx-px;az+=qz-pz;}
  let impact=0;if(hit>.01){nx+=ax/2;nz+=az/2;if(hit>.12){impact=Math.abs(v0);c.v*=-.25;}}
  const col=(ox,oz,rad,o)=>{if(Math.hypot(ox-nx,oz-nz)<rad){impact=Math.max(impact,Math.abs(v0));c.v*=-.3;nx=c.x;nz=c.z;if(o)o.cur=0;return true;}return false;};
@@ -57,7 +57,7 @@ export const headlight=new THREE.SpotLight(0xfff1d6,0,55,.5,.5,1.3);export const
 export function toggleLights(force){if(!player.car)return;const c=player.car;c.lights=force!=null?force:!c.lights;if(c.lights){c.m.add(headlight);c.m.add(headlightTarget);headlight.position.set(0,1.1,(c.spec.L||4.3)/2);headlightTarget.position.set(0,0,18);headlight.intensity=2.6;}else{headlight.intensity=0;c.m.remove(headlight);c.m.remove(headlightTarget);}if(force==null)toast(c.lights?'Farlar açık':'Farlar kapalı','');}
 export function toggleBlinker(side){const c=player.car;if(!c||c.spec.moto&&false)return;if(!c.blinkM){c.blinkM=[];const L=c.spec.L||4.3,w=(c.spec.moto?.25:.95);for(const s of ['L','R'])for(const z of [L/2-.1,-L/2+.1]){const m=new THREE.Mesh(new THREE.BoxGeometry(.14,.1,.14),new THREE.MeshStandardMaterial({color:0x7a4a00,emissive:0xffa000,emissiveIntensity:0}));m.position.set((s==='L'?1:-1)*w,.85,z);m.userData.side=s;c.m.add(m);c.blinkM.push(m);}}
  c.blink=c.blink===side?null:side;c.blinkT=0;c.blinkH=c.h;if(!c.blink)for(const b of c.blinkM)b.material.emissiveIntensity=0;}
-export function onEnterCar(c){if(c.spec&&c.spec.moto){player.m.visible=true;}if(nightK()>.5||weather.fog>.5)toggleLights(true);byId('carhud').classList.add('on');}
+export function onEnterCar(c){if(c.spec&&c.spec.moto){player.m.visible=true;}if(nightFactor()>.5||weather.fog>.5)toggleLights(true);byId('carhud').classList.add('on');}
 export function onExitCar(c){if(c.lights)toggleLights(false);if(c.blinkM){c.blink=null;for(const b of c.blinkM)b.material.emissiveIntensity=0;}player.m.rotation.set(0,player.m.rotation.y,0);animateWalk(player.m,0,0);c.warned=false;byId('carhud').classList.remove('on');}
 // benzinlik ve tamirci
 export function findNearbyGasStation(){if(!player.car)return null;for(const s of shops){if(s.type!=='benzin')continue;const l=s.lot;const cx=(l.x0+l.x1)/2,cz=(l.z0+l.z1)/2;if(Math.hypot(player.x-cx,player.z-cz)<14)return s;}return null;}

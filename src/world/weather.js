@@ -5,7 +5,7 @@ import { materials, makeCanvas } from './textures.js';
 import { places } from './cityBuild.js';
 import { player, pedestrians } from '../core/state.js';
 import { toast } from '../ui/dialogue.js';
-import { nightK } from '../npc/population.js';
+import { nightFactor } from '../npc/population.js';
 import { gameStarted } from '../core/input.js';
 import { settings } from '../systems/settings.js';
 import { randomRange } from '../core/periodic.js';
@@ -59,7 +59,7 @@ export function weatherTick(dt){if(!gameStarted)return;
  if(settings.wxOn){weather.tLeft-=dt;if(weather.tLeft<=0)setWeather(weather.next);}else if(weather.cur!=='acik')setWeather('acik');
  const T=weatherTypes[weather.cur];const k=Math.min(1,dt/35);for(const p of ['cloud','rain','snow','fog','storm'])weather[p]+=(T[p]-weather[p])*k;
  weather.wet=Math.max(0,Math.min(1,weather.wet+(weather.rain>.2?dt/18:-dt/200)));weather.acc=Math.max(0,Math.min(1,weather.acc+(weather.snow>.3?dt/70:-dt/320)));weather.popK=1-.5*Math.min(1,weather.rain)-.35*weather.snow;
- const nk=nightK();
+ const nk=nightFactor();
  // şimşek
  if(weather.storm>.5){lightningTimer-=dt;if(lightningTimer<=0){lightningTimer=randomRange(5,16);weather.flash=1;soundEffects.thunder(Math.min(1,weather.storm));}}
  if(weather.flash>0){weather.flash=Math.max(0,weather.flash-dt*5);const fl=weather.flash>.5||weather.flash<.2&&weather.flash>.1?weather.flash:weather.flash*.3;hemiLight.intensity=weather.baseHemi+fl*2.6;skyUniforms.top.value.copy(skyBaseTop).lerp(new THREE.Color(.8,.82,.9),fl*.7);skyUniforms.hor.value.copy(skyBaseHorizon).lerp(new THREE.Color(.9,.9,1),fl*.7);}

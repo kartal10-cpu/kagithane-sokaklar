@@ -5,11 +5,11 @@ import { GeometryBuilder } from '../geometry.js';
 import { createPerson, animateWalk } from '../models.js';
 import { aiCars, player, cameraYaw, setCameraYaw } from '../../core/state.js';
 import { toast } from '../../ui/dialogue.js';
-import { nightK } from '../../npc/population.js';
+import { nightFactor } from '../../npc/population.js';
 import { settings } from '../../systems/settings.js';
 import { paused } from '../../ui/pause.js';
 import { audioCtx, drums, masterGain, envelopeGain, midiToFreq } from '../../systems/audio.js';
-import { seatPerson } from '../../npc/routines.js';
+import { applySittingPose } from '../../npc/routines.js';
 import { eventDefs, isEventActive } from './calendar.js';
 import { addColliderReturn } from './market.js';
 
@@ -24,7 +24,7 @@ export function buildWedding(){if(wedding.built)return;wedding.built=true;const 
  const gr=createPerson({shirt:'#fbfbf8',jacket:'#141414',pants:'#141414',hairc:'#111'});scene.remove(gr);gr.position.set(sx-3.6,0,z-.5);gr.rotation.y=-Math.PI/2;g.add(gr);wedding.couple={x:sx-3.6,z};
  // masalar ve misafirler
  for(const sd of [-1,1])for(let x=xa+2;x<sx-7;x+=4.5){if(Math.abs(x-(cx-3))<5.5)continue;const zc=z+sd*2.9;const t=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.78,14),new THREE.MeshStandardMaterial({color:linearColor('#f4f1ea'),roughness:.8}));t.position.set(x,.39,zc);g.add(t);wedding.cols.push(addColliderReturn({x0:x-.8,x1:x+.8,z0:zc-.8,z1:zc+.8,h:.8,kind:'table',off:true}));
-  for(const a of [0,Math.PI]){const gu=createPerson(random()<.5?{scarf:randomPick(['#8a3a4a','#4a5a8a','#c9a43a'])}:{jacket:randomPick(['#2a2a2a','#4a3f33'])});scene.remove(gu);seatPerson(gu);gu.position.set(x+Math.sin(a+.6)*1.45,.05,zc+Math.cos(a+.6)*1.45);gu.rotation.y=a+.6+Math.PI;g.add(gu);}}
+  for(const a of [0,Math.PI]){const gu=createPerson(random()<.5?{scarf:randomPick(['#8a3a4a','#4a5a8a','#c9a43a'])}:{jacket:randomPick(['#2a2a2a','#4a3f33'])});scene.remove(gu);applySittingPose(gu);gu.position.set(x+Math.sin(a+.6)*1.45,.05,zc+Math.cos(a+.6)*1.45);gu.rotation.y=a+.6+Math.PI;g.add(gu);}}
  // ışık zinciri
  const lp=[],bulbs=[];for(let i=0;i<7;i++){const x0=xa+i*(xb-xa)/7,x1=x0+(xb-xa)/7;const z0=z+(i%2?-1:1)*(e.r.w/2+2.6),z1=z-(i%2?-1:1)*(e.r.w/2+2.6);for(let k=0;k<=12;k++){const t=k/12;const x=x0+(x1-x0)*t,zz2=z0+(z1-z0)*t,y=5.6-Math.sin(t*Math.PI)*.8;lp.push(new THREE.Vector3(x,y,zz2));if(k>0)lp.push(new THREE.Vector3(x,y,zz2));if(k%1===0)bulbs.push([x,y-.08,zz2]);}lp.pop();}
  const lg=new THREE.BufferGeometry().setFromPoints(lp);g.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x222222})));
@@ -36,7 +36,7 @@ export let danceRotation=0;
 export function weddingTick(dt){if(!wedding.e)return;const open=isEventActive(eventDefs[1]);const d=Math.hypot(((wedding.cx!=null)?wedding.cx:wedding.e.A.x)-player.x,wedding.e.r.c-player.z);if(open&&!wedding.built&&d<260)buildWedding();if(!wedding.built)return;
  if(open!==wedding.open){wedding.open=open;wedding.g.visible=open;wedding.cols.forEach(c=>c.off=!open);wedding.lamp.intensity=0;}if(!open)return;
  for(let i=aiCars.length-1;i>=0;i--){if(aiCars[i].e===wedding.e&&!aiCars[i].chase){scene.remove(aiCars[i].m);aiCars.splice(i,1);}}
- const nk=nightK();wedding.lamp.intensity=nk*1.6;wedding.bulbs.material.color.setScalar(.5+nk*.8);
+ const nk=nightFactor();wedding.lamp.intensity=nk*1.6;wedding.bulbs.material.color.setScalar(.5+nk*.8);
  danceRotation+=dt*.35;const cx=wedding.cx-3,cz=wedding.cz,R_=3.1,N=wedding.dancers.length;const tt=performance.now()/1000;
  wedding.dancers.forEach((m,i)=>{const a=danceRotation+i*(Math.PI*1.55/N);m.position.set(cx+Math.sin(a)*R_,.05+Math.abs(Math.sin(tt*4.6+i))*.06,cz+Math.cos(a)*R_);m.rotation.y=Math.atan2(cx-m.position.x,cz-m.position.z)+Math.PI/2*.5;const u=m.userData;const st=Math.sin(tt*4.6+i*.3);u.legL.rotation.x=st*.35;u.legR.rotation.x=-st*.35;
   if(i===0){u.armR.rotation.x=-2.7+Math.sin(tt*6)*.3;u.armL.rotation.x=-1.1;u.armL.rotation.z=.8;}else{u.armL.rotation.x=u.armR.rotation.x=-1.05;u.armL.rotation.z=.85;u.armR.rotation.z=-.85;}});

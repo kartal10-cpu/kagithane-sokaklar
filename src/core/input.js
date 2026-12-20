@@ -7,7 +7,7 @@ import { npcs, player, parkedCars, pedestrians, storyState, cameraPitch, cameraY
 import { F, choose, dlg, nextLine, toast } from '../ui/dialogue.js';
 import { curStep } from '../story/story.js';
 import { enterShop, interactInside } from '../world/interiors.js';
-import { CUT, MG, isPointerLocked, PH, settings, animalInteract, toggleBlinker, carInteract, drawBig, endCut, eventInteract, honkHorn, jobInteract, jump, lockLostTime, lockedHint, mgKey, onEnterCar, onExitCar, paused, pedTalk, phone, nextRadioStation, relTalk, setPause, sitToggle, snack, toggleLights, transportInteract, tryLockPointer, isUiOpen, unlockPointer, wave } from '../game.js';
+import { CUT, MG, isPointerLocked, PH, settings, animalInteract, toggleBlinker, carInteract, drawBig, endCut, eventInteract, honkHorn, jobInteract, jump, lockLostTime, lockedHint, mgKey, onEnterCar, onExitCar, paused, pedTalk, phone, nextRadioStation, relationshipTalk, setPause, sitToggle, snack, toggleLights, transportInteract, tryLockPointer, isUiOpen, unlockPointer, wave } from '../game.js';
 
 // ---------------- input ----------------
 export const keysDown={};export let isDragging=false,lastMouseX=0,lastMouseY=0,gameStarted=false;
@@ -46,7 +46,7 @@ export function chatWithNpc(n){n.m.rotation.y=Math.atan2(player.x-n.x,player.z-n
  ferhat:["Genç adam, gelecek beton ve camdan yapılır. Nostalji karın doyurmaz."],
  gulsum:["Evladım, annene selam söyle. Nermin'in dolmaları gibisi yoktur."]}[n.id]||["Merhaba."];
  let t=randomPick(L);if(E==='zafer'&&['husnu','cengo','deniz','sukru','yasar','kemal','gulsum','ali'].includes(n.id))t=randomPick(["Mahallenin kahramanı geliyor!","Sen olmasan bu mahalle şimdi beton yığınıydı.","Demir Oto açılmış, hayırlı olsun!"]);if(E==='yalniz'&&['husnu','cengo','deniz','sukru'].includes(n.id))t=randomPick(["...","Senin gibilerle konuşacak bir şeyim yok.","Git, paranla mutlu ol."]);
- relTalk(n,t);}
+ relationshipTalk(n,t);}
 export function enterOrExitCar(){if(player.inside)return;
  if(player.car){const c=player.car;if(Math.abs(c.v)>3){toast('Önce dur!','');return;}let ex=c.x-Math.cos(c.h)*2.2,ez=c.z+Math.sin(c.h)*2.2;[ex,ez]=pushOutOfObstacles(ex,ez,.45);player.x=ex;player.z=ez;onExitCar(c);player.car=null;player.m.visible=true;c.v=0;byId('speed').style.display='none';return;}
  const c=findNearbyCar();if(!c){lockedHint();return;}player.car=c;player.m.visible=false;onEnterCar(c);byId('speed').style.display='block';toast(c.name,'F ile in');const st=curStep();if(st&&st.car==='cust'&&c===places.custCar)st.act();}

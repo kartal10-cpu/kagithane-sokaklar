@@ -8,7 +8,7 @@ import { F, addMoney, dlg, say, toast } from '../ui/dialogue.js';
 import { paused } from '../ui/pause.js';
 import { CONTACTS, NAME2ID, PH, sendMsg } from '../ui/phone.js';
 import { audioCtx, sfxBus, ambientSounds } from '../systems/audio.js';
-import { skLvl, skXP } from '../game.js';
+import { skillLevel, addSkillXp } from '../game.js';
 
 // ---------- polis ve trafik kuralları ----------
 CONTACTS.trafik={n:'Trafik Denetim',r:'Otomatik bildirim',c:'#1f4e79'};NAME2ID['Trafik Denetim']='trafik';
@@ -23,7 +23,7 @@ export function startChase(cop,kind,fine){chase={cop,kind,fine,t:0,far:0,stopT:0
 export function endChase(){if(!chase)return;const c=chase.cop;c.chase=false;places.polR.emissiveIntensity=places.polB.emissiveIntensity=0;scene.remove(c.m);const ci=aiCars.indexOf(c);if(ci>=0)aiCars.splice(ci,1);chase=null;byId('chase').classList.remove('on');if(ambientSounds.siren){ambientSounds.siren.g.gain.setTargetAtTime(0,audioCtx.currentTime,.1);}}
 export function policeDialog(){const C_=chase;const kindT={hiz:'Hız sınırını epey aşıyordun.',kirmizi:'Kırmızı ışıkta geçtin, gördüm.',yaya:'Bir yayaya çarptın! Çok şükür ciddi değil ama bu iş böyle olmaz.',aranma:'Plakan sistemde çıktı. Ödenmemiş cezaların var.'}[C_.kind]||'';
  const total=C_.fine+PH.fines;const ch=[];ch.push({t:`Cezayı öde (₺ ${total.toLocaleString('tr-TR')})`,if:()=>money>=total,go:()=>{addMoney(-total);PH.fines=0;PH.wanted=0;return['Makbuzun. İyi yolculuklar, dikkatli sür.'];}});
- ch.push({t:'Özür dilerim memur bey, bir daha olmayacak.',go:()=>{if(C_.kind!=='yaya'&&C_.kind!=='aranma'&&(F.itibar>=2||skLvl('ikna')>=3)&&random()<.45+.07*skLvl('ikna')){skXP('ikna',30);return['Seni tanıyorum, Hayri Usta\'nın oğlusun. Bu seferlik uyarı. Bir daha görmeyeyim.'];}PH.fines+=C_.fine;return['Özür kabul ama kural kural. Ceza sistemine işlendi, belediyeden ya da bana ödersin.'];}});
+ ch.push({t:'Özür dilerim memur bey, bir daha olmayacak.',go:()=>{if(C_.kind!=='yaya'&&C_.kind!=='aranma'&&(F.itibar>=2||skillLevel('ikna')>=3)&&random()<.45+.07*skillLevel('ikna')){addSkillXp('ikna',30);return['Seni tanıyorum, Hayri Usta\'nın oğlusun. Bu seferlik uyarı. Bir daha görmeyeyim.'];}PH.fines+=C_.fine;return['Özür kabul ama kural kural. Ceza sistemine işlendi, belediyeden ya da bana ödersin.'];}});
  ch.push({t:'Param yok, borç yazın.',go:()=>{PH.fines+=C_.fine;return['Yazıyorum. Ödenmemiş cezan birikiyor, haberin olsun.'];}});
  say('Trafik Polisi',[kindT,{t:'Ehliyet, ruhsat lütfen.',ch}],()=>{endChase();});}
 export function updateChase(dt){if(!chase)return;const c=chase.cop,m=c.m;chase.t+=dt;const dx=player.x-m.position.x,dz=player.z-m.position.z;const d=Math.hypot(dx,dz);

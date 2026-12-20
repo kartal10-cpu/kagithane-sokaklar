@@ -1,5 +1,5 @@
 // Trafik ışıkları ve sokak lambaları.
-import { C } from '../core/utils.js';
+import { linearColor } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
 import { MAT } from '../world/textures.js';
 import { GB, W1 } from '../world/geometry.js';
@@ -11,7 +11,7 @@ export const SIG={};export let sigT=0;
 export const LM=[0,1].map(()=>[0,1].map(()=>[0,1,2].map(i=>new THREE.MeshBasicMaterial({color:[0x3a0d0a,0x3a2a0a,0x0a3a1a][i]}))));
 export const LON=[new THREE.Color(0xff2a1a),new THREE.Color(0xffb01a),new THREE.Color(0x2aff6a)],LOFF=[new THREE.Color(0x2a0a08),new THREE.Color(0x2a1e08),new THREE.Color(0x082a12)];
 export function sigState(sg,vAxis){const t=(sigT+sg.off)%26;if(vAxis)return t<10?'g':t<12?'y':'r';return t>=13&&t<23?'g':t>=23&&t<25?'y':'r';}
-export function buildSignals(){const pole=new GB();const lamps=LM.map(a=>a.map(b=>b.map(()=>new GB())));const dk=C('#2b2d30');
+export function buildSignals(){const pole=new GB();const lamps=LM.map(a=>a.map(b=>b.map(()=>new GB())));const dk=linearColor('#2b2d30');
  for(const n of NODES.values()){const ve=n.e.filter(e=>e.r.v),he=n.e.filter(e=>!e.r.v);if(!ve.length||!he.length||n.e.length<3)continue;const vr=ve[0].r,hr=he[0].r;if(!vr.main&&!hr.main)continue;
   const grp=(Math.round(n.x/7)+Math.round(n.z/7))&1;const sg={n,vw:vr.w,hw:hr.w,off:grp*13,grp,last:{}};SIG[n.k]=sg;
   const has=(axisV,sgn)=>n.e.some(e=>e.r.v===axisV&&((axisV?(e.A===n?e.B.z:e.A.z):(e.A===n?e.B.x:e.A.x))-(axisV?n.z:n.x))*sgn>0);

@@ -1,21 +1,21 @@
 // Duraklatma menüsü.
-import { $, esc } from '../core/utils.js';
+import { byId, escapeHtml } from '../core/utils.js';
 import { isTouch } from '../core/renderer.js';
-import { S, clockMin, money } from '../core/state.js';
+import { storyState, clockMinutes, money } from '../core/state.js';
 import { CH } from '../story/story.js';
-import { dragging, keys, setDragging, started } from '../core/input.js';
+import { isDragging, keysDown, setIsDragging, gameStarted } from '../core/input.js';
 import { save } from '../systems/save.js';
 import { SET, applySet, saveSet } from '../systems/settings.js';
-import { showSeri, sndVol, tryLock, unlock } from '../game.js';
+import { showSeri, sndVol, tryLockPointer, unlockPointer } from '../game.js';
 
 // ---------- duraklatma ----------
 export let paused=false;
-export function clearKeys(){for(const k in keys)keys[k]=false;setDragging(false);}
-export function setPause(v){if(!started)return;paused=v;clearKeys();if(v)unlock();else setTimeout(tryLock,0);$('pause').style.display=v?'flex':'none';if(v)showPause('main');else{saveSet();}}
+export function clearKeys(){for(const k in keysDown)keysDown[k]=false;setIsDragging(false);}
+export function setPause(v){if(!gameStarted)return;paused=v;clearKeys();if(v)unlockPointer();else setTimeout(tryLockPointer,0);byId('pause').style.display=v?'flex':'none';if(v)showPause('main');else{saveSet();}}
 export const fmtT=m=>{const h=Math.floor(m/60)%24,mm=Math.floor(m%60);return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0');};
-export const dayN=()=>Math.floor(clockMin/1440)+1;
-export function showPause(v){const p=$('ppan');const c=CH[S.ch];
- if(v==='main'){p.innerHTML=`<h3>DURAKLATILDI</h3><div class="pinfo">${c?esc(c.k+' · '+c.t):'Serbest mod'} · Gün ${dayN()}, ${fmtT(clockMin)} · ₺ ${money.toLocaleString('tr-TR')}</div>
+export const dayN=()=>Math.floor(clockMinutes/1440)+1;
+export function showPause(v){const p=byId('ppan');const c=CH[storyState.ch];
+ if(v==='main'){p.innerHTML=`<h3>DURAKLATILDI</h3><div class="pinfo">${c?escapeHtml(c.k+' · '+c.t):'Serbest mod'} · Gün ${dayN()}, ${fmtT(clockMinutes)} · ₺ ${money.toLocaleString('tr-TR')}</div>
   <button class="mb" data-a="resume">Devam et</button><button class="mb" data-a="set">Ayarlar</button><button class="mb" data-a="save">Kaydet</button><button class="mb" data-a="keys">Kontroller</button><button class="mb" data-a="seri">2. oyun için devam kodu</button><button class="mb" data-a="quit">Ana menüye dön</button><div class="pnote" id="pnote"></div>`;}
  else if(v==='set'){const seg=(key,opts)=>`<div class="seg">${opts.map(([val,lab])=>`<button data-s="${key}" data-v="${val}" class="${String(SET[key])===String(val)?'on':''}">${lab}</button>`).join('')}</div>`;
   p.innerHTML=`<h3>AYARLAR</h3>
@@ -33,10 +33,10 @@ export function showPause(v){const p=$('ppan');const c=CH[S.ch];
   <button class="mb" data-a="main">← Geri</button>`;}
  else if(v==='quit'){p.innerHTML=`<h3>ANA MENÜ</h3><div class="pinfo">Oyun kaydedilip ana menüye dönülecek. Ana menüden "Devam et" ile kaldığın yerden sürdürebilirsin.</div><button class="mb" data-a="quitok">Kaydet ve ana menüye dön</button><button class="mb" data-a="main">← Vazgeç</button>`;}
  const f=p.querySelector('button');if(f&&!isTouch)f.focus({preventScroll:true});}
-$('pause').addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.id==='pause')setPause(false);return;}
+byId('pause').addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.id==='pause')setPause(false);return;}
  const a=b.dataset.a;if(a==='resume')setPause(false);else if(a==='set'||a==='main'||a==='keys'||a==='quit')showPause(a);
- else if(a==='save'){save();$('pnote').textContent='Kaydedildi · Gün '+dayN()+', '+fmtT(clockMin);}
+ else if(a==='save'){save();byId('pnote').textContent='Kaydedildi · Gün '+dayN()+', '+fmtT(clockMinutes);}
  else if(a==='seri'){setPause(false);showSeri();}else if(a==='quitok'){save();saveSet();location.reload();}
  if(b.dataset.s){const k=b.dataset.s;let v=b.dataset.v;SET[k]=v==='true'?true:v==='false'?false:(k==='txt'?+v:v);saveSet();applySet();showPause('set');}});
-$('pause').addEventListener('input',e=>{const r=e.target.dataset.r;if(r){SET[r]=+e.target.value;saveSet();sndVol();}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!paused)setPause(true);});
+byId('pause').addEventListener('input',e=>{const r=e.target.dataset.r;if(r){SET[r]=+e.target.value;saveSet();sndVol();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&gameStarted&&!paused)setPause(true);});

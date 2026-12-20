@@ -1,9 +1,9 @@
 // Sokak düğünü: halay, zurna.
-import { C, pk, rnd } from '../../core/utils.js';
+import { linearColor, randomPick, random } from '../../core/utils.js';
 import { scene } from '../../core/renderer.js';
 import { GB } from '../geometry.js';
 import { person, walkAnim } from '../models.js';
-import { AI, P, camYaw, setCamYaw } from '../../core/state.js';
+import { aiCars, player, cameraYaw, setCameraYaw } from '../../core/state.js';
 import { toast } from '../../ui/dialogue.js';
 import { nightK } from '../../npc/population.js';
 import { SET } from '../../systems/settings.js';
@@ -17,38 +17,38 @@ import { addCol0 } from './market.js';
 export const WED={e:null,built:false,open:false,g:null,dancers:[],music:{next:0,step:0},cols:[]};
 export function buildWedding(){if(WED.built)return;WED.built=true;const e=WED.e;const z=e.r.c,mc=(e.A.x+e.B.x)/2,xa=Math.max(Math.min(e.A.x,e.B.x)+8,mc-24),xb=Math.min(Math.max(e.A.x,e.B.x)-8,mc+24);const cx=(xa+xb)/2;WED.cx=cx;WED.cz=z;WED.xa=xa;WED.xb=xb;const g=new THREE.Group();const gb=new GB();
  // sahne
- const sx=xb-3;gb.box(sx-2.5,0,z-2.6,sx+1.5,.5,z+2.6,C('#6a3a2a'));gb.box(sx+1.2,.5,z-2.6,sx+1.5,3,z+2.6,C('#c0392b'));WED.cols.push(addCol0({x0:sx-2.5,x1:sx+1.5,z0:z-2.6,z1:z+2.6,h:.6,kind:'stage',off:true}));
- const dav=person({shirt:'#f4f4f4',pants:'#2a2a2a',mustache:true,hairc:'#2a1c12'});scene.remove(dav);dav.position.set(sx-.8,.5,z-1.2);dav.rotation.y=-Math.PI/2;g.add(dav);const drum=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.4,16),new THREE.MeshStandardMaterial({color:C('#c9a46a'),roughness:.6}));drum.rotation.x=Math.PI/2;drum.position.set(0,1.1,.35);dav.add(drum);WED.dav=dav;
- const zur=person({shirt:'#f4f4f4',jacket:'#3a2a20',pants:'#2a2a2a',mustache:true});scene.remove(zur);zur.position.set(sx-.8,.5,z+1.2);zur.rotation.y=-Math.PI/2;g.add(zur);const zz=new THREE.Mesh(new THREE.ConeGeometry(.08,.5,10),new THREE.MeshStandardMaterial({color:C('#6a4a2a')}));zz.rotation.x=Math.PI/2;zz.position.set(0,1.75,.38);zur.add(zz);zur.userData.armL.rotation.x=zur.userData.armR.rotation.x=-1.3;WED.zur=zur;
- const br=person({shirt:'#fbfbf8',pants:'#fbfbf8',hairc:'#3b2a1d'});scene.remove(br);const sk=new THREE.Mesh(new THREE.ConeGeometry(.55,1,16),new THREE.MeshStandardMaterial({color:C('#fbfbf8'),roughness:.6}));sk.position.y=.55;br.add(sk);const vl=new THREE.Mesh(new THREE.ConeGeometry(.22,.5,12),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.6}));vl.position.y=1.95;br.add(vl);br.position.set(sx-3.6,0,z+.5);br.rotation.y=-Math.PI/2;g.add(br);
+ const sx=xb-3;gb.box(sx-2.5,0,z-2.6,sx+1.5,.5,z+2.6,linearColor('#6a3a2a'));gb.box(sx+1.2,.5,z-2.6,sx+1.5,3,z+2.6,linearColor('#c0392b'));WED.cols.push(addCol0({x0:sx-2.5,x1:sx+1.5,z0:z-2.6,z1:z+2.6,h:.6,kind:'stage',off:true}));
+ const dav=person({shirt:'#f4f4f4',pants:'#2a2a2a',mustache:true,hairc:'#2a1c12'});scene.remove(dav);dav.position.set(sx-.8,.5,z-1.2);dav.rotation.y=-Math.PI/2;g.add(dav);const drum=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.4,16),new THREE.MeshStandardMaterial({color:linearColor('#c9a46a'),roughness:.6}));drum.rotation.x=Math.PI/2;drum.position.set(0,1.1,.35);dav.add(drum);WED.dav=dav;
+ const zur=person({shirt:'#f4f4f4',jacket:'#3a2a20',pants:'#2a2a2a',mustache:true});scene.remove(zur);zur.position.set(sx-.8,.5,z+1.2);zur.rotation.y=-Math.PI/2;g.add(zur);const zz=new THREE.Mesh(new THREE.ConeGeometry(.08,.5,10),new THREE.MeshStandardMaterial({color:linearColor('#6a4a2a')}));zz.rotation.x=Math.PI/2;zz.position.set(0,1.75,.38);zur.add(zz);zur.userData.armL.rotation.x=zur.userData.armR.rotation.x=-1.3;WED.zur=zur;
+ const br=person({shirt:'#fbfbf8',pants:'#fbfbf8',hairc:'#3b2a1d'});scene.remove(br);const sk=new THREE.Mesh(new THREE.ConeGeometry(.55,1,16),new THREE.MeshStandardMaterial({color:linearColor('#fbfbf8'),roughness:.6}));sk.position.y=.55;br.add(sk);const vl=new THREE.Mesh(new THREE.ConeGeometry(.22,.5,12),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.6}));vl.position.y=1.95;br.add(vl);br.position.set(sx-3.6,0,z+.5);br.rotation.y=-Math.PI/2;g.add(br);
  const gr=person({shirt:'#fbfbf8',jacket:'#141414',pants:'#141414',hairc:'#111'});scene.remove(gr);gr.position.set(sx-3.6,0,z-.5);gr.rotation.y=-Math.PI/2;g.add(gr);WED.couple={x:sx-3.6,z};
  // masalar ve misafirler
- for(const sd of [-1,1])for(let x=xa+2;x<sx-7;x+=4.5){if(Math.abs(x-(cx-3))<5.5)continue;const zc=z+sd*2.9;const t=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.78,14),new THREE.MeshStandardMaterial({color:C('#f4f1ea'),roughness:.8}));t.position.set(x,.39,zc);g.add(t);WED.cols.push(addCol0({x0:x-.8,x1:x+.8,z0:zc-.8,z1:zc+.8,h:.8,kind:'table',off:true}));
-  for(const a of [0,Math.PI]){const gu=person(rnd()<.5?{scarf:pk(['#8a3a4a','#4a5a8a','#c9a43a'])}:{jacket:pk(['#2a2a2a','#4a3f33'])});scene.remove(gu);seatPerson(gu);gu.position.set(x+Math.sin(a+.6)*1.45,.05,zc+Math.cos(a+.6)*1.45);gu.rotation.y=a+.6+Math.PI;g.add(gu);}}
+ for(const sd of [-1,1])for(let x=xa+2;x<sx-7;x+=4.5){if(Math.abs(x-(cx-3))<5.5)continue;const zc=z+sd*2.9;const t=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.78,14),new THREE.MeshStandardMaterial({color:linearColor('#f4f1ea'),roughness:.8}));t.position.set(x,.39,zc);g.add(t);WED.cols.push(addCol0({x0:x-.8,x1:x+.8,z0:zc-.8,z1:zc+.8,h:.8,kind:'table',off:true}));
+  for(const a of [0,Math.PI]){const gu=person(random()<.5?{scarf:randomPick(['#8a3a4a','#4a5a8a','#c9a43a'])}:{jacket:randomPick(['#2a2a2a','#4a3f33'])});scene.remove(gu);seatPerson(gu);gu.position.set(x+Math.sin(a+.6)*1.45,.05,zc+Math.cos(a+.6)*1.45);gu.rotation.y=a+.6+Math.PI;g.add(gu);}}
  // ışık zinciri
  const lp=[],bulbs=[];for(let i=0;i<7;i++){const x0=xa+i*(xb-xa)/7,x1=x0+(xb-xa)/7;const z0=z+(i%2?-1:1)*(e.r.w/2+2.6),z1=z-(i%2?-1:1)*(e.r.w/2+2.6);for(let k=0;k<=12;k++){const t=k/12;const x=x0+(x1-x0)*t,zz2=z0+(z1-z0)*t,y=5.6-Math.sin(t*Math.PI)*.8;lp.push(new THREE.Vector3(x,y,zz2));if(k>0)lp.push(new THREE.Vector3(x,y,zz2));if(k%1===0)bulbs.push([x,y-.08,zz2]);}lp.pop();}
  const lg=new THREE.BufferGeometry().setFromPoints(lp);g.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x222222})));
- const bi=new THREE.InstancedMesh(new THREE.SphereGeometry(.07,6,4),new THREE.MeshBasicMaterial({color:0xffffff}),bulbs.length);const o=new THREE.Object3D();bulbs.forEach((b,i)=>{o.position.set(b[0],b[1],b[2]);o.updateMatrix();bi.setMatrixAt(i,o.matrix);bi.setColorAt(i,new THREE.Color(pk([0xffd27a,0xff6a6a,0x7ad2ff,0x9aff8a,0xffffff])));});g.add(bi);WED.bulbs=bi;
+ const bi=new THREE.InstancedMesh(new THREE.SphereGeometry(.07,6,4),new THREE.MeshBasicMaterial({color:0xffffff}),bulbs.length);const o=new THREE.Object3D();bulbs.forEach((b,i)=>{o.position.set(b[0],b[1],b[2]);o.updateMatrix();bi.setMatrixAt(i,o.matrix);bi.setColorAt(i,new THREE.Color(randomPick([0xffd27a,0xff6a6a,0x7ad2ff,0x9aff8a,0xffffff])));});g.add(bi);WED.bulbs=bi;
  // halaycılar
- for(let i=0;i<11;i++){const d=person(i===0?{shirt:'#c0392b',mustache:true}:rnd()<.5?{scarf:pk(['#8a3a4a','#4a5a8a','#c9a43a','#2f5f4f'])}:{shirt:pk(['#f4f4f4','#2b3a52','#7a3b2e'])});scene.remove(d);g.add(d);WED.dancers.push(d);if(i===0){const hk=new THREE.Mesh(new THREE.PlaneGeometry(.3,.3),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));hk.position.y=-.75;d.userData.armR.add(hk);}}
+ for(let i=0;i<11;i++){const d=person(i===0?{shirt:'#c0392b',mustache:true}:random()<.5?{scarf:randomPick(['#8a3a4a','#4a5a8a','#c9a43a','#2f5f4f'])}:{shirt:randomPick(['#f4f4f4','#2b3a52','#7a3b2e'])});scene.remove(d);g.add(d);WED.dancers.push(d);if(i===0){const hk=new THREE.Mesh(new THREE.PlaneGeometry(.3,.3),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));hk.position.y=-.75;d.userData.armR.add(hk);}}
  g.visible=false;scene.add(g);WED.g=g;WED.lamp=new THREE.PointLight(0xffc98a,0,30,1.5);WED.lamp.position.set(cx,5,z);scene.add(WED.lamp);}
 export let wedRot=0;
-export function weddingTick(dt){if(!WED.e)return;const open=evActive(EVDEF[1]);const d=Math.hypot(((WED.cx!=null)?WED.cx:WED.e.A.x)-P.x,WED.e.r.c-P.z);if(open&&!WED.built&&d<260)buildWedding();if(!WED.built)return;
+export function weddingTick(dt){if(!WED.e)return;const open=evActive(EVDEF[1]);const d=Math.hypot(((WED.cx!=null)?WED.cx:WED.e.A.x)-player.x,WED.e.r.c-player.z);if(open&&!WED.built&&d<260)buildWedding();if(!WED.built)return;
  if(open!==WED.open){WED.open=open;WED.g.visible=open;WED.cols.forEach(c=>c.off=!open);WED.lamp.intensity=0;}if(!open)return;
- for(let i=AI.length-1;i>=0;i--){if(AI[i].e===WED.e&&!AI[i].chase){scene.remove(AI[i].m);AI.splice(i,1);}}
+ for(let i=aiCars.length-1;i>=0;i--){if(aiCars[i].e===WED.e&&!aiCars[i].chase){scene.remove(aiCars[i].m);aiCars.splice(i,1);}}
  const nk=nightK();WED.lamp.intensity=nk*1.6;WED.bulbs.material.color.setScalar(.5+nk*.8);
  wedRot+=dt*.35;const cx=WED.cx-3,cz=WED.cz,R_=3.1,N=WED.dancers.length;const tt=performance.now()/1000;
  WED.dancers.forEach((m,i)=>{const a=wedRot+i*(Math.PI*1.55/N);m.position.set(cx+Math.sin(a)*R_,.05+Math.abs(Math.sin(tt*4.6+i))*.06,cz+Math.cos(a)*R_);m.rotation.y=Math.atan2(cx-m.position.x,cz-m.position.z)+Math.PI/2*.5;const u=m.userData;const st=Math.sin(tt*4.6+i*.3);u.legL.rotation.x=st*.35;u.legR.rotation.x=-st*.35;
   if(i===0){u.armR.rotation.x=-2.7+Math.sin(tt*6)*.3;u.armL.rotation.x=-1.1;u.armL.rotation.z=.8;}else{u.armL.rotation.x=u.armR.rotation.x=-1.05;u.armL.rotation.z=.85;u.armR.rotation.z=-.85;}});
  WED.dav.userData.armR.rotation.x=-1.2+Math.max(0,Math.sin(tt*14))*.6;WED.dav.userData.armL.rotation.x=-1.2+Math.max(0,Math.sin(tt*14+1.5))*.4;
- if(P.danceT>0){P.danceT-=dt;const a=wedRot-.45;P.x=cx+Math.sin(a)*R_;P.z=cz+Math.cos(a)*R_;P.m.position.set(P.x,.05,P.z);P.m.rotation.y=Math.atan2(cx-P.x,cz-P.z)+Math.PI/4;const st=Math.sin(tt*4.6);const u=P.m.userData;u.legL.rotation.x=st*.35;u.legR.rotation.x=-st*.35;u.armL.rotation.x=u.armR.rotation.x=-1.05;u.armL.rotation.z=.85;u.armR.rotation.z=-.85;setCamYaw(camYaw + (dt*.25));
-  if(P.danceT<=0){u.armL.rotation.z=u.armR.rotation.z=0;walkAnim(P.m,0,0);toast('Halay bitti','Ayakların yoruldu ama gönlün şen');}}
+ if(player.danceT>0){player.danceT-=dt;const a=wedRot-.45;player.x=cx+Math.sin(a)*R_;player.z=cz+Math.cos(a)*R_;player.m.position.set(player.x,.05,player.z);player.m.rotation.y=Math.atan2(cx-player.x,cz-player.z)+Math.PI/4;const st=Math.sin(tt*4.6);const u=player.m.userData;u.legL.rotation.x=st*.35;u.legR.rotation.x=-st*.35;u.armL.rotation.x=u.armR.rotation.x=-1.05;u.armL.rotation.z=.85;u.armR.rotation.z=-.85;setCameraYaw(cameraYaw + (dt*.25));
+  if(player.danceT<=0){u.armL.rotation.z=u.armR.rotation.z=0;walkAnim(player.m,0,0);toast('Halay bitti','Ayakların yoruldu ama gönlün şen');}}
  // davul zurna
- if(AC){if(!WED.bus){WED.bus=AC.createGain();WED.bus.gain.value=0;WED.bus.connect(MASTER);}const k=Math.max(0,1-d/170);WED.bus.gain.setTargetAtTime(Math.pow(k,1.5)*SET.mus*1.1*(P.inside?.25:1)*(paused?0:1),AC.currentTime,.3);
+ if(AC){if(!WED.bus){WED.bus=AC.createGain();WED.bus.gain.value=0;WED.bus.connect(MASTER);}const k=Math.max(0,1-d/170);WED.bus.gain.setTargetAtTime(Math.pow(k,1.5)*SET.mus*1.1*(player.inside?.25:1)*(paused?0:1),AC.currentTime,.3);
   if(k>0){const t=AC.currentTime,sd=60/138/4;if(WED.music.next<t)WED.music.next=t+.05;let n=0;while(WED.music.next<t+.2&&n<10){zurnaStep(WED.music.step,WED.music.next);WED.music.next+=sd;WED.music.step++;n++;}}}}
 export const ZMEL=[62,63,66,67,69,70,72,74];export let zm=4;
-export function zurnaStep(stp,t){const B=WED.bus;const s=stp%16;if(s===0||s===6||s===8||(s===14&&rnd()<.5))DR.dum(t,1.1,B);if(s===4||s===12)DR.tek(t,1,B);if(s%2===1&&rnd()<.35)DR.ka(t,.6,B);
- if(s%2===0){zm=Math.max(0,Math.min(ZMEL.length-1,zm+(rnd()<.5?-1:1)*(rnd()<.75?1:2)));if(stp%64>=56)zm=Math.max(0,zm-1);const f=mtof(ZMEL[zm]+12);const o=AC.createOscillator(),o2=AC.createOscillator();o.type='sawtooth';o2.type='square';o.frequency.value=f;o2.frequency.value=f*1.003;const lfo=AC.createOscillator();lfo.frequency.value=6.5;const lg=AC.createGain();lg.gain.value=f*.012;lfo.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);
+export function zurnaStep(stp,t){const B=WED.bus;const s=stp%16;if(s===0||s===6||s===8||(s===14&&random()<.5))DR.dum(t,1.1,B);if(s===4||s===12)DR.tek(t,1,B);if(s%2===1&&random()<.35)DR.ka(t,.6,B);
+ if(s%2===0){zm=Math.max(0,Math.min(ZMEL.length-1,zm+(random()<.5?-1:1)*(random()<.75?1:2)));if(stp%64>=56)zm=Math.max(0,zm-1);const f=mtof(ZMEL[zm]+12);const o=AC.createOscillator(),o2=AC.createOscillator();o.type='sawtooth';o2.type='square';o.frequency.value=f;o2.frequency.value=f*1.003;const lfo=AC.createOscillator();lfo.frequency.value=6.5;const lg=AC.createGain();lg.gain.value=f*.012;lfo.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);
   const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=1800;fl.Q.value=1.2;const g=envG(t,.01,.05,60/138/4*1.9);o.connect(fl);o2.connect(fl);fl.connect(g).connect(B);o.start(t);o2.start(t);lfo.start(t);const e=t+.3;o.stop(e);o2.stop(e);lfo.stop(e);}}
-export function nearHalay(){return WED.open&&Math.hypot(WED.cx-3-P.x,WED.cz-P.z)<6.5;}
-export function nearCouple(){return WED.open&&WED.couple&&Math.hypot(WED.couple.x-P.x,WED.couple.z-P.z)<3;}
+export function nearHalay(){return WED.open&&Math.hypot(WED.cx-3-player.x,WED.cz-player.z)<6.5;}
+export function nearCouple(){return WED.open&&WED.couple&&Math.hypot(WED.couple.x-player.x,WED.couple.z-player.z)<3;}

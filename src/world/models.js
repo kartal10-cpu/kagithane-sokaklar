@@ -1,14 +1,14 @@
 // İnsan ve araba 3B modellerini kutulardan oluşturur, yürüme animasyonu.
-import { C, pk } from '../core/utils.js';
+import { linearColor, randomPick } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
 import { PL } from './cityBuild.js';
 
 // ---------------- characters & vehicles ----------------
 export const SKIN=['#e2b896','#c99a74','#d8a57e','#b98563','#eac4a0','#a87657'];
-export const PMAT={},PGEO={};export const pmat=c=>PMAT[c]||(PMAT[c]=new THREE.MeshStandardMaterial({color:C(c),roughness:.82}));export const pbox=(w,h,d)=>{const k=w+'_'+h+'_'+d;return PGEO[k]||(PGEO[k]=new THREE.BoxGeometry(w,h,d));};export const psph=(r,ws,hs,a,b)=>{const k='s'+r+'_'+ws+'_'+(a||0)+'_'+(b||0);return PGEO[k]||(PGEO[k]=a!=null?new THREE.SphereGeometry(r,ws,hs,0,6.29,a,b):new THREE.SphereGeometry(r,ws,hs));};
+export const PMAT={},PGEO={};export const pmat=c=>PMAT[c]||(PMAT[c]=new THREE.MeshStandardMaterial({color:linearColor(c),roughness:.82}));export const pbox=(w,h,d)=>{const k=w+'_'+h+'_'+d;return PGEO[k]||(PGEO[k]=new THREE.BoxGeometry(w,h,d));};export const psph=(r,ws,hs,a,b)=>{const k='s'+r+'_'+ws+'_'+(a||0)+'_'+(b||0);return PGEO[k]||(PGEO[k]=a!=null?new THREE.SphereGeometry(r,ws,hs,0,6.29,a,b):new THREE.SphereGeometry(r,ws,hs));};
 export function person(o){o=o||{};const g=new THREE.Group();const M=(geo,mat,x,y,z,par,sh)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);(par||g).add(m);if(sh)m.castShadow=true;return m;};
- const shirtC=o.shirt||pk(['#7a3b2e','#2e4a7a','#3c3c3c','#6b6b3a','#8a8a8a','#5a2d5a','#c9c2b0','#2f5f4f','#9b4f2a','#2b3a4a']);const shirt=pmat(shirtC),pants=pmat(o.pants||pk(['#2a2a2a','#3a3f55','#4a3c2c','#555555','#2b3a52'])),skinC=o.skin||pk(SKIN),skin=pmat(skinC),shoe=pmat(o.shoe||'#1d1b19'),sleeve=o.jacket?pmat(o.jacket):shirt;const dark=pmat('#1a1412');
- const hairC=o.hairc||pk(['#1d1611','#3b2a1d','#6b6b6b','#2a1c12','#4a3520']);const hairM=pmat(hairC);
+ const shirtC=o.shirt||randomPick(['#7a3b2e','#2e4a7a','#3c3c3c','#6b6b3a','#8a8a8a','#5a2d5a','#c9c2b0','#2f5f4f','#9b4f2a','#2b3a4a']);const shirt=pmat(shirtC),pants=pmat(o.pants||randomPick(['#2a2a2a','#3a3f55','#4a3c2c','#555555','#2b3a52'])),skinC=o.skin||randomPick(SKIN),skin=pmat(skinC),shoe=pmat(o.shoe||'#1d1b19'),sleeve=o.jacket?pmat(o.jacket):shirt;const dark=pmat('#1a1412');
+ const hairC=o.hairc||randomPick(['#1d1611','#3b2a1d','#6b6b6b','#2a1c12','#4a3520']);const hairM=pmat(hairC);
  // gövde
  const hips=M(pbox(.5,.22,.3),pants,0,.92,0,null,true);const torso=M(pbox(.56,.6,.3),shirt,0,1.3,0,null,true);M(pbox(.6,.14,.32),o.jacket?sleeve:shirt,0,1.56,0);
  if(o.jacket){M(pbox(.6,.62,.33),sleeve,0,1.3,-.005);M(pbox(.16,.5,.01),shirt,0,1.33,.168);}
@@ -21,7 +21,7 @@ export function person(o){o=o||{};const g=new THREE.Group();const M=(geo,mat,x,y
  M(pbox(.034,.05,.04),skin,0,-.02,.158,head);M(pbox(.06,.012,.01),pmat('#7a4038'),0,-.075,.148,head);
  if(o.mustache)M(pbox(.11,.025,.025),hairM,0,-.052,.155,head);
  if(o.beard){const b=M(pbox(.24,.12,.08),hairM,0,-.11,.1,head);M(pbox(.27,.16,.14),hairM,0,-.05,.03,head).scale.set(1,1,1);}
- let hair=null;const hs=o.hs||(o.scarf?'scarf':pk(['short','short','short','curly','long']));
+ let hair=null;const hs=o.hs||(o.scarf?'scarf':randomPick(['short','short','short','curly','long']));
  if(o.scarf){M(psph(.19,14,10,0,2.1),pmat(o.scarf),0,.03,0,head);M(pbox(.36,.3,.12),pmat(o.scarf),0,-.2,-.1,head);}
  else if(hs==='short'||hs==='long'||hs==='curly'){hair=M(psph(.168,14,10,0,1.35),hairM,0,.04,-.005,head);if(hs==='long'){M(pbox(.3,.36,.1),hairM,0,-.13,-.1,head);}if(hs==='curly'){for(let i=0;i<7;i++){const a=i/7*Math.PI*2;M(psph(.06,6,5),hairM,Math.sin(a)*.12,.1+Math.cos(a*2)*.02,Math.cos(a)*.1-.02,head);}}}
  if(o.cap){const c=M(PGEO.cp||(PGEO.cp=new THREE.CylinderGeometry(.17,.17,.08,14)),pmat(o.cap),0,.15,0,head);if(o.capType!=='bere')M(pbox(.2,.02,.12),pmat(o.cap),0,.12,.16,head);}
@@ -34,7 +34,7 @@ export function person(o){o=o||{};const g=new THREE.Group();const M=(geo,mat,x,y
 export function walkAnim(g,t,a){const u=g.userData;const v=Math.sin(t)*a;u.legL.rotation.x=v;u.legR.rotation.x=-v;u.armL.rotation.x=-v*.8;u.armR.rotation.x=v*.8;
  if(u.kneeL){u.kneeL.rotation.x=Math.max(0,Math.sin(t-1.4))*a*1.5;u.kneeR.rotation.x=Math.max(0,Math.sin(t+Math.PI-1.4))*a*1.5;u.elbL.rotation.x=-(.15+Math.max(0,Math.sin(t))*a*.6);u.elbR.rotation.x=-(.15+Math.max(0,-Math.sin(t))*a*.6);}}
 export const CARCOL=['#f1efe8','#b32b25','#d9c9a3','#3a5a8a','#2f2f2f','#7d8d6a','#9a9a9a','#e8e1cf','#5a3a2a','#1f4e79','#c8c8c8'];
-export function carMesh(o){o=o||{};const g=new THREE.Group();const col=C(o.col||pk(CARCOL));const body=new THREE.MeshStandardMaterial({color:col,roughness:.35,metalness:.55});const glassM=new THREE.MeshStandardMaterial({color:0x1d2630,roughness:.08,metalness:.6});const L=o.van?5.2:4.3,Wd=1.8;
+export function carMesh(o){o=o||{};const g=new THREE.Group();const col=linearColor(o.col||randomPick(CARCOL));const body=new THREE.MeshStandardMaterial({color:col,roughness:.35,metalness:.55});const glassM=new THREE.MeshStandardMaterial({color:0x1d2630,roughness:.08,metalness:.6});const L=o.van?5.2:4.3,Wd=1.8;
  const b=new THREE.Mesh(new THREE.BoxGeometry(Wd,o.van?1.7:.62,L),body);b.position.y=o.van?1.25:.72;g.add(b);
  if(!o.van){const cab=new THREE.Mesh(new THREE.BoxGeometry(Wd-.12,.52,L*.52),glassM);cab.position.set(0,1.28,-.12);g.add(cab);const roof=new THREE.Mesh(new THREE.BoxGeometry(Wd-.14,.07,L*.46),body);roof.position.set(0,1.56,-.12);g.add(roof);
   const hood=new THREE.Mesh(new THREE.BoxGeometry(Wd-.02,.08,L*.3),body);hood.position.set(0,1.05,L*.34);hood.rotation.x=-.08;g.add(hood);}

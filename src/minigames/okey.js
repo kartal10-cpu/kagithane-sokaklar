@@ -1,13 +1,13 @@
 // Okey mini oyunu.
-import { $, rnd } from '../core/utils.js';
+import { byId, random } from '../core/utils.js';
 import { MG, closeMG, mgMsg, rrect, setButtons } from './core.js';
 
 // ---------- OKEY ----------
 export const OKC=['#c0392b','#1f1f1f','#2c6fbb','#d4a017'],OKN=['Kırmızı','Siyah','Mavi','Sarı'];
 export const OK={title:'Okey'};
-OK.init=function(o){this.opps=o.opps||['Hüsnü Amca','Cengo','Emekli Rıfat'];let id=0;const T=[];for(let c=0;c<4;c++)for(let n=1;n<=13;n++)for(let k=0;k<2;k++)T.push({c,n,id:id++});T.push({fake:true,id:id++},{fake:true,id:id++});for(let i=T.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[T[i],T[j]]=[T[j],T[i]];}
+OK.init=function(o){this.opps=o.opps||['Hüsnü Amca','Cengo','Emekli Rıfat'];let id=0;const T=[];for(let c=0;c<4;c++)for(let n=1;n<=13;n++)for(let k=0;k<2;k++)T.push({c,n,id:id++});T.push({fake:true,id:id++},{fake:true,id:id++});for(let i=T.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[T[i],T[j]]=[T[j],T[i]];}
  let ind;do{ind=T.pop();if(ind.fake)T.unshift(ind);}while(ind.fake);this.ind=ind;this.okey={c:ind.c,n:ind.n%13+1};
- this.hands=[T.splice(0,15),T.splice(0,14),T.splice(0,14),T.splice(0,14)];this.pile=T;this.disc=[[],[],[],[]];this.turn=0;this.drawn=true;this.sel=null;this.done=false;this.sortRun();$('mgS').textContent='Okey: '+OKN[this.okey.c]+' '+this.okey.n;mgMsg('İlk sen başlıyorsun: 15 taşın var, bir taş seç ve at. Elini seri (aynı renk sıralı) ve per (aynı sayı farklı renk) gruplarına ayır.');this.btns();};
+ this.hands=[T.splice(0,15),T.splice(0,14),T.splice(0,14),T.splice(0,14)];this.pile=T;this.disc=[[],[],[],[]];this.turn=0;this.drawn=true;this.sel=null;this.done=false;this.sortRun();byId('mgS').textContent='Okey: '+OKN[this.okey.c]+' '+this.okey.n;mgMsg('İlk sen başlıyorsun: 15 taşın var, bir taş seç ve at. Elini seri (aynı renk sıralı) ve per (aynı sayı farklı renk) gruplarına ayır.');this.btns();};
 OK.btns=function(){setButtons([{t:'Seriye diz',f:()=>this.sortRun()},{t:'Sayıya diz',f:()=>this.sortSet()},{t:'Taşı at',f:()=>this.discard(),dis:this.turn!==0||!this.drawn},{t:'Okey bitir',f:()=>this.finishTry(),dis:this.turn!==0||!this.drawn}]);};
 export const okJ=(t,ok)=>!t.fake&&t.c===ok.c&&t.n===ok.n,okN=(t,ok)=>t.fake?{c:ok.c,n:ok.n}:{c:t.c,n:t.n};
 OK.sortRun=function(){const ok=this.okey;this.hands[0].sort((a,b)=>(okJ(a,ok)-okJ(b,ok))||(okN(a,ok).c-okN(b,ok).c)||(okN(a,ok).n-okN(b,ok).n));};
@@ -32,7 +32,7 @@ OK.next=function(){this.turn=(this.turn+1)%4;this.btns();if(this.turn===0){mgMsg
 OK.aiPlay=function(){if(this.done)return;const i=this.turn,h=this.hands[i],ok=this.okey;const left=(i+3)%4;const ld=this.disc[left];const top=ld[ld.length-1];
  let took=false;if(top&&(okJ(top,ok)||okScore(top,h,ok)>=3.5)){h.push(ld.pop());took=true;}else{if(!this.pile.length)return this.end(-1);h.push(this.pile.pop());}
  for(let k=0;k<h.length;k++){const h2=h.filter((_,x)=>x!==k);if(okWin(h2,ok)){this.disc[i].push(h[k]);this.hands[i]=h2;return this.end(i,'seri');}}
- let mi=0,ms=1e9;h.forEach((t,k)=>{const s=okScore(t,h,ok)+rnd()*.4;if(s<ms){ms=s;mi=k;}});this.disc[i].push(h.splice(mi,1)[0]);mgMsg(this.opps[i-1]+(took?' yerden aldı.':' desteden çekti.'));this.next();};
+ let mi=0,ms=1e9;h.forEach((t,k)=>{const s=okScore(t,h,ok)+random()*.4;if(s<ms){ms=s;mi=k;}});this.disc[i].push(h.splice(mi,1)[0]);mgMsg(this.opps[i-1]+(took?' yerden aldı.':' desteden çekti.'));this.next();};
 OK.end=function(w,how){this.done=true;this.result={win:w===0,draw:w<0};setButtons([{t:'Kapat',f:()=>closeMG(this.result)}]);mgMsg(w<0?'Deste bitti, oyun berabere.':w===0?'OKEY! '+(how==='cift'?'Çiftten bitirdin! ':'')+'Masadakiler: "Bu çocuk okeyi bilir!"':this.opps[w-1]+' bitirdi: "Okeyyy!" Bir el daha atarız.');};
 OK.layout=function(){const W=MG.W,H=MG.H;return {tw:46,th:64,rx:(W-46*8-6*7)/2,ry:H-160};};
 OK.tileAt=function(x,y){const L=this.layout();const h=this.hands[0];for(let i=0;i<h.length;i++){const row=i<8?0:1,col=i%8;const tx=L.rx+col*(L.tw+6)+(row?26:0),ty=L.ry+row*(L.th+8)-(this.sel===i?10:0);if(x>=tx&&x<tx+L.tw&&y>=ty&&y<ty+L.th)return i;}return -1;};

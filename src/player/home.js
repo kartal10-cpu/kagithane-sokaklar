@@ -1,7 +1,7 @@
 // Ev ve mobilyalar.
-import { pk } from '../core/utils.js';
+import { randomPick } from '../core/utils.js';
 import { PL } from '../world/cityBuild.js';
-import { P, clockMin, money, setClockMin } from '../core/state.js';
+import { player, clockMinutes, money, setClockMinutes } from '../core/state.js';
 import { addMoney, fadeDo, toast } from '../ui/dialogue.js';
 import { ROOM } from '../world/interiors.js';
 import { applyTime } from '../systems/time.js';
@@ -19,11 +19,11 @@ export function homeFurniture(add,w,d){const F_=PL.furn;if(F_.has('hali'))add(3.
  if(F_.has('koltuk')){add(2.6,.5,.9,'#6a4a7a',-w/2+3.2,.25,-1.6);add(2.6,.6,.25,'#6a4a7a',-w/2+3.2,.7,-2.0);}if(F_.has('buzdolabi'))add(.8,1.9,.7,'#e8e8e8',w/2-.6,.95,-d/2+1.2);if(F_.has('kitaplik'))add(1.4,2,.35,'#6a4a32',w/2-2.4,1,-d/2+.25);
  if(F_.has('konsol'))add(.5,.12,.35,'#222',-w/2+.4,.56,.5,false);if(F_.has('saksi')){add(.35,.35,.35,'#a0522d',w/2-.5,.18,d/2-.5);add(.5,.6,.5,'#3a7a3a',w/2-.5,.65,d/2-.5,false);}if(F_.has('tablo'))add(1.2,.8,.05,'#c9a43a',0,1.8,-d/2+.05,false);if(F_.has('yatak'))add(2.1,.25,2.3,'#4a6a9a',w/2-1.4,.62,d/2-2.2,false);}
 export const HSPOT={tv:[-3.6,0],koltuk:[-2.3,-1.2],buzdolabi:[4.6,-3.3],kitaplik:[3.1,-3.9],konsol:[-4.9,.5]};
-export function homePrompt(){if(!ROOM||ROOM.T!=='home')return '';for(const k in HSPOT){if(!PL.furn.has(k))continue;const [x,z]=HSPOT[k];if(Math.hypot(x-P.ix,z-P.iz)<1.6)return '<kbd>E</kbd>'+{tv:'Televizyon izle',koltuk:'Koltuğa otur',buzdolabi:'Buzdolabından atıştır',kitaplik:'Kitap oku',konsol:'Oyun oyna'}[k];}return '';}
-export function homeInteract(){if(!ROOM||ROOM.T!=='home')return false;for(const k in HSPOT){if(!PL.furn.has(k))continue;const [x,z]=HSPOT[k];if(Math.hypot(x-P.ix,z-P.iz)>=1.6)continue;const day=dayI();
-  if(k==='tv'){fadeDo('Haberler…',()=>{setClockMin(clockMin + (30));NEED.en=Math.min(100,NEED.en+10);applyTime();});setTimeout(()=>toast('Haber bülteni',pk(['Kentsel dönüşüm tartışmaları sürüyor.','Yarın hava '+WXS[WX.next].n.toLowerCase()+' olacak.','Kuyulu halı saha turnuvası başlıyor!'])),900);}
+export function homePrompt(){if(!ROOM||ROOM.T!=='home')return '';for(const k in HSPOT){if(!PL.furn.has(k))continue;const [x,z]=HSPOT[k];if(Math.hypot(x-player.ix,z-player.iz)<1.6)return '<kbd>E</kbd>'+{tv:'Televizyon izle',koltuk:'Koltuğa otur',buzdolabi:'Buzdolabından atıştır',kitaplik:'Kitap oku',konsol:'Oyun oyna'}[k];}return '';}
+export function homeInteract(){if(!ROOM||ROOM.T!=='home')return false;for(const k in HSPOT){if(!PL.furn.has(k))continue;const [x,z]=HSPOT[k];if(Math.hypot(x-player.ix,z-player.iz)>=1.6)continue;const day=dayI();
+  if(k==='tv'){fadeDo('Haberler…',()=>{setClockMinutes(clockMinutes + (30));NEED.en=Math.min(100,NEED.en+10);applyTime();});setTimeout(()=>toast('Haber bülteni',randomPick(['Kentsel dönüşüm tartışmaları sürüyor.','Yarın hava '+WXS[WX.next].n.toLowerCase()+' olacak.','Kuyulu halı saha turnuvası başlıyor!'])),900);}
   else if(k==='koltuk'){NEED.en=Math.min(100,NEED.en+8);toast('Koltuğa gömüldün','Enerji +8');}
   else if(k==='buzdolabi'){if(PH.sent['fr'+day]){toast('Buzdolabı boş','Yarın annen yine doldurur');}else{PH.sent['fr'+day]=1;NEED.hun=Math.min(100,NEED.hun+40);toast('Annenin dolmaları!','Tokluk +40');}}
-  else if(k==='kitaplik'){if(PH.sent['bk'+day]){toast('Bugün yeterince okudun','');}else{PH.sent['bk'+day]=1;fadeDo('Kitap okuyorsun…',()=>{setClockMin(clockMin + (45));applyTime();});skXP('ikna',40);}}
-  else if(k==='konsol'){fadeDo('Bir maç daha…',()=>{setClockMin(clockMin + (60));NEED.en=Math.max(0,NEED.en-5);applyTime();});setTimeout(()=>toast(pk(['Kazandın!','Kıl payı kaybettin.','Elif\'e yenildin!']),'Moral yerinde'),900);}
+  else if(k==='kitaplik'){if(PH.sent['bk'+day]){toast('Bugün yeterince okudun','');}else{PH.sent['bk'+day]=1;fadeDo('Kitap okuyorsun…',()=>{setClockMinutes(clockMinutes + (45));applyTime();});skXP('ikna',40);}}
+  else if(k==='konsol'){fadeDo('Bir maç daha…',()=>{setClockMinutes(clockMinutes + (60));NEED.en=Math.max(0,NEED.en-5);applyTime();});setTimeout(()=>toast(randomPick(['Kazandın!','Kıl payı kaybettin.','Elif\'e yenildin!']),'Moral yerinde'),900);}
   return true;}return false;}

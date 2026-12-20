@@ -1,6 +1,6 @@
 // Etkinliklerde ve yayalarla etkileşim (E tuşu).
-import { pk } from '../../core/utils.js';
-import { BAG, P, money } from '../../core/state.js';
+import { randomPick } from '../../core/utils.js';
+import { bag, player, money } from '../../core/state.js';
 import { F, addItem, addMoney, say, toast } from '../../ui/dialogue.js';
 import { PH, sendMsg } from '../../ui/phone.js';
 import { dayI } from '../../systems/calendar.js';
@@ -10,10 +10,10 @@ import { nearCouple, nearHalay } from './wedding.js';
 import { simitTalk } from '../../game.js';
 
 // ---------- etkinlik ve yaya etkileşimleri ----------
-export function eventPrompt(){const s=nearStall();if(s)return '<kbd>E</kbd>Tezgâh: '+s.items.map(i=>i[0]).join(' · ');if(nearCouple())return '<kbd>E</kbd>Geline takı tak (₺ 200)';if(nearHalay())return P.danceT>0?'Halay çekiyorsun…':'<kbd>E</kbd>Halaya katıl';return '';}
+export function eventPrompt(){const s=nearStall();if(s)return '<kbd>E</kbd>Tezgâh: '+s.items.map(i=>i[0]).join(' · ');if(nearCouple())return '<kbd>E</kbd>Geline takı tak (₺ 200)';if(nearHalay())return player.danceT>0?'Halay çekiyorsun…':'<kbd>E</kbd>Halaya katıl';return '';}
 export function eventInteract(){const s=nearStall();if(s){stallTalk(s);return true;}if(nearCouple()){if(money<200){toast('Paran yetmiyor','Takı için ₺ 200 lazım');return true;}const k='taki'+dayI();if(PH.sent[k]){say('Damadın babası',['Sağ ol evladım, zaten taktın. Otur, yemeğini ye!']);return true;}addMoney(-200);PH.sent[k]=true;F.itibar++;say('Damadın babası',['Allah razı olsun evladım! Hayri Usta\'nın oğlu, değil mi? Baban da düğünlere hep ilk gelirdi.']);setTimeout(()=>sendMsg('anne','Oğlum düğünde takı takmışsın, Gülsüm Teyze anlattı. Aferin sana, gözlerim doldu.'),4000);return true;}
- if(nearHalay()&&!(P.danceT>0)){P.danceT=11;const k='halay'+dayI();if(!PH.sent[k]){PH.sent[k]=true;F.itibar++;toast('Halay başı mendili sallıyor!','Mahalle seni sevdi · itibar arttı');}else toast('Halaya katıldın','Davul zurna coştu');return true;}return false;}
-export function pedTalk(p){if(simitTalk(p))return;const bay=isBayram();if(bay&&p.name==='Çocuk'){const ch=[{t:'Bayram şekeri ver',if:()=>BAG['Bayram şekeri']>0,go:()=>{addItem('Bayram şekeri',-1);PH.stats.candy=(PH.stats.candy||0)+1;if(PH.stats.candy===5){F.itibar++;toast('Çocukların gözdesi','İtibarın arttı');}return['Teşekkürler abiii! Allah razı olsun!'];}},{t:'İyi bayramlar!',go:()=>['Size de abi! Şekeriniz yok mu?']}];say('Çocuk',[{t:pk(['İyi bayramlar abi! Şeker var mı?','Bayramınız mübarek olsun, el öpebilir miyiz?']),ch}]);return;}
+ if(nearHalay()&&!(player.danceT>0)){player.danceT=11;const k='halay'+dayI();if(!PH.sent[k]){PH.sent[k]=true;F.itibar++;toast('Halay başı mendili sallıyor!','Mahalle seni sevdi · itibar arttı');}else toast('Halaya katıldın','Davul zurna coştu');return true;}return false;}
+export function pedTalk(p){if(simitTalk(p))return;const bay=isBayram();if(bay&&p.name==='Çocuk'){const ch=[{t:'Bayram şekeri ver',if:()=>bag['Bayram şekeri']>0,go:()=>{addItem('Bayram şekeri',-1);PH.stats.candy=(PH.stats.candy||0)+1;if(PH.stats.candy===5){F.itibar++;toast('Çocukların gözdesi','İtibarın arttı');}return['Teşekkürler abiii! Allah razı olsun!'];}},{t:'İyi bayramlar!',go:()=>['Size de abi! Şekeriniz yok mu?']}];say('Çocuk',[{t:randomPick(['İyi bayramlar abi! Şeker var mı?','Bayramınız mübarek olsun, el öpebilir miyiz?']),ch}]);return;}
  if(bay&&(p.name==='Amca'||p.name==='Teyze')&&!(PH.sent['harc'+dayI()]>=3)){PH.sent['harc'+dayI()]=(PH.sent['harc'+dayI()]||0)+1;say(p.name,['Bayramın mübarek olsun evladım! El öptün, al bakalım harçlığın. Çocuk sayılırsın daha!',{t:'',fn:()=>addMoney(20)}]);return;}
  say(p.name,p.lines);}
 

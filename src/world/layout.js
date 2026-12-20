@@ -1,5 +1,5 @@
 // Şehrin planı: sokaklar, kavşaklar, yol ağı ve bina adaları.
-import { R, rr } from '../core/utils.js';
+import { seededRandom, seededRange } from '../core/utils.js';
 
 // ---------------- city layout ----------------
 export const MX=[-800,-470,-150,170,480,800],MZ=[-800,-490,-170,150,470,800];
@@ -15,10 +15,10 @@ export function genRoads(){let si=0;const sn=()=>STREETS[(si++)%STREETS.length]+
  MX.forEach((x,k)=>ROADS.push({v:true,c:x,a:-800,b:800,w:MAINW,name:MAINX_N[k],main:true}));
  MZ.forEach((z,k)=>ROADS.push({v:false,c:z,a:-800,b:800,w:MAINW,name:MAINZ_N[k],main:true}));
  for(let j=0;j<5;j++)for(let i=0;i<5;i++){const d=DI[DMAP[j][i]];if(!d.sp)continue;const x0=MX[i],x1=MX[i+1],z0=MZ[j],z1=MZ[j+1];
-  const spx=d.sp*rr(.9,1.15),spz=d.sp*rr(.9,1.15);
-  for(let x=x0+spx*rr(.8,1.1);x<x1-spx*.55;x+=spx*rr(.85,1.2)){if(Math.abs(x-RX)<34&&z1>MZ[2]+1)continue;const cut=R()<.18&&d.kind!=='tower';const zm=(z0+z1)/2+rr(-15,15);
+  const spx=d.sp*seededRange(.9,1.15),spz=d.sp*seededRange(.9,1.15);
+  for(let x=x0+spx*seededRange(.8,1.1);x<x1-spx*.55;x+=spx*seededRange(.85,1.2)){if(Math.abs(x-RX)<34&&z1>MZ[2]+1)continue;const cut=seededRandom()<.18&&d.kind!=='tower';const zm=(z0+z1)/2+seededRange(-15,15);
    if(cut){ROADS.push({v:true,c:x,a:z0,b:zm,w:LOCW,name:sn()});}else ROADS.push({v:true,c:x,a:z0,b:z1,w:LOCW,name:sn()});}
-  for(let z=z0+spz*rr(.8,1.1);z<z1-spz*.55;z+=spz*rr(.85,1.2)){ROADS.push({v:false,c:z,a:x0,b:x1,w:LOCW,name:sn()});}}}
+  for(let z=z0+spz*seededRange(.8,1.1);z<z1-spz*.55;z+=spz*seededRange(.85,1.2)){ROADS.push({v:false,c:z,a:x0,b:x1,w:LOCW,name:sn()});}}}
 genRoads();
 // intersection nodes & edges (for traffic / pedestrians)
 export const NODES=new Map(),EDGES=[];export const nk=(x,z)=>Math.round(x)+','+Math.round(z);

@@ -1,19 +1,19 @@
 // Fare kilidi: fareyi oyun ekranına kilitleme ve bırakma.
-import { $ } from './utils.js';
+import { byId } from './utils.js';
 import { canvas, isTouch } from './renderer.js';
 import { dlg } from '../ui/dialogue.js';
-import { mapOpen, started } from './input.js';
+import { isMapOpen, gameStarted } from './input.js';
 import { paused, setPause } from '../ui/pause.js';
 import { PH } from '../ui/phone.js';
 import { MG } from '../minigames/core.js';
 import { CUT } from '../story/cutscenes.js';
 
 // ================= Fare kilidi (Minecraft tarzı kamera) =================
-export const MLOCK=()=>document.pointerLockElement===canvas;export let lockIntent=false,lockLostAt=0;
-export function uiOpen(){return !started||dlg.open||PH.open||paused||mapOpen||MG.on||$('card').style.display==='flex'||$('seri').style.display==='flex';}
-export function tryLock(){if(isTouch||!canvas.requestPointerLock||uiOpen()||MLOCK())return;try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
-export function unlock(){if(MLOCK()){lockIntent=true;try{document.exitPointerLock();}catch(e){}}}
-document.addEventListener('pointerlockchange',()=>{document.body.classList.toggle('locked',MLOCK());if(!MLOCK()){if(lockIntent)lockIntent=false;else{lockLostAt=performance.now();if(started&&!uiOpen()&&!CUT.on)setPause(true);}}lockHint();});
-export function lockHint(){const h=$('lockHint');if(!h)return;h.style.display=(!isTouch&&started&&!MLOCK()&&!uiOpen()&&!CUT.on)?'block':'none';}
-setInterval(lockHint,400);
-$('cB').addEventListener('click',()=>setTimeout(tryLock,0));$('seriX').addEventListener('click',()=>setTimeout(tryLock,0));
+export const isPointerLocked=()=>document.pointerLockElement===canvas;export let expectingUnlock=false,lockLostTime=0;
+export function isUiOpen(){return !gameStarted||dlg.open||PH.open||paused||isMapOpen||MG.on||byId('card').style.display==='flex'||byId('seri').style.display==='flex';}
+export function tryLockPointer(){if(isTouch||!canvas.requestPointerLock||isUiOpen()||isPointerLocked())return;try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
+export function unlockPointer(){if(isPointerLocked()){expectingUnlock=true;try{document.exitPointerLock();}catch(e){}}}
+document.addEventListener('pointerlockchange',()=>{document.body.classList.toggle('locked',isPointerLocked());if(!isPointerLocked()){if(expectingUnlock)expectingUnlock=false;else{lockLostTime=performance.now();if(gameStarted&&!isUiOpen()&&!CUT.on)setPause(true);}}updateLockHint();});
+export function updateLockHint(){const h=byId('lockHint');if(!h)return;h.style.display=(!isTouch&&gameStarted&&!isPointerLocked()&&!isUiOpen()&&!CUT.on)?'block':'none';}
+setInterval(updateLockHint,400);
+byId('cB').addEventListener('click',()=>setTimeout(tryLockPointer,0));byId('seriX').addEventListener('click',()=>setTimeout(tryLockPointer,0));

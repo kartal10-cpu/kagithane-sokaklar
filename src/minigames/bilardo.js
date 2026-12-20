@@ -1,6 +1,6 @@
 // Bilardo mini oyunu.
-import { $ } from '../core/utils.js';
-import { rrB } from '../core/periodic.js';
+import { byId } from '../core/utils.js';
+import { randomRange } from '../core/periodic.js';
 import { AC, SFXB, tone } from '../systems/audio.js';
 import { MG, closeMG, mgMsg, rrect, setButtons } from './core.js';
 
@@ -8,7 +8,7 @@ import { MG, closeMG, mgMsg, rrect, setButtons } from './core.js';
 export const BL={title:'Bilardo'};export const BCOL=['#f4f4f4','#e8c51a','#1f4fb0','#c0392b','#6a2a8a','#e67e22','#1f8a4c','#7a1f1f','#111111'];
 BL.init=function(o){this.opp=o.opp||'Cengo';const W=900,H=480;this.r=11;this.X0=34;this.Y0=34;this.X1=W-34;this.Y1=H-34;this.pk=[[this.X0,this.Y0],[W/2,this.Y0-4],[this.X1,this.Y0],[this.X0,this.Y1],[W/2,this.Y1+4],[this.X1,this.Y1]];
  this.b=[{n:0,x:240,y:H/2,vx:0,vy:0,in:false}];const order=[1,9,2,10,8,3,11,4,12,5,13,6,14,7,15];let k=0;for(let row=0;row<5;row++)for(let i=0;i<=row;i++){this.b.push({n:order[k++],x:620+row*this.r*1.75,y:H/2+(i-row/2)*this.r*2.02,vx:0,vy:0,in:false});}
- this.turn=0;this.grp=[null,null];this.state='aim';this.aim=0;this.power=0;this.charge=false;this.done=false;$('mgS').textContent='Sen – '+this.opp;mgMsg('Fareyle nişan al, basılı tut ve gücü ayarlayıp bırak. Önce kendi grubundaki topları (düz ya da çizgili) sok, en son 8 numarayı.');};
+ this.turn=0;this.grp=[null,null];this.state='aim';this.aim=0;this.power=0;this.charge=false;this.done=false;byId('mgS').textContent='Sen – '+this.opp;mgMsg('Fareyle nişan al, basılı tut ve gücü ayarlayıp bırak. Önce kendi grubundaki topları (düz ya da çizgili) sok, en son 8 numarayı.');};
 BL.move=function(x,y){if(this.turn!==0||this.state!=='aim')return;const c=this.b[0];this.aim=Math.atan2(y-c.y,x-c.x);};
 BL.down=function(x,y){if(this.done||this.turn!==0||this.state!=='aim')return;this.move(x,y);this.charge=true;this.ct=0;};
 BL.up=function(){if(!this.charge)return;this.charge=false;this.shoot(this.aim,Math.max(.08,this.power));};
@@ -30,7 +30,7 @@ BL.cleared=function(t,after){const g=this.grp[t];if(!g)return false;return this.
 BL.ai=function(){if(this.done)return;const c=this.b[0],r=this.r,g=this.grp[1];const tg=this.b.filter(b=>!b.in&&b.n!==0&&(g?(blGrp(b.n)===g||(b.n===8&&this.cleared(1))):b.n!==8));let best=null,bs=-1e9;
  const clear=(ax,ay,bx,by,ign)=>{for(const o of this.b){if(o.in||ign.includes(o))continue;const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy);const t=Math.max(0,Math.min(1,((o.x-ax)*dx+(o.y-ay)*dy)/(L*L)));if(Math.hypot(ax+dx*t-o.x,ay+dy*t-o.y)<2*r)return false;}return true;};
  for(const b of tg)for(const [px,py] of this.pk){const dx=px-b.x,dy=py-b.y,L=Math.hypot(dx,dy);const gx=b.x-dx/L*2*r,gy=b.y-dy/L*2*r;const ax=gx-c.x,ay=gy-c.y,AL=Math.hypot(ax,ay);const cut=(ax*dx+ay*dy)/(AL*L);if(cut<.25)continue;const ok=clear(c.x,c.y,gx,gy,[c,b])&&clear(b.x,b.y,px,py,[b]);const sc=cut*3-(AL+L)/700+(ok?2:-3);if(sc>bs){bs=sc;best={a:Math.atan2(ay,ax),p:Math.min(.95,.25+(AL+L)/1400)};}}
- if(!best){const b=tg[0]||this.b.find(b=>!b.in&&b.n!==0);best={a:Math.atan2(b.y-c.y,b.x-c.x),p:.45};}this.aim=best.a;mgMsg(this.opp+' nişan alıyor…');setTimeout(()=>this.shoot(best.a+rrB(-.025,.025),best.p),700);};
+ if(!best){const b=tg[0]||this.b.find(b=>!b.in&&b.n!==0);best={a:Math.atan2(b.y-c.y,b.x-c.x),p:.45};}this.aim=best.a;mgMsg(this.opp+' nişan alıyor…');setTimeout(()=>this.shoot(best.a+randomRange(-.025,.025),best.p),700);};
 BL.end=function(w,why){this.done=true;this.result={win:w===0};setButtons([{t:'Kapat',f:()=>closeMG(this.result)}]);mgMsg(why+' '+(w===0?'Kazandın! '+this.opp+': "Kanka bilardoda da mı yenildim?"':this.opp+' kazandı: "Hadi kanka, bir el daha!"'));};
 BL.draw=function(c){const W=MG.W,H=MG.H;c.fillStyle='#5a3418';rrect(c,0,0,W,H,22);c.fill();c.fillStyle='#1f7a45';c.fillRect(this.X0-6,this.Y0-6,this.X1-this.X0+12,this.Y1-this.Y0+12);c.fillStyle='#238a4e';c.fillRect(this.X0,this.Y0,this.X1-this.X0,this.Y1-this.Y0);
  for(const [px,py] of this.pk){c.beginPath();c.arc(px,py,px===450?17:20,0,7);c.fillStyle='#0c0c0c';c.fill();}c.strokeStyle='rgba(255,255,255,.15)';c.beginPath();c.moveTo(240,this.Y0);c.lineTo(240,this.Y1);c.stroke();

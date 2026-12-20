@@ -2,7 +2,7 @@
 import { PL, SHOPS } from '../world/cityBuild.js';
 import { pushOut } from '../world/collision.js';
 import { person } from '../world/models.js';
-import { NPCS, clockMin } from '../core/state.js';
+import { npcs, clockMinutes } from '../core/state.js';
 
 // ---------------- NPC definitions ----------------
 export const shop=id=>SHOPS.find(s=>s.id===id)||{x:0,z:0,fx:0,fz:0,nx:0,nz:1,name:id,col:'#555',int:'dukkan',id};
@@ -20,9 +20,9 @@ export const NPC_DEF={
  ferhat:{name:'Ferhat Bey',o:{shirt:'#f4f4f4',jacket:'#2c2c2c',pants:'#2c2c2c',hairc:'#7a7a7a'},pos:h=>near(shop('ferhat'),2,0)},
  gulsum:{name:'Gülsüm Teyze',o:{scarf:'#7a3a5a',shirt:'#5a4a4a',pants:'#3a2f2f'},pos:h=>near(shop('cicek'),-3,0)},
 };
-export function spawnNPCs(){for(const id in NPC_DEF){const d=NPC_DEF[id];const m=person(d.o);const tag=nameTag(d.name);tag.position.set(0,2.35,0);m.add(tag);NPCS[id]={id,name:d.name,m,def:d,visible:true};placeNPC(id);}}
-export function placeNPC(id){const n=NPCS[id];const p=n.def.pos(Math.floor(clockMin/60)%24);const [x,z]=pushOut(p.x,p.z,.4);n.m.position.set(x,.16,z);n.x=x;n.z=z;}
+export function spawnNPCs(){for(const id in NPC_DEF){const d=NPC_DEF[id];const m=person(d.o);const tag=nameTag(d.name);tag.position.set(0,2.35,0);m.add(tag);npcs[id]={id,name:d.name,m,def:d,visible:true};placeNPC(id);}}
+export function placeNPC(id){const n=npcs[id];const p=n.def.pos(Math.floor(clockMinutes/60)%24);const [x,z]=pushOut(p.x,p.z,.4);n.m.position.set(x,.16,z);n.x=x;n.z=z;}
 export function nameTag(t){const c=document.createElement('canvas');const ctx=c.getContext('2d');ctx.font='700 40px Barlow,system-ui';const w=ctx.measureText(t).width+30;c.width=w;c.height=56;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,w,56);ctx.font='700 40px Barlow,system-ui';ctx.fillStyle='#f2c14e';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,w/2,30);const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthWrite:false}));s.scale.set(.45*w/56,.45,1);return s;}
 // story-temporary positions override
-export const NPC_OVR={};export function setNPC(id,x,z){NPC_OVR[id]={x,z};const n=NPCS[id];const [px,pz]=pushOut(x,z,.4);n.m.position.set(px,.16,pz);n.x=px;n.z=pz;}
+export const NPC_OVR={};export function setNPC(id,x,z){NPC_OVR[id]={x,z};const n=npcs[id];const [px,pz]=pushOut(x,z,.4);n.m.position.set(px,.16,pz);n.x=px;n.z=pz;}
 export function clearOvr(id){delete NPC_OVR[id];placeNPC(id);}

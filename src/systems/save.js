@@ -1,13 +1,14 @@
 // Oyunu kaydetme ve kayıttan yükleme (tarayıcının localStorage deposu).
+import { reportError } from '../core/errors.js'
 import { places } from '../world/cityBuild.js';
 import { bag, player, storyState, clockMinutes, money, setClockMinutes, setMoney } from '../core/state.js';
-import { addMoney, updateBagText } from '../ui/dialogue.js';
+import { addMoney, updateBagText,toast } from '../ui/dialogue.js';
 import { chapters, currentStep, startFire, updateObjective } from '../story/story.js';
 import { bank, sideQuestFlags, careerState, musicState, needs, ownedVehicles, phoneState, relationships, skills, sideQuest, sideQuestDefs, waypoint, weather, weatherTypes, addOwned, assignWaypoint, updateBadge, buildTeaStand, findCurbSpot, radioStation, rebuildPlayer, setRadioStation, setWeather, showSideQuestStep } from '../game.js';
 
 // ---------------- save / load ----------------
 export function saveSnapshot(){return {ch:storyState.ch,st:storyState.st,f:storyState.f,done:storyState.done,sig:storyState.sig,ending:storyState.ending,money,x:player.inside?(player.inside==='home'?places.home.x:player.inside.x):player.x,z:player.inside?(player.inside==='home'?places.home.z:player.inside.z):player.z,clock:clockMinutes,bag:bag,own:false,veh:ownedVehicles.map(c=>({type:c.type,name:c.name,col:c.col,fuel:c.fuel,dmg:c.dmg,x:c.x,z:c.z,h:c.h,price:c.price})),wx:{cur:weather.cur,acc:weather.acc,wet:weather.wet,next:weather.next,t:weather.tLeft},radio:radioStation,ex:{rel:relationships,sq:{done:[...sideQuest.done],a:sideQuest.active},fsq:sideQuestFlags,need:needs,sk:skills,look:places.look,furn:[...places.furn],bank:bank,earn:careerState.earn},ph:{msgs:phoneState.msgs,met:phoneState.met,sent:phoneState.sent,stats:phoneState.stats,fines:phoneState.fines,wanted:phoneState.wanted},wp:waypoint};}
-export function saveGame(){try{localStorage.setItem('ks_save',JSON.stringify(saveSnapshot()));}catch(e){}}
+export function saveGame(){try{localStorage.setItem('ks_save',JSON.stringify(saveSnapshot()));}catch(e){toast('Oyun kaydedilemedi!','Tarayıcının depolama alanı dolu olabilir.');reportError('Kayıt', e);}}
 export function loadGame(d){if(!d)return;storyState.ch=d.ch;storyState.st=d.st;Object.assign(storyState.f,d.f||{});storyState.done=d.done||{};storyState.sig=d.sig||{};storyState.ending=d.ending||null;setMoney(d.money);player.x=d.x;player.z=d.z;setClockMinutes(d.clock||clockMinutes);for(const k in bag)delete bag[k];Object.assign(bag,d.bag||{});updateBagText();addMoney(0);
  const st=currentStep();// reset transient steps
  if(st&&(st.follow||st.car==='cust'||st.needCar==='cust')){storyState.st=chapters[storyState.ch].steps.findIndex(s=>s.who==='kemal');}if(st&&st.desk){storyState.st=chapters[storyState.ch].steps.findIndex(s=>s.enter==='depo');}if(storyState.ch===4)startFire();if(st&&st.needCar==='any')storyState.st=0;

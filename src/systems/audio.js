@@ -1,4 +1,5 @@
 // Ses motoru: ses kanalları, sentezleyiciler ve ses efektleri (kodla üretilen sesler).
+import { reportError } from '../core/errors.js';
 import { settings } from './settings.js';
 
 // ================= AŞAMA B: ses, müzik/radyo, ortam sesleri, hava durumu =================
@@ -6,7 +7,7 @@ Object.keys({vol:.8,mus:.55,sfx:.8,amb:.7,walkMus:false,wxOn:true}).forEach(k=>{
 export let audioCtx=null,masterGain,musicBus,sfxBus,ambienceBus,ambienceFilter,whiteNoise,brownNoise;export const ambientSounds={};
 export const midiToFreq=m=>440*Math.pow(2,(m-69)/12);
 export function applyVolume(){if(!audioCtx)return;const t=audioCtx.currentTime;masterGain.gain.setTargetAtTime(settings.vol,t,.05);sfxBus.gain.setTargetAtTime(settings.sfx,t,.05);ambienceBus.gain.setTargetAtTime(settings.amb,t,.05);}
-export function initAudio(){if(audioCtx)return;try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+export function initAudio(){if(audioCtx)return;try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){reportError('Ses sistemi açılamadı',e);return;}
  masterGain=audioCtx.createGain();const comp=audioCtx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=3;masterGain.connect(comp).connect(audioCtx.destination);
  musicBus=audioCtx.createGain();musicBus.gain.value=0;const mf=audioCtx.createBiquadFilter();mf.type='lowpass';mf.frequency.value=12000;ambientSounds.musF=mf;musicBus.connect(mf).connect(masterGain);
  sfxBus=audioCtx.createGain();sfxBus.connect(masterGain);ambienceBus=audioCtx.createGain();ambienceFilter=audioCtx.createBiquadFilter();ambienceFilter.type='lowpass';ambienceFilter.frequency.value=16000;ambienceBus.connect(ambienceFilter).connect(masterGain);

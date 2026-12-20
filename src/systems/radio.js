@@ -1,4 +1,5 @@
 // Araba radyosu: kodla üretilen müzik istasyonları.
+import { reportError } from '../core/errors.js';
 import { byId } from '../core/utils.js';
 import { isTouch } from '../core/renderer.js';
 import { player } from '../core/state.js';
@@ -38,7 +39,7 @@ export function musicTick(){if(!audioCtx)return;const w=desiredMusic();const t=a
  ambientSounds.musF.frequency.setTargetAtTime(player.car?5200:(player.inside?3500:9000),t,.2);}
 export function nextRadioStation(){if(!player.car&&!settings.walkMus){toast('Radyo','Araçtayken R ile kanal değiştir');return;}radioStation=(radioStation+1)%radioStations.length;musicState.st=radioStation;const s=radioStations[radioStation];showRadioName();soundEffects.click();}
 export function showRadioName(){const e=byId('radio');const s=radioStations[radioStation];e.textContent='';const b=document.createElement('b');b.textContent='♫ '+s.n;e.append(b);if(s.s){const sp=document.createElement('span');sp.textContent=' · '+s.s;e.append(sp);}const k=document.createElement('small');k.textContent=isTouch?'Telefon › Radyo':'R: kanal değiştir';e.append(k);e.classList.add('on');clearTimeout(showRadioName.h);showRadioName.h=setTimeout(()=>e.classList.remove('on'),3500);}
-setInterval(()=>{try{musicTick();}catch(e){}},40);
+setInterval(()=>{try{musicTick();}catch(e){reportError('Müzik',e);}},40);
 
 // Başka dosyalardan değiştirilebilmesi için (import edilen değişkene doğrudan atama yapılamaz):
 export function setRadioStation(value) { return (radioStation = value); }

@@ -38,7 +38,7 @@ export function driveCar(dt,ix,iz){const c=player.car,sp=c.spec||vehicleSpecs.se
  for(const a of aiCars)col(a.m.position.x,a.m.position.z,(a.L+sp.L)/4+.7,a);for(const o of parkedCars)if(o!==c)col(o.x,o.z,(o.spec?o.spec.L:4.3)/4+sp.L/4+.6);for(const b of buses){for(const k of [-3.5,0,3.5])col(b.x+Math.sin(b.h)*k,b.z+Math.cos(b.h)*k,2.2+sp.rad*.6);}
  if(impact>4.5){c.dmg=Math.min(1,c.dmg+(impact-3.5)/38);if(c.dmg>=1)toast('Araç hurdaya döndü','Motor çalışmıyor, tamir lazım');}
  // yaya çarpması
- if(Math.abs(c.v)>3)for(const a of pedestrians){if(a.knock>0)continue;if(Math.hypot(a.m.position.x-nx,a.m.position.z-nz)<sp.rad+.9){a.knock=3.2;c.v*=.6;soundEffects.crash(.4);reportViolation('yaya');}}
+ if(Math.abs(c.v)>3)for(const a of pedestrians){if(a.knock>0||a.m.position.y>1)continue;if(Math.hypot(a.m.position.x-nx,a.m.position.z-nz)<sp.rad+.9){a.knock=3.2;c.v*=.6;soundEffects.crash(.4);reportViolation('yaya');}}
  if(isInsideCity(nx,nz)){c.x=nx;c.z=nz;}else c.v*=-.3;
  c.fuel=Math.max(0,c.fuel-Math.abs(c.v)*dt/7000*sp.fuel);if(c.fuel<=0&&!c.dryT){c.dryT=1;}
  c.m.position.set(c.x,0,c.z);const lean=sp.moto?-ix*Math.min(1,Math.abs(c.v)/10)*.4:Math.max(-.05,Math.min(.05,-ix*c.v*.004));c.m.rotation.set(0,c.h,lean,'YXZ');player.x=c.x;player.z=c.z;

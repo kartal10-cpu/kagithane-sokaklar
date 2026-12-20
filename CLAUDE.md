@@ -36,7 +36,7 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 9. [ ] (Arabalar ✔, müstakil evler ✔ (deneme); apartmanlar kodla kalacak) Kenney.nl'den gelen low-poly `.glb` modellerini GLTFLoader ile yükleyip kutu binaların ve arabaların yerine koy. Dosya boyutlarını küçük tut
 10. [x] Performans: hareket etmeyen geometrileri birleştir, instancing kullan, uzak objeleri gizle ya da basitleştir, gölgeleri sınırla. Hareketin kare hızından bağımsız olduğunu kontrol et
 11. [ ] Bölüm 1'i cilala ve itch.io'ya yükleme için yol göster (cila ✔, itch.io bekliyor)
-12. [ ] Görsel yenileme (Kartal'ın listesi, aşama aşama): 1) ışık ve dokular ✔ 2) apartmanlar: balkon, pencere, kapı, cephe, her bina farklı ✔ 3) ağaç ve sokak eşyası modelleri ✔ 4) sokak hayatı 5) karakter modelleri ve animasyon. Her aşamada hızı ölç; "gerçekçiye yakın ama akıcı"
+12. [ ] Görsel yenileme (Kartal'ın listesi, aşama aşama): 1) ışık ve dokular ✔ 2) apartmanlar: balkon, pencere, kapı, cephe, her bina farklı ✔ 3) ağaç ve sokak eşyası modelleri ✔ 4) sokak hayatı ✔ 5) karakter modelleri ve animasyon. Her aşamada hızı ölç; "gerçekçiye yakın ama akıcı"
 
 ## Çalışma kuralları (çok önemli)
 - Büyük bir işe başlamadan önce planı sade dille anlat ve **onay bekle**.
@@ -64,6 +64,7 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 - **Işık ve dokular (12. adım, 1. aşama):** `core/skyEnvironment.js` oyunun gökyüzünü PMREMGenerator ile çevre haritasına çevirir (`scene.environment`, en sık 3 sn'de bir yenilenir); `systems/time.js` → `applyTime` içinde `environmentIntensity` ve kısılmış yarım küre ışığı. Bina camları `roughnessMap` ile parlak (`facadeRoughnessCanvas`, rastgele sayı kullanmaz). Asfalt/kaldırım fotoğraf dokuları `public/textures/` (Poly Haven CC0, 512 px), `world/surfaceTextures.js` yükler; yüklenemezse eski kod dokuları kalır. Asfalt dokusu 3 m, kaldırım 1,8 m kaplar.
 - **Apartmanlar (12. adım, 2. aşama):** `world/apartmentFacades.js` 4 yeni cephe çeşidi (panjurlu, salon, tuğla, mozaik; her biri renk, gece ve pürüzlülük resmi) ve kendi zarı `makeRng`. `world/apartmentDetails.js` kat silmesi, zemin taş kaplaması, balkon türleri (açık / camlı / beton), klima, giriş kapısı; `frontBox` cepheye göre kutu kurar. Yeni seçimler şehrin ortak zarını (`seededRandom`) KULLANMAZ, bina konumundan `buildingRng` ile yapılır; yoksa şehrin düzeni kayar. Değişiklikten sonra bina/dükkân konumlarının aynı kaldığını ölç.
 - **Ağaçlar ve sokak eşyaları (12. adım, 3. aşama):** `world/streetProps.js`. 4 ağaç türü (çınar, ıhlamur, servi, genç kaldırım ağacı; `trees` girdilerinin 4. değeri yer: street/park/yard), kavisli lamba, sırtlıklı bank (merkeze bakar), çöp kutusu, kaldırım babası, DUR/park yasak tabelası, yangın musluğu, elektrik kutusu (`streetEdges` blok kenarlarından, kendi zarıyla). `buildTrees` eski kodun zar çağrılarını aynı sırayla yapar. Ağaç gizleme: `hideTreesInArea`. Sokak eşyalarında çarpma yok (kaldırıma park eden arabalar sıkışmasın diye).
+- **Sokak hayatı (12. adım, 4. aşama):** Balkonlarda çamaşır ipi ve bayrak (`apartmentDetails.js`, `balconySpots`). Dükkân önü kasa/masa/tabela: `world/shopFronts.js` (`shopFronts` cityBuild'de toplanır). `npc/streetLife.js` → `streetLifeTick` (tick.js, yarım saniyede bir): oturan esnaf, simitçi, balkondaki komşu. Hepsi `pedestrians` listesinde `custom:true, stay:true, streetLife:'...'` ile durur (konuşulabilir, yürümez); saat/yağmur/uzaklığa göre kaldırılır. Yüksekteki kişiler araba çarpmasından muaf (`playerVehicle.js`).
 - **Kayıt sürümü:** `src/systems/save.js` → `SAVE_VERSION` (şu an 1). Kaydın biçimi değişirse sayıyı artır ve `saveMigrations` listesine eski kaydı çeviren adımı ekle. Sürümsüz eski kayıtlar 0 sayılır; oyundan yeni sürümlü kayıt uyarıyla yüklenir.
 - **Hatalar:** Boş catch yok. Yakalanan hatalar `reportError('nerede', e)` ile konsola yazılır; açılışı durduran hatalar `showFatalError` ile ekranda gösterilir (ikisi de `src/core/errors.js`).
 - **Yüklenme sırası önemli.** `src/game.js` bütün parçaları eski tek dosyadaki sırayla yükler (`export * from ...`). Bir dosya kendinden ÖNCE yüklenen dosyalardan doğrudan, SONRA yüklenenlerden `game.js` üzerinden import eder. Böylece "Cannot access 'X' before initialization" hatası olmaz. Yeni dosya eklerken `game.js`'teki doğru yere yaz.
@@ -78,7 +79,7 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 ## Fikir parkı
 Henüz istenmemiş ama ileride değerlendirilebilecek fikirler. Kartal onay vermeden bunlara başlama.
 
-- (henüz boş)
+- Simitçiden simit satın alma (açlığı biraz giderir, birkaç lira). Simitçi 4. aşamada eklendi, şimdilik sadece konuşuyor.
 
 ## Kartal'ın yazdıkları
 - Aralık 2026: Kayıt başarısız olunca oyuncuya uyarı (`saveGame` içindeki catch, `src/systems/save.js`). Öğrendi: try/catch, import, TypeError ile ReferenceError farkı.

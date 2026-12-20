@@ -8,7 +8,8 @@ import { cityBlocks, districtInfo, mainRoadWidth, districtEdgesZ, roadNodes, roa
 import { businessList, businessTypes } from './businesses.js';
 import { houseModelsReady, placeHouseModels } from './houseAssets.js';
 import { ChunkedInstances, addSplitByArea } from './chunkedInstances.js';
-import { apartmentFacadeVariants, railMaterial, paneMaterial } from './apartmentFacades.js';
+import { apartmentFacadeVariants, railMaterial, paneMaterial, flagMaterial } from './apartmentFacades.js';
+import { buildShopFrontProps } from './shopFronts.js';
 import { buildTrees, hideTreesInArea, buildLamps, buildBenches, buildStreetFurniture } from './streetProps.js';
 import { buildingRng, addFloorBands, addBalcony, pickBalconyType, addAirConditioners, addEntrance } from './apartmentDetails.js';
 
@@ -25,7 +26,7 @@ export function lotsForBlock(b){const W=b.x1-b.x0-2*sidewalkWidth,D=b.z1-b.z0-2*
  else if(kind==='ware'){const n=W>60?2:1,m=D>60?2:1;const cw=W/n,cd=D/m;for(let a=0;a<n;a++)for(let c=0;c<m;c++){const pad=seededRange(2,6);L.push({x0:x0+cw*a+pad,x1:x0+cw*(a+1)-pad,z0:z0+cd*c+pad,z1:z0+cd*c+Math.min(cd-pad,seededRange(16,26)),face:c===0?'n':'s',ware:true});if(c===1){const l=L[L.length-1];l.z0=z1-(l.z1-l.z0)-pad;l.z1=z1-pad;}}}
  else if(kind==='house'){const n=Math.max(1,Math.floor(W/19)),m=Math.max(1,Math.floor(D/19));const cw=W/n,cd=D/m;for(let a=0;a<n;a++)for(let c=0;c<m;c++){if(m>2&&c>0&&c<m-1&&a>0&&a<n-1)continue;const s=seededRange(8.5,11);const cx=x0+cw*(a+.5),cz=z0+cd*(c+.5);L.push({x0:cx-s/2,x1:cx+s/2,z0:cz-s/2,z1:cz+s/2,face:c===0?'n':c===m-1?'s':a===0?'w':'e',house:true,lot:{x0:x0+cw*a,x1:x0+cw*(a+1),z0:z0+cd*c,z1:z0+cd*(c+1)}});}}
  return L;}
-export const trees=[],lamps=[],benches=[],decorations=[],streetEdges=[];
+export const trees=[],lamps=[],benches=[],decorations=[],streetEdges=[],shopFronts=[];
 export function buildCity(){
  // ground
  window.__cam=camera;const g0=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),materials.grass);textures.grass.repeat.set(400,400);g0.rotation.x=-Math.PI/2;g0.position.y=-0.05;g0.receiveShadow=true;scene.add(g0);
@@ -95,8 +96,8 @@ export function buildBuildings(){
 const G={apt:new GeometryBuilder(),old:new GeometryBuilder(),tower:new GeometryBuilder(),ware:new GeometryBuilder(),house:new GeometryBuilder()};const roofG=new GeometryBuilder(),dark=new GeometryBuilder(),glass=new GeometryBuilder(),white=new GeometryBuilder(),awn=new GeometryBuilder(),metal=new GeometryBuilder();
  const FH=3.1;
  // Apartman ayrıntıları için ek parçalar: cephe çeşitleri, taş kaplama, korkuluk, kapı lambası
- const aptG=apartmentFacadeVariants.map(()=>new GeometryBuilder()),stoneG=new GeometryBuilder(),railG=new GeometryBuilder(),lampG=new GeometryBuilder(),paneG=new GeometryBuilder();
- const D={white,glass,pane:paneG,stone:stoneG,rail:railG,lamp:lampG};let prevVariant=-2;
+ const aptG=apartmentFacadeVariants.map(()=>new GeometryBuilder()),stoneG=new GeometryBuilder(),railG=new GeometryBuilder(),lampG=new GeometryBuilder(),paneG=new GeometryBuilder(),flagG=new GeometryBuilder();
+ const D={white,glass,pane:paneG,flag:flagG,stone:stoneG,rail:railG,lamp:lampG};let prevVariant=-2;
  for(const l of buildingLots){if(l.gas){buildGas(l,white,metal);continue;}const di=districtInfo[l.d];let kind=di.kind;let fl=seededInt(di.fl[0],di.fl[1]);if(l.house)kind='house';if(l.shop&&l.shop.type==='depo'){kind='ware';fl=2;}if(l.shop&&l.shop.type==='ofis'){kind='tower';fl=24;}
   if(l.d==='carsi'&&seededRandom()<.25)fl+=1;if(kind==='apt'&&l.corner&&seededRandom()<.4)fl+=1;
   const h=kind==='ware'?seededRange(6,9):fl*FH+(kind==='house'?.5:0);const inset=kind==='apt'||kind==='old'?0:0;
@@ -120,7 +121,7 @@ const G={apt:new GeometryBuilder(),old:new GeometryBuilder(),tower:new GeometryB
   if(kind==='old'&&fl>=2){const f=lotFront(l);const wc=linearColor(seededPick(['#8a5a3a','#a06a45','#7a4e33']));if(f.nz){const z=f.nz<0?z0:z1;const xm=(x0+x1)/2;G.old.box(xm-2.5,FH+.16,Math.min(z,z+f.nz*1.1),xm+2.5,fl*FH,Math.max(z,z+f.nz*1.1),wc,[3.4*4,FH*4,.16],false);}else{const x=f.nx<0?x0:x1;const zm=(z0+z1)/2;G.old.box(Math.min(x,x+f.nx*1.1),FH+.16,zm-2.5,Math.max(x,x+f.nx*1.1),fl*FH,zm+2.5,wc,[3.4*4,FH*4,.16],false);}}
   // ground floor: shopfront or entrance
   const f=lotFront(l);if(kind==='tower'&&!l.shop){continue;}
-  if(l.shop||((l.d==='carsi'||l.d==='dere')&&seededRandom()<.35&&kind!=='ware')){const S=l.shop;const w=Math.min(f.w-1,S?9:7);const col2=linearColor(S?S.col:seededPick(['#7a3b2e','#2e4a7a','#4a6a3a','#6a4a6a','#555']));
+  if(l.shop||((l.d==='carsi'||l.d==='dere')&&seededRandom()<.35&&kind!=='ware')){const S=l.shop;const w=Math.min(f.w-1,S?9:7);if(S&&!['depo','ofis','benzin'].includes(S.type))shopFronts.push({s:S,f,x0,x1,z0,z1,w});const col2=linearColor(S?S.col:seededPick(['#7a3b2e','#2e4a7a','#4a6a3a','#6a4a6a','#555']));
    if(f.nz){const z=f.nz<0?z0:z1,x=f.x;glass.box(x-w/2,.16,Math.min(z,z+f.nz*.08),x+w/2,2.8,Math.max(z,z+f.nz*.08),whiteColor);awn.box(x-w/2-.2,3.0,Math.min(z,z+f.nz*1.4),x+w/2+.2,3.15,Math.max(z,z+f.nz*1.4),col2);addCollider({x0:x-w/2-.2,x1:x+w/2+.2,z0:Math.min(z,z+f.nz*1.4),z1:Math.max(z,z+f.nz*1.4),y0:2.9,h:3.25,kind:'awn',cam:true});}
    else{const x=f.nx<0?x0:x1,z=f.z;glass.box(Math.min(x,x+f.nx*.08),.16,z-w/2,Math.max(x,x+f.nx*.08),2.8,z+w/2,whiteColor);awn.box(Math.min(x,x+f.nx*1.4),3.0,z-w/2-.2,Math.max(x,x+f.nx*1.4),3.15,z+w/2+.2,col2);addCollider({x0:Math.min(x,x+f.nx*1.4),x1:Math.max(x,x+f.nx*1.4),z0:z-w/2-.2,z1:z+w/2+.2,y0:2.9,h:3.25,kind:'awn',cam:true});}
    if(S)signs.push(S);else if(seededRandom()<.6)signs.push({name:seededPick(['Tekel','Kırtasiye','Terzi','Manav','Kuruyemiş','Çay Ocağı','Ayakkabı','Telefon','Emlak','Kuaför','Kasap','Nalbur','Züccaciye','Elektrik']),col:'#'+col2.clone().convertLinearToSRGB().getHexString(),fx:f.x,fz:f.z,nx:f.nx,nz:f.nz,generic:true});}
@@ -128,13 +129,15 @@ const G={apt:new GeometryBuilder(),old:new GeometryBuilder(),tower:new GeometryB
   else if(kind!=='ware'&&kind!=='house'){const w=1.6;if(f.nz){const z=f.nz<0?z0:z1;dark.box(f.x-w/2,.16,Math.min(z,z+f.nz*.06),f.x+w/2,2.5,Math.max(z,z+f.nz*.06),whiteColor);white.box(f.x-1.4,2.6,Math.min(z,z+f.nz*1.1),f.x+1.4,2.75,Math.max(z,z+f.nz*1.1),whiteColor);}else{const x=f.nx<0?x0:x1;dark.box(Math.min(x,x+f.nx*.06),.16,f.z-w/2,Math.max(x,x+f.nx*.06),2.5,f.z+w/2,whiteColor);white.box(Math.min(x,x+f.nx*1.1),2.6,f.z-1.4,Math.max(x,x+f.nx*1.1),2.75,f.z+1.4,whiteColor);}}
   else if(kind==='ware'){const w=Math.min(6,f.w-2);if(f.nz){const z=f.nz<0?z0:z1;metal.box(f.x-w/2,.16,Math.min(z,z+f.nz*.08),f.x+w/2,4.5,Math.max(z,z+f.nz*.08),whiteColor);}else{const x=f.nx<0?x0:x1;metal.box(Math.min(x,x+f.nx*.08),.16,f.z-w/2,Math.max(x,x+f.nx*.08),4.5,f.z+w/2,whiteColor);}if(l.shop)signs.push(l.shop);}}
 placeHouseModels(houseSpots);
+ buildShopFrontProps(scene,shopFronts);
  for(const S of specialLots)buildSpecial(S,white,roofG,dark,glass);
  for(const k in G){const m=G[k].mesh(facadeTextures[k]);if(m)addSplitByArea(scene,m);}
  aptG.forEach((g,i)=>{const m=g.mesh(apartmentFacadeVariants[i].material);if(m)addSplitByArea(scene,m);});
  {const m=stoneG.mesh(new THREE.MeshStandardMaterial({map:textures.stone,vertexColors:true,roughness:.85}));if(m)addSplitByArea(scene,m);}
  {const m=railG.mesh(railMaterial,false);if(m)addSplitByArea(scene,m);}
  {const m=lampG.mesh(materials.lamp,false);if(m)addSplitByArea(scene,m);}
- {const m=paneG.mesh(paneMaterial);if(m)addSplitByArea(scene,m);}const m2=[[roofG,materials.roof],[dark,materials.dark],[glass,materials.glass],[white,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8})],[awn,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7})],[metal,materials.metal]];for(const [g,mm] of m2){const m=g.mesh(mm);if(m)addSplitByArea(scene,m);}
+ {const m=paneG.mesh(paneMaterial);if(m)addSplitByArea(scene,m);}
+ {const m=flagG.mesh(flagMaterial,false);if(m)addSplitByArea(scene,m);}const m2=[[roofG,materials.roof],[dark,materials.dark],[glass,materials.glass],[white,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8})],[awn,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7})],[metal,materials.metal]];for(const [g,mm] of m2){const m=g.mesh(mm);if(m)addSplitByArea(scene,m);}
  buildSigns();}
 export const signs=[];
 export function buildGas(l,white,metal){const f=lotFront(l);const x0=l.x0,x1=l.x1,z0=l.z0,z1=l.z1;const cx=(x0+x1)/2,cz=(z0+z1)/2;white.box(cx-9,5.2,cz-6,cx+9,5.8,cz+6,linearColor('#f4f4f4'));metal.box(cx-9,4.9,cz-6.05,cx+9,5.2,cz+6.05,whiteColor);

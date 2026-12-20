@@ -143,6 +143,17 @@ const railCanvas = makeCanvas(128, 64, (c, w, h) => {
   for (let x = 2; x < w; x += 10) c.fillRect(x, 0, 3, h);
 });
 const railTexture = canvasTexture(railCanvas);
+// Balkondan sarkan Türk bayrağı (kodla çizilir)
+const flagCanvas = makeCanvas(192, 128, (c, w, h) => {
+  c.fillStyle = '#d81e2a'; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(64, 64, 32, 0, 7); c.fill();
+  c.fillStyle = '#d81e2a'; c.beginPath(); c.arc(72, 64, 26, 0, 7); c.fill();
+  c.fillStyle = '#fff'; c.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 6 : 15; c.lineTo(108 + Math.cos(a + Math.PI / 2) * r, 64 + Math.sin(a + Math.PI / 2) * r); }
+  c.fill();
+});
+export const flagMaterial = new THREE.MeshStandardMaterial({ map: canvasTexture(flagCanvas), roughness: 0.9, side: THREE.DoubleSide });
+
 // Kapalı balkon ve kapı camı: gece yanmayan, gökyüzünü yansıtan cam
 export const paneMaterial = new THREE.MeshStandardMaterial({ color: 0x55697a, roughness: 0.08, metalness: 0.6 });
 

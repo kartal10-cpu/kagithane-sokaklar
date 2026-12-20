@@ -51,15 +51,35 @@ export function addFloorBands(B, x0, x1, z0, z1, floors, wallCol, rng) {
 const BALCONY_TYPES = ['acik', 'camli', 'beton'];
 
 // Bir balkon. type: 'acik' (demir korkuluk), 'camli' (camla kapatılmış), 'beton' (dolu korkuluk)
+// Balkon yerleri: balkonda oturan/bakan komşular buralarda belirir (npc/streetLife.js)
+export const balconySpots = [];
+
+const LAUNDRY = ['#f2f0ea', '#c0392b', '#2c6fbb', '#e0a02a', '#7a3fa0', '#3d7a5a', '#e88fa8', '#9aa4ad', '#3a3a44'];
+
 export function addBalcony(B, f, x0, x1, z0, z1, s, y, type, slabCol, wallCol, railCol, rng) {
   const w2 = 1.6, depth = 1.2, FH = FLOOR_HEIGHT;
   frontBox(B.white, f, x0, x1, z0, z1, s - w2, s + w2, y - 0.15, y + 0.05, 0, depth, slabCol);
+  if (type !== 'camli') {
+    const out = f.nz ? [s, (f.nz < 0 ? z0 : z1) + f.nz * 0.6] : [(f.nx < 0 ? x0 : x1) + f.nx * 0.6, s];
+    balconySpots.push({ x: out[0], z: out[1], y: y + 0.05, nx: f.nx, nz: f.nz });
+  }
   if (type === 'acik') {
     const n = [f.nx, 0, f.nz], r = rightSign(f);
     const sl = s - w2 * r, sr = s + w2 * r;
     frontQuad(B.rail, f, x0, x1, z0, z1, sl, depth, sr, depth, y + 0.05, y + 1.0, n, 3.2, railCol);
     frontQuad(B.rail, f, x0, x1, z0, z1, sl, 0, sl, depth, y + 0.05, y + 1.0, f.nz ? [-r, 0, 0] : [0, 0, -r], 1.2, railCol);
     frontQuad(B.rail, f, x0, x1, z0, z1, sr, depth, sr, 0, y + 0.05, y + 1.0, f.nz ? [r, 0, 0] : [0, 0, r], 1.2, railCol);
+    if (rng() < 0.25) { // çamaşır ipi ve asılı çamaşırlar
+      const ly = y + 1.75, ld0 = depth - 0.4, ld1 = depth - 0.37;
+      frontBox(B.white, f, x0, x1, z0, z1, s - w2 + 0.15, s + w2 - 0.15, ly, ly + 0.02, ld0, ld1, linearColor('#d8d8d8'));
+      let p = s - w2 + 0.3;
+      while (p < s + w2 - 0.6) {
+        const cw = rng.range(0.3, 0.55), ch = rng.range(0.35, 0.7);
+        if (rng() < 0.8) frontBox(B.white, f, x0, x1, z0, z1, p, p + cw, ly - ch, ly, ld0 - 0.01, ld1 + 0.01, linearColor(rng.pick(LAUNDRY)));
+        p += cw + rng.range(0.08, 0.25);
+      }
+    }
+    if (rng() < 0.05) frontBox(B.flag, f, x0, x1, z0, z1, s - 0.6, s + 0.6, y + 0.15, y + 0.95, depth + 0.02, depth + 0.04, linearColor('#ffffff'));
     if (rng() < 0.45) { // saksılar
       const pot = linearColor(rng.pick(['#b0603f', '#9a5236', '#c9b8a0']));
       const leaf = linearColor(rng.pick(['#4f7a3a', '#5f8c45', '#3f6a33', '#8a4f7a']));

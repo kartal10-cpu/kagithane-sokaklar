@@ -4,7 +4,8 @@ import { linearColor, randomPick, random } from '../../core/utils.js';
 import { scene } from '../../core/renderer.js';
 import { materials, makeCanvas } from '../textures.js';
 import { GeometryBuilder } from '../geometry.js';
-import { collisionGrid, places, trees, addCollider, signTexture, treeTrunks, treeCrowns } from '../cityBuild.js';
+import { collisionGrid, places, trees, addCollider, signTexture } from '../cityBuild.js';
+import { hideTreesInArea } from '../streetProps.js';
 import { createPerson, animateWalk } from '../models.js';
 import { player } from '../../core/state.js';
 import { toast } from '../../ui/dialogue.js';
@@ -17,8 +18,7 @@ import { eventDefs, isEventActive } from './calendar.js';
 
 // ---------- halı saha ----------
 export const pitch={built:false,players:[],score:[0,0],ball:null};
-export function hideTreesIn(x0,x1,z0,z1){const tr=treeTrunks,cr=treeCrowns;const Z=new THREE.Matrix4().makeScale(0,0,0);
- trees.forEach(([x,z],i)=>{if(x>x0&&x<x1&&z>z0&&z<z1){tr&&tr.setMatrixAt(i,Z);if(cr){cr.setMatrixAt(i*2,Z);cr.setMatrixAt(i*2+1,Z);}}});if(tr)tr.update();if(cr)cr.update();}
+export function hideTreesIn(x0,x1,z0,z1){hideTreesInArea(trees,x0,x1,z0,z1);}
 export function buildPitch(){if(pitch.built||!places.park)return;pitch.built=true;const cx=places.park.x-78,cz=places.park.z+72,W=44,D=26;pitch.cx=cx;pitch.cz=cz;pitch.W=W;pitch.D=D;hideTreesIn(cx-W/2-4,cx+W/2+4,cz-D/2-4,cz+D/2+4);
  const tx=new THREE.CanvasTexture(makeCanvas(704,416,(c,w,h)=>{for(let i=0;i<11;i++){c.fillStyle=i%2?'#3f8a3a':'#4a9a42';c.fillRect(i*w/11,0,w/11+1,h);}c.strokeStyle='#f4f4f4';c.lineWidth=5;const m=16;c.strokeRect(m,m,w-2*m,h-2*m);c.beginPath();c.moveTo(w/2,m);c.lineTo(w/2,h-m);c.stroke();c.beginPath();c.arc(w/2,h/2,52,0,7);c.stroke();c.strokeRect(m,h/2-80,72,160);c.strokeRect(w-m-72,h/2-80,72,160);c.fillStyle='#f4f4f4';c.beginPath();c.arc(w/2,h/2,5,0,7);c.fill();}));tx.colorSpace=THREE.SRGBColorSpace;
  const turf=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({map:tx,roughness:.95}));turf.rotation.x=-Math.PI/2;turf.position.set(cx,.24,cz);turf.receiveShadow=true;scene.add(turf);

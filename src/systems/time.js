@@ -4,6 +4,7 @@ import { byId } from '../core/utils.js';
 import { hemiLight, renderer, scene, skyUniforms, sunLight } from '../core/renderer.js';
 import { updateSkyEnvironment } from '../core/skyEnvironment.js';
 import { facadeTextures, materials } from '../world/textures.js';
+import { apartmentFacadeVariants } from '../world/apartmentFacades.js';
 import { places, signMaterials } from '../world/cityBuild.js';
 import { npcs, player, clockMinutes } from '../core/state.js';
 import { npcOverrides, placeNpc } from '../npc/npcs.js';
@@ -16,7 +17,7 @@ export function applyTime(){const h=(clockMinutes/60)%24;const a=(h-6)/12*Math.P
  tmpTopColor.copy(skyDay.top).lerp(skySunset.top,dusk*.7).lerp(skyNight.top,nk);tmpHorizonColor.copy(skyDay.hor).lerp(skySunset.hor,dusk).lerp(skyNight.hor,nk);skyUniforms.top.value.copy(tmpTopColor);skyUniforms.hor.value.copy(tmpHorizonColor);scene.fog.color.copy(tmpHorizonColor);
  const sd=new THREE.Vector3(-Math.cos(a)*.8,Math.max(.08,el),.45).normalize();skyUniforms.sunDir.value.copy(el>-0.1?sd:new THREE.Vector3(0,-1,0));places.sunDir=sd;
  sunLight.intensity=Math.max(0,el)*1.95+dusk*.35*(el>-.1?1:0);sunLight.color.setHSL(.09,.6+dusk*.3,.85-dusk*.2);sunLight.castShadow=el>.03&&quality.sh;hemiLight.intensity=(.28+.55*(1-nk))*.55;scene.environmentIntensity=.1+.3*(1-nk);updateSkyEnvironment(nk);hemiLight.color.copy(new THREE.Color(0xdfe9f5)).lerp(new THREE.Color(0x5a6a9a),nk);
- for(const k in facadeTextures)facadeTextures[k].emissiveIntensity=nk*1.1;materials.glass.emissiveIntensity=nk*.8;materials.lamp.color.copy(new THREE.Color(0x8a8070)).lerp(new THREE.Color(0xffe3a0),Math.min(1,nk*1.4+dusk*.3));for(const m of signMaterials)m.emissiveIntensity=.05+nk*.9;
+ for(const k in facadeTextures)facadeTextures[k].emissiveIntensity=nk*1.1;for(const v of apartmentFacadeVariants)v.material.emissiveIntensity=nk*1.1;materials.glass.emissiveIntensity=nk*.8;materials.lamp.color.copy(new THREE.Color(0x8a8070)).lerp(new THREE.Color(0xffe3a0),Math.min(1,nk*1.4+dusk*.3));for(const m of signMaterials)m.emissiveIntensity=.05+nk*.9;
  places.hlm&&(places.hlm.emissiveIntensity=.3+nk*2);places.tlm&&(places.tlm.emissiveIntensity=.3+nk*1.5);renderer.toneMappingExposure=1.05+nk*.35;
  scene.fog.near=(180-nk*60)*quality.fog;scene.fog.far=(900-nk*350)*quality.fog;const hh=Math.floor(h),mm=Math.floor(clockMinutes%60);byId('clock').textContent=dayNamesShort[dayOfWeek()]+' '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+(nk>.5?' · gece':el>.25?' · gündüz':' · akşamüstü');
  applyWeatherToTime(nk,el,dusk);updateShopLights();

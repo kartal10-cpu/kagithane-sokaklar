@@ -1,0 +1,149 @@
+// Apartmanlar için farklı cephe çeşitleri: panjurlu, salon pencereli, tuğla, mozaik şeritli.
+// Her çeşit 4 sütun x 4 kat pencereli bir resim (eski 'apt' cephesiyle aynı ölçü), gece yanan
+// pencereler için ikinci bir resim ve camları parlatan bir pürüzlülük resmi içerir.
+// ÖNEMLİ: Burada şehrin ortak zarını (seededRandom) kullanmıyoruz. Kullansaydık şehrin
+// rastgele düzeni (dükkânların, binaların yeri) kayardı. Kendi küçük zarımız var: makeRng.
+import * as THREE from 'three';
+import { makeCanvas, canvasTexture } from './textures.js';
+
+// Tohumdan (seed) her seferinde aynı sırayı veren küçük rastgele sayı üreteci.
+export function makeRng(seed) {
+  let s = seed | 0;
+  const next = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  next.range = (a, b) => a + next() * (b - a);
+  next.pick = arr => arr[Math.floor(next() * arr.length)];
+  return next;
+}
+
+const CELL = 64; // bir pencere hücresi: 3,4 m genişlik x 3,1 m kat yüksekliği
+
+function noise(c, w, h, rng, count) {
+  for (let i = 0; i < count; i++) {
+    const v = rng() < 0.5 ? 0 : 255;
+    c.fillStyle = `rgba(${v},${v},${v},${rng.range(0.02, 0.06)})`;
+    c.fillRect(rng() * w, rng() * h, rng.range(1, 3), rng.range(1, 3));
+  }
+}
+
+// Camı çizen ortak parça: koyu cam, açık renkli bir kanat ve hafif bir parıltı.
+function glassPane(c, x, y, w, h, split) {
+  c.fillStyle = '#3a4149'; c.fillRect(x, y, w, h);
+  c.fillStyle = '#8e99a3'; c.fillRect(x + 1, y + 1, Math.floor(w * (split || 0.45)), h - 2);
+  c.globalAlpha = 0.22; c.fillStyle = '#fff'; c.fillRect(x + 2, y + 2, 4, h - 4); c.globalAlpha = 1;
+}
+
+// Her çeşit: draw (bir hücreyi çizer), windows (hücredeki cam dikdörtgenleri), palette (isteğe bağlı duvar renkleri)
+const VARIANTS = [
+  { // Panjurlu: çift kanatlı uzun pencere, yanlarda ahşap panjur, altında mermer denizlik
+    name: 'panjurlu',
+    windows: () => [[19, 11, 26, 38]],
+    draw(c, x, y, fx, fy, rng) {
+      c.fillStyle = '#f3f0e9'; c.fillRect(x + 16, y + 8, 32, 44);
+      glassPane(c, x + 19, y + 11, 26, 38, 0.5);
+      c.fillStyle = '#e4ded2'; c.fillRect(x + 31, y + 11, 2, 38);
+      const shutter = this.shutter;
+      c.fillStyle = shutter; c.fillRect(x + 7, y + 8, 8, 44); c.fillRect(x + 49, y + 8, 8, 44);
+      c.fillStyle = 'rgba(0,0,0,.18)'; for (let k = 0; k < 44; k += 4) { c.fillRect(x + 7, y + 8 + k, 8, 1); c.fillRect(x + 49, y + 8 + k, 8, 1); }
+      c.fillStyle = '#ebe8e1'; c.fillRect(x + 12, y + 52, 40, 4);
+    },
+    shutter: '#56704e',
+  },
+  { // Salon: geniş üçlü salon penceresi ile dar pencere sırayla, pencere altında renkli şerit
+    name: 'salon',
+    windows: fx => fx % 2 === 0 ? [[5, 12, 54, 34]] : [[21, 12, 22, 34]],
+    draw(c, x, y, fx, fy, rng) {
+      c.fillStyle = '#c98a62'; c.fillRect(x, y + 50, CELL, 6);
+      if (fx % 2 === 0) {
+        c.fillStyle = '#d9dcdf'; c.fillRect(x + 3, y + 10, 58, 38);
+        glassPane(c, x + 5, y + 12, 54, 34, 0.3);
+        c.fillStyle = '#d9dcdf'; c.fillRect(x + 22, y + 12, 2, 34); c.fillRect(x + 40, y + 12, 2, 34);
+      } else {
+        c.fillStyle = '#d9dcdf'; c.fillRect(x + 19, y + 10, 26, 38);
+        glassPane(c, x + 21, y + 12, 22, 34, 0.5);
+      }
+      if (rng() < 0.3) { c.fillStyle = rng.pick(['#7a8f6a', '#b5603e', '#d9cfb0', '#6b7f9a']); c.fillRect(x + (fx % 2 === 0 ? 5 : 21), y + 12, fx % 2 === 0 ? 54 : 22, 9); }
+    },
+  },
+  { // Tuğla: kırmızı tuğla duvar, beyaz çerçeveli pencere, üstünde beton lento
+    name: 'tugla',
+    palette: ['#f4eee8', '#fff1e6', '#eee4dc', '#f8ece2'],
+    background(c, w, h, rng) {
+      c.fillStyle = '#d7c9bb'; c.fillRect(0, 0, w, h);
+      for (let row = 0; row * 6 < h; row++) for (let col = -1; col * 14 < w; col++) {
+        const v = rng.range(-14, 14);
+        c.fillStyle = `rgb(${156 + v},${92 + v * 0.6},${74 + v * 0.4})`;
+        c.fillRect(col * 14 + (row % 2) * 7 + 1, row * 6 + 1, 12, 4);
+      }
+    },
+    windows: () => [[17, 13, 30, 36]],
+    draw(c, x, y) {
+      c.fillStyle = '#cfcac3'; c.fillRect(x + 12, y + 6, 40, 5);
+      c.fillStyle = '#f5f3ef'; c.fillRect(x + 14, y + 10, 36, 42);
+      glassPane(c, x + 17, y + 13, 30, 36, 0.5);
+      c.fillStyle = '#f5f3ef'; c.fillRect(x + 31, y + 13, 2, 36);
+      c.fillStyle = '#cfcac3'; c.fillRect(x + 12, y + 52, 40, 4);
+    },
+  },
+  { // Mozaik: pencereler arasında dikey seramik şerit, alüminyum sürgülü pencere
+    name: 'mozaik',
+    windows: () => [[18, 13, 36, 32]],
+    draw(c, x, y, fx, fy, rng) {
+      const tile = this.tile;
+      for (let ty = 0; ty < CELL; ty += 4) for (let tx = 0; tx < 10; tx += 4) {
+        const v = rng.range(-10, 10);
+        c.fillStyle = `rgb(${tile[0] + v},${tile[1] + v},${tile[2] + v})`;
+        c.fillRect(x + tx + 1, y + ty + 1, 3, 3);
+      }
+      c.fillStyle = '#b9bdc1'; c.fillRect(x + 16, y + 11, 40, 36);
+      glassPane(c, x + 18, y + 13, 36, 32, 0.5);
+      c.fillStyle = '#b9bdc1'; c.fillRect(x + 35, y + 13, 2, 32);
+      c.fillStyle = '#e6e3dc'; c.fillRect(x + 14, y + 47, 44, 4);
+    },
+    tile: [92, 118, 140],
+  },
+];
+
+function facadeCanvas(v, mode, seed) {
+  const rng = makeRng(seed);
+  return makeCanvas(256, 256, (c, w, h) => {
+    if (mode === 'rough') { c.fillStyle = 'rgb(230,230,230)'; c.fillRect(0, 0, w, h); }
+    else if (mode === 'lit') { c.fillStyle = '#000'; c.fillRect(0, 0, w, h); }
+    else if (v.background) v.background(c, w, h, rng);
+    else { c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.fillStyle = '#ece6dc'; for (let fy = 0; fy < 4; fy++) c.fillRect(0, fy * CELL + 58, w, 6); }
+    for (let fy = 0; fy < 4; fy++) for (let fx = 0; fx < 4; fx++) {
+      const x = fx * CELL, y = fy * CELL;
+      if (mode === 'color') { v.draw(c, x, y, fx, fy, rng); continue; }
+      for (const r of v.windows(fx)) {
+        if (mode === 'rough') { c.fillStyle = 'rgb(30,30,30)'; c.fillRect(x + r[0], y + r[1], r[2], r[3]); }
+        else if (rng() < 0.42) { c.fillStyle = rng() < 0.5 ? '#ffd28e' : '#ffe7bd'; c.fillRect(x + r[0], y + r[1], r[2], r[3]); }
+      }
+    }
+    if (mode === 'color') noise(c, w, h, rng, 700);
+  });
+}
+
+// Malzemeler: her çeşit için bir tane. time.js gece pencere ışığını bunlarda da yakar.
+export const apartmentFacadeVariants = VARIANTS.map((v, i) => {
+  const rough = canvasTexture(facadeCanvas(v, 'rough', 11 + i));
+  rough.colorSpace = THREE.NoColorSpace;
+  const material = new THREE.MeshStandardMaterial({
+    map: canvasTexture(facadeCanvas(v, 'color', 101 + i)),
+    emissiveMap: canvasTexture(facadeCanvas(v, 'lit', 201 + i)),
+    emissive: new THREE.Color(0xffc477), emissiveIntensity: 0,
+    vertexColors: true, roughness: 1, roughnessMap: rough,
+  });
+  return { name: v.name, palette: v.palette || null, material };
+});
+
+// Balkon korkuluğu: dikey demir çubuklu, arası boş (saydam) bir resim.
+const railCanvas = makeCanvas(128, 64, (c, w, h) => {
+  c.clearRect(0, 0, w, h);
+  c.fillStyle = '#fff';
+  c.fillRect(0, 0, w, 6); c.fillRect(0, h - 5, w, 5);
+  for (let x = 2; x < w; x += 10) c.fillRect(x, 0, 3, h);
+});
+const railTexture = canvasTexture(railCanvas);
+// Kapalı balkon ve kapı camı: gece yanmayan, gökyüzünü yansıtan cam
+export const paneMaterial = new THREE.MeshStandardMaterial({ color: 0x55697a, roughness: 0.08, metalness: 0.6 });
+
+export const railMaterial = new THREE.MeshStandardMaterial({ map: railTexture, alphaTest: 0.5, side: THREE.DoubleSide, vertexColors: true, roughness: 0.5, metalness: 0.4 });

@@ -45,8 +45,8 @@
           "t": "Abi, annem söylemez ama ben söyleyeyim: Babamın tamirhanesi kapalı. Kemal Usta bakıyordu ama Sarı Kadir senet çıkardı. Beş bin lira, diyor. Babam ölmeden önce imzalamış güya."
         },
         {
-          "who": "Barış",
-          "t": "Annen başını öne eğdi. Ne diyorsun?",
+          "who": "",
+          "t": "(Annen başını öne eğdi.) Ne diyorsun?",
           "choices": [
             {
               "t": "\"Ben hallederim. Babamın dükkânı kapalı kalmayacak.\"",
@@ -230,7 +230,10 @@
                 }
               },
               "then": [
-                "(Kahvedeki herkes sustu. Kadir gülümsedi ama gözleri gülmedi.)",
+                {
+                  "who": "",
+                  "t": "(Kahvedeki herkes sustu. Kadir gülümsedi ama gözleri gülmedi.)"
+                },
                 "Cesursun. Cesaret iyidir... bazen pahalıya mal olur. Bir ay."
               ]
             }

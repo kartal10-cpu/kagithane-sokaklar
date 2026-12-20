@@ -19,7 +19,7 @@
             {
               "t": "Önce eve gidiyim, sonra konuşuruz.",
               "then": [
-                "Tamam abi. Lale Apartmanı, Kuyulu'da. Unutmadın di mi? Haritaya bak, M tuşu."
+                "Tamam abi. Lale Apartmanı, Çağlayan'da. Unutmadın di mi? Haritaya bak, M tuşu."
               ]
             }
           ]
@@ -30,7 +30,7 @@
       ]
     },
     {
-      "d": "Eve git: Kuyulu, Lale Apartmanı. Kapıya gelince E.",
+      "d": "Eve git: Çağlayan, Lale Apartmanı. Kapıya gelince E.",
       "enter": "home",
       "speaker": "Annen Nermin",
       "lines": [
@@ -128,14 +128,14 @@
             }
           ]
         },
-        "Bak bi şey diyim: Hüsnü Amca seni sordu. Çınaraltı Kahvesi'ne uğra, Dereboyu'nda, derenin yanında."
+        "Bak bi şey diyim: Hüsnü Amca seni sordu. Çınaraltı Kahvesi'ne uğra, Ortabayır'da, derenin yanında."
       ],
       "after": [
         "advance"
       ]
     },
     {
-      "d": "Dereboyu'ndaki Çınaraltı Kahvesi'ne git, Hüsnü Amca ile konuş.",
+      "d": "Ortabayır'daki Çınaraltı Kahvesi'ne git, Hüsnü Amca ile konuş.",
       "who": "husnu",
       "speaker": "Hüsnü Amca",
       "lines": [

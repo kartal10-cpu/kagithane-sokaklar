@@ -1,7 +1,7 @@
 {
   "steps": [
     {
-      "d": "Çarşı'da Köşe Kafe'nin önünde Deniz ile konuş.",
+      "d": "Çeliktepe'de Köşe Kafe'nin önünde Deniz ile konuş.",
       "who": "deniz",
       "speaker": "Deniz",
       "lines": [
@@ -85,7 +85,7 @@
       ]
     },
     {
-      "d": "İmza dosyasını Çarşı Meydanı'ndaki Kuyulu Belediyesi'ne teslim et.",
+      "d": "İmza dosyasını Merkez Meydanı'ndaki Kağıthane Belediyesi'ne teslim et.",
       "goto": { "place": "belediye" },
       "r": 7,
       "speaker": "Belediye Memuru",

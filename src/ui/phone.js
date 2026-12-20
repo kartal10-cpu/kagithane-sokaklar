@@ -12,10 +12,10 @@ import { soundEffects, waypoint, setWaypoint, tryLockPointer, unlockPointer } fr
 
 // ---------- telefon ----------
 export const contacts={anne:{n:'Annem',r:'Lale Apartmanı No:7',c:'#c0567a',home:true},elif:{n:'Elif',r:'Kız kardeşin',c:'#2c6fbb',home:true},
- ali:{n:'Minik Ali',r:'Mahallenin çocuğu',c:'#c0392b'},husnu:{n:'Hüsnü Amca',r:'Çınaraltı Kahvesi, Dereboyu',c:'#7b4a26'},cengo:{n:'Cengo',r:'Çocukluk arkadaşın',c:'#2f3b4f'},
- sukru:{n:'Bakkal Şükrü',r:"Şükrü'nün Bakkalı, Kuyulu",c:'#2c6fbb'},yasar:{n:'Berber Yaşar',r:'Berber, Çarşı',c:'#4a6a9a'},kemal:{n:'Kemal Usta',r:'Kemal Usta Oto, Sanayi',c:'#34495e'},
- deniz:{n:'Deniz',r:'Köşe Kafe, Çarşı',c:'#c86b3c'},tuna:{n:'Tuna',r:'Ferhat İnşaat',c:'#1b2631'},kadir:{n:'Sarı Kadir',r:'Yıldırım Lojistik',c:'#b8962e'},
- ferhat:{n:'Ferhat Bey',r:'Ferhat İnşaat, Yenikent',c:'#555'},gulsum:{n:'Gülsüm Teyze',r:'Komşu, Ihlamurlu',c:'#7a3a5a'}};
+ ali:{n:'Minik Ali',r:'Mahallenin çocuğu',c:'#c0392b'},husnu:{n:'Hüsnü Amca',r:'Çınaraltı Kahvesi, Ortabayır',c:'#7b4a26'},cengo:{n:'Cengo',r:'Çocukluk arkadaşın',c:'#2f3b4f'},
+ sukru:{n:'Bakkal Şükrü',r:"Şükrü'nün Bakkalı, Şişli",c:'#2c6fbb'},yasar:{n:'Berber Yaşar',r:'Berber, Çeliktepe',c:'#4a6a9a'},kemal:{n:'Kemal Usta',r:'Kemal Usta Oto, Gürsel',c:'#34495e'},
+ deniz:{n:'Deniz',r:'Köşe Kafe, Çeliktepe',c:'#c86b3c'},tuna:{n:'Tuna',r:'Ferhat İnşaat',c:'#1b2631'},kadir:{n:'Sarı Kadir',r:'Yıldırım Lojistik',c:'#b8962e'},
+ ferhat:{n:'Ferhat Bey',r:'Ferhat İnşaat, Yeşilce',c:'#555'},gulsum:{n:'Gülsüm Teyze',r:'Komşu, Sarıyer',c:'#7a3a5a'}};
 export const nameToId={};for(const id in contacts)nameToId[contacts[id].n]=id;nameToId['Annen Nermin']='anne';
 export const phoneState={open:false,view:'home',msgs:[],met:{anne:true,elif:true},sent:{},stats:{earn:0,spend:0},thread:null};
 export function markMet(who){who=String(who||'').split(' · ')[0];const id=nameToId[who];if(id&&!phoneState.met[id]){phoneState.met[id]=true;}}
@@ -31,11 +31,11 @@ export let phoneAudioCtx=null;export function playBeep(){try{phoneAudioCtx=phone
 // hikâyeye bağlı mesajlar
 export const storyMessages={
  '0.0':()=>[['anne',"Oğlum otobüsten indin mi? Yavaş gel, sokaklar değişti biraz. Annen."]],
- '0.1':()=>[['elif',"ABİİ! Ali haber verdi, döndün mü?? Annem pencereden ayrılmıyor. Lale Apartmanı, Kuyulu. Haritaya bak, M tuşu."]],
- '0.3':()=>[['cengo',"KANKAAA! Döndüğünü duydum. Çınaraltı'na gel, Dereboyu'nda derenin yanında. Hüsnü Amca da burada."]],
- '1.0':()=>[['kemal',"Evlat, Kemal Usta ben. Sanayideyim, dükkâna uğra. Konuşacaklarımız var."]],
+ '0.1':()=>[['elif',"ABİİ! Ali haber verdi, döndün mü?? Annem pencereden ayrılmıyor. Lale Apartmanı, Çağlayan. Haritaya bak, M tuşu."]],
+ '0.3':()=>[['cengo',"KANKAAA! Döndüğünü duydum. Çınaraltı'na gel, Ortabayır'da derenin yanında. Hüsnü Amca da burada."]],
+ '1.0':()=>[['kemal',"Evlat, Kemal Usta ben. Gürsel'deyim, dükkâna uğra. Konuşacaklarımız var."]],
  '1.4':()=>[['anne',"Oğlum saat geç oldu, neredesin? Yemeğin ocakta. Dikkat et kendine."]],
- '2.0':()=>[['deniz',"Merhaba Barış, ben Deniz. Numaranı Cengo verdi. Köşe Kafe'ye (Çarşı) uğrayabilir misin? Mahalle için önemli."]],
+ '2.0':()=>[['deniz',"Merhaba Barış, ben Deniz. Numaranı Cengo verdi. Köşe Kafe'ye (Çeliktepe) uğrayabilir misin? Mahalle için önemli."]],
  '2.3':()=>[['tuna',"Kanka, Tuna ben, liseden! Köşe Kafe'nin önündeyim. Bir dakika konuşalım mı?"]],
  '3.0':()=>[['kadir',"Süre doluyor Barış Demir. Ben unutmam, unutturmam da."],['kemal',"Evlat dükkâna gel. Senetle ilgili aklıma bir şey geldi."]],
  '4.0':()=>[['cengo',"BARIŞ ÇINARALTI YANIYOR!!! HÜSNÜ AMCA İÇERİDE, KOŞ!!!"]],
@@ -56,10 +56,10 @@ export const phoneApps=[['tasks','Görevler','#e0a02a','✓'],['msgs','Mesajlar'
 export function phoneElement(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
 export function phoneHeader(title){const h=phoneElement('div','ph');const b=phoneElement('button','pback','‹');b.setAttribute('aria-label','Geri');b.onclick=()=>{if(phoneState.view==='thread'){phoneState.view='msgs';}else phoneState.view='home';renderPhone();};h.append(b,phoneElement('b','',title));return h;}
 export function renderPhone(){const B=byId('pBody');B.innerHTML='';byId('pTime').textContent=formatTime(clockMinutes);const v=phoneState.view;
- if(v==='home'){B.append(phoneElement('div','pclock',formatTime(clockMinutes)),phoneElement('div','pdate','Gün '+dayNumber()+' · Kuyulu'));const g=phoneElement('div','pgrid');for(const [id,n,c,ic] of phoneApps){const b=phoneElement('button','papp');const i=phoneElement('i','',ic);i.style.background=c;b.append(i,phoneElement('span','',n));if(id==='msgs'&&unreadCount()){b.append(phoneElement('em','bd',unreadCount()));}b.onclick=()=>openApp(id);g.append(b);}B.append(g);
+ if(v==='home'){B.append(phoneElement('div','pclock',formatTime(clockMinutes)),phoneElement('div','pdate','Gün '+dayNumber()+' · Kağıthane'));const g=phoneElement('div','pgrid');for(const [id,n,c,ic] of phoneApps){const b=phoneElement('button','papp');const i=phoneElement('i','',ic);i.style.background=c;b.append(i,phoneElement('span','',n));if(id==='msgs'&&unreadCount()){b.append(phoneElement('em','bd',unreadCount()));}b.onclick=()=>openApp(id);g.append(b);}B.append(g);
   const st=currentStep();if(st){const cd=phoneElement('div','pcard');cd.append(phoneElement('b','',chapters[storyState.ch].k+' · '+chapters[storyState.ch].t),phoneElement('div','',st.d));cd.onclick=()=>openApp('tasks');cd.style.cursor='pointer';B.append(cd);}}
  else if(v==='tasks'){B.append(phoneHeader('Görevler'));const c=chapters[storyState.ch];const st=currentStep();const t=stepTarget();
-  const cd=phoneElement('div','pcard hi');cd.append(phoneElement('small','',c?c.k+' · '+c.t:'SERBEST MOD'),phoneElement('div','',st?byId('oD').textContent:'Hikâye bitti. Kuyulu\'da hayat devam ediyor.'));if(t){cd.append(phoneElement('small','',Math.round(Math.hypot(t.x-player.x,t.z-player.z))+' m uzakta'));const b=phoneElement('button','pbtn',waypoint?'Hikâye rotasına dön':'Rota açık');b.disabled=!waypoint;b.onclick=()=>{setWaypoint(null);renderPhone();};cd.append(b);}B.append(cd);
+  const cd=phoneElement('div','pcard hi');cd.append(phoneElement('small','',c?c.k+' · '+c.t:'SERBEST MOD'),phoneElement('div','',st?byId('oD').textContent:'Hikâye bitti. Kağıthane\'de hayat devam ediyor.'));if(t){cd.append(phoneElement('small','',Math.round(Math.hypot(t.x-player.x,t.z-player.z))+' m uzakta'));const b=phoneElement('button','pbtn',waypoint?'Hikâye rotasına dön':'Rota açık');b.disabled=!waypoint;b.onclick=()=>{setWaypoint(null);renderPhone();};cd.append(b);}B.append(cd);
   if(currentJob){const j=phoneElement('div','pcard');j.append(phoneElement('small','','YAN İŞ'),phoneElement('div','',`${currentJob.item}: ${currentJob.from.name} → ${currentJob.to.name} · ${currentJob.pay} ₺`));const b=phoneElement('button','pbtn','Rotayı göster');b.onclick=()=>{setWaypoint({x:currentJob.to.x,z:currentJob.to.z});renderPhone();};j.append(b);B.append(j);}
   if(places.repairJob){const j=phoneElement('div','pcard');j.append(phoneElement('small','','TAMİR İŞİ'),phoneElement('div','','Arızalı arabayı Kemal Usta\'ya götür.'));const b=phoneElement('button','pbtn','Arabayı işaretle');b.onclick=()=>{setWaypoint({x:places.repairJob.x,z:places.repairJob.z});renderPhone();};j.append(b);B.append(j);}
   B.append(phoneElement('div','psec','BÖLÜMLER'));chapters.forEach((ch,i)=>{const r=phoneElement('div','prow'+(i<storyState.ch?' done':i===storyState.ch?' cur':' lock'));r.append(phoneElement('span','',i<storyState.ch?'✓':i===storyState.ch?'▶':'·'),phoneElement('span','',i<=storyState.ch?ch.k+' · '+ch.t:ch.k+' · ???'));B.append(r);});

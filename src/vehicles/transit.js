@@ -4,7 +4,7 @@ import { linearColor, angleDiff, randomPick, random } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
 import { materials } from '../world/textures.js';
 import { GeometryBuilder, whiteColor } from '../world/geometry.js';
-import { districtInfo, mainRoadWidth, districtEdgesX, districtEdgesZ, roads, districtAt } from '../world/layout.js';
+import { districtInfo, mainRoadWidth, districtEdgesX, districtEdgesZ, roads, districtAt, neighborhoodAt } from '../world/layout.js';
 import { addCollider, signTexture } from '../world/cityBuild.js';
 import { pushOutOfObstacles } from '../world/collision.js';
 import { aiCars, player, cameraYaw, clockMinutes, money, setCameraYaw, setClockMinutes } from '../core/state.js';
@@ -17,7 +17,7 @@ export const busLines=[{id:'15',short:'ÇARŞI HALKASI',col:'#c0392b',pts:[[dist
 export const busStops=[],buses=[];
 export function buildLineGeometry(L){L.seg=[];let s=0;for(let i=0;i<L.pts.length;i++){const a=L.pts[i],b=L.pts[(i+1)%L.pts.length];const len=Math.hypot(b[0]-a[0],b[1]-a[1]);const fx=(b[0]-a[0])/len,fz=(b[1]-a[1])/len;L.seg.push({a,b,len,fx,fz,s0:s});s+=len;}L.len=s;}
 export function linePosition(L,s,lane){s=((s%L.len)+L.len)%L.len;let sg=L.seg[0];for(const q of L.seg)if(s>=q.s0)sg=q;const t=s-sg.s0;const rx=-sg.fz,rz=sg.fx;return {x:sg.a[0]+sg.fx*t+rx*lane,z:sg.a[1]+sg.fz*t+rz*lane,fx:sg.fx,fz:sg.fz,t,sg};}
-export function nameForStop(x,z){const d=districtInfo[districtAt(x,z)].n;let best=null,bd=1e9;for(const r of roads){if(r.main)continue;const dd=r.v?Math.abs(r.c-x):Math.abs(r.c-z);const inr=r.v?(z>=r.a-20&&z<=r.b+20):(x>=r.a-20&&x<=r.b+20);if(inr&&dd<bd){bd=dd;best=r;}}return d+' · '+(best&&bd<70?best.name.replace(' Sokak',' Sk.'):'Merkez');}
+export function nameForStop(x,z){const d=neighborhoodAt(x,z);let best=null,bd=1e9;for(const r of roads){if(r.main)continue;const dd=r.v?Math.abs(r.c-x):Math.abs(r.c-z);const inr=r.v?(z>=r.a-20&&z<=r.b+20):(x>=r.a-20&&x<=r.b+20);if(inr&&dd<bd){bd=dd;best=r;}}return d+' · '+(best&&bd<70?best.name.replace(' Sokak',' Sk.'):'Merkez');}
 export function buildTransit(){const sh=new GeometryBuilder(),gl=new GeometryBuilder(),seat=new GeometryBuilder();
  for(const L of busLines){buildLineGeometry(L);L.stops=[];for(const q of L.seg){for(let t=120;t<q.len-80;t+=330){const s=q.s0+t;const p=linePosition(L,s,mainRoadWidth/2+1.3);let ex=busStops.find(o=>Math.hypot(o.x-p.x,o.z-p.z)<35);if(!ex){ex={x:p.x,z:p.z,fx:q.fx,fz:q.fz,name:nameForStop(p.x,p.z),lines:[]};busStops.push(ex);
    const rx=-q.fz,rz=q.fx;const bx=p.x+rx*.6,bz=p.z+rz*.6;const along=q.fx!==0;const hl=1.7,hd=.6;const x0=bx-(along?hl:hd),x1=bx+(along?hl:hd),z0=bz-(along?hd:hl),z1=bz+(along?hd:hl);
@@ -30,7 +30,7 @@ export function buildTransit(){const sh=new GeometryBuilder(),gl=new GeometryBui
  const glm=new THREE.MeshStandardMaterial({color:0x9fc4d8,transparent:true,opacity:.35,roughness:.1,metalness:.3,depthWrite:false});const a=sh.mesh(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6}));if(a)scene.add(a);const b=gl.mesh(glm,false);if(b)scene.add(b);const c=seat.mesh(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8}));if(c)scene.add(c);
  // metro girişleri
  const MP=[['Dereboyu',1,3],['Çarşı Meydanı',2,2],['Kuyulu',3,3],['Sanayi',4,2],['Yenikent',1,1],['Gülbahçe',3,1]];const mg=new GeometryBuilder(),mr=new GeometryBuilder();
- for(const [n,i,j] of MP){const x=districtEdgesX[i]+mainRoadWidth/2+1.7,z=districtEdgesZ[j]-mainRoadWidth/2-6;const st={name:n,x:x,z:z+2};metroStations.push(st);
+ for(const [n,i,j] of MP){const x=districtEdgesX[i]+mainRoadWidth/2+1.7,z=districtEdgesZ[j]-mainRoadWidth/2-6;const st={name:neighborhoodAt(x,z+2),x:x,z:z+2};metroStations.push(st);
   mg.box(x-.9,.17,z,x+.9,.19,z+4,linearColor('#1a1a1a'));for(let k=0;k<6;k++)mg.box(x-.85,.19,z+.3+k*.6,x+.85,.2,z+.36+k*.6,linearColor('#6a6a6a'));for(const s of [-1,1]){mr.box(x+s*1.0-.04,.17,z,x+s*1.0+.04,1.1,z+4,whiteColor);}mr.box(x-1.04,1.05,z+4-.04,x+1.04,1.13,z+4+.04,whiteColor);
   mg.box(x+1.4,.17,z-.1,x+1.55,3.6,z+.05,linearColor('#2b2d30'));const [mt]=signTexture('M','#c0392b',true);const mm=new THREE.Mesh(new THREE.BoxGeometry(.9,.9,.12),[materials.dark,materials.dark,materials.dark,materials.dark,new THREE.MeshBasicMaterial({map:mt}),new THREE.MeshBasicMaterial({map:mt})]);mm.position.set(x+1.47,3.9,z);scene.add(mm);
   const [nt]=signTexture('METRO · '+n,'#c0392b');const np=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.36),new THREE.MeshBasicMaterial({map:nt}));np.position.set(x,1.4,z+4.06);scene.add(np);addCollider({x0:x+1.35,x1:x+1.6,z0:z-.15,z1:z+.1,h:4,kind:'pole'});}

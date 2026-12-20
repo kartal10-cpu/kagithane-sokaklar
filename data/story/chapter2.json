@@ -1,13 +1,13 @@
 {
   "steps": [
     {
-      "d": "Sanayi'de Kemal Usta'yı bul.",
+      "d": "Gürsel'de Kemal Usta'yı bul.",
       "who": "kemal",
       "speaker": "Kemal Usta",
       "lines": [
         "Hele hele... Hayri'nin oğlu. Gel bakayım ışığa. Tıpkı babası, aynı kaşlar.",
         "Dükkânı ben kapatmadım, Kadir mühürletti. Ama kapının anahtarı bende. Önce para kazanman lazım, değil mi?",
-        "İşim çok, elim az. Ihlamurlu'da bir müşterinin arabası yolda kalmış. Git, getir buraya. Ama önce yedek parçacıdan bir triger kayışı al, Usta Yedek Parça. Parası benden."
+        "İşim çok, elim az. Sarıyer'de bir müşterinin arabası yolda kalmış. Git, getir buraya. Ama önce yedek parçacıdan bir triger kayışı al, Usta Yedek Parça. Parası benden."
       ],
       "after": [
         { "effects": { "money": 300 } },
@@ -15,7 +15,7 @@
       ]
     },
     {
-      "d": "Usta Yedek Parça'ya git (Sanayi) ve parçayı al.",
+      "d": "Usta Yedek Parça'ya git (Hürriyet) ve parçayı al.",
       "goto": { "shop": "parca" },
       "r": 5,
       "speaker": "Yedek Parçacı",
@@ -29,7 +29,7 @@
       ]
     },
     {
-      "d": "Müşterinin arabası Ihlamurlu'da. Arabaya bin (F).",
+      "d": "Müşterinin arabası Sarıyer'de. Arabaya bin (F).",
       "tgt": "customerCar",
       "car": "cust",
       "after": [
@@ -109,7 +109,7 @@
             "Hüsnü'yü aradın, iyi ettin. Mahalle bir olursa Kadir'in kolu kısalır."
           ]
         },
-        "Camı ben taktırırım. Sen işine bak. Deniz diye bir kız var, Köşe Kafe'nin sahibi, Çarşı'da. Seni görmek istiyor. Ferhat İnşaat meselesi."
+        "Camı ben taktırırım. Sen işine bak. Deniz diye bir kız var, Köşe Kafe'nin sahibi, Çeliktepe'de. Seni görmek istiyor. Ferhat İnşaat meselesi."
       ],
       "after": [
         { "setTime": { "addDays": 1, "hour": 9 } },

@@ -6,6 +6,7 @@ import { facadeTextures, materials, textures } from './textures.js';
 import { GeometryBuilder, whiteColor } from './geometry.js';
 import { cityBlocks, districtInfo, mainRoadWidth, districtEdgesZ, roadNodes, roads, riverX, sidewalkWidth } from './layout.js';
 import { businessList, businessTypes } from './businesses.js';
+import { houseModelsReady, placeHouseModels } from './houseAssets.js';
 
 // ---------------- city build ----------------
 export const buildings=[];export const buildingLots=[];export const shops=[];export const collisionGrid={};export const collisionCellSize=32;export const collisionCellKey=(x,z)=>Math.floor(x/collisionCellSize)+','+Math.floor(z/collisionCellSize);
@@ -83,17 +84,21 @@ export function placeBusinesses(){
  // bus stop for intro: Dereboyu south main road
  places.busStopDere={x:riverX+40,z:districtEdgesZ[5]-mainRoadWidth/2-1.5};}
 export const shopColors={};
-export function buildBuildings(){const G={apt:new GeometryBuilder(),old:new GeometryBuilder(),tower:new GeometryBuilder(),ware:new GeometryBuilder(),house:new GeometryBuilder()};const roofG=new GeometryBuilder(),dark=new GeometryBuilder(),glass=new GeometryBuilder(),white=new GeometryBuilder(),awn=new GeometryBuilder(),metal=new GeometryBuilder();
+export function buildBuildings(){
+ // Ev modelleri yüklendiyse bahçeli evlerin kutu duvar/çatısı çizilmez ("throwaway"e yazılıp atılır), yerine model konur.
+ // Rastgele sayı sırası bozulmasın diye geri kalan kod aynen çalışır; böylece şehrin geri kalanı değişmez.
+ const throwaway=new GeometryBuilder(),useHouseModels=houseModelsReady(),houseSpots=[];
+const G={apt:new GeometryBuilder(),old:new GeometryBuilder(),tower:new GeometryBuilder(),ware:new GeometryBuilder(),house:new GeometryBuilder()};const roofG=new GeometryBuilder(),dark=new GeometryBuilder(),glass=new GeometryBuilder(),white=new GeometryBuilder(),awn=new GeometryBuilder(),metal=new GeometryBuilder();
  const FH=3.1;
  for(const l of buildingLots){if(l.gas){buildGas(l,white,metal);continue;}const di=districtInfo[l.d];let kind=di.kind;let fl=seededInt(di.fl[0],di.fl[1]);if(l.house)kind='house';if(l.shop&&l.shop.type==='depo'){kind='ware';fl=2;}if(l.shop&&l.shop.type==='ofis'){kind='tower';fl=24;}
   if(l.d==='carsi'&&seededRandom()<.25)fl+=1;if(kind==='apt'&&l.corner&&seededRandom()<.4)fl+=1;
   const h=kind==='ware'?seededRange(6,9):fl*FH+(kind==='house'?.5:0);const inset=kind==='apt'||kind==='old'?0:0;
   const x0=l.x0+inset,x1=l.x1-inset,z0=l.z0+inset,z1=l.z1-inset;const col=linearColor(seededPick(colorPalettes[kind]));col.offsetHSL(0,0,seededRange(-.03,.03));
-  const g=G[kind];const um=kind==='tower'?[3.2,3.4,0]:kind==='ware'?[4,h,0]:[3.4,FH,0];
+  const asModel=useHouseModels&&kind==='house'&&!l.shop;const g=asModel?throwaway:G[kind];const um=kind==='tower'?[3.2,3.4,0]:kind==='ware'?[4,h,0]:[3.4,FH,0];
   g.box(x0,0.16,z0,x1,h,z1,col,[um[0]*4,um[1]*4,0.16],false);
-  const B={x0,x1,z0,z1,h,kind,lot:l};buildings.push(B);addCollider(B);
+  const B={x0,x1,z0,z1,h,kind,lot:l};buildings.push(B);addCollider(B);if(asModel)houseSpots.push({x0,x1,z0,z1,front:lotFront(l),box:B});
   // roof
-  if(kind==='house'){const rh=seededRange(2,3),rc=linearColor(seededPick(['#a4513a','#8e4a35','#b0603f','#7d4b3a']));const cx=(x0+x1)/2,cz=(z0+z1)/2;for(const [a,b] of [[[x0-.4,h,z1+.4],[x1+.4,h,z1+.4]],[[x1+.4,h,z1+.4],[x1+.4,h,z0-.4]],[[x1+.4,h,z0-.4],[x0-.4,h,z0-.4]],[[x0-.4,h,z0-.4],[x0-.4,h,z1+.4]]]){roofG.quad(a,b,[cx,h+rh,cz],[cx,h+rh,cz],[0,1,0],[0,0,1,1],rc);}
+  if(kind==='house'){const rh=seededRange(2,3),rc=linearColor(seededPick(['#a4513a','#8e4a35','#b0603f','#7d4b3a']));const cx=(x0+x1)/2,cz=(z0+z1)/2;for(const [a,b] of [[[x0-.4,h,z1+.4],[x1+.4,h,z1+.4]],[[x1+.4,h,z1+.4],[x1+.4,h,z0-.4]],[[x1+.4,h,z0-.4],[x0-.4,h,z0-.4]],[[x0-.4,h,z0-.4],[x0-.4,h,z1+.4]]]){(asModel?throwaway:roofG).quad(a,b,[cx,h+rh,cz],[cx,h+rh,cz],[0,1,0],[0,0,1,1],rc);}
    // garden fence & trees
    if(l.lot){const L=l.lot;for(let k=0;k<2;k++)trees.push([seededRange(L.x0+2,L.x1-2),seededRange(L.z0+2,L.z1-2),seededRange(.7,1.1)]);decorations.push(['fence',L]);}}
   else{const rc=linearColor(kind==='tower'?'#c9cdd0':kind==='ware'?'#7f878c':seededPick(['#9b9a95','#8f8a80','#a8a39a','#7e7a73']));roofG.box(x0,h,z0,x1,h+.12,z1,rc,null);
@@ -110,6 +115,7 @@ export function buildBuildings(){const G={apt:new GeometryBuilder(),old:new Geom
    if(S)signs.push(S);else if(seededRandom()<.6)signs.push({name:seededPick(['Tekel','Kırtasiye','Terzi','Manav','Kuruyemiş','Çay Ocağı','Ayakkabı','Telefon','Emlak','Kuaför','Kasap','Nalbur','Züccaciye','Elektrik']),col:'#'+col2.clone().convertLinearToSRGB().getHexString(),fx:f.x,fz:f.z,nx:f.nx,nz:f.nz,generic:true});}
   else if(kind!=='ware'&&kind!=='house'){const w=1.6;if(f.nz){const z=f.nz<0?z0:z1;dark.box(f.x-w/2,.16,Math.min(z,z+f.nz*.06),f.x+w/2,2.5,Math.max(z,z+f.nz*.06),whiteColor);white.box(f.x-1.4,2.6,Math.min(z,z+f.nz*1.1),f.x+1.4,2.75,Math.max(z,z+f.nz*1.1),whiteColor);}else{const x=f.nx<0?x0:x1;dark.box(Math.min(x,x+f.nx*.06),.16,f.z-w/2,Math.max(x,x+f.nx*.06),2.5,f.z+w/2,whiteColor);white.box(Math.min(x,x+f.nx*1.1),2.6,f.z-1.4,Math.max(x,x+f.nx*1.1),2.75,f.z+1.4,whiteColor);}}
   else if(kind==='ware'){const w=Math.min(6,f.w-2);if(f.nz){const z=f.nz<0?z0:z1;metal.box(f.x-w/2,.16,Math.min(z,z+f.nz*.08),f.x+w/2,4.5,Math.max(z,z+f.nz*.08),whiteColor);}else{const x=f.nx<0?x0:x1;metal.box(Math.min(x,x+f.nx*.08),.16,f.z-w/2,Math.max(x,x+f.nx*.08),4.5,f.z+w/2,whiteColor);}if(l.shop)signs.push(l.shop);}}
+placeHouseModels(houseSpots);
  for(const S of specialLots)buildSpecial(S,white,roofG,dark,glass);
  for(const k in G){const m=G[k].mesh(facadeTextures[k]);if(m)scene.add(m);}const m2=[[roofG,materials.roof],[dark,materials.dark],[glass,materials.glass],[white,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8})],[awn,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7})],[metal,materials.metal]];for(const [g,mm] of m2){const m=g.mesh(mm);if(m)scene.add(m);}
  buildSigns();}

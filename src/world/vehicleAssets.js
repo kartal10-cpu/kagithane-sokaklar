@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { reportError } from '../core/errors.js';
+import { recolorPalette } from './paletteColors.js';
 
 // Her model için: dosya adı ve boyanın renk paletinde durduğu hücre (sütun 0–15, satır 0–3).
 // paint: null → model kendi rengini korur (taksi sarı, polis beyaz).
@@ -14,10 +15,8 @@ const MODEL_LIST = {
   van:       { file: 'van.glb',              paint: [15, 1] },
   pickup:    { file: 'truck.glb',            paint: [7, 1] },
 };
-const PALETTE_COLS = 16, PALETTE_ROWS = 4;
 
 const templates = {};      // isim → yüklenmiş model (kopyalanarak kullanılır)
-let paletteImage = null;   // ortak renk paleti (colormap.png)
 let baseMaterial = null;   // modellerin ortak malzemesi
 const paintCache = {};     // "hücre|renk" → o renge boyanmış malzeme
 
@@ -34,7 +33,7 @@ export async function loadCarModels() {
       root.traverse(o => {
         if (!o.isMesh) return;
         o.castShadow = true;
-        if (!baseMaterial) { baseMaterial = o.material; paletteImage = o.material.map && o.material.map.image; }
+        if (!baseMaterial) baseMaterial = o.material;
         o.material = baseMaterial;  // hepsi aynı paleti kullanıyor; tek malzeme yeter
       });
       const box = new THREE.Box3().setFromObject(root);
@@ -47,31 +46,11 @@ export async function loadCarModels() {
   }
 }
 
-// Paletteki boya hücresini istenen renge çevirip yeni bir malzeme yapar (her renk için bir kez).
+// Paletteki boya hücresini istenen renge çevirir (her renk için bir kez yapılır, sonra hatırlanır).
 function paintedMaterial(cell, color) {
-  if (!cell || !color || !paletteImage) return baseMaterial;
-  const key = cell.join(',') + '|' + color;
-  if (paintCache[key]) return paintCache[key];
-  const img = paletteImage, W = img.width, H = img.height;
-  const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
-  const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0);
-  const cw = W / PALETTE_COLS, chh = H / PALETTE_ROWS, x0 = Math.round(cell[0] * cw), y0 = Math.round(cell[1] * chh);
-  const data = ctx.getImageData(x0, y0, Math.round(cw), Math.round(chh));
-  const px = data.data, lum = i => .299 * px[i] + .587 * px[i + 1] + .114 * px[i + 2];
-  let avg = 0; for (let i = 0; i < px.length; i += 4) avg += lum(i); avg /= px.length / 4;
-  const target = new THREE.Color(color);  // sRGB değerleri (0–1)
-  // Hücredeki açık-koyu geçişi koru, sadece rengi değiştir
-  for (let i = 0; i < px.length; i += 4) {
-    const k = lum(i) / avg;
-    px[i] = Math.min(255, target.r * 255 * k); px[i + 1] = Math.min(255, target.g * 255 * k); px[i + 2] = Math.min(255, target.b * 255 * k);
-  }
-  ctx.putImageData(data, x0, y0);
-  const tex = new THREE.CanvasTexture(canvas);
-  const orig = baseMaterial.map;
-  tex.colorSpace = orig.colorSpace; tex.flipY = orig.flipY; tex.magFilter = orig.magFilter; tex.minFilter = orig.minFilter;
-  tex.wrapS = orig.wrapS; tex.wrapT = orig.wrapT;
-  const mat = baseMaterial.clone(); mat.map = tex;
-  return (paintCache[key] = mat);
+  if (!cell || !color) return baseMaterial;
+  const key = cell.join(",") + "|" + color;
+  return paintCache[key] || (paintCache[key] = recolorPalette(baseMaterial, [[cell[0], cell[1], color]]));
 }
 
 // Bir aracın modelini kurar: oyunun ölçülerine (uzunluk L, genişlik width) büyütür, istenirse boyar.

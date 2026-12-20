@@ -1,4 +1,5 @@
 // Halı saha: saha, skor tabelası, seyirci.
+import * as THREE from 'three';
 import { linearColor, randomPick, random } from '../../core/utils.js';
 import { scene } from '../../core/renderer.js';
 import { materials, makeCanvas } from '../textures.js';
@@ -20,7 +21,7 @@ export function hideTreesIn(x0,x1,z0,z1){const tr=scene.children.find(o=>o.isIns
  trees.forEach(([x,z],i)=>{if(x>x0&&x<x1&&z>z0&&z<z1){tr&&tr.setMatrixAt(i,Z);if(cr){cr.setMatrixAt(i*2,Z);cr.setMatrixAt(i*2+1,Z);}}});if(tr)tr.instanceMatrix.needsUpdate=true;if(cr)cr.instanceMatrix.needsUpdate=true;
  for(const k in collisionGrid){collisionGrid[k]=collisionGrid[k].filter(o=>!((o.kind==='tree'||o.kind==='crown')&&(o.x0+o.x1)/2>x0&&(o.x0+o.x1)/2<x1&&(o.z0+o.z1)/2>z0&&(o.z0+o.z1)/2<z1));}}
 export function buildPitch(){if(pitch.built||!places.park)return;pitch.built=true;const cx=places.park.x-78,cz=places.park.z+72,W=44,D=26;pitch.cx=cx;pitch.cz=cz;pitch.W=W;pitch.D=D;hideTreesIn(cx-W/2-4,cx+W/2+4,cz-D/2-4,cz+D/2+4);
- const tx=new THREE.CanvasTexture(makeCanvas(704,416,(c,w,h)=>{for(let i=0;i<11;i++){c.fillStyle=i%2?'#3f8a3a':'#4a9a42';c.fillRect(i*w/11,0,w/11+1,h);}c.strokeStyle='#f4f4f4';c.lineWidth=5;const m=16;c.strokeRect(m,m,w-2*m,h-2*m);c.beginPath();c.moveTo(w/2,m);c.lineTo(w/2,h-m);c.stroke();c.beginPath();c.arc(w/2,h/2,52,0,7);c.stroke();c.strokeRect(m,h/2-80,72,160);c.strokeRect(w-m-72,h/2-80,72,160);c.fillStyle='#f4f4f4';c.beginPath();c.arc(w/2,h/2,5,0,7);c.fill();}));tx.encoding=THREE.sRGBEncoding;
+ const tx=new THREE.CanvasTexture(makeCanvas(704,416,(c,w,h)=>{for(let i=0;i<11;i++){c.fillStyle=i%2?'#3f8a3a':'#4a9a42';c.fillRect(i*w/11,0,w/11+1,h);}c.strokeStyle='#f4f4f4';c.lineWidth=5;const m=16;c.strokeRect(m,m,w-2*m,h-2*m);c.beginPath();c.moveTo(w/2,m);c.lineTo(w/2,h-m);c.stroke();c.beginPath();c.arc(w/2,h/2,52,0,7);c.stroke();c.strokeRect(m,h/2-80,72,160);c.strokeRect(w-m-72,h/2-80,72,160);c.fillStyle='#f4f4f4';c.beginPath();c.arc(w/2,h/2,5,0,7);c.fill();}));tx.colorSpace=THREE.SRGBColorSpace;
  const turf=new THREE.Mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({map:tx,roughness:.95}));turf.rotation.x=-Math.PI/2;turf.position.set(cx,.24,cz);turf.receiveShadow=true;scene.add(turf);
  const gb=new GeometryBuilder();const wh=linearColor('#f4f4f4');for(const s of [-1,1]){const gx=cx+s*(W/2-.6);gb.box(gx-.06,.24,cz-2.5,gx+.06,2.2,cz-2.38,wh);gb.box(gx-.06,.24,cz+2.38,gx+.06,2.2,cz+2.5,wh);gb.box(gx-.06,2.1,cz-2.5,gx+.06,2.22,cz+2.5,wh);}
  const pc=linearColor('#2f5f3a');for(let x=-W/2;x<=W/2;x+=4)for(const z of [cz-D/2-.3,cz+D/2+.3]){gb.box(cx+x-.06,0,z-.06,cx+x+.06,4,z+.06,pc);}for(let z=-D/2;z<=D/2;z+=4)for(const x of [cx-W/2-.3,cx+W/2+.3]){gb.box(x-.06,0,cz+z-.06,x+.06,4,cz+z+.06,pc);}

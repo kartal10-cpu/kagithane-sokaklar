@@ -1,4 +1,5 @@
 // Yayaların günlük rutinleri: nereye gider, nerede oturur.
+import * as THREE from 'three';
 import { linearColor, randomPick, random, seededRange } from '../core/utils.js';
 import { roadEdges, sidewalkWidth, districtAt } from '../world/layout.js';
 import { benches } from '../world/cityBuild.js';

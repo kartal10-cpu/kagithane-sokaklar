@@ -1,4 +1,5 @@
 // Yan görevler.
+import * as THREE from 'three';
 import { randomPick, random } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
 import { roadEdges, districtEdgesX, districtEdgesZ, riverX, sidewalkWidth } from '../world/layout.js';

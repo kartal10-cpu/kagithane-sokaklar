@@ -30,7 +30,7 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 3. [x] Oyunun davranışını değiştirmeden kodu Vite + ES modülleri yapısına taşı. Klasörler: `core` (renderer, oyun döngüsü, girdi), `world`, `player`, `vehicles`, `npc`, `story`, `systems` (para, kayıt, zaman, yakıt), `ui`. Sonra kısa değişken adlarını anlaşılır isimlerle değiştir ve her dosyanın başına ne işe yaradığını anlatan kısa bir açıklama ekle
 4. [x] GitHub Actions ile her `main`'e push'ta build alıp GitHub Pages'e yayınlayan otomatik yayını kur
 5. [x] Boş catch bloklarını düzelt. WebGL yoksa oyuncuya anlaşılır bir mesaj göster
-6. [ ] Three.js'i güncel sürüme yükselt, npm'den kullan, kırılan yerleri düzelt
+6. [x] Three.js'i güncel sürüme yükselt, npm'den kullan, kırılan yerleri düzelt
 7. [ ] Hikayeyi ve diyalogları `data/story/` altında JSON dosyalarına taşı. Kod sadece bu dosyaları okuyan bir motor olsun
 8. [ ] Kayıt sistemine sürüm numarası ekle
 9. [ ] Kenney.nl'den gelen low-poly `.glb` modellerini GLTFLoader ile yükleyip kutu binaların ve arabaların yerine koy. Dosya boyutlarını küçük tut
@@ -61,7 +61,7 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 - Kısa isimler klasör klasör İngilizce, anlaşılır isimlerle değiştiriliyor (ekrandaki Türkçe yazılar aynen kalır). Bitti: `core/` (ör. `P`→`player`, `S`→`storyState`, `pk`→`randomPick`, `$`→`byId`, `clockMin`→`clockMinutes`), `systems/` (ör. `SET`→`settings`, `save`→`saveGame`, `JOB`→`currentJob`, `AC`→`audioCtx`, `dayI`→`dayIndex`), `world/` (ör. `SHOPS`→`shops`, `ROADS`→`roads`, `PL`→`places`, `WX`→`weather`, `MK`→`market`, `GB`→`GeometryBuilder`, `pushOut`→`pushOutOfObstacles`), `vehicles/` (ör. `VS`→`vehicleSpecs`, `BUSES`→`buses`, `CHASE`→`chase`, `OWN`→`ownedVehicles`, `stepAI`→`updateAiCars`), `npc/` (ör. `NPC_DEF`→`npcDefs`, `REL`→`relationships`, `ANIM`→`animals`, `nightK`→`nightFactor`), `player/` (ör. `NEED`→`needs`, `SK`→`skills`, `BANK`→`bank`, `JB`→`careerState`, `skXP`→`addSkillXp`), `story/` (ör. `CH`→`chapters`, `adv`→`advanceStory`, `CUT`→`cutscene`, `SQ`→`sideQuest`), `ui/` (ör. `dlg`→`dialogue`, `PH`→`phoneState`, `WP`→`waypoint`, `F`→`storyFlags`, `phone`→`togglePhone`), `minigames/` (ör. `MG`→`miniGame`, `TV`→`tavlaGame`, `OK`→`okeyGame`). Bütün klasörler bitti.
 - İsim değiştirme elle "bul-değiştir" ile yapılmaz; kapsamı (scope) bilen bir araçla yapılır, yoksa başka şeyler de değişir.
 - `window.__g` test/hata ayıklama kapısıdır; anahtar adları (ör. `P`, `S`) bilerek eski haliyle bırakıldı.
-- Three.js şimdilik CDN'den (r128, global `THREE`); Adım 6'da npm'e taşınacak.
+- Three.js npm'den (r187): her dosya `import * as THREE from 'three'` ile alır. Oyun renkleri kendisi dönüştürdüğü için `main.js`'te `THREE.ColorManagement.enabled = false`. Işık değerleri eski (r128) birimlerle yazılı; `core/renderer.js` → `renderWithLegacyLights` çizimden hemen önce yeni birime çevirir. Yeni ışık eklerken eski birimle düşün; nokta ışığına `decay` vermeyi unutma (eskiden varsayılan 1'di).
 - **Test:** Kartal oyunu normal Chrome'da `localhost:5173` adresinde test eder. Claude uygulamasının içindeki tarayıcı paneli fare kilidine (pointer lock) izin vermez; bu oyunun hatası değil.
 - Git commit e-postası olarak GitHub'ın gizli (noreply) adresi kullanılıyor. Gerçek e-posta repoya girmesin.
 

@@ -1,4 +1,5 @@
 // Sokak hayvanları (kedi, köpek) ve güvercin sürüleri.
+import * as THREE from 'three';
 import { linearColor, randomPick, random } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
 import { roadEdges, sidewalkWidth, districtAt } from '../world/layout.js';

@@ -13,11 +13,12 @@ export function reportError(where, error) {
   console.warn('[Kağıthane] ' + where + ':', error);
 }
 
-// Tarayıcı 3D grafik (WebGL) destekliyor mu? Küçük bir deneme tuvali açıp bakar.
+// Tarayıcı 3D grafik (WebGL 2) destekliyor mu? Küçük bir deneme tuvali açıp bakar.
+// (Three.js'in yeni sürümleri eski WebGL 1'i desteklemiyor.)
 export function hasWebGL() {
   try {
     const canvas = document.createElement('canvas');
-    return !!(window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl')));
+    return !!(window.WebGL2RenderingContext && canvas.getContext('webgl2'));
   } catch (error) {
     reportError('WebGL kontrolü', error);
     return false;

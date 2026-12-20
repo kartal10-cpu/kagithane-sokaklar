@@ -1,9 +1,10 @@
 // Bina cepheleri ve zeminler için kodla üretilen dokular (resimler) ve malzemeler.
+import * as THREE from 'three';
 import { seededRandom, seededPick, seededInt, seededRange } from '../core/utils.js';
 
 // ---------------- textures ----------------
 export function makeCanvas(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c;}
-export function canvasTexture(c,rep){const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=8;if(rep)t.repeat.set(rep,rep);return t;}
+export function canvasTexture(c,rep){const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep)t.repeat.set(rep,rep);return t;}
 export function addNoise(ctx,w,h,a,b,n){for(let i=0;i<n;i++){ctx.fillStyle=`rgba(${seededRandom()<.5?0:255},${seededRandom()<.5?0:255},${seededRandom()<.5?0:255},${seededRange(a,b)})`;ctx.fillRect(seededRandom()*w,seededRandom()*h,seededRange(1,3),seededRange(1,3));}}
 export const textures={};
 textures.asphalt=canvasTexture(makeCanvas(256,256,(c,w,h)=>{c.fillStyle='#3c3c3e';c.fillRect(0,0,w,h);for(let i=0;i<5000;i++){const v=seededInt(40,90);c.fillStyle=`rgb(${v},${v},${v+2})`;c.fillRect(seededRandom()*w,seededRandom()*h,seededRange(1,2.5),seededRange(1,2.5));}c.strokeStyle='rgba(20,20,20,.5)';for(let i=0;i<6;i++){c.beginPath();c.moveTo(seededRandom()*w,seededRandom()*h);c.lineTo(seededRandom()*w,seededRandom()*h);c.stroke();}}));textures.asphalt.repeat.set(160,160);

@@ -1,4 +1,5 @@
 // Birçok küçük kutuyu tek parça halinde birleştiren geometri yardımcısı.
+import * as THREE from 'three';
 
 // ---------------- geometry builder ----------------
 export class GeometryBuilder{constructor(){this.p=[];this.n=[];this.u=[];this.c=[];}

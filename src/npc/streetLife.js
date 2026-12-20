@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { linearColor, randomPick, random } from '../core/utils.js';
 import { randomRange } from '../core/periodic.js';
 import { scene } from '../core/renderer.js';
-import { roadEdges, sidewalkWidth, districtAt } from '../world/layout.js';
+import { roadEdges, sidewalkWidth, districtAt, cityBlocks, riverX } from '../world/layout.js';
 import { shopFronts } from '../world/cityBuild.js';
 import { balconySpots } from '../world/apartmentDetails.js';
 import { createPerson } from '../world/models.js';
@@ -60,13 +60,21 @@ function spawnShopkeeper(h) {
   // vitrinin kenarında, kapıdan uzakta; yola bakar
   const x = f.nz ? f.x + off : f.x + f.nx * 0.9, z = f.nz ? f.z + f.nz * 0.9 : f.z + off;
   const old = random() < 0.6;
-  const m = createPerson(old ? { hairc: '#bbbbbb', mustache: random() < 0.7, jacket: randomPick(['#4a3f33', '#3a3a3a', '#5a4a3a']) } : { shirt: randomPick(['#f2f2f0', '#7a8f9a', '#5a6a4a']) });
+  const m = createPerson(old ? { hairc: '#bbbbbb', mustache: random() < 0.7, jacket: randomPick(['#4a3f33', '#3a3a3a', '#5a4a3a']), model: true, gender: 'm' } : { shirt: randomPick(['#f2f2f0', '#7a8f9a', '#5a6a4a']), model: true, gender: 'm' });
   applySittingPose(m);
   const stool = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.15, 0.47, 8), new THREE.MeshStandardMaterial({ color: linearColor(randomPick(['#7a3b2e', '#2e4a7a', '#6b4a2c'])), roughness: 0.8 }));
-  stool.position.set(0, 0.345, -0.15); m.add(stool);
+  // Hazır modelin kalçası biraz daha önde: tabureyi ona göre öne al.
+  if (m.userData.rig) stool.position.set(0, 0.345, -0.08); else stool.position.set(0, 0.345, -0.15);
+  m.add(stool);
   m.position.set(x, 0.05, z); m.rotation.y = Math.atan2(f.nx, f.nz);
   scene.add(m);
   pedestrians.push({ m, e: roadEdges[0], s: 0, dir: 1, side: 1, v: 0, t: 0, lines: randomPick(SHOPKEEPER_LINES), name: 'Esnaf', pause: 1e9, stay: true, custom: true, streetLife: 'esnaf', shopFront: sf });
+}
+
+// Bir nokta gerçek kaldırımda mı (yükseltilmiş blokların içinde ve derenin dışında)?
+function onSidewalk(x, z) {
+  if (Math.abs(x - riverX) < 14) return false;
+  return cityBlocks.some(b => x > b.x0 + 0.3 && x < b.x1 - 0.3 && z > b.z0 + 0.3 && z < b.z1 - 0.3);
 }
 
 function spawnSimitci(h) {
@@ -76,12 +84,17 @@ function spawnSimitci(h) {
   if (!busy.includes(districtAt(player.x, player.z))) return;
   const e = randomEdgeNear(player.x, player.z, 25, 90);
   if (!e || e.len < 20) return;
-  const s = randomRange(6, e.len - 6), side = random() < 0.5 ? 1 : -1, lane = side * (e.r.w / 2 + sidewalkWidth * 0.75);
+  // Kaldırımın bina tarafında durur (yayalar kaldırımın ortasından yürür, içinden geçmesinler).
+  const s = randomRange(6, e.len - 6), side = random() < 0.5 ? 1 : -1, lane = side * (e.r.w / 2 + sidewalkWidth * 0.86);
   const p = edgePosition(e, s, 1, lane);
+  // Kendisi ve iki yanı (arabanın yeri) gerçek kaldırımda olmalı; dere kenarındaki yolun su tarafına çıkmasın.
+  if (![-1.3, 0, 1.3].every(k => onSidewalk(p.x + p.fx * k, p.z + p.fz * k))) return;
   // yola doğru bakan yön (kaldırımdan yolun ortasına)
   const tx = p.fz * lane, tz = -p.fx * lane;
-  const m = createPerson({ cap: randomPick(['#f2f2f0', '#333', undefined]), jacket: randomPick(['#f2f2f0', '#4a3f33']) });
-  const cart = createSimitCart(); cart.position.set(0, -0.0, 0.85); m.add(cart);
+  const m = createPerson({ cap: randomPick(['#f2f2f0', '#333', undefined]), jacket: randomPick(['#f2f2f0', '#4a3f33']), model: true, gender: 'm' });
+  // Araba yanında, kaldırım boyunca durur. Model büyütüldüyse araba onunla büyümesin.
+  const cart = createSimitCart(); const k = 1 / m.scale.x;
+  cart.scale.setScalar(k); cart.position.set(0.85 * k, 0, 0.1 * k); m.add(cart);
   m.position.set(p.x, 0.16, p.z); m.rotation.y = Math.atan2(tx, tz);
   scene.add(m);
   pedestrians.push({ m, e, s, dir: 1, side, v: 0, t: 0, lines: randomPick(SIMIT_LINES), name: 'Simitçi', pause: 1e9, stay: true, custom: true, streetLife: 'simit' });
@@ -98,7 +111,9 @@ function spawnBalconyNeighbor(h) {
     const d = dist(b.x, b.z);
     if (d < 12 || d > 60 || have.some(a => a.balcony === b)) continue;
     const old = random() < 0.6;
-    const m = createPerson(old ? (random() < 0.5 ? { scarf: randomPick(['#8a3a4a', '#4a5a8a', '#6a6a3a']) } : { hairc: '#cccccc', mustache: true }) : {});
+    // yaşlılar: başörtülü teyze, başı açık teyze ya da amca
+    const w = random();
+    const m = createPerson(old ? (w < 0.33 ? { scarf: randomPick(['#8a3a4a', '#4a5a8a', '#6a6a3a']), model: true } : w < 0.66 ? { hairc: '#bbbbbb', gender: 'f', model: true } : { hairc: '#cccccc', mustache: true, model: true }) : { model: true });
     m.position.set(b.x, b.y, b.z); m.rotation.y = Math.atan2(b.nx, b.nz);
     scene.add(m);
     pedestrians.push({ m, e: roadEdges[0], s: 0, dir: 1, side: 1, v: 0, t: 0, lines: randomPick(BALCONY_LINES), name: old ? 'Balkondaki Komşu' : 'Komşu', pause: 1e9, stay: true, custom: true, streetLife: 'balkon', balcony: b });

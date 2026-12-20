@@ -2,6 +2,7 @@
 // Bir parça, kendinden SONRA yüklenen bir parçadaki şeye ihtiyaç duyarsa onu buradan alır;
 // böylece yüklenme sırası hiç değişmez. (Sıra önemli: her parça yüklenirken kendinden öncekilere dayanır.)
 export * from './core/utils.js';
+export * from './core/errors.js';
 export * from './core/renderer.js';
 export * from './world/textures.js';
 export * from './world/geometry.js';

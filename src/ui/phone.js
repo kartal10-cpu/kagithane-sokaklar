@@ -1,4 +1,5 @@
 // Oyun içi telefon: rehber, mesajlar, bildirimler, aramalar ve uygulama ekranları.
+import { reportError } from '../core/errors.js';
 import { byId, randomPick } from '../core/utils.js';
 import { places } from '../world/cityBuild.js';
 import { bag, npcs, player, storyState, clockMinutes, money } from '../core/state.js';
@@ -24,7 +25,7 @@ export function sendMsg(from,t){phoneState.msgs.push({from,t,time:clockMinutes,r
 export let notificationQueue=[],isNotifying=false;
 export function showNotification(from,t){notificationQueue.push([from,t]);if(!isNotifying)nextNotification();}
 export function nextNotification(){const n=notificationQueue.shift();if(!n){isNotifying=false;return;}isNotifying=true;const c=contacts[n[0]]||{n:n[0],c:'#555'};const e=byId('notif');e.innerHTML='';const av=document.createElement('div');av.className='nav';av.style.background=c.c;av.textContent=c.n[0];const tx=document.createElement('div');const b=document.createElement('b');b.textContent=c.n;const s=document.createElement('span');s.textContent=n[1].length>90?n[1].slice(0,88)+'…':n[1];tx.append(b,s);const h=document.createElement('small');h.textContent='T: oku';e.append(av,tx,h);e.classList.add('on');soundEffects.ping();setTimeout(()=>{e.classList.remove('on');setTimeout(nextNotification,450);},4200);}
-export let phoneAudioCtx=null;export function playBeep(){try{phoneAudioCtx=phoneAudioCtx||new (window.AudioContext||window.webkitAudioContext)();const t=phoneAudioCtx.currentTime;for(const [f,d] of [[880,0],[1320,.12]]){const o=phoneAudioCtx.createOscillator(),g=phoneAudioCtx.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.08,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);o.connect(g).connect(phoneAudioCtx.destination);o.start(t+d);o.stop(t+d+.2);}}catch(e){}}
+export let phoneAudioCtx=null;export function playBeep(){try{phoneAudioCtx=phoneAudioCtx||new (window.AudioContext||window.webkitAudioContext)();const t=phoneAudioCtx.currentTime;for(const [f,d] of [[880,0],[1320,.12]]){const o=phoneAudioCtx.createOscillator(),g=phoneAudioCtx.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.08,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);o.connect(g).connect(phoneAudioCtx.destination);o.start(t+d);o.stop(t+d+.2);}}catch(e){reportError('Telefon bip sesi',e);}}
 // hikâyeye bağlı mesajlar
 export const storyMessages={
  '0.0':()=>[['anne',"Oğlum otobüsten indin mi? Yavaş gel, sokaklar değişti biraz. Annen."]],

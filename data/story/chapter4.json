@@ -111,7 +111,7 @@
           "else": ["Borcu kapattın ha? Helal olsun. Ama Kadir'in 'Ferhat Bey' demesi boşuna değil."]
         },
         "Dükkânın anahtarı. Al. Hayri'nin dükkânı artık senin.",
-        "Bu gece dinlen evlat. Yarın... yarın Dereboyu'nda bir şey olacak gibi içim sıkılıyor."
+        "Bu gece dinlen evlat. Yarın... yarın Ortabayır'da bir şey olacak gibi içim sıkılıyor."
       ],
       "after": [
         { "effects": { "item": "Demir Oto anahtarı" } },

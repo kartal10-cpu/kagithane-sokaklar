@@ -43,7 +43,7 @@
       ]
     },
     {
-      "d": "Cengo'nun arabasına (ya da kendi aracına) bin, Hüsnü Amca'yı Aile Sağlığı Merkezi'ne (Çarşı) götür.",
+      "d": "Cengo'nun arabasına (ya da kendi aracına) bin, Hüsnü Amca'yı Aile Sağlığı Merkezi'ne (Seyrantepe) götür.",
       "goto": { "shop": "saglik" },
       "r": 12,
       "needCar": "any",
@@ -87,7 +87,7 @@
       ]
     },
     {
-      "d": "Yenikent'te Dem Kafe'nin önünde Tuna'yı bul.",
+      "d": "Telsizler'de Dem Kafe'nin önünde Tuna'yı bul.",
       "who": "tuna",
       "speaker": "Tuna",
       "lines": [

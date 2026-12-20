@@ -23,7 +23,11 @@ export function facadeCanvas(kind,lit){return makeCanvas(256,256,(c,w,h)=>{const
   else if(kind==='house'){if(lit){if(on){c.fillStyle=glow;c.fillRect(x+20,y+14,24,30);}continue;}c.fillStyle='#fff';c.fillRect(x,y,cw,ch);c.fillStyle='#f0ebe0';c.fillRect(x+16,y+10,32,38);c.fillStyle='#394047';c.fillRect(x+20,y+14,24,30);c.fillStyle='#5a7a54';c.fillRect(x+12,y+12,6,34);c.fillRect(x+46,y+12,6,34);}
  }
  if(!lit)addNoise(c,w,h,.02,.06,800);});}
-export const facadeTextures={};for(const k of ['apt','old','tower','ware','house']){facadeTextures[k]=new THREE.MeshStandardMaterial({map:canvasTexture(facadeCanvas(k,false)),emissiveMap:canvasTexture(facadeCanvas(k,true)),emissive:new THREE.Color(0xffc477),emissiveIntensity:0,vertexColors:true,roughness:k==='tower'?.35:.9,metalness:k==='tower'?.35:0});}
+// Pürüzlülük haritası: duvar mat (açık gri), camlar parlak (koyu). Böylece camlarda gökyüzü yansır.
+// Pencerelerin yeri her cephe türünde sabit; rastgele sayı kullanmıyoruz ki şehrin rastgele düzeni değişmesin.
+const windowRects={apt:[14,12,36,36],old:[18,10,28,40],tower:[2,6,60,48],house:[20,14,24,30]};
+export function facadeRoughnessCanvas(kind){return makeCanvas(256,256,(c,w,h)=>{c.fillStyle='rgb(230,230,230)';c.fillRect(0,0,w,h);const r=windowRects[kind];if(!r)return;c.fillStyle='rgb(30,30,30)';for(let fy=0;fy<4;fy++)for(let fx=0;fx<4;fx++)c.fillRect(fx*64+r[0],fy*64+r[1],r[2],r[3]);});}
+export const facadeTextures={};for(const k of ['apt','old','tower','ware','house']){const rough=canvasTexture(facadeRoughnessCanvas(k));rough.colorSpace=THREE.NoColorSpace;facadeTextures[k]=new THREE.MeshStandardMaterial({map:canvasTexture(facadeCanvas(k,false)),emissiveMap:canvasTexture(facadeCanvas(k,true)),emissive:new THREE.Color(0xffc477),emissiveIntensity:0,vertexColors:true,roughness:1,roughnessMap:rough,metalness:k==='tower'?.35:0});}
 export const materials={
  asphalt:new THREE.MeshStandardMaterial({map:textures.asphalt,roughness:.95}),
  pave:new THREE.MeshStandardMaterial({map:textures.pave,roughness:.9}),

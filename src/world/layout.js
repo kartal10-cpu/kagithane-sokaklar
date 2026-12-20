@@ -1,5 +1,6 @@
 // Şehrin planı: sokaklar, kavşaklar, yol ağı ve bina adaları.
 import { seededRandom, seededRange } from '../core/utils.js';
+import neighborhoodData from '../../data/map/neighborhoods.json';
 
 // ---------------- city layout ----------------
 export const districtEdgesX=[-800,-470,-150,170,480,800],districtEdgesZ=[-800,-490,-170,150,470,800];
@@ -10,6 +11,9 @@ export const mainRoadWidth=15,localRoadWidth=8,sidewalkWidth=3.2;
 export const streetNames=['Gül','Menekşe','Lale','Kiraz','Ayva','Dut','Kuyu','Fırın','Kalaycı','Tulumba','Yasemin','Papatya','Çeşme','Bakır','Hamam','Arı','Kumru','Serçe','Bülbül','Leylek','Çam','Söğüt','Kavak','Zeytin','İncir','Nar','Badem','Fındık','Ceviz','Defne','Mimoza','Nergis','Sümbül','Karanfil','Akasya','Erik','Elma','Armut','Kestane','Hurma','Turna','Martı','Kırlangıç','Güvercin','Saka','İskele','Değirmen','Bostan','Pınar','Yıldız','Ay','Güneş','Bulut','Rüzgâr','Şimşek','Gelincik','Lavanta','Mercan','İnci','Sedef','Kehribar','Çınar','Meşe','Ardıç','Ladin','Sarmaşık','Hanımeli','Begonya','Zambak','Orkide','Kamelya','Ebru','Tezhip','Hat','Ney','Saz','Bağlama','Kemençe','Ud','Kanun','Dümbelek'];
 export const mainRoadNamesX=['Gökkuşağı Bulvarı','Değirmen Caddesi','Çınar Caddesi','Pazar Caddesi','Fabrika Caddesi','Bostan Caddesi'],mainRoadNamesZ=['Kuzey Yolu','Yenikent Bulvarı','Kervan Caddesi','Dere Caddesi','Ihlamur Caddesi','Güney Yolu'];
 export const roads=[];// {v:true/false, c (const coord), a,b (range), w, name, main}
+// Ekranda görünen semt adı: haritadaki 25 karenin her birinin kendi adı var (data/map/neighborhoods.json).
+// districtAt ise karenin TÜRÜNÜ verir (çarşı, sanayi...): bina yüksekliği, dükkân türü ona göre seçilir.
+export const neighborhoodAt=(x,z)=>{let i=0,j=0;for(let k=0;k<5;k++){if(x>=districtEdgesX[k])i=k;if(z>=districtEdgesZ[k])j=k;}return neighborhoodData.grid[j][i];};
 export const districtAt=(x,z)=>{let i=0,j=0;for(let k=0;k<5;k++){if(x>=districtEdgesX[k])i=k;if(z>=districtEdgesZ[k])j=k;}return districtMap[j][i];};
 export function generateRoads(){let si=0;const sn=()=>streetNames[(si++)%streetNames.length]+' Sokak';
  districtEdgesX.forEach((x,k)=>roads.push({v:true,c:x,a:-800,b:800,w:mainRoadWidth,name:mainRoadNamesX[k],main:true}));

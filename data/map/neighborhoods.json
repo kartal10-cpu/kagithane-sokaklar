@@ -1,0 +1,10 @@
+{
+  "_aciklama": "Haritadaki 25 karenin adları. Üstten alta 5 satır, her satırda soldan sağa 5 isim. Kartal'ın seçtiği isimler (Aralık 2026).",
+  "grid": [
+    ["Yeşilce", "Sultan Selim", "Emniyetevler", "Yahya Kemal", "Sanayi"],
+    ["Telsizler", "Şirintepe", "Çeliktepe", "Gültepe", "Hürriyet"],
+    ["İdare", "Hamidiye", "Merkez", "Talatpaşa", "Gürsel"],
+    ["Nurtepe", "Ortabayır", "Seyrantepe", "Çağlayan", "Sarıyer"],
+    ["Gülbahçe", "Harmantepe", "Şişli", "Kuştepe", "Beşiktaş"]
+  ]
+}

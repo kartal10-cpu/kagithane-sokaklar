@@ -1,6 +1,7 @@
 // Köşedeki küçük harita ve büyük harita ekranı.
 import { byId } from '../core/utils.js';
 import { cityBlocks, districtInfo, districtMap, districtEdgesX, districtEdgesZ, roads, riverX } from '../world/layout.js';
+import neighborhoodData from '../../data/map/neighborhoods.json';
 import { buildings, places, shops } from '../world/cityBuild.js';
 import { player, cameraYaw } from '../core/state.js';
 import { stepTarget } from '../story/story.js';
@@ -23,7 +24,7 @@ export function drawMiniMap(){const W=380;const z=1.9;miniMapCtx.save();miniMapC
  drawRouteMini(miniMapCtx,W,z);drawBusesMini(miniMapCtx,W,z);drawOwnedMini(miniMapCtx,W,z);mk(stepTarget(),'#f2b134');if(waypoint)mk(waypoint,'#c08cff');if(currentJob)mk({x:currentJob.to.x,z:currentJob.to.z},'#63b3ff');if(places.repairJob)mk({x:places.repairJob.x,z:places.repairJob.z},'#9be37a');
  miniMapCtx.save();miniMapCtx.translate(W/2,W/2);miniMapCtx.rotate(-cameraYaw+Math.PI);miniMapCtx.fillStyle='#f2c14e';miniMapCtx.font='bold 22px sans-serif';miniMapCtx.textAlign='center';miniMapCtx.textBaseline='middle';miniMapCtx.fillText('K',0,-W/2+20);miniMapCtx.restore();}
 export function drawBigMap(){const W=1000,s=W/1700;bigMapCtx.fillStyle='#4d5a3a';bigMapCtx.fillRect(0,0,W,W);bigMapCtx.drawImage(miniMapCanvas,0,0,W,W);const T_=(x,z)=>[(x+850)*s,(z+850)*s];bigMapCtx.textAlign='center';bigMapCtx.textBaseline='middle';
- const seen=new Set();for(let j=0;j<5;j++)for(let i=0;i<5;i++){const d=districtInfo[districtMap[j][i]];const [x,y]=T_((districtEdgesX[i]+districtEdgesX[i+1])/2,(districtEdgesZ[j]+districtEdgesZ[j+1])/2);const k=d.n+Math.floor(i/2)+Math.floor(j/2);if(seen.has(d.n+i+j))continue;seen.add(d.n+i+j);bigMapCtx.font='800 18px Barlow,system-ui';bigMapCtx.fillStyle='rgba(0,0,0,.55)';bigMapCtx.fillText(d.n.toUpperCase(),x+1,y+1);bigMapCtx.fillStyle='#ffe2a8';bigMapCtx.fillText(d.n.toUpperCase(),x,y);}
+ const seen=new Set();for(let j=0;j<5;j++)for(let i=0;i<5;i++){const d={n:neighborhoodData.grid[j][i]};const [x,y]=T_((districtEdgesX[i]+districtEdgesX[i+1])/2,(districtEdgesZ[j]+districtEdgesZ[j+1])/2);const k=d.n+Math.floor(i/2)+Math.floor(j/2);if(seen.has(d.n+i+j))continue;seen.add(d.n+i+j);bigMapCtx.font='800 18px Barlow,system-ui';bigMapCtx.fillStyle='rgba(0,0,0,.55)';bigMapCtx.fillText(d.n.toUpperCase(),x+1,y+1);bigMapCtx.fillStyle='#ffe2a8';bigMapCtx.fillText(d.n.toUpperCase(),x,y);}
  bigMapCtx.font='600 11px Barlow,system-ui';for(const S_ of shops){if(['dukkan'].includes(S_.type))continue;const [x,y]=T_(S_.fx,S_.fz);bigMapCtx.fillStyle='rgba(0,0,0,.7)';bigMapCtx.fillText(S_.name,x+1,y-9);bigMapCtx.fillStyle='#fff';bigMapCtx.fillText(S_.name,x,y-10);}
  const [hx,hy]=T_(places.home.fx,places.home.fz);bigMapCtx.font='800 13px Barlow';bigMapCtx.fillStyle='#63b3ff';bigMapCtx.fillText('EVİN',hx,hy-12);
  drawRouteBig(bigMapCtx,T_);drawOwnedBig(bigMapCtx,T_);const t=stepTarget();if(t){const [x,y]=T_(t.x,t.z);bigMapCtx.fillStyle='#f2b134';bigMapCtx.strokeStyle='#000';bigMapCtx.lineWidth=2;bigMapCtx.beginPath();bigMapCtx.arc(x,y,9,0,7);bigMapCtx.fill();bigMapCtx.stroke();}

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { byId, angleDiff, escapeHtml, seededInt } from './utils.js';
 import { camera, isTouch, renderWithLegacyLights, scene, skyDome, sunLight } from './renderer.js';
 import { updateDistanceCulling } from './distanceCulling.js';
-import { cityBlocks, districtInfo, districtAt } from '../world/layout.js';
+import { cityBlocks, districtInfo, districtAt, neighborhoodAt } from '../world/layout.js';
 import { collisionGrid, places, collisionCellKey } from '../world/cityBuild.js';
 import { isInsideCity, pushOutOfObstacles, obstacleAt, streetAt } from '../world/collision.js';
 import { animateWalk } from '../world/models.js';
@@ -43,7 +43,7 @@ export function updateWorld(dt){const Tm=performance.now()/1000;if(byId('card').
  // prompt
  let pr='';if(!dialogue.open&&!isMapOpen){if(player.car)pr=carPrompt();else{const n=findNearbyNpc(),s=findNearbyShop(),p=findNearbyPedestrian(),c=findNearbyCar();if(jobPrompt())pr=jobPrompt();else if(n)pr='<kbd>E</kbd>Konuş: '+escapeHtml(n.name)+(st&&(st.who===n.id||(st.multi&&st.multi.includes(n.id)&&!storyState.sig[n.id]))?' ★':'');else if(s)pr='<kbd>E</kbd>Gir: '+escapeHtml(s==='home'?'Evin (Lale Apt.)':s.name+' · '+hoursText(s));else if(eventPrompt())pr=eventPrompt();else if(p)pr='<kbd>E</kbd>Konuş: '+escapeHtml(p.name);else if(c)pr='<kbd>F</kbd>Bin: '+escapeHtml(c.name);if(!pr)pr=eventPrompt()||transportPrompt()||animalPrompt();}}
  if(!(st&&st.goto&&byId('prompt').innerHTML.includes('!')&&!pr))showPrompt(pr);
- hudTimer-=dt;if(hudTimer<=0){hudTimer=.4;const d=districtAt(player.x,player.z);const nm=districtInfo[d].n;if(nm!==lastDistrictName){lastDistrictName=nm;byId('loc').textContent=nm;toast(nm,'Kağıthane Sokaklar');}const r=streetAt(player.x,player.z);byId('street').textContent=r?r.name:'';applyTime();updateSideJobText();const t=stepTarget();byId('oX').textContent=t?(()=>{const dd=Math.hypot(t.x-player.x,t.z-player.z);return dd>1000?(dd/1000).toFixed(1)+' km':Math.round(dd)+' m';})():'';}
+ hudTimer-=dt;if(hudTimer<=0){hudTimer=.4;const nm=neighborhoodAt(player.x,player.z);if(nm!==lastDistrictName){lastDistrictName=nm;byId('loc').textContent=nm;toast(nm,'Kağıthane Sokaklar');}const r=streetAt(player.x,player.z);byId('street').textContent=r?r.name:'';applyTime();updateSideJobText();const t=stepTarget();byId('oX').textContent=t?(()=>{const dd=Math.hypot(t.x-player.x,t.z-player.z);return dd>1000?(dd/1000).toFixed(1)+' km':Math.round(dd)+' m';})():'';}
  // marker
  const t=stepTarget();if(t){objectiveBeam.visible=true;objectiveBeam.position.set(t.x,30,t.z);}else objectiveBeam.visible=false;if(currentJob){jobBeam.visible=true;jobBeam.position.set(currentJob.to.x,25,currentJob.to.z);}else jobBeam.visible=false;
  // camera

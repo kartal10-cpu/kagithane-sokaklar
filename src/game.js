@@ -14,6 +14,7 @@ export * from './world/models.js';
 export * from './core/state.js';
 export * from './ui/dialogue.js';
 export * from './npc/npcs.js';
+export * from './story/scriptRunner.js';
 export * from './story/story.js';
 export * from './systems/jobs.js';
 export * from './world/interiors.js';

@@ -1,0 +1,532 @@
+{
+  "onStart": [
+    {
+      "setTime": {
+        "hour": 18,
+        "addDays": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "d": "Köşe Kafe'de Deniz'le son hazırlığı yap (Çeliktepe).",
+      "who": "deniz",
+      "speaker": "Deniz",
+      "lines": [
+        "Yarın sabah onda. Salon dolacak, Yaşar abi dükkânı kapatıyor, Gülsüm Teyze börek yapıyor.",
+        {
+          "when": {
+            "flag": "dosya"
+          },
+          "then": [
+            "Elif'in dosyası harika. Tarih sırası, kopyalar... Bu kız avukat olacak."
+          ],
+          "else": [
+            "Belgeler dağınık ama yeter. Keşke bir kopyası daha olsaydı."
+          ]
+        },
+        "Tek derdim bu gece. Ferhat neyin elimizde olduğunu biliyor. Asıl belgeler bu gece birinde kalmalı. Sende olduğunu tahmin eder.",
+        {
+          "t": "Kime güvenirsin?",
+          "choices": [
+            {
+              "t": "Hüsnü Amca'ya. Gece uyumaz, kahvede tavla oynar.",
+              "effects": {
+                "flags": {
+                  "emanet": "husnu"
+                }
+              },
+              "then": [
+                "Hüsnü Amca'nın yanından kâğıt değil, şeker bile çalınmaz."
+              ]
+            },
+            {
+              "t": "Kemal Usta'ya. Dükkânın çelik kapısı var.",
+              "effects": {
+                "flags": {
+                  "emanet": "kemal"
+                }
+              },
+              "then": [
+                "Mantıklı. O kapıyı kepçeyle bile açamazlar."
+              ]
+            },
+            {
+              "t": "Bakkal Şükrü'ye. Kimse ondan şüphelenmez.",
+              "effects": {
+                "flags": {
+                  "emanet": "sukru"
+                }
+              },
+              "then": [
+                "Şükrü abi iyi adam. Yalnız... ağzı biraz... Neyse, sen bilirsin."
+              ]
+            },
+            {
+              "t": "Tuna'ya. Ferhat'ın en son bakacağı yer.",
+              "effects": {
+                "flags": {
+                  "emanet": "tuna"
+                }
+              },
+              "then": [
+                "(Kaşlarını kaldırdı.) Tuna mı? Ya çok akıllısın ya da... Umarım haklısındır."
+              ]
+            },
+            {
+              "t": "Kimseye. Evde, yastığımın altında.",
+              "effects": {
+                "flags": {
+                  "emanet": "ev"
+                }
+              },
+              "then": [
+                "Evde annenle Elif var Barış. Bir daha düşünseydin."
+              ]
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "effects": {
+            "item": "Belge çantası"
+          }
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Belge çantasını seçtiğin kişiye götür.",
+      "goto": "emanet",
+      "r": 7,
+      "speaker": "Barış",
+      "lines": [
+        {
+          "when": {
+            "flag": "emanet",
+            "is": "husnu"
+          },
+          "then": [
+            {
+              "who": "Hüsnü Amca",
+              "t": "Ver bakayım. Tavla kutusunun altına koyarım. Kırk yıldır o kutuya benden başka el sürmedi."
+            }
+          ]
+        },
+        {
+          "when": {
+            "flag": "emanet",
+            "is": "kemal"
+          },
+          "then": [
+            {
+              "who": "Kemal Usta",
+              "t": "Bu gece dükkânda yatarım. Anahtar boynumda, çekiç yanımda."
+            }
+          ]
+        },
+        {
+          "when": {
+            "flag": "emanet",
+            "is": "sukru"
+          },
+          "then": [
+            {
+              "who": "Bakkal Şükrü",
+              "t": "Bana mı güveniyorsun? Vay evladım! Un çuvalının arkasına koyarım. Kimseye söylemem. Yani... Yaşar'a bile söylemem!"
+            }
+          ]
+        },
+        {
+          "when": {
+            "flag": "emanet",
+            "is": "tuna"
+          },
+          "then": [
+            {
+              "when": {
+                "any": [
+                  {
+                    "flag": "tunaGuven"
+                  },
+                  {
+                    "flag": "tunaYumusak"
+                  },
+                  {
+                    "flag": "tanik"
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "who": "Tuna",
+                  "t": "Bana mı? (Çantayı iki eliyle tuttu.) Barış... Lisede de herkes takıma seçerken sen beni ilk seçmiştin."
+                }
+              ],
+              "else": [
+                {
+                  "who": "Tuna",
+                  "t": "Bana mı? (Gözlerini kaçırdı.) Tabii. Tabii, bende kalsın."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "when": {
+            "flag": "emanet",
+            "is": "ev"
+          },
+          "then": [
+            "(Çantayı yatağın altına, babanın eski ayakkabı kutusunun arkasına ittin.)"
+          ]
+        }
+      ],
+      "after": [
+        {
+          "effects": {
+            "item": [
+              "Belge çantası",
+              -1
+            ]
+          }
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Eve git, ailenle akşam yemeği ye (Çağlayan).",
+      "enter": "home",
+      "speaker": "Annen Nermin",
+      "lines": [
+        "Otur. Bu gece dava yok, belge yok. Kuru fasulye var.",
+        {
+          "when": {
+            "flag": "elif",
+            "atLeast": 2
+          },
+          "then": [
+            {
+              "who": "Elif",
+              "t": "Abi, yarın konuşurken ellerini cebine sokma. Bir de 'şey' deme. Çok 'şey' diyorsun."
+            },
+            {
+              "who": "Barış",
+              "t": "Şey... tamam."
+            }
+          ],
+          "else": [
+            {
+              "who": "Elif",
+              "t": "(Tabağına bakıyordu.) ...Yarın ben de geleceğim. Babam için."
+            }
+          ]
+        },
+        {
+          "when": {
+            "flag": "mektup",
+            "is": "kapali"
+          },
+          "then": [
+            "Babanın mektubunun son satırını sana okumadım. \"Barış'a söyle, bana benzemek zorunda değil. Kendine benzesin yeter.\""
+          ],
+          "else": [
+            "Mektubun yarısını okumuştun ya... Kalanında ne yazıyor biliyor musun? \"Barış'a söyle, kendine benzesin yeter.\""
+          ]
+        },
+        {
+          "who": "",
+          "t": "(O gece uzun zamandır ilk defa üçünüz birlikte güldünüz. Sonra yattınız.)"
+        },
+        {
+          "who": "",
+          "t": "(Saat 03.10. Telefon çalıyor: Cengo.)"
+        },
+        {
+          "who": "Cengo",
+          "t": "Barış kalk! Çantanın olduğu yere birileri gitmiş! Ben de çıkıyorum, orada buluşuruz!"
+        }
+      ],
+      "after": [
+        {
+          "setTime": {
+            "hour": 3.2,
+            "addDays": 1
+          }
+        },
+        "advance",
+        {
+          "action": "exitShop"
+        }
+      ]
+    },
+    {
+      "d": "Çantayı bıraktığın yere koş!",
+      "goto": "emanet",
+      "r": 9,
+      "speaker": "Barış",
+      "lines": [
+        {
+          "when": {
+            "flag": "emanet",
+            "is": "husnu"
+          },
+          "then": [
+            {
+              "who": "Hüsnü Amca",
+              "t": "Koşma, koşma. Geldiler, iki kişi. \"Buyurun, bir el tavla\" dedim. Birini mars ettim, öbürü utandı gitti."
+            },
+            {
+              "who": "Cengo",
+              "t": "Ben de arkada bekliyordum, sopayla. Hiç gerek kalmadı lan!"
+            },
+            "(Çanta tavla kutusunun altında, yerinde duruyor.)"
+          ]
+        },
+        {
+          "when": {
+            "flag": "emanet",
+            "is": "kemal"
+          },
+          "then": [
+            {
+              "who": "Kemal Usta",
+              "t": "Kapıyı zorladılar. İçeriden presi çalıştırdım, bir gürültü! Nasıl kaçtılar görecektin."
+            },
+            {
+              "who": "Cengo",
+              "t": "Köşeyi dönerken biri terliğini düşürdü!"
+            },
+            "(Çanta yerinde. Kemal Usta'nın elinde çekiç, yüzünde yirmi yaş gençlik var.)"
+          ]
+        },
+        {
+          "when": {
+            "flag": "emanet",
+            "is": "sukru"
+          },
+          "then": [
+            {
+              "who": "Bakkal Şükrü",
+              "t": "Ben kimseye söylemedim! Yani... Yaşar'a söyledim. Bir de ekmek almaya gelen bir adama... Ah evladım, ah!"
+            },
+            {
+              "who": "Cengo",
+              "t": "Kapıyı kırıp almışlar! Bak, minibüs köşeyi dönüyor!"
+            }
+          ]
+        },
+        {
+          "when": {
+            "flag": "emanet",
+            "is": "tuna"
+          },
+          "then": [
+            {
+              "when": {
+                "any": [
+                  {
+                    "flag": "tunaGuven"
+                  },
+                  {
+                    "flag": "tunaYumusak"
+                  },
+                  {
+                    "flag": "tanik"
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "who": "Tuna",
+                  "t": "(Dudağı patlamış, çanta kucağında.) Vermedim. Ferhat Bey kendisi geldi, vermedim. İstifa da ettim galiba."
+                },
+                {
+                  "who": "Cengo",
+                  "t": "Ben bu çocuğa haksızlık etmişim kanka."
+                },
+                "(Çanta yerinde.)",
+                {
+                  "effects": {
+                    "flags": {
+                      "tanik": true
+                    }
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "who": "Cengo",
+                  "t": "Tuna çantayı kendi eliyle vermiş! Ağlıyor içeride. Bak, minibüs köşeyi dönüyor!"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "when": {
+            "flag": "emanet",
+            "is": "ev"
+          },
+          "then": [
+            "(Evin camı kırık. Annen elinde oklavayla kapıda duruyor.)",
+            {
+              "who": "Annen Nermin",
+              "t": "Bir tanesinin kafasına indirdim. Çantaya el süremediler. Ama Elif çok korktu oğlum."
+            },
+            {
+              "who": "Cengo",
+              "t": "Nermin teyze, sizi ordu komutanı yapmaları lazım."
+            },
+            {
+              "effects": {
+                "flags": {
+                  "elif": -1
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "when": {
+            "any": [
+              {
+                "flag": "emanet",
+                "is": "sukru"
+              },
+              {
+                "all": [
+                  {
+                    "flag": "emanet",
+                    "is": "tuna"
+                  },
+                  {
+                    "not": {
+                      "any": [
+                        {
+                          "flag": "tunaGuven"
+                        },
+                        {
+                          "flag": "tunaYumusak"
+                        },
+                        {
+                          "flag": "tanik"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "then": [
+            {
+              "effects": {
+                "flags": {
+                  "delilKayip": true
+                }
+              }
+            },
+            {
+              "action": "spawnThiefVan"
+            }
+          ],
+          "else": [
+            {
+              "skipSteps": 1
+            }
+          ]
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Çantayı çalan minibüsü takip et! Uzaklaşırsa çantayı kaybedersin. Araçla git.",
+      "follow": true,
+      "tgt": "van",
+      "resume": -1
+    },
+    {
+      "d": "Güneş doğmak üzere. Çınaraltı'na git, Cengo'yla konuş (Ortabayır).",
+      "who": "cengo",
+      "speaker": "Cengo",
+      "onStart": [
+        {
+          "setTime": {
+            "hour": 6
+          }
+        }
+      ],
+      "lines": [
+        {
+          "when": {
+            "flag": "delilKayip"
+          },
+          "then": [
+            {
+              "when": {
+                "flag": "dosya"
+              },
+              "then": [
+                "Çanta gitti ama... Elif'in kopyaları! Kız \"her vidanın yedeği olur\" demişti lan! Hepsi evde duruyor!"
+              ],
+              "else": [
+                "Çanta gitti. (Yere bir taş attı.) Olsun. Bizi ne yapacaklar, bizi de mi çalacaklar? Şahitler burada, mahalle burada."
+              ]
+            }
+          ],
+          "else": [
+            "Çanta elimizde, güneş doğuyor, simitçi bile gelmiş. Kanka, biz bu işi yapıyoruz galiba."
+          ]
+        },
+        "(İkiniz kaldırıma oturdunuz. Dere sessizce akıyor.)",
+        "Sen Ankara'dayken ben bu mahalle bitti sanmıştım. Herkes gidiyordu. Sonra sen geldin, herkes kaldı.",
+        {
+          "t": "Bugün orada ne diyeceksin?",
+          "choices": [
+            {
+              "t": "\"Babamın adını temize çıkaracağım.\"",
+              "effects": {
+                "flags": {
+                  "soz": "baba"
+                }
+              },
+              "then": [
+                "Hayri abi yukarıdan izliyordur. Tavlada yine yeniliyordur ama izliyordur."
+              ]
+            },
+            {
+              "t": "\"Bu mahalle hepimizin, onu söyleyeceğim.\"",
+              "effects": {
+                "flags": {
+                  "soz": "mahalle"
+                }
+              },
+              "then": [
+                "Hepimizin. (Omzuna vurdu.) Bunu aynen böyle söyle."
+              ]
+            },
+            {
+              "t": "\"Doğruyu. Kendi yaptıklarım dahil.\"",
+              "effects": {
+                "flags": {
+                  "soz": "dogru"
+                }
+              },
+              "then": [
+                "...Zor olanı seçtin. Ben yanındayım."
+              ]
+            }
+          ]
+        },
+        "Hadi. Önce çay, sonra tarih yazarız."
+      ],
+      "after": [
+        "advance"
+      ]
+    }
+  ]
+}

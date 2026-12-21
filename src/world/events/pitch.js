@@ -14,7 +14,7 @@ import { keysDown, runToggle } from '../../core/input.js';
 import { randomRange } from '../../core/periodic.js';
 import { audioCtx, ambienceBus, whiteNoise, sfxBus, playTone } from '../../systems/audio.js';
 import { weather } from '../weather.js';
-import { eventDefs, isEventActive } from './calendar.js';
+import { isPitchOpen, isStoryPitch } from './calendar.js';
 
 // ---------- halı saha ----------
 export const pitch={built:false,players:[],score:[0,0],ball:null};
@@ -37,7 +37,7 @@ export function buildPitch(){if(pitch.built||!places.park)return;pitch.built=tru
  pitch.light.position.set(cx,12,cz);pitch.board=null;updateScoreboard();}
 export function updateScoreboard(){if(pitch.board)scene.remove(pitch.board);const [t]=signTexture(`KIRMIZI ${pitch.score[0]} – ${pitch.score[1]} MAVİ`,'#1b1b1b');const s=new THREE.Mesh(new THREE.PlaneGeometry(6,.8),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}));s.position.set(pitch.cx,4.6,pitch.cz-pitch.D/2-.35);pitch.board=s;scene.add(s);}
 export function playCheer(){if(!audioCtx)return;const t=audioCtx.currentTime;const s=audioCtx.createBufferSource();s.buffer=whiteNoise;const fl=audioCtx.createBiquadFilter();fl.type='bandpass';fl.frequency.value=900;fl.Q.value=.6;const g=audioCtx.createGain();const k=Math.max(0,1-Math.hypot(pitch.cx-player.x,pitch.cz-player.z)/150);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25*k,t+.3);g.gain.linearRampToValueAtTime(0,t+2.4);s.connect(fl).connect(g).connect(ambienceBus);s.start(t,0,2.5);}
-export function pitchTick(dt){if(!places.park)return;const d=Math.hypot(places.park.x-player.x,places.park.z+32-player.z);if(!pitch.built&&d<300)buildPitch();if(!pitch.built)return;const on=isEventActive(eventDefs[2])&&weather.rain<.6;pitch.players.forEach(p=>p.m.visible=on&&!p.out);pitch.light.intensity=on?nightFactor()*1.8:0;if(d>240)return;
+export function pitchTick(dt){if(!places.park)return;const d=Math.hypot(places.park.x-player.x,places.park.z+32-player.z);if(!pitch.built&&d<300)buildPitch();if(!pitch.built)return;const on=isPitchOpen()&&(weather.rain<.6||isStoryPitch());pitch.players.forEach(p=>p.m.visible=on&&!p.out);pitch.light.intensity=on?nightFactor()*1.8:0;if(d>240)return;
  const b=pitch.b,W=pitch.W,D=pitch.D,cx=pitch.cx,cz=pitch.cz;
  if(pitch.reset>0){pitch.reset-=dt;if(pitch.reset<=0){b.x=cx;b.z=cz;b.vx=b.vz=0;}}
  // oyuncu topa dokunursa

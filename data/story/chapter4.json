@@ -74,6 +74,7 @@
     {
       "d": "Depoda Kadir'in masasındaki defteri bul (iç mekânda masaya git, E).",
       "desk": true,
+      "in": "depo",
       "speaker": "Barış",
       "lines": [
         "(Defterde mahallenin yarısının adı var. Senetler, faiz hesapları...)",
@@ -96,8 +97,8 @@
         }
       ],
       "after": [
-        { "action": "exitShop" },
-        { "wait": 1200, "then": ["advance"] }
+        "advance",
+        { "action": "exitShop" }
       ]
     },
     {

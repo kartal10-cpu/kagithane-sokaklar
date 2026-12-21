@@ -1,0 +1,300 @@
+{
+  "onStart": [
+    {
+      "setTime": {
+        "hour": 15,
+        "addDays": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "d": "Çınaraltı'nda Cengo ile konuş (Ortabayır).",
+      "who": "cengo",
+      "speaker": "Cengo",
+      "lines": [
+        "Kanka, duydun mu? Kadir'in depocuları kahvenin önüne araba çekmiş. Müşteri giremiyor, Hüsnü Amca çıldırdı.",
+        "Ben de gittim, \"kaldırın\" dedim. \"Halı sahada yenerseniz kaldırırız\" dediler. Bu akşam, Gülbahçe'de.",
+        {
+          "who": "Barış",
+          "t": "Araba için maç mı yapacağız?"
+        },
+        "Dur, asıl bomba şu: Kalecileri Rıza. Yangın gecesi minibüsü süren adam. O gece ne gördüyse o gördü.",
+        {
+          "t": "Maçtan sonra yanına gidersin. Ne dersin?",
+          "choices": [
+            {
+              "t": "\"Önce maçı alalım, sonra konuşuruz.\"",
+              "effects": {
+                "flags": {
+                  "cengo": 1
+                }
+              },
+              "then": [
+                "İşte bu! Yalnız bir kişi eksiğiz. Kaleci lazım."
+              ]
+            },
+            {
+              "t": "\"Maç umurumda değil. Bana Rıza lazım.\"",
+              "then": [
+                "Olsun, sahaya çıkmadan konuşmaz o. Yalnız bir kişi eksiğiz. Kaleci lazım."
+              ]
+            }
+          ]
+        },
+        "Berber Yaşar gençken kaleciydi. Kendi öyle diyor yani. Bir sorsana."
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Berber Yaşar'ı maça ikna et (Çeliktepe).",
+      "who": "yasar",
+      "speaker": "Berber Yaşar",
+      "lines": [
+        "Kaleci mi? Evladım ben Kağıthanespor'un altyapısında üç hafta oynadım! Üç hafta!",
+        "Ama belim tutuk, dükkân açık, yaş kemale ermiş...",
+        {
+          "t": "(Aynaya bakıp karnını içeri çekti.)",
+          "choices": [
+            {
+              "t": "\"Yaşar abi, senin yerini kimse dolduramaz.\"",
+              "then": [
+                "Doğru söze ne denir! Eldivenlerimi getir... Neyse, ben getiririm."
+              ]
+            },
+            {
+              "t": "\"Peki, o zaman Şükrü abiye sorayım.\"",
+              "then": [
+                "Şükrü mü? O topu görse veresiye yazar! Çekil, geliyorum."
+              ]
+            },
+            {
+              "t": "Bir tıraş parası ver (100 ₺), dükkânı erken kapatsın.",
+              "if": {
+                "money": 100
+              },
+              "effects": {
+                "money": -100
+              },
+              "then": [
+                "Hah, şimdi anlaştık. Kapatıyorum dükkânı!"
+              ]
+            }
+          ]
+        },
+        "Akşam sahadayım. Söyle o depoculara, köşeleri unutsunlar."
+      ],
+      "after": [
+        {
+          "when": {
+            "hourBefore": 18
+          },
+          "then": [
+            {
+              "setTime": {
+                "hour": 18.5
+              }
+            }
+          ]
+        },
+        {
+          "toast": [
+            "Akşam oldu",
+            "Maç Gülbahçe halı sahasında"
+          ]
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Gülbahçe'deki halı sahaya git ve maça katıl (sahada E). Maç bitene kadar sahada kal.",
+      "match": true,
+      "pitchOn": true,
+      "tgt": "pitch",
+      "onStart": []
+    },
+    {
+      "d": "Kaleci Rıza ile konuş (halı saha).",
+      "who": "riza",
+      "pitchOn": true,
+      "onStart": [
+        {
+          "placeNpc": "riza",
+          "at": "pitchSide"
+        }
+      ],
+      "speaker": "Rıza",
+      "lines": [
+        {
+          "when": {
+            "flag": "mac",
+            "is": "kazandi"
+          },
+          "then": [
+            "(Eldivenlerini çıkardı.) Helal olsun. Hak ettiniz. Arabaları kaldırıyoruz, söz sözdür."
+          ],
+          "else": [
+            {
+              "when": {
+                "flag": "mac",
+                "is": "berabere"
+              },
+              "then": [
+                "(Eldivenlerini çıkardı.) Berabere. İyi maçtı. Arabaları kaldırırız, uzatmayalım."
+              ],
+              "else": [
+                "(Eldivenlerini çıkardı.) Kazandık ama tadı yok. Kahvenin önünü yine de açarız."
+              ]
+            }
+          ]
+        },
+        "Zaten ben o adamın gözüne bakamıyorum.",
+        {
+          "who": "Barış",
+          "t": "Hangi adamın?"
+        },
+        "...Hüsnü Amca'nın. Bırak, boş ver.",
+        {
+          "t": "(Rıza çantasını toplarken elleri titriyor.)",
+          "choices": [
+            {
+              "t": "\"O gece direksiyondaydın. Fişte senin plakan var Rıza.\"",
+              "if": {
+                "flag": "bidon"
+              },
+              "effects": {
+                "flags": {
+                  "riza": true
+                }
+              },
+              "then": [
+                "(Rengi attı.) Fiş mi? ...Tamam. Tamam! Ben sadece sürdüm. Bidonu ben dökmedim.",
+                "Yazarım. Ne gördüysem yazarım. Zaten o geceden beri uyuyamıyorum."
+              ]
+            },
+            {
+              "t": "\"O adam ölüyordu Rıza. Senin de baban vardır.\"",
+              "then": [
+                {
+                  "when": {
+                    "any": [
+                      {
+                        "flag": "mac",
+                        "is": "kazandi"
+                      },
+                      {
+                        "flag": "mac",
+                        "is": "berabere"
+                      },
+                      {
+                        "flag": "itibar",
+                        "atLeast": 2
+                      }
+                    ]
+                  },
+                  "then": [
+                    "(Uzun süre sustu.) Babam da kahvede otururdu. Her akşam.",
+                    {
+                      "effects": {
+                        "flags": {
+                          "riza": true
+                        }
+                      }
+                    },
+                    "Kadir \"mazot yetmez, benzin alın\" dedi. Ben sürdüm. Bunu yazıp imzalarım. Mecliste de söylerim."
+                  ],
+                  "else": [
+                    "Var. Ama bir de kredim var. Bu işten atılırsam ne yaparım? Kusura bakma."
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "500 ₺ uzat: \"İşten atılırsan ilk günlerin.\"",
+              "if": {
+                "money": 500
+              },
+              "effects": {
+                "money": -250,
+                "flags": {
+                  "riza": true
+                }
+              },
+              "then": [
+                "(Parayı saydı, yarısını geri verdi.) Bu kadarı yeter. Ben parayla konuşmuyorum, korkumla konuşuyorum.",
+                "Yazarım. Ne gördüysem yazarım."
+              ]
+            },
+            {
+              "t": "Omzuna dokun ve git.",
+              "then": [
+                "(Arkandan seslendi.) Barış! ...Yok bir şey."
+              ]
+            }
+          ],
+          "who": ""
+        },
+        "Yalnız şunu bil: Kadir artık geceleri başka işe yolluyor bizi. Kum, boru, pompa... Ferhat Bey'in işi. Nereye gittiğini ben bile bilmiyorum, kasayı kapatıyorlar."
+      ],
+      "after": [
+        {
+          "when": {
+            "flag": "riza"
+          },
+          "then": [
+            {
+              "effects": {
+                "item": "Rıza'nın ifadesi"
+              }
+            }
+          ]
+        },
+        {
+          "clearNpc": "riza"
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Olanları Köşe Kafe'de Deniz'e anlat (Çeliktepe).",
+      "who": "deniz",
+      "speaker": "Deniz",
+      "lines": [
+        {
+          "when": {
+            "flag": "mac",
+            "is": "kaybetti"
+          },
+          "then": [
+            "Yenilmişsiniz, duydum. Yaşar abi \"güneş gözüme girdi\" diyormuş. Akşam akşam."
+          ],
+          "else": [
+            "Duydum! Yaşar abi üç kurtarış yapmış, dokuz diye anlatıyor."
+          ]
+        },
+        {
+          "when": {
+            "flag": "riza"
+          },
+          "then": [
+            "(Kâğıdı iki kere okudu.) Barış... Bu, o gecenin içinden bir tanık. Bunu iyi sakla."
+          ],
+          "else": [
+            "Rıza konuşmadı demek. Zorlama. Ama bir gün gelir, kendi ayağıyla gelir belki."
+          ]
+        },
+        "Gece taşınan kum, boru, pompa... Meclis daha karar vermedi, neyin inşaatı bu?",
+        {
+          "who": "Barış",
+          "t": "Bilmiyorum. Ama öğreneceğim."
+        },
+        "Bir şey söyleyeyim mi? Demir Oto'nun kepengi kapalı durdukça onlara cesaret veriyor. Aç o dükkânı Barış. Baban için değil, kendin için."
+      ],
+      "after": [
+        "advance"
+      ]
+    }
+  ]
+}

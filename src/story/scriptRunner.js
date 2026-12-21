@@ -94,6 +94,7 @@ function compileChoice(choice) {
 //   { clearNpc: "kadir" }                       → karakteri normal yerine geri gönder
 //   { placeNpc: "kadir", nearShop: "cinaralti", dx: 6, dz: 4 } → karakteri bir dükkânın yanına koy
 //   { placeNpc: "tuna", nearShop: "kose", side: 2.5, out: .5 }  → kapıya göre: yanına ve kaldırıma doğru
+//   { placeNpc: "riza", at: "pitchSide" }       → karakteri kodda adıyla tanımlı bir noktaya koy
 //   { toast: ["başlık", "açıklama"] }           → ekranın üstünde bildirim göster
 //   { wait: 400, then: [...] }                  → 400 milisaniye bekle, sonra bunları yap
 //   { when: {...}, then: [...], else: [...] }   → koşula göre farklı komutlar
@@ -109,7 +110,7 @@ export function runCommands(list, actions) {
       setClockMinutes(day * 1440 + item.setTime.hour * 60);
     } else if (item.clearNpc) clearNpcOverride(item.clearNpc);
     else if (item.placeNpc) {
-      const shop = findShop(item.nearShop);
+      const shop = item.at ? { nx: 0, nz: 1, ...actions.targets[item.at]() } : findShop(item.nearShop);
       // side/out: dükkânın kapısına göre (side = kapının yanı, out = kaldırıma doğru); dx/dz: haritaya göre
       const side = item.side || 0, out = item.out || 0;
       setNpcPosition(item.placeNpc, shop.x + (item.dx || 0) - shop.nz * side + shop.nx * out,

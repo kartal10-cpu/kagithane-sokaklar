@@ -13,7 +13,7 @@ export const shopHours={bakkal:[7,23],market:[8,22],berber:[9,20,[6]],kahve:[7,2
 export const dutyPharmacy=()=>dayIndex()%2?'sifa':'dereecz';
 export function isOpen(s){if(!s||s==='home'||!s.type)return true;if(s.type==='eczane'&&s.id===dutyPharmacy())return true;const H=shopHours[s.type]||[9,20];const h=hourOfDay();if(H[2]&&H[2].includes(dayOfWeek()))return false;return h>=H[0]&&h<H[1];}
 export function hoursText(s){if(!s||s==='home')return '';if(s.type==='eczane'&&s.id===dutyPharmacy())return 'Nöbetçi · 24 saat';const H=shopHours[s.type]||[9,20];if(H[1]-H[0]>=24)return '24 saat açık';if(isOpen(s))return 'Açık · kapanış '+formatHour(H[1]);if(H[2]&&H[2].includes(dayOfWeek()))return 'Bugün kapalı';return 'Kapalı · açılış '+formatHour(H[0]);}
-export function shopGate(Sh){if(Sh==='home'||isOpen(Sh))return true;const st=currentStep();if(st&&st.enter===Sh.id)return true;
+export function shopGate(Sh){if(Sh==='home'||isOpen(Sh))return true;const st=currentStep();if(st&&(st.enter===Sh.id||st.in===Sh.id))return true;
  if(currentJob&&currentJob.to===Sh){const pay=Math.round(currentJob.pay*.85);addMoney(pay);toast('Teslimat kapıya bırakıldı','Dükkân kapalıydı · ₺ '+pay);setCurrentJob(null);updateSideJobText();return false;}
  toast(Sh.name+' kapalı',hoursText(Sh));return false;}
 export let shutters=null;

@@ -1,0 +1,306 @@
+{
+  "onStart": [
+    {
+      "setTime": {
+        "hour": 17,
+        "addDays": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "d": "Eve git (Çağlayan, Lale Apartmanı). Elif telefonunu açmıyor.",
+      "enter": "home",
+      "noElif": true,
+      "speaker": "Annen Nermin",
+      "lines": [
+        "Barış! Elif seninle mi? Öğlen çıktı, telefonu kapalı.",
+        {
+          "who": "Barış",
+          "t": "Benimle değil. Nereye gideceğini söylemedi mi?"
+        },
+        "\"Burs görüşmem var\" dedi. Bir vakıf arıyormuş, Dere Vakfı mıymış neymiş. Yurt parası, kitap parası... Sevindim ben de.",
+        {
+          "who": "Barış",
+          "t": "Dere Vakfı mı? Anne, o vakıf Ferhat'ın."
+        },
+        "(Elini ağzına götürdü.) Bul onu oğlum. Ali akşamları durakta olur, her şeyi görür o çocuk."
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Durakta Minik Ali'ye Elif'i sor (Harmantepe).",
+      "who": "ali",
+      "speaker": "Minik Ali",
+      "lines": [
+        "Elif abla mı? Gördüm abi! Siyah bir arabaya bindi. Ama korkmuş gibi değildi, elinde dosya vardı.",
+        "Arabanın kapısında yazı vardı: Fer-hat İn-şa-at. Bak okuyabiliyom artık, Elif abla öğretti.",
+        {
+          "t": "Bir şey mi oldu abi?",
+          "choices": [
+            {
+              "t": "\"Bir şey yok aslanım. Sen eve git, annen merak eder.\"",
+              "then": [
+                "Tamam abi. Ama bulunca bana da haber ver, tamam mı?"
+              ]
+            },
+            {
+              "t": "\"Aferin sana. Şu parayla dondurma al.\" (20 ₺)",
+              "if": {
+                "money": 20
+              },
+              "effects": {
+                "money": -20,
+                "flags": {
+                  "aliDost": true
+                }
+              },
+              "then": [
+                "Oha! Sağ ol abi! Bi daha görürsem plakasını da yazarım!"
+              ]
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "toast": [
+            "Çabuk ol!",
+            "Elif bir şey imzalamadan yetiş"
+          ]
+        },
+        {
+          "placeNpc": "elif",
+          "nearShop": "ferhat",
+          "side": -3,
+          "out": 1.5
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Elif bir şey imzalamadan Ferhat İnşaat'a yetiş (Sultan Selim)! Araçla git.",
+      "goto": {
+        "shop": "ferhat"
+      },
+      "r": 9,
+      "limit": 110,
+      "late": "gecKaldin",
+      "speaker": "Elif",
+      "lines": [
+        "Abi? Senin ne işin var burada?",
+        {
+          "who": "Barış",
+          "t": "Asıl senin ne işin var! Bu adamın kim olduğunu biliyorsun!"
+        },
+        "Bağırma. Biliyorum. O yüzden geldim zaten.",
+        {
+          "when": {
+            "flag": "gecKaldin"
+          },
+          "then": [
+            "Ön başvuruyu imzaladım. Sadece ön başvuru! Çıkarken arkasını okudum... Keşke önce okusaydım."
+          ],
+          "else": [
+            "Daha bir şey imzalamadım. \"Evde okuyacağım\" dedim, kâğıdı da aldım."
+          ]
+        },
+        "Bak: Dört yıl burs, yurt, harçlık. Son sayfada küçük harflerle bir madde: \"Mirasçı sıfatıyla Demir Oto üzerindeki haklarından vazgeçer.\"",
+        {
+          "t": "(Kâğıdı sana uzattı. Gözleri dolu ama başı dik.)",
+          "choices": [
+            {
+              "t": "\"Özür dilerim. Bağırmamalıydım. Sen benden önce anlamışsın.\"",
+              "effects": {
+                "flags": {
+                  "elif": 1,
+                  "elifBarisik": true
+                }
+              },
+              "then": [
+                "...Hukuk kazandım ben abi. Sen de bana çocuk gibi davranmayı bırak artık."
+              ]
+            },
+            {
+              "t": "\"Bir daha bana sormadan hiçbir yere gitmeyeceksin!\"",
+              "effects": {
+                "flags": {
+                  "elif": -1
+                }
+              },
+              "then": [
+                "(Bir adım geri çekildi.) Babam gibi konuşmaya çalışma. O hiç böyle konuşmazdı."
+              ]
+            }
+          ]
+        },
+        {
+          "when": {
+            "flag": "gecKaldin"
+          },
+          "then": [
+            "İmzamı geri çekerim. On dört gün cayma hakkım var, dersi dinliyorum ben."
+          ]
+        },
+        "Bir şey daha var. Bekleme odasında bir plan asılıydı, fotoğrafını çektim. Kalem Kırtasiye'de bastıralım. Orada buluşuruz."
+      ],
+      "after": [
+        {
+          "placeNpc": "elif",
+          "nearShop": "kirtasiye",
+          "side": 2,
+          "out": 1.2
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Kalem Kırtasiye'nin önünde Elif'le buluş (Çeliktepe).",
+      "who": "elif",
+      "speaker": "Elif",
+      "lines": [
+        "Bak, plan bu. Dere Rezidans'ın altından bir kanal geçiyor. Ama belediyeye verdikleri çizimde bu kanal yok.",
+        {
+          "when": {
+            "flag": "harita"
+          },
+          "then": [
+            {
+              "who": "Barış",
+              "t": "Babamın haritasındaki kırmızı çizgi. Aynı yer."
+            }
+          ],
+          "else": [
+            {
+              "who": "Barış",
+              "t": "Babamın haritasında da aynı çizgi vardı."
+            }
+          ]
+        },
+        "Demek ki suyun geleceğini biliyorlar. Dereyi başka yere çevirecekler.",
+        {
+          "t": "Abi... Şimdi sana bir şey soracağım. Dava için okulu bir dönem dondurayım mı?",
+          "choices": [
+            {
+              "t": "\"Hayır. Sen oku. Babam da bunu isterdi.\"",
+              "then": [
+                {
+                  "when": {
+                    "flag": "elifBarisik"
+                  },
+                  "then": [
+                    "O zaman şöyle yapalım: Okula gideceğim, ama bu gece bütün belgeleri ben düzenleyeceğim. Tarih tarih, kopya kopya.",
+                    {
+                      "effects": {
+                        "flags": {
+                          "dosya": true,
+                          "elif": 1
+                        }
+                      }
+                    }
+                  ],
+                  "else": [
+                    "(Gülümsedi.) Bunu duymam lazımdı. Bu gece bütün belgeleri ben düzenleyeyim. Tarih tarih, kopya kopya.",
+                    {
+                      "effects": {
+                        "flags": {
+                          "dosya": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "t": "\"Bir dönem yardım etsen fena olmaz.\"",
+              "then": [
+                "...Tamam. Dondururum. (Sesi kısıldı.) Belgeleri bu gece düzenlerim o zaman.",
+                {
+                  "effects": {
+                    "flags": {
+                      "dosya": true,
+                      "elif": -1,
+                      "okulDondu": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "t": "\"Sen karışma artık. Bu benim işim.\"",
+              "then": [
+                "Senin işin mi? O benim de babam. (Fotoğrafı eline bıraktı.) Al. Kendin yap.",
+                {
+                  "effects": {
+                    "flags": {
+                      "elif": -1
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "clearNpc": "elif"
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Eve dön. Annen merakta (Çağlayan).",
+      "enter": "home",
+      "speaker": "Annen Nermin",
+      "lines": [
+        "(İkinizi birden kapıda görünce ağladı, sonra ikinize de kızdı.) Yemek buz gibi oldu!",
+        {
+          "when": {
+            "flag": "dosya"
+          },
+          "then": [
+            {
+              "who": "Elif",
+              "t": "Anne, masayı ben alıyorum. (Bütün kâğıtları yaydı.) Senet, hastane kaydı, ifadeler... Hepsinin iki kopyası olacak. Biri bende."
+            },
+            {
+              "who": "Barış",
+              "t": "Bunu hangi derste öğrettiler?"
+            },
+            {
+              "who": "Elif",
+              "t": "Bunu babamdan öğrendim. Her vidanın yedeği olur, derdi."
+            }
+          ],
+          "else": [
+            {
+              "who": "Elif",
+              "t": "Ben yemeyeceğim. (Odasının kapısı kapandı.)"
+            },
+            "Bırak biraz. Kırılmış. Sabaha geçer... inşallah."
+          ]
+        },
+        "Bu Ferhat, bizi tek tek ayırmaya çalışıyor Barış. Ayrılmayın."
+      ],
+      "after": [
+        {
+          "when": {
+            "flag": "dosya"
+          },
+          "then": [
+            {
+              "effects": {
+                "item": "Elif'in dosyası"
+              }
+            }
+          ]
+        },
+        "advance"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,360 @@
+{
+  "onStart": [
+    {
+      "setTime": {
+        "hour": 9,
+        "addDays": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "d": "Kemal Usta'ya dükkânı açacağını söyle (Gürsel).",
+      "who": "kemal",
+      "speaker": "Kemal Usta",
+      "lines": [
+        "Açıyor musun? (Elini önlüğüne sildi, bir süre konuşamadı.) Hayri bunu görseydi...",
+        "Bak, babanın tabelası bende. Pas tutmuş ama harfler duruyor. Bir kat boya ister.",
+        "Hamidiye'deki Demirci Nalbur'dan boya al. Kepengi de boyarız. Ben de alet edevatı taşıyayım."
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Hamidiye'deki Demirci Nalbur'dan boya al.",
+      "goto": {
+        "shop": "nalbur"
+      },
+      "r": 6,
+      "speaker": "Nalbur",
+      "lines": [
+        "Demir Oto mu açılıyor? Vay be. Babanla az çay içmedik. Hangi renk olsun?",
+        {
+          "t": "(Üç teneke koydu tezgâha.)",
+          "choices": [
+            {
+              "t": "Eski renk: kırmızı. (150 ₺)",
+              "if": {
+                "money": 150
+              },
+              "effects": {
+                "money": -150,
+                "flags": {
+                  "tabela": "kırmızı"
+                }
+              },
+              "then": [
+                "Hayri Usta'nın kırmızısı. Bilirdim bunu seçeceğini."
+              ]
+            },
+            {
+              "t": "Yeni bir başlangıç: mavi. (150 ₺)",
+              "if": {
+                "money": 150
+              },
+              "effects": {
+                "money": -150,
+                "flags": {
+                  "tabela": "mavi"
+                }
+              },
+              "then": [
+                "Mavi iyidir. Uzaktan görünür."
+              ]
+            },
+            {
+              "t": "\"Rengi fark etmez, en ucuzu olsun.\"",
+              "effects": {
+                "flags": {
+                  "tabela": "yeşil"
+                }
+              },
+              "then": [
+                "(Güldü.) Kapağı ezik bir yeşil var. Açılış hediyem olsun."
+              ]
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "effects": {
+            "item": "Boya"
+          }
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Demir Oto'ya git ve kepengi aç (Gürsel).",
+      "goto": {
+        "shop": "demir"
+      },
+      "r": 6,
+      "speaker": "Kemal Usta",
+      "lines": [
+        {
+          "when": {
+            "flag": "tabela",
+            "is": "kırmızı"
+          },
+          "then": [
+            "Kırmızı almışsın. (Gülümsedi.) Hiç şaşırmadım."
+          ],
+          "else": [
+            {
+              "when": {
+                "flag": "tabela",
+                "is": "mavi"
+              },
+              "then": [
+                "Mavi mi? Eh. Baban olsa söylenir, sonra beğenirdi."
+              ],
+              "else": [
+                "Bu yeşil... Neyse, uzaktan belli olur, o kesin."
+              ]
+            }
+          ]
+        },
+        {
+          "who": "",
+          "t": "(Kepenk gıcırdayarak açıldı. İçeri iki yıllık toz ve güneş aynı anda doldu.)"
+        },
+        {
+          "who": "",
+          "t": "(Tabelayı birlikte boyayıp astınız. DEMİR OTO.)"
+        },
+        {
+          "who": "Barış",
+          "t": "Baba, açtık."
+        },
+        "Hadi duygulanma, müşterin hazır! Gülsüm Teyze'nin yeğeninin arabası Sarıyer'de kalmış. Marş basmıyor diyor, git getir. İlk iş uğurdur."
+      ],
+      "after": [
+        {
+          "effects": {
+            "item": [
+              "Boya",
+              -1
+            ]
+          }
+        },
+        {
+          "action": "spawnCustomerCar"
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "İlk müşterinin arabası Sarıyer'de. Arabaya bin (F).",
+      "car": "cust",
+      "tgt": "customerCar",
+      "resume": -1,
+      "after": [
+        {
+          "toast": [
+            "Nazlı ama çalıştı",
+            "Demir Oto'ya götür"
+          ]
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Arabayı Demir Oto'ya götür (Gürsel).",
+      "goto": {
+        "shop": "demir"
+      },
+      "r": 12,
+      "needCar": "cust",
+      "resume": -2,
+      "speaker": "Kemal Usta",
+      "lines": [
+        "Akü kablosu gevşemiş, o kadar. Beş dakikalık iş. Al bak, sen sık.",
+        {
+          "who": "",
+          "t": "(İlk vidayı sen sıktın. Kemal Usta karışmadı.)"
+        },
+        "Al, ilk siftah: 700 lira. İlk parayı harcama derler ama sen harca, boya borcun vardır.",
+        {
+          "who": "Zabıta Memuru",
+          "t": "İyi günler. Demir Oto burası mı? Hakkınızda şikâyet var: ruhsatsız çalışıyormuşsunuz. Mühürlemem gerekiyor."
+        },
+        "Daha bir saat olmadı açılalı! Kim şikâyet etti?",
+        {
+          "who": "Zabıta Memuru",
+          "t": "İsimsiz ihbar. Benim elimden bir şey gelmez."
+        },
+        {
+          "t": "(Kutudan çıkan ruhsat dilekçesi aklına geldi.)",
+          "choices": [
+            {
+              "t": "Babanın dilekçesini göster: \"Başvuru yapılmış, bakın.\"",
+              "then": [
+                {
+                  "who": "Zabıta Memuru",
+                  "t": "Kayıt numarası da var... Tamam. Bunu bugün belediyeden onaylatırsan mühürlemem."
+                }
+              ]
+            },
+            {
+              "t": "\"Mühürle bakalım. Mahalle sana ne diyecek?\"",
+              "then": [
+                {
+                  "who": "Zabıta Memuru",
+                  "t": "Kardeşim ben de işimi yapıyorum. Elinde bir kâğıt yok mu, bir kâğıt?"
+                },
+                "Var evladım var, dur. Barış, dilekçeyi versene.",
+                {
+                  "who": "Zabıta Memuru",
+                  "t": "Kayıt numarası var. Bugün onaylat, ben de görmemiş olayım."
+                }
+              ]
+            }
+          ],
+          "who": ""
+        }
+      ],
+      "after": [
+        {
+          "action": "lockCustomerCar"
+        },
+        {
+          "effects": {
+            "money": 700
+          }
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Kağıthane Belediyesi'nde ruhsatı onaylat (Merkez Meydanı).",
+      "goto": {
+        "place": "belediye"
+      },
+      "r": 7,
+      "speaker": "Belediye Memuru",
+      "lines": [
+        "Hayri Demir... Başvuru tamam, harcı da yatmış. Ama iki yıldır bekletilmiş. Garip.",
+        {
+          "t": "(Ekrana eğildi, sonra sesini alçalttı.) Üstüne bir not düşmüşler.",
+          "choices": [
+            {
+              "t": "\"Ne notu? O notun bir kopyasını istiyorum.\"",
+              "effects": {
+                "flags": {
+                  "ruhsatNot": true
+                },
+                "item": "Belediye notu"
+              },
+              "then": [
+                "(Etrafına bakıp yazıcıya bastı.) \"Ferhat İnşaat'ın görüşü beklensin.\" Bir esnafın ruhsatı için bir müteahhidin görüşü... Ben böyle şey görmedim.",
+                "Al. Hakkın olan evrak bu, kimse bir şey diyemez."
+              ]
+            },
+            {
+              "t": "\"Not kalsın. Bana ruhsat lazım.\"",
+              "then": [
+                "Haklısın, uzatmayalım."
+              ]
+            }
+          ]
+        },
+        "Ruhsatın onaylandı. Hayırlı olsun. Baban çok uğraşmıştı bunun için."
+      ],
+      "after": [
+        {
+          "effects": {
+            "item": "Demir Oto ruhsatı",
+            "flags": {
+              "itibar": 1
+            }
+          }
+        },
+        {
+          "placeNpc": "kadir",
+          "nearShop": "demir",
+          "side": 3,
+          "out": 1
+        },
+        {
+          "when": {
+            "hourBefore": 19
+          },
+          "then": [
+            {
+              "setTime": {
+                "hour": 19.5
+              }
+            }
+          ]
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Demir Oto'ya dön. Kapıda biri bekliyor: Sarı Kadir.",
+      "who": "kadir",
+      "speaker": "Sarı Kadir",
+      "lines": [
+        "(Tabelaya bakıyordu.) Hayri'nin harfleri. İyi boyamışsın.",
+        {
+          "when": {
+            "flag": "kadirOfke"
+          },
+          "then": [
+            "Bana kafa tuttun, unutmadım. Ama bu akşam kavga etmeye gelmedim."
+          ],
+          "else": [
+            "Kavga etmeye gelmedim. Bu akşam yorgunum."
+          ]
+        },
+        "Ferhat Bey bu kepengi kapalı istiyor. Ben de iki yıldır onun istediğini yapıyorum. Karşılığında ne aldım biliyor musun? Söz.",
+        {
+          "t": "(İlk defa yüzünde yorgunluk gördün.)",
+          "choices": [
+            {
+              "t": "\"Kahveyi yakan adama acımam.\"",
+              "effects": {
+                "flags": {
+                  "kadirSert": true
+                }
+              },
+              "then": [
+                "(Başını salladı.) Acıma zaten. Ben de acımazdım."
+              ]
+            },
+            {
+              "t": "\"O zaman niye hâlâ onun için çalışıyorsun?\"",
+              "effects": {
+                "flags": {
+                  "kadirYumusak": true
+                }
+              },
+              "then": [
+                "Çünkü bir kere girdin mi çıkış kapısını o tutuyor. ...Bunu sana niye anlatıyorum ki."
+              ]
+            }
+          ],
+          "who": ""
+        },
+        "Kepengine iyi bak Barış Demir. Bir de kız kardeşine. Ferhat Bey son günlerde onu çok soruyor.",
+        {
+          "who": "Barış",
+          "t": "Ne dedin sen? Kadir! KADİR!"
+        },
+        {
+          "who": "",
+          "t": "(Kadir arkasına bakmadan yürüdü.)"
+        }
+      ],
+      "after": [
+        {
+          "clearNpc": "kadir"
+        },
+        "advance"
+      ]
+    }
+  ]
+}

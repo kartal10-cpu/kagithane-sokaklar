@@ -6,7 +6,7 @@ import { byId } from './utils.js';
 export const canvas=byId('c');export const isTouch='ontouchstart' in window;
 export const renderer=new THREE.WebGLRenderer({canvas,antialias:!isTouch,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,isTouch?1.3:1.75));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;// PCFSoft artık yok: Three.js ilk çizimde PCF'ye çeviriyor ve bu bütün programları yeniden derletiyordu
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 export const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xcfd8e0,180,900);
 export const camera=new THREE.PerspectiveCamera(58,1,0.25,2500);

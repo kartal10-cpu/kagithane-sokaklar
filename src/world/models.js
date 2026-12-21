@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import { linearColor, randomPick } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
-import { places } from './cityBuild.js';
+import { places, signTexture } from './cityBuild.js';
 import { carModelsReady, buildCarModel } from './vehicleAssets.js';
+import { hasRealVehicle, buildRealVehicle } from './realVehicles.js';
 import { createPersonModel, driveRigWalk } from './peopleAssets.js';
 
 // ---------------- characters & vehicles ----------------
@@ -42,14 +43,20 @@ export const carColors=['#f1efe8','#b32b25','#d9c9a3','#3a5a8a','#2f2f2f','#7d8d
 // o.col: renk, o.taxi / o.van / o.police / o.pickup: araç türü
 export const carLightMaterials=()=>{places.hlm=places.hlm||new THREE.MeshStandardMaterial({color:0xfff6dd,emissive:0xfff1c8,emissiveIntensity:.3});places.tlm=places.tlm||new THREE.MeshStandardMaterial({color:0x8a1010,emissive:0xff2020,emissiveIntensity:.3});return [places.hlm,places.tlm];};
 function colorHash(c){let h=0;for(const ch of String(c))h=(h*31+ch.charCodeAt(0))>>>0;return h;}
-function createModelCar(o){const L=o.van?5.2:o.pickup?5:4.3;const col=o.col||randomPick(carColors);
+// Gerçek modeller (realVehicles.js): sedan → Tofaş ya da Golf, taksi → sarı Tofaş, panelvan → Doblo. Polis ve kamyonet Kenney'de kaldı.
+function createRealCar(o,col){if(o.police||o.pickup)return null;
+ const nm=o.name||'';const name=o.van?'doblo':o.taxi?'sahin':/golf/i.test(nm)?'golf':/tofa|şahin|doğan|kartal/i.test(nm)?'sahin':(colorHash(col)%2?'golf':'sahin');
+ const g=buildRealVehicle(name,{color:o.taxi?'#f2c200':col,lights:carLightMaterials()});if(!g)return null;
+ if(o.taxi){const [t]=signTexture('TAKSİ','#111');const sign=new THREE.Mesh(new THREE.BoxGeometry(.75,.24,.3),[0,0,new THREE.MeshStandardMaterial({color:0x111111}),0,0,0].map(m=>m||new THREE.MeshStandardMaterial({map:t,color:0xffe680,emissive:0x332200})));sign.position.set(0,g.userData.top+.12,-.2);g.add(sign);}
+ scene.add(g);return g;}
+function createModelCar(o){const L=o.van?5.2:o.pickup?5:4.3;const col=o.col||randomPick(carColors);const real=createRealCar(o,col);if(real)return real;
  const name=o.police?'police':o.taxi?'taxi':o.van?'van':o.pickup?'pickup':(colorHash(col)%3===0?'hatchback':'sedan');
  const g=buildCarModel(name,{length:L,color:col});if(!g)return null;
  // Gece yanan farlar ve stop lambaları (malzemeleri time.js gece parlatır)
  const [hl,tl]=carLightMaterials();const y=g.userData.top*.42;
  for(const x of [-.55,.55]){const h=new THREE.Mesh(new THREE.BoxGeometry(.34,.13,.04),hl);h.position.set(x,y,L/2+.02);g.add(h);const r=new THREE.Mesh(new THREE.BoxGeometry(.34,.12,.04),tl);r.position.set(x,y,-L/2-.02);g.add(r);}
  scene.add(g);g.userData.L=L;return g;}
-export function createCarMesh(o){o=o||{};if(carModelsReady()){const m=createModelCar(o);if(m)return m;}const g=new THREE.Group();const col=linearColor(o.col||randomPick(carColors));const body=new THREE.MeshStandardMaterial({color:col,roughness:.35,metalness:.55});const glassM=new THREE.MeshStandardMaterial({color:0x1d2630,roughness:.08,metalness:.6});const L=o.van?5.2:4.3,Wd=1.8;
+export function createCarMesh(o){o=o||{};if(carModelsReady()||hasRealVehicle('sahin')){const m=createModelCar(o);if(m)return m;}const g=new THREE.Group();const col=linearColor(o.col||randomPick(carColors));const body=new THREE.MeshStandardMaterial({color:col,roughness:.35,metalness:.55});const glassM=new THREE.MeshStandardMaterial({color:0x1d2630,roughness:.08,metalness:.6});const L=o.van?5.2:4.3,Wd=1.8;
  const b=new THREE.Mesh(new THREE.BoxGeometry(Wd,o.van?1.7:.62,L),body);b.position.y=o.van?1.25:.72;g.add(b);
  if(!o.van){const cab=new THREE.Mesh(new THREE.BoxGeometry(Wd-.12,.52,L*.52),glassM);cab.position.set(0,1.28,-.12);g.add(cab);const roof=new THREE.Mesh(new THREE.BoxGeometry(Wd-.14,.07,L*.46),body);roof.position.set(0,1.56,-.12);g.add(roof);
   const hood=new THREE.Mesh(new THREE.BoxGeometry(Wd-.02,.08,L*.3),body);hood.position.set(0,1.05,L*.34);hood.rotation.x=-.08;g.add(hood);}

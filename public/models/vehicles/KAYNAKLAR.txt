@@ -1,0 +1,42 @@
+Kağıthane Sokaklar - araç modelleri ve yapanları
+================================================
+
+Bu klasördeki modeller Sketchfab'den indirildi. Oyun için küçültüldü
+(gltf-transform: üçgen sayısı azaltıldı, dokular 512 px WebP yapıldı) ve
+oyunda yeniden boyandı. Lisans şartı olarak yapanların adları aşağıda.
+
+sahin.glb    "Tofas Full Model" - Mty6161
+             https://sketchfab.com/3d-models/tofas-full-model-0a20ce979f4f455990544d26c959d35f
+             Lisans: CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+doblo.glb    "Fiat Doblo 2005 MK1" - szymonpasterczyk734
+             https://sketchfab.com/3d-models/fiat-doblo-2005-mk1-4a20dd92f0bd4e89b350eec83398b4be
+             Lisans: CC BY 4.0
+
+golf.glb     "2016 Volkswagen Golf GTI Clubsport - Pandem" - Ddiaz Design
+             https://sketchfab.com/3d-models/2016-volkswagen-golf-gti-clubsport-pandem-6223f390c1a94547a4929fbd74eee66d
+             Lisans: CC BY-NC-SA 4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
+             DİKKAT: Ticari kullanım yasak. Oyun para karşılığı satılırsa bu model çıkarılmalı.
+             Küçültülmüş hâli de aynı lisansla (CC BY-NC-SA 4.0) paylaşılır.
+
+minibus.glb  "Mercedes Sprinter Passenger" - kuwalol93
+             https://sketchfab.com/3d-models/mercedes-sprinter-passenger-d3029b62317c4956bd0a28140ffef83d
+             Lisans: CC BY 4.0
+
+otobus.glb   "Low Poly Mercedes-Benz Citaro 530" - giosassets
+             https://sketchfab.com/3d-models/low-poly-mercedes-benz-citaro-530-881e83d1378c496eb8e42708a4ad3b96
+             Lisans: CC BY 4.0
+
+pcx.glb      "Honda PCX" - DevanirGrau
+             https://sketchfab.com/3d-models/honda-pcx-cb4b2c153e204b88bd3848af1157eb47
+             Lisans: CC BY 4.0
+
+cg.glb       "Modifiyeli CG" - mfurkansen05
+             https://sketchfab.com/3d-models/modifiyeli-cg-eeb628469c424398865d9e25acc7876e
+             Lisans: CC BY 4.0
+
+bisiklet.glb "Classic Bicycle | LowPoly | Game ready" - by__Rx
+             https://sketchfab.com/3d-models/classic-bicycle-lowpoly-game-ready-da6507928c0c4a5c8776008cdb9f747e
+             Lisans: CC BY 4.0
+
+Marka ve model adları (Tofaş, Fiat, Volkswagen, Mercedes-Benz, Honda) sahiplerine aittir.

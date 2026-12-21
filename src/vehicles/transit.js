@@ -18,6 +18,8 @@ export const busStops=[],buses=[];
 export function buildLineGeometry(L){L.seg=[];let s=0;for(let i=0;i<L.pts.length;i++){const a=L.pts[i],b=L.pts[(i+1)%L.pts.length];const len=Math.hypot(b[0]-a[0],b[1]-a[1]);const fx=(b[0]-a[0])/len,fz=(b[1]-a[1])/len;L.seg.push({a,b,len,fx,fz,s0:s});s+=len;}L.len=s;}
 export function linePosition(L,s,lane){s=((s%L.len)+L.len)%L.len;let sg=L.seg[0];for(const q of L.seg)if(s>=q.s0)sg=q;const t=s-sg.s0;const rx=-sg.fz,rz=sg.fx;return {x:sg.a[0]+sg.fx*t+rx*lane,z:sg.a[1]+sg.fz*t+rz*lane,fx:sg.fx,fz:sg.fz,t,sg};}
 export function nameForStop(x,z){const d=neighborhoodAt(x,z);let best=null,bd=1e9;for(const r of roads){if(r.main)continue;const dd=r.v?Math.abs(r.c-x):Math.abs(r.c-z);const inr=r.v?(z>=r.a-20&&z<=r.b+20):(x>=r.a-20&&x<=r.b+20);if(inr&&dd<bd){bd=dd;best=r;}}return d+' · '+(best&&bd<70?best.name.replace(' Sokak',' Sk.'):'Merkez');}
+// Otobüsler oyun açılırken (modeller yüklenmeden) kurulur; modeller gelince gerçek otobüsle değiştirilir.
+export function upgradeBusModels(){for(const b of buses){scene.remove(b.m);b.m=createBusMesh(b.L);}}
 export function buildTransit(){const sh=new GeometryBuilder(),gl=new GeometryBuilder(),seat=new GeometryBuilder();
  for(const L of busLines){buildLineGeometry(L);L.stops=[];for(const q of L.seg){for(let t=120;t<q.len-80;t+=330){const s=q.s0+t;const p=linePosition(L,s,mainRoadWidth/2+1.3);let ex=busStops.find(o=>Math.hypot(o.x-p.x,o.z-p.z)<35);if(!ex){ex={x:p.x,z:p.z,fx:q.fx,fz:q.fz,name:nameForStop(p.x,p.z),lines:[]};busStops.push(ex);
    const rx=-q.fz,rz=q.fx;const bx=p.x+rx*.6,bz=p.z+rz*.6;const along=q.fx!==0;const hl=1.7,hd=.6;const x0=bx-(along?hl:hd),x1=bx+(along?hl:hd),z0=bz-(along?hd:hl),z1=bz+(along?hd:hl);

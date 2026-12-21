@@ -16,17 +16,19 @@ import { isPaused } from '../ui/pause.js';
 import { phoneState, phoneElement, renderPhone, sendMsg, setRenderPhone } from '../ui/phone.js';
 import { soundEffects } from '../systems/audio.js';
 import { weather } from '../world/weather.js';
-import { msToKmh, vehicleSpecs, applySeatPose } from './vehicleModels.js';
-import { resetRigPose } from '../world/peopleAssets.js';
+import { msToKmh, vehicleSpecs, vehicleSpecsByName, applySeatPose } from './vehicleModels.js';
+import { resetRigPose, setRideVehicle } from '../world/peopleAssets.js';
 import { signals, buildSignals, setSignalTime, signalState, signalTime, updateSignalLamps } from './trafficLights.js';
 import { buses, metroStations, speedCameras, busStops, waitingAtStop, buildTransit, busArrivalTime, findNearbyMetro, findNearbyStop, rideBus, rideMetro, setWaitingAtStop, updateBuses } from './transit.js';
-import { chase, speedLimitAt, speedingTimer, setSpeedingTimer, updateChase, reportViolation, onBike } from './police.js';
+import { chase, speedLimitAt, speedingTimer, setSpeedingTimer, updateChase, reportViolation, noTrafficRules } from './police.js';
 import { jobPrompt, skillMultiplier } from '../game.js';
 
 // ---------- oyuncu aracı ----------
-export function initVehicle(c,o){c.type=(o&&o.type)||'sedan';c.spec=vehicleSpecs[c.type]||vehicleSpecs.sedan;c.fuel=c.fuel!=null?c.fuel:(o&&o.fuel!=null?o.fuel:.25+random()*.65);c.dmg=c.dmg||0;c.body=[];c.m.traverse(x=>{if(x.isMesh&&x.material&&!Array.isArray(x.material)&&x.material.metalness>.4&&x.material.color&&x.material!==places.rim&&x.material!==materials.metal&&!c.body.includes(x.material))c.body.push(x.material);});c.baseCol=c.body.map(m=>m.color.clone());return c;}
+export function initVehicle(c,o){c.type=(o&&o.type)||'sedan';c.spec=vehicleSpecs[c.type]||vehicleSpecs.sedan;{const own=vehicleSpecsByName[(o&&o.name)||c.name];if(own)c.spec={...c.spec,...own};}c.fuel=c.fuel!=null?c.fuel:(o&&o.fuel!=null?o.fuel:.25+random()*.65);c.dmg=c.dmg||0;c.body=[];c.m.traverse(x=>{if(x.isMesh&&x.material&&!Array.isArray(x.material)&&x.material.metalness>.4&&x.material.color&&x.material!==places.rim&&x.material!==materials.metal&&!c.body.includes(x.material))c.body.push(x.material);});c.baseCol=c.body.map(m=>m.color.clone());return c;}
 export let lastDamageSmoke=0;export const smokePuffs=[];
 export function spawnSmoke(x,y,z,dark){const m=new THREE.Mesh(places.smg||(places.smg=new THREE.SphereGeometry(.35,7,5)),new THREE.MeshBasicMaterial({color:dark?0x333333:0x9a9a9a,transparent:true,opacity:.55,depthWrite:false}));m.position.set(x,y,z);scene.add(m);smokePuffs.push({m,t:0});}
+// Hasar kapalı (Kartal'ın isteği, Aralık 2026): çarpınca araç seker ama bozulmaz. Geri açmak için true yap.
+export const vehicleDamage=false;
 export function driveCar(dt,ix,iz){const c=player.car,sp=c.spec||vehicleSpecs.sedan;const dead=c.dmg>=1,dry=c.fuel<=0;const grip=1-.22*weather.wet-.38*weather.acc;
  const maxV=sp.max*skillMultiplier('drive',.035)*(1-.42*Math.min(1,c.dmg))*(dry?.07:1);const v0=c.v;
  if(iz>0&&!dead)c.v+=(c.v<0?20:sp.acc*(dry?.3:1))*dt;else if(iz<0&&!dead)c.v-=(c.v>0?20*(.55+.45*grip):6)*dt;else c.v*=Math.pow(.55+.2*(1-grip),dt);
@@ -39,13 +41,13 @@ export function driveCar(dt,ix,iz){const c=player.car,sp=c.spec||vehicleSpecs.se
  let impact=0;if(hit>.01){nx+=ax/2;nz+=az/2;if(hit>.12&&!bikeRide){impact=Math.abs(v0);c.v*=-.25;}}
  const col=(ox,oz,rad,o)=>{if(Math.hypot(ox-nx,oz-nz)<rad){impact=Math.max(impact,Math.abs(v0));c.v*=-.3;nx=c.x;nz=c.z;if(o)o.cur=0;return true;}return false;};
  if(!bikeRide){for(const a of aiCars)col(a.m.position.x,a.m.position.z,(a.L+sp.L)/4+.7,a);for(const o of parkedCars)if(o!==c)col(o.x,o.z,(o.spec?o.spec.L:4.3)/4+sp.L/4+.6);for(const b of buses){for(const k of [-3.5,0,3.5])col(b.x+Math.sin(b.h)*k,b.z+Math.cos(b.h)*k,2.2+sp.rad*.6);}}
- if(impact>4.5){c.dmg=Math.min(1,c.dmg+(impact-3.5)/38);if(c.dmg>=1)toast('Araç hurdaya döndü','Motor çalışmıyor, tamir lazım');}
+ if(vehicleDamage&&impact>4.5){c.dmg=Math.min(1,c.dmg+(impact-3.5)/38);if(c.dmg>=1)toast('Araç hurdaya döndü','Motor çalışmıyor, tamir lazım');}
  // yaya çarpması
  if(Math.abs(c.v)>3&&!bikeRide)for(const a of pedestrians){if(a.knock>0||a.m.position.y>1)continue;if(Math.hypot(a.m.position.x-nx,a.m.position.z-nz)<sp.rad+.9){a.knock=3.2;c.v*=.6;soundEffects.crash(.4);reportViolation('yaya');}}
  if(isInsideCity(nx,nz)){c.x=nx;c.z=nz;}else c.v*=-.3;
  c.fuel=Math.max(0,c.fuel-Math.abs(c.v)*dt/7000*sp.fuel);if(c.fuel<=0&&!c.dryT){c.dryT=1;}
  c.m.position.set(c.x,0,c.z);const lean=sp.moto?-ix*Math.min(1,Math.abs(c.v)/10)*.4:Math.max(-.05,Math.min(.05,-ix*c.v*.004));c.m.rotation.set(0,c.h,lean,'YXZ');player.x=c.x;player.z=c.z;
- if(sp.moto){player.m.position.set(c.x-Math.sin(c.h)*.25,.3,c.z-Math.cos(c.h)*.25);player.m.rotation.set(0,c.h,lean,'YXZ');applySeatPose(player.m);}
+ if(sp.moto){const st=c.m.userData.seat,bk=st?-st[1]:.25,sy=st&&player.m.userData.rig?st[0]-.7:.3;player.m.position.set(c.x-Math.sin(c.h)*bk,sy,c.z-Math.cos(c.h)*bk);player.m.rotation.set(0,c.h,lean,'YXZ');applySeatPose(player.m);setRideVehicle(player.m,c.m);}
  setCameraYaw(cameraYaw + (angleDiff(cameraYaw,c.h)*Math.min(1,dt*2.4)));
  // hasar dumanı, gövde kirlenmesi
  if(c.dmg>.55){lastDamageSmoke-=dt;if(lastDamageSmoke<=0){lastDamageSmoke=c.dmg>.85?.08:.2;spawnSmoke(c.x+Math.sin(c.h)*sp.L*.42,1.1,c.z+Math.cos(c.h)*sp.L*.42,c.dmg>.85);}}
@@ -53,7 +55,7 @@ export function driveCar(dt,ix,iz){const c=player.car,sp=c.spec||vehicleSpecs.se
  // kurallar: hız, kırmızı ışık, radar
  const kmh=Math.abs(c.v)*msToKmh,lim=speedLimitAt(c.x,c.z);if(kmh>lim+8){setSpeedingTimer(speedingTimer + (dt));if(speedingTimer>1.5){setSpeedingTimer(0);reportViolation('hiz');}}else setSpeedingTimer(Math.max(0,speedingTimer-dt));
  for(const k in signals){const sg=signals[k];const n=sg.n;if(Math.abs(c.x-n.x)<sg.vw/2&&Math.abs(c.z-n.z)<sg.hw/2&&Math.abs(c.v)>4){const alongX=Math.abs(Math.sin(c.h))>Math.abs(Math.cos(c.h));if(signalState(sg,!alongX)==='r'&&!(sg.last.t>performance.now()/1000-8)){sg.last.t=performance.now()/1000;reportViolation('kirmizi');}}}
- for(const r of speedCameras){if(onBike())break;if(Math.hypot(c.x-r.x,c.z-r.z)<16&&kmh>lim+5&&performance.now()/1000-r.last>25){r.last=performance.now()/1000;const fine=250+Math.round((kmh-lim)*12/10)*10;phoneState.fines+=fine;cameraFlash();sendMsg('trafik',`Radar: ${r.r.name}, ${Math.round(kmh)} km/sa (sınır ${lim}). Ceza ₺ ${fine.toLocaleString('tr-TR')} ödenmemiş cezalarına eklendi.`);}}
+ for(const r of speedCameras){if(noTrafficRules())break;if(Math.hypot(c.x-r.x,c.z-r.z)<16&&kmh>lim+5&&performance.now()/1000-r.last>25){r.last=performance.now()/1000;const fine=250+Math.round((kmh-lim)*12/10)*10;phoneState.fines+=fine;cameraFlash();sendMsg('trafik',`Radar: ${r.r.name}, ${Math.round(kmh)} km/sa (sınır ${lim}). Ceza ₺ ${fine.toLocaleString('tr-TR')} ödenmemiş cezalarına eklendi.`);}}
  if(c.blink){c.blinkT=(c.blinkT||0)+dt;const on=(c.blinkT*2.6)%1<.5;if(on!==c.blinkOn){c.blinkOn=on;if(on)soundEffects.click();}for(const b of c.blinkM||[])b.material.emissiveIntensity=b.userData.side===c.blink&&on?3:0;if(c.blinkT>14||(Math.abs(angleDiff(c.blinkH,c.h))>1.1&&Math.abs(ix)<.1)){c.blink=null;for(const b of c.blinkM||[])b.material.emissiveIntensity=0;}}}
 export function cameraFlash(){const f=byId('flashFx');f.style.transition='none';f.style.opacity=.85;requestAnimationFrame(()=>{f.style.transition='opacity .6s';f.style.opacity=0;});}
 // farlar ve sinyal

@@ -25,7 +25,7 @@ export function updateRoute(){const t=routeTarget();routeGoal=t;if(!t||player.in
  if(path.length>1){const p0=path[0],p1=path[1];const dot=(p0.x-player.x)*(p1.x-p0.x)+(p0.z-player.z)*(p1.z-p0.z);if(dot<0)path.shift();}
  for(const n of path)pts.push({x:n.x,z:n.z});pts.push({x:t.x,z:t.z});route=pts;}
 export function routeLength(){if(!route)return 0;let L=0;for(let i=1;i<route.length;i++)L+=Math.hypot(route[i].x-route[i-1].x,route[i].z-route[i-1].z);return L;}
-export function drawRouteMini(ctx,W,z){if(!route)return;ctx.save();ctx.translate(W/2,W/2);ctx.rotate(-cameraYaw+Math.PI);ctx.scale(z,z);ctx.lineJoin=ctx.lineCap='round';const col=waypoint?'#c08cff':'#f2b134';
+export function drawRouteMini(ctx,W,z){if(!route)return;ctx.save();ctx.translate(W/2,W/2);ctx.scale(z,z);ctx.lineJoin=ctx.lineCap='round';const col=waypoint?'#c08cff':'#f2b134';
  for(const [lw,c] of [[11/z,'rgba(0,0,0,.55)'],[7/z,col]]){ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.beginPath();route.forEach((p,i)=>{const x=(p.x-player.x)*mapScale,y=(p.z-player.z)*mapScale;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();}ctx.restore();}
 export function drawRouteBig(ctx,T_){if(!route)return;ctx.save();ctx.lineJoin=ctx.lineCap='round';for(const [lw,c] of [[7,'rgba(0,0,0,.6)'],[4,waypoint?'#c08cff':'#f2b134']]){ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.beginPath();route.forEach((p,i)=>{const [x,y]=T_(p.x,p.z);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();}
  if(waypoint){const [x,y]=T_(waypoint.x,waypoint.z);ctx.fillStyle='#c08cff';ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y-16,9,Math.PI*.8,Math.PI*2.2);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y-16,3.5,0,7);ctx.fill();}ctx.restore();}

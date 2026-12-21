@@ -8,6 +8,9 @@ import { settings } from './settings.js';
 import { isPaused } from '../ui/pause.js';
 import { audioCtx, drums, musicBus, soundEffects, ambientSounds, playBass, playEPiano, midiToFreq, playPad, playPluck, playTone } from './audio.js';
 
+// Oyuncu bisiklette mi? (bisiklette radyo çalmaz)
+export const onBicycle=()=>!!(player.car&&player.car.spec&&player.car.spec.bike);
+
 // ---- radyo istasyonları (üretken müzik) ----
 export const hicazScale=[62,63,66,67,69,70,72,74,75,78,79,81];
 export const radioStations=[
@@ -31,13 +34,14 @@ export function musicStep(stp,t){const st=radioStations[musicState.st];const s16
   if([0,3,6,10].includes(s16))playBass(t,midiToFreq(r-12),sd*2.5,.3,D);if(s16===0||s16===6){const mn=[r+12,r+15,r+19];mn.forEach(m=>playEPiano(t,midiToFreq(m),sd*3,.045,D));}
   if(bar%4===2&&s16%2===0&&Math.random()<.6){const pen=[69,72,74,76,79];playTone('square',midiToFreq(pen[Math.floor(Math.random()*5)]),t,.005,.025,sd*1.6,D);}}}
 export function desiredMusic(){if(!audioCtx)return 0;if(isPaused)return 0;if(player.inside&&player.inside!=='home'){const it=player.inside.int;if(it==='kafe'){return {st:1,v:.45};}if(it==='kahve')return {st:0,v:.4};return 0;}
+ if(onBicycle())return 0; // bisiklette radyo yok
  if(player.car&&radioStations[musicState.st].id!=='off')return {st:musicState.st,v:1};if(settings.walkMus&&radioStations[musicState.st].id!=='off')return {st:musicState.st,v:.6};return 0;}
 export let radioStation=0;
 export function musicTick(){if(!audioCtx)return;const w=desiredMusic();const t=audioCtx.currentTime;const target=w?w.v*settings.mus:0;musicBus.gain.setTargetAtTime(target,t,.25);
  if(w){if(musicState.st!==w.st){musicState.st=w.st;}if(!musicState.on){musicState.on=true;musicState.next=t+.05;musicState.step=0;}const sd=60/radioStations[musicState.st].bpm/4;let n=0;while(musicState.next<t+.18&&n<12){musicStep(musicState.step,musicState.next);musicState.next+=sd;musicState.step++;n++;}}
  else if(musicState.on&&musicBus.gain.value<.002)musicState.on=false;
  ambientSounds.musF.frequency.setTargetAtTime(player.car?5200:(player.inside?3500:9000),t,.2);}
-export function nextRadioStation(){if(!player.car&&!settings.walkMus){toast('Radyo','Araçtayken R ile kanal değiştir');return;}radioStation=(radioStation+1)%radioStations.length;musicState.st=radioStation;const s=radioStations[radioStation];showRadioName();soundEffects.click();}
+export function nextRadioStation(){if(onBicycle()){toast('Radyo','Bisiklette radyo yok');return;}if(!player.car&&!settings.walkMus){toast('Radyo','Araçtayken R ile kanal değiştir');return;}radioStation=(radioStation+1)%radioStations.length;musicState.st=radioStation;const s=radioStations[radioStation];showRadioName();soundEffects.click();}
 export function showRadioName(){const e=byId('radio');const s=radioStations[radioStation];e.textContent='';const b=document.createElement('b');b.textContent='♫ '+s.n;e.append(b);if(s.s){const sp=document.createElement('span');sp.textContent=' · '+s.s;e.append(sp);}const k=document.createElement('small');k.textContent=isTouch?'Telefon › Radyo':'R: kanal değiştir';e.append(k);e.classList.add('on');clearTimeout(showRadioName.h);showRadioName.h=setTimeout(()=>e.classList.remove('on'),3500);}
 setInterval(()=>{try{musicTick();}catch(e){reportError('Müzik',e);}},40);
 

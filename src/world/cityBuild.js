@@ -72,7 +72,10 @@ export function buildPlaza(b,side,grassG){// Çarşı Meydanı: belediye, cami, 
  places.busStop={x:cx-60,z:b.z1+2};}
 export function buildPark(b,grassG){const x0=b.x0+sidewalkWidth,x1=b.x1-sidewalkWidth,z0=b.z0+sidewalkWidth,z1=b.z1-sidewalkWidth;grassG.quad([x0,.2,z1],[x1,.2,z1],[x1,.2,z0],[x0,.2,z0],[0,1,0],[0,0,(x1-x0)/4,(z1-z0)/4],whiteColor);
  const cx=(x0+x1)/2,cz=(z0+z1)/2;places.park={x:cx,z:cz};decorations.push(['pond',cx,cz-10]);/* gölet biraz kuzeyde, güneyine halı saha sığsın */for(let k=0;k<160;k++){const x=seededRange(x0+4,x1-4),z=seededRange(z0+4,z1-4);if(Math.hypot(x-cx,z-cz+10)<34)continue;trees.push([x,z,seededRange(.9,1.6),'park']);}
- for(let a=0;a<12;a++)benches.push([cx+Math.cos(a/12*6.28)*40,cz+Math.sin(a/12*6.28)*40,a/12*6.28+Math.PI/2,cx,cz]);decorations.push(['play',cx+18,cz-36]);}
+ /* oturaklar [x, z, açı, baktığı x, baktığı z]: göletin kuzeyi ve güneyi gölete, bir sıra da halı sahaya bakar */
+ for(const x of [-22,-13,-4,5])benches.push([cx+x,cz-31.5,Math.PI,cx+x,cz-10]);
+ for(const x of [-21,-7,7,21]){benches.push([cx+x,cz+11.5,0,cx+x,cz-10]);benches.push([cx+x,cz+14.5,Math.PI,cx+x,cz+32]);}
+ decorations.push(['play',cx+18,cz-36]);}
 export const specialLots=[];
 export function lotFront(l){const cx=(l.x0+l.x1)/2,cz=(l.z0+l.z1)/2;switch(l.face){case 'n':return {x:cx,z:l.z0,nx:0,nz:-1,w:l.x1-l.x0};case 's':return {x:cx,z:l.z1,nx:0,nz:1,w:l.x1-l.x0};case 'w':return {x:l.x0,z:cz,nx:-1,nz:0,w:l.z1-l.z0};default:return {x:l.x1,z:cz,nx:1,nz:0,w:l.z1-l.z0};}}
 export function placeBusinesses(){

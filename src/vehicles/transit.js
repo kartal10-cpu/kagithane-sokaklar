@@ -14,6 +14,7 @@ import { aiCars, player, cameraYaw, clockMinutes, money, setCameraYaw, setClockM
 import { addMoney, fadeThen, say } from '../ui/dialogue.js';
 import { applyTime } from '../systems/time.js';
 import { createBusMesh } from './vehicleModels.js';
+import { trafficRelation } from '../game.js';
 
 // ---------- toplu taşıma: otobüs hatları, duraklar, metro ----------
 export const busLines=[{id:'15',short:'ÇARŞI HALKASI',col:'#c0392b',pts:[[districtEdgesX[1],districtEdgesZ[1]],[districtEdgesX[4],districtEdgesZ[1]],[districtEdgesX[4],districtEdgesZ[4]],[districtEdgesX[1],districtEdgesZ[4]]]},{id:'34',short:'DERE – YENİKENT',col:'#1f6fb2',pts:[[districtEdgesX[2],districtEdgesZ[0]],[districtEdgesX[2],districtEdgesZ[5]],[districtEdgesX[0],districtEdgesZ[5]],[districtEdgesX[0],districtEdgesZ[0]]]}];
@@ -53,7 +54,7 @@ export function updateBuses(dt){for(const b of buses){const L=b.L;let tv=11;cons
   const next=L.stops.find(o=>{let d=o.s-b.s;if(d<-L.len/2)d+=L.len;return d>=-.5&&d<14;});if(next&&b.lastStop!==next){let d=next.s-b.s;if(d<-L.len/2)d+=L.len;tv=Math.min(tv,Math.max(1.6,d*1.1));if(d<.6){b.dwell=b.dwell||7;b.lastStop=next;b.atStop=next.stop;}}
   if(b.dwell>0){b.dwell-=dt;tv=0;if(b.dwell<=0){b.dwell=0;b.atStop=null;}}
   // köşe yaklaşımı ve önündeki oyuncu
-  const tl=L.seg.find(q=>q===p0.sg);if(tl&&tl.len-p0.t<18)tv=Math.min(tv,6);const ax=p0.x+p0.fx*7,az=p0.z+p0.fz*7;if(Math.hypot(player.x-ax,player.z-az)<5.5)tv=0;for(const a of aiCars)if(Math.hypot(a.m.position.x-ax,a.m.position.z-az)<4.5)tv=0;
+  const tl=L.seg.find(q=>q===p0.sg);if(tl&&tl.len-p0.t<18)tv=Math.min(tv,6);const ax=p0.x+p0.fx*7,az=p0.z+p0.fz*7;if(Math.hypot(player.x-ax,player.z-az)<5.5)tv=0;/* otobüs sadece önünde aynı yöne giden arabayı bekler; yandan gelenler ona yol verir (aiTraffic.js) */for(const a of aiCars)if(Math.hypot(a.m.position.x-ax,a.m.position.z-az)<4.5&&trafficRelation(Math.atan2(p0.fx,p0.fz),a.h)==='same')tv=0;
   b.v+=(tv-b.v)*Math.min(1,dt*(tv<b.v?3:.8));b.s=(b.s+b.v*dt)%L.len;const p=linePosition(L,b.s,2.4);const h=Math.atan2(p.fx,p.fz);b.h+=angleDiff(b.h,h)*Math.min(1,dt*2.5);
   const back=linePosition(L,b.s-4,2.4);b.m.position.set((p.x+back.x)/2+p.fx*1.5,0,(p.z+back.z)/2+p.fz*1.5);b.m.rotation.y=b.h;b.x=b.m.position.x;b.z=b.m.position.z;}}
 export function busArrivalTime(stop,L){let best=1e9;for(const b of buses){if(b.L!==L)continue;const so=L.stops.find(o=>o.stop===stop);if(!so)continue;let d=so.s-b.s;if(d<0)d+=L.len;if(b.atStop===stop)return 0;const nst=L.stops.filter(o=>{let dd=o.s-b.s;if(dd<0)dd+=L.len;return dd<d;}).length;best=Math.min(best,d/10+nst*7);}return best;}

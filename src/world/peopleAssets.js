@@ -202,7 +202,11 @@ export function createPersonModel(look = {}) {
   // Eski kodun kol/bacak döndürdüğü yerler bozulmasın diye boş "kemik" yerleri (dokunulursa bir şey olmaz).
   const dummy = () => new THREE.Object3D();
   let handR = null;
-  model.traverse(o => { if (o.name === 'mixamorigRightHand') handR = o; });
+  const bones = {};
+  model.traverse(o => { if (o.name === 'mixamorigRightHand') handR = o; if (o.name.startsWith('mixamorig')) bones[o.name.slice(9)] = o; });
+  // Kol kemikleri: omuzdan ele [üst kol, ön kol, el]. Gidon tutarken kullanılır (solveRideArms).
+  rig.spine = bones.Spine;
+  rig.arms = ['Left', 'Right'].map(s => [bones[s + 'Arm'], bones[s + 'ForeArm'], bones[s + 'Hand']]).filter(a => a.every(Boolean));
   g.userData = { rig, handR, legL: dummy(), legR: dummy(), armL: dummy(), armR: dummy(), kneeL: dummy(), kneeR: dummy(), elbL: dummy(), elbR: dummy(), head: dummy(), hair: null, torso: dummy() };
   // Hikâye kişileri ve Barış (template verilenler) hep aynı boyda; diğerleri ±%3 oynar.
   const s = (look.scale || 1) * MODEL_SCALE * (look.template ? 1 : 0.97 + Math.random() * 0.06);
@@ -249,7 +253,67 @@ export function propHolder(g) {
 }
 
 // Oturuş / el sallama bittiğinde modeli normal duruşa döndürür (kutu insanda bir şey yapmaz).
-export function resetRigPose(g) { setRigMode(g, 'idle'); }
+export function resetRigPose(g) { setRigMode(g, 'idle'); setRideVehicle(g, null); }
+
+// ---------- gidonu tutma (motor ve bisiklet) ----------
+// Oturan modelin ellerini aracın gidonuna götürür. vehicle.userData.grips yoksa bir şey yapmaz.
+export function setRideVehicle(g, vehicle) {
+  const rig = g.userData && g.userData.rig;
+  if (rig) rig.ride = vehicle && vehicle.userData.grips ? vehicle : null;
+}
+const ikS = new THREE.Vector3(), ikE = new THREE.Vector3(), ikH = new THREE.Vector3(), ikT = new THREE.Vector3();
+const ikDir = new THREE.Vector3(), ikPole = new THREE.Vector3(), ikE2 = new THREE.Vector3(), ikA = new THREE.Vector3(), ikB = new THREE.Vector3();
+const ikQ = new THREE.Quaternion(), ikWQ = new THREE.Quaternion(), ikPQ = new THREE.Quaternion(), ikVQ = new THREE.Quaternion();
+// Kemiği, dünyadaki "from" yönü "to" yönüne gelecek kadar döndürür.
+function aimBone(bone, from, to) {
+  ikQ.setFromUnitVectors(from.normalize(), to.normalize());
+  bone.getWorldQuaternion(ikWQ);
+  bone.parent.getWorldQuaternion(ikPQ);
+  bone.quaternion.copy(ikPQ.invert().multiply(ikQ.multiply(ikWQ)));
+  bone.updateMatrixWorld(true);
+}
+// İki kemikli "ters kinematik": eli hedefe koymak için omuz ve dirseğin ne kadar döneceğini hesaplar.
+// Dirsek, "pole" yönüne (dışa ve aşağı) doğru bükülür.
+function solveArm([arm, fore, hand], target, pole) {
+  arm.getWorldPosition(ikS); fore.getWorldPosition(ikE); hand.getWorldPosition(ikH);
+  const a = ikS.distanceTo(ikE), b = ikE.distanceTo(ikH);
+  ikDir.subVectors(target, ikS);
+  const d = Math.min(Math.max(ikDir.length(), 0.01), (a + b) * 0.999);
+  ikDir.normalize();
+  const cosA = Math.min(1, Math.max(-1, (a * a + d * d - b * b) / (2 * a * d))), sinA = Math.sqrt(1 - cosA * cosA);
+  ikPole.copy(pole).addScaledVector(ikDir, -pole.dot(ikDir)).normalize();
+  ikE2.copy(ikS).addScaledVector(ikDir, cosA * a).addScaledVector(ikPole, sinA * a);
+  aimBone(arm, ikA.subVectors(ikE, ikS), ikB.subVectors(ikE2, ikS));
+  fore.getWorldPosition(ikE); hand.getWorldPosition(ikH);
+  ikT.copy(ikS).addScaledVector(ikDir, d);
+  aimBone(fore, ikA.subVectors(ikH, ikE), ikB.subVectors(ikT, ikE));
+  // Bileği düzelt: el ön kolun devamı olsun (oturma hareketindeki kıvrık bilek gidonda tuhaf duruyor)
+  hand.quaternion.identity();
+  hand.updateMatrixWorld(true);
+}
+function solveRideArms(rig) {
+  const veh = rig.ride;
+  if (!veh.parent) { rig.ride = null; return; }
+  veh.updateMatrixWorld(true);
+  rig.root.updateMatrixWorld(true);
+  veh.getWorldQuaternion(ikVQ);
+  // Önce gövdeyi öne eğ (bel kemiğini aracın yan ekseni etrafında döndür), sonra kolları uzat.
+  const lean = veh.userData.rideLean || 0;
+  if (lean && rig.spine) {
+    ikQ.setFromAxisAngle(ikA.set(1, 0, 0).applyQuaternion(ikVQ), lean);
+    rig.spine.getWorldQuaternion(ikWQ);
+    rig.spine.parent.getWorldQuaternion(ikPQ);
+    rig.spine.quaternion.copy(ikPQ.invert().multiply(ikQ.multiply(ikWQ)));
+    rig.spine.updateMatrixWorld(true);
+  }
+  rig.arms.forEach((bonesOfArm, i) => {
+    const side = i === 0 ? 1 : -1;  // sol kol +x, sağ kol -x
+    ikT.fromArray(veh.userData.grips[i]);
+    veh.localToWorld(ikT);
+    const target = ikT.clone();
+    solveArm(bonesOfArm, target, ikPole.set(side * 0.8, -0.6, -0.3).applyQuaternion(ikVQ).clone());
+  });
+}
 
 // Sağ ele bir eşya (poşet, çanta) takar. Eşyanın ölçüsü metre cinsinden verilir.
 export function attachToRightHand(g, object, offsetY = -.15) {
@@ -306,6 +370,7 @@ export function tickPeopleRigs(dt, px, pz) {
     setBand(rig, d < NEAR ? 0 : d < FAR ? 1 : 2);
     if (rig.mode === 'walk' || rig.mode === 'run' || d > 60) continue;  // yürüyenleri driveRigWalk sürüyor; uzaktakiler donar
     rig.mixer.update(dt);
+    if (rig.ride && rig.arms) solveRideArms(rig);  // hareket kolları her karede geri çeker; eller yeniden gidona
   }
 }
 

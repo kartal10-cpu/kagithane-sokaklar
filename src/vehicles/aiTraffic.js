@@ -7,7 +7,7 @@ import { randomRange } from '../core/periodic.js';
 import { vehicleSpecs, createMotoMesh, createVehicleMesh } from './vehicleModels.js';
 import { signals, signalState } from './trafficLights.js';
 import { buses } from './transit.js';
-import { chase, startChase, onBike } from './police.js';
+import { chase, startChase, noTrafficRules } from './police.js';
 import { market, wedding } from '../game.js';
 
 // ---------- AI trafik ----------
@@ -23,4 +23,4 @@ export function updateAiCars(dt){for(const a of aiCars){if(a.chase)continue;cons
   if(a.s>a.e.len||a.s<0){const n=a.s>a.e.len?a.e.B:a.e.A;const opts=n.e.filter(e=>e!==a.e&&(a.type!=='dolmus'||e.r.main)&&!(market.open&&e===market.e)&&!(wedding.open&&e===wedding.e));const ne=opts.length?randomPick(opts):a.e;a.dir=ne.A===n?1:-1;a.s=a.dir>0?0:ne.len;if(ne===a.e){a.dir*=-1;a.s=a.dir>0?0:a.e.len;}a.e=ne;}
   const q=edgePosition(a.e,a.s,a.dir,lane);a.m.position.set(q.x,0,q.z);const hh=Math.atan2(q.fx,q.fz);const dh=angleDiff(a.h,hh);a.h+=dh*Math.min(1,dt*7);a.m.rotation.y=a.h;if(a.type==='moto')a.m.rotation.z=-dh*.5;
   // aranan oyuncu: devriye görürse kovalar
-  if(a.police&&!chase&&phoneState.wanted>clockMinutes&&player.car&&!onBike()&&Math.hypot(player.x-q.x,player.z-q.z)<60){startChase(a,'aranma',0);}}}
+  if(a.police&&!chase&&phoneState.wanted>clockMinutes&&player.car&&!noTrafficRules()&&Math.hypot(player.x-q.x,player.z-q.z)<60){startChase(a,'aranma',0);}}}

@@ -1,0 +1,374 @@
+{
+  "onStart": [
+    {
+      "setTime": {
+        "hour": 8.5,
+        "addDays": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "d": "Eve git, annenle konuş (Çağlayan, Lale Apartmanı).",
+      "enter": "home",
+      "speaker": "Annen Nermin",
+      "lines": [
+        "Otur oğlum. Önce bir lokma ye. Sonra... sana göstermem gereken bir şey var.",
+        {
+          "who": "",
+          "t": "(Dolabın üstünden eski bir bisküvi kutusu indirdi. Kapağı bantla kapatılmış.)"
+        },
+        "Baban hastanedeki son günlerinde verdi bunu. \"Barış sorarsa ver, sormazsa üstüne yük etme\" dedi.",
+        {
+          "t": "Sen sormadın. Ben de korktum, söyleyemedim.",
+          "choices": [
+            {
+              "t": "\"Keşke söyleseydin anne. Ama anlıyorum.\"",
+              "effects": {
+                "flags": {
+                  "elif": 1
+                }
+              },
+              "then": [
+                {
+                  "who": "Elif",
+                  "t": "(Elif annenin elini tuttu.) Hadi, birlikte açalım."
+                }
+              ]
+            },
+            {
+              "t": "\"Aylardır bu borçla boğuşuyorum, sen de kutuyu mu saklıyordun?\"",
+              "then": [
+                "(Annenin gözleri doldu.) Haklısın oğlum. Sana bir şey olur diye korktum.",
+                {
+                  "who": "Elif",
+                  "t": "Abi, yeter. Kimsenin suçu değil bu. Aç şu kutuyu."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "who": "",
+          "t": "(Kutuda üç şey var: küçük bir anahtar, dükkânın ruhsat dilekçesinin kopyası ve babanın hastane bilekliği.)"
+        },
+        {
+          "when": {
+            "flag": "odedi"
+          },
+          "then": [
+            {
+              "who": "Elif",
+              "t": "Abi, Kadir'in geri verdiği senet sende, değil mi? Çıkar bakayım. Dilekçenin yanına koy."
+            }
+          ],
+          "else": [
+            {
+              "who": "Elif",
+              "t": "Abi, Kadir'in defterindeki senedin fotokopisi sende, değil mi? Çıkar bakayım. Dilekçenin yanına koy."
+            }
+          ]
+        },
+        {
+          "who": "Elif",
+          "t": "(İki kâğıdı üst üste koyup pencereye tuttu.) İki imza birebir aynı. Harfi harfine, kuyruğu bile."
+        },
+        {
+          "who": "Barış",
+          "t": "Babamın imzası işte. Aynı olacak tabii."
+        },
+        {
+          "who": "Elif",
+          "t": "Olmaz abi. Kimse iki kere tıpatıp aynı imzayı atamaz. Bu imza atılmamış. Bu dilekçeden kopyalanmış!"
+        },
+        "Baban o hafta Sağlık Merkezi'nden hastaneye sevk edildi. Kayıtları orada durur. Bir sor oğlum."
+      ],
+      "after": [
+        {
+          "effects": {
+            "item": "Ruhsat dilekçesi"
+          }
+        },
+        {
+          "effects": {
+            "item": "Küçük anahtar"
+          }
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Aile Sağlığı Merkezi'nden (Seyrantepe) babanın sevk kaydını iste.",
+      "goto": {
+        "shop": "saglik"
+      },
+      "r": 7,
+      "speaker": "Doktor",
+      "lines": [
+        "Barış, Hüsnü Amca'yı getiren delikanlı. Yine kaçmış bizim hasta, duydum!",
+        {
+          "who": "Barış",
+          "t": "Kahvede çay demliyor, merak etmeyin. Ben bu sefer babam için geldim. Hayri Demir."
+        },
+        "(Doktorun yüzü ciddileşti.) Hayri Usta... Unutmam. Bakalım. 11 Mart sabahı sevk edilmiş, on gün yatmış.",
+        {
+          "who": "Barış",
+          "t": "Senedin tarihi 14 Mart."
+        },
+        "O gün kolunda serum vardı, yataktan kalkamıyordu. Senet imzalaması mümkün değil. Ailesi olarak kaydın bir kopyasını alabilirsin, hakkın bu."
+      ],
+      "after": [
+        {
+          "effects": {
+            "item": "Sevk kaydı"
+          }
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Dilekçenin kopyası Kalem Kırtasiye'de (Çeliktepe) çekilmiş. Oraya git ve sor.",
+      "goto": {
+        "shop": "kirtasiye"
+      },
+      "r": 7,
+      "speaker": "Kırtasiyeci",
+      "lines": [
+        "Hayri Usta'nın dilekçesi mi? Hatırlarım. Burada yazdık, burada çoğalttık. Allah rahmet eylesin.",
+        "Bir hafta sonra biri daha geldi. \"Hayri Usta'nın dilekçesinden bana da bir kopya\" dedi. Verdim. Ortağı sandım.",
+        {
+          "who": "Barış",
+          "t": "Kimdi o?"
+        },
+        "Genç, takım elbiseli. Kartını da bırakmıştı... Dur. İşte: Ferhat İnşaat, Tuna.",
+        {
+          "t": "Başıma iş açmaz değil mi bu?",
+          "choices": [
+            {
+              "t": "\"Gördüğünü iki satır yaz, altına imzanı at. Gerçek senin imzan olsun.\"",
+              "effects": {
+                "flags": {
+                  "sahteImza": true
+                }
+              },
+              "then": [
+                "...Hayri Usta benim fotokopi makinemi üç kere bedavaya tamir etti. Ver kalemi.",
+                "(Kırtasiyeci tarihi, saati ve Tuna'nın adını yazıp imzaladı.)"
+              ]
+            },
+            {
+              "t": "\"Sen merak etme. Kartı alayım yeter.\"",
+              "then": [
+                "Al, al. Benden duymadın ama.",
+                "(Bir kart. Tek başına pek bir şey ispatlamaz, ama kime soracağını biliyorsun.)"
+              ]
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "when": {
+            "flag": "sahteImza"
+          },
+          "then": [
+            {
+              "effects": {
+                "item": "Kırtasiyecinin ifadesi"
+              }
+            }
+          ]
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Tuna'ya hesap sor (Telsizler, Dem Kafe'nin önü).",
+      "who": "tuna",
+      "speaker": "Tuna",
+      "lines": [
+        {
+          "who": "Barış",
+          "t": "Babamın dilekçesini kırtasiyeden alan senmişsin."
+        },
+        {
+          "when": {
+            "flag": "tanik"
+          },
+          "then": [
+            "(Tuna başını eğdi.) Bunu da anlatacaktım. Yemin ederim anlatacaktım."
+          ],
+          "else": [
+            "(Tuna'nın rengi attı.) Kim söyledi sana bunu?"
+          ]
+        },
+        "Ferhat Bey \"bir imza örneği lazım\" dedi. Resmî iş sandım. Ne için kullandıklarını senet ortaya çıkınca anladım.",
+        "Baban lisede bana harçlık verirdi Barış. Cebimde beş kuruş yokken. Ben de ona bunu yaptım.",
+        {
+          "t": "(Sesi titriyor.) Ne istersen söyle. Hak ettim.",
+          "choices": [
+            {
+              "t": "\"Babam seni affederdi. Ben daha o kadar iyi değilim. Ama doğruyu söyle.\"",
+              "effects": {
+                "flags": {
+                  "tunaYumusak": true
+                }
+              },
+              "then": [
+                "...Tamam. Söyleyeceğim."
+              ]
+            },
+            {
+              "t": "Yakasına yapış: \"Babam o hastane yatağındaydı!\"",
+              "effects": {
+                "flags": {
+                  "tunaKirgin": true
+                }
+              },
+              "then": [
+                "(Direnmedi. Kafedekiler dönüp baktı. Yavaşça elini çektin.)",
+                "...Haklısın. Dinle, sana bir şey söyleyeceğim."
+              ]
+            }
+          ]
+        },
+        "Mesele beş bin lira değildi. Hiç olmadı. Ferhat Bey dükkânı istiyordu, çünkü babanda bir harita varmış. Derenin eski yatağını gösteren bir harita.",
+        "Demir Oto'nun camını da o yüzden kırdılar. Aradılar, bulamadılar."
+      ],
+      "after": [
+        {
+          "toast": [
+            "Küçük anahtar",
+            "Kutudaki anahtar bir dolabı açıyor olabilir"
+          ]
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Babanın dükkânı Demir Oto'ya git, anahtarın neyi açtığını bul.",
+      "goto": {
+        "shop": "demir"
+      },
+      "r": 7,
+      "speaker": "Barış",
+      "lines": [
+        "(Dükkân sessiz. Işık, kepengin aralığından tezgâha vuruyor.)",
+        "(Kadir'in adamları her çekmeceyi dökmüş. Ama lastik rafının arkasındaki çelik dolaba dokunmamışlar. Belki görmediler bile.)",
+        "(Küçük anahtar döndü. Dolap gıcırdayarak açıldı.)",
+        "(İçinde sararmış bir belediye haritası var. Derenin eski yatağı kırmızı kalemle çizilmiş: tam Dere Rezidans'ın dikileceği yerin altından geçiyor.)",
+        "(Kenarında babanın el yazısı: \"Su yatağını bulur. Buraya bina dikilirse ilk selde insanlar ölür. Ferhat biliyor.\")",
+        "(Haritanın altında kapalı bir zarf. Üstünde tek kelime: \"Nermin\".)",
+        {
+          "t": "(Zarf hiç açılmamış.)",
+          "choices": [
+            {
+              "t": "Açma. Bu mektup annenin.",
+              "effects": {
+                "flags": {
+                  "mektup": "kapali"
+                }
+              },
+              "then": [
+                "(Zarfı ceketinin iç cebine koydun. Bazı şeyler sahibini bekler.)"
+              ]
+            },
+            {
+              "t": "Aç ve oku.",
+              "effects": {
+                "flags": {
+                  "mektup": "okundu"
+                }
+              },
+              "then": [
+                "(\"Nermin, bunu okuyorsan ben söyleyemeden gitmişim demektir. Ferhat para teklif etti, almadım. Çocuklara temiz bir isim bırakmak istedim...\")",
+                "(Devamını okuyamadın. Zarfı dikkatle kapattın.)"
+              ]
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "effects": {
+            "flags": {
+              "harita": true
+            },
+            "item": "Eski dere haritası"
+          }
+        },
+        {
+          "effects": {
+            "item": [
+              "Küçük anahtar",
+              -1
+            ]
+          }
+        },
+        {
+          "effects": {
+            "item": "Babamın mektubu"
+          }
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Eve dön, mektubu annene ver.",
+      "enter": "home",
+      "speaker": "Annen Nermin",
+      "lines": [
+        "Geldin mi oğlum? Yüzün bembeyaz. Ne oldu?",
+        {
+          "who": "Barış",
+          "t": "Anne... babam sana bunu bırakmış."
+        },
+        {
+          "when": {
+            "flag": "mektup",
+            "is": "okundu"
+          },
+          "then": [
+            "(Zarfın kenarına baktı.) Açılmış. Sen mi okudun?",
+            {
+              "who": "Barış",
+              "t": "Yarısını. Sonrası sana aitti."
+            },
+            "...Baban da böyle yapardı. Dayanamaz bakar, sonra gelip söylerdi."
+          ],
+          "else": [
+            "(Zarfın kapalı olduğunu görünce elini ağzına götürdü.) Açmamışsın.",
+            {
+              "who": "Barış",
+              "t": "Senin adın yazıyordu."
+            }
+          ]
+        },
+        {
+          "who": "",
+          "t": "(Annen mektubu pencerenin önünde, uzun uzun okudu. Kimse konuşmadı.)"
+        },
+        "Biliyor musun ne yazmış? \"Barış inatçıdır, bana çekmiş. Bir gün bu işin ucunu bulursa durdurmaya çalışma, çayını koy yeter.\"",
+        {
+          "who": "Elif",
+          "t": "(Gözlerini sildi.) E, o zaman ben çayı koyuyorum."
+        },
+        "Git oğlum. Babanın yarım bıraktığını bitir. Ama bize sağ salim dön."
+      ],
+      "after": [
+        {
+          "effects": {
+            "flags": {
+              "elif": 1
+            },
+            "item": [
+              "Babamın mektubu",
+              -1
+            ]
+          }
+        },
+        "advance"
+      ]
+    }
+  ]
+}

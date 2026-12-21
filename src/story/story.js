@@ -17,6 +17,7 @@ import chapter3Data from '../../data/story/chapter3.json';
 import chapter4Data from '../../data/story/chapter4.json';
 import chapter5Data from '../../data/story/chapter5.json';
 import chapter6Data from '../../data/story/chapter6.json';
+import chapter7Data from '../../data/story/chapter7.json';
 import finalData from '../../data/story/final.json';
 import { currentJob, soundEffects, exitShop, makeParkedCar, playChapterCutscene, playEndingCutscene, saveGame, spawnStoryCar, unlockPointer } from '../game.js';
 
@@ -53,7 +54,7 @@ const storyActions={
 };
 export function defineStory(){
 // Sıra chapters.json ile aynı olmalı; son bölüm her zaman final. "BÖLÜM N" yazısı sıradan üretilir.
-const data=[chapter1Data,chapter2Data,chapter3Data,chapter4Data,chapter5Data,chapter6Data,finalData];
+const data=[chapter1Data,chapter2Data,chapter3Data,chapter4Data,chapter5Data,chapter6Data,chapter7Data,finalData];
 chapters=data.map((d,i)=>buildChapter({...chapterCards[i],k:'BÖLÜM '+(i+1)},d,storyActions));}
 // Bölümün kalıcı adı: araya bölüm eklenince numara kayar ama ad değişmez (telefon mesajları ve sinematikler bunu kullanır).
 export const chapterKey=i=>chapters[i]&&chapters[i].key||String(i);
@@ -89,13 +90,13 @@ export let fire=null;export function startFire(){const s=findShop('cinaralti');c
  for(let i=0;i<22;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(seededRange(1,2.2),8,6),sm);p.position.set(s.fx,seededRange(4,25),s.fz);p.userData.v=seededRange(1.5,3);g.add(p);smoke.push(p);}
  const light=fireLight;light.intensity=3;light.position.set(s.fx-s.nx*2,4,s.fz-s.nz*2);scene.add(g);fire={g,flames,smoke,light,s};}
 export function stopFire(){if(fire){scene.remove(fire.g);fireLight.intensity=0;fire=null;}}
-export function finale(){const sc=(storyFlags.rusvet?0:2)+(storyFlags.kanit?2:0)+(storyFlags.tanik?1:0)+(storyFlags.imzaBelediye?1:0)+(storyFlags.bidon?1:0)+(storyFlags.itibar>=2?1:0)+(storyFlags.odedi?0:0);
+export function finale(){const sc=(storyFlags.rusvet?0:2)+(storyFlags.kanit?2:0)+(storyFlags.tanik?1:0)+(storyFlags.imzaBelediye?1:0)+(storyFlags.bidon?1:0)+(storyFlags.sahteImza?1:0)+(storyFlags.itibar>=2?1:0)+(storyFlags.odedi?0:0);
  const lines=["(Salon kalabalık. Başkan masaya vurdu: \"Dere Rezidans projesi hakkında söz almak isteyen?\")",messageLine('Ferhat Bey',"Sayın başkan, bu proje mahalleye değer katacak. Çürük binalar, plansız dükkânlar... Biz geleceği getiriyoruz."),messageLine('Deniz',storyFlags.rusvet?"(Deniz salonun arkasında, kollarını kavuşturmuş, sana bakmıyor.)":"Mahallenin söyleyecekleri var. Barış Demir söz istiyor.")];
  const choices=[];
  if(storyFlags.rusvet)choices.push({t:"Ayağa kalk ve itiraf et: \"Ferhat'ın adamlarından para aldım. Geri veriyorum. Her şeyi anlatacağım.\"",go:()=>{storyFlags.itiraf=true;return["(Salonda bir uğultu. Ferhat Bey'in yüzü bembeyaz.)",...(storyFlags.kanit?["Kadir'in defterini masaya koydun. Sahte senetler, 'F.B. talimatı' notları..."]:[]),...(storyFlags.tanik?[messageLine('Tuna',"(Tuna ayağa kalktı) Ben de konuşacağım. Yangın gecesi oradaydım.")]:[]),{t:'',fn:()=>endGame(sc>=3?'kurtulus':'yarim')}];}});
  choices.push({t:storyFlags.rusvet?"Sessiz kal. Paranı al ve otur.":"Konuş: mahallenin hikâyesini, babanın dükkânını, yangını anlat.",go:()=>{if(storyFlags.rusvet)return["(Sustun. Ferhat Bey sana bakıp hafifçe başını salladı. Hüsnü Amca başını öne eğdi.)",{t:'',fn:()=>endGame('yalniz')}];
-  const ex=[];if(storyFlags.kanit)ex.push("Kadir'in defterini masaya koydun: sahte senetler, babanın hastanedeyken 'imzaladığı' senet, altında 'F.B. talimatı – dere hattı'.");if(storyFlags.tanik)ex.push(messageLine('Tuna',"(Tuna ayağa kalktı) Yangın gecesi Kadir'in adamlarını ben getirdim. Ferhat Bey 'boşaltın' dedi. Utanıyorum."));if(storyFlags.bidon)ex.push("Yanık bidonu ve benzin fişini masaya koydun: Yıldırım Lojistik, saat 22.40. Yangından bir saat önce.");if(storyFlags.imzaBelediye)ex.push("Beş esnafın imzalı dilekçesi başkanın önünde.");ex.push(messageLine('Hüsnü Amca',"(Sargılı elini kaldırdı) Kırk yıldır bu mahalledeyim. Bu çocuk benim hayatımı kurtardı."));
-  return [...ex,{t:'',fn:()=>endGame(sc>=4?'zafer':'yarim')}];}});
+  const ex=[];if(storyFlags.kanit)ex.push("Kadir'in defterini masaya koydun: sahte senetler, babanın hastanedeyken 'imzaladığı' senet, altında 'F.B. talimatı – dere hattı'.");if(storyFlags.tanik)ex.push(messageLine('Tuna',"(Tuna ayağa kalktı) Yangın gecesi Kadir'in adamlarını ben getirdim. Ferhat Bey 'boşaltın' dedi. Utanıyorum."));if(storyFlags.bidon)ex.push("Yanık bidonu ve benzin fişini masaya koydun: Yıldırım Lojistik, saat 22.40. Yangından bir saat önce.");if(storyFlags.sahteImza)ex.push("Senedi, dilekçeyi ve hastane kaydını yan yana dizdin: aynı imza, kopyalanmış. Kırtasiyecinin ifadesi de altında.");if(storyFlags.harita)ex.push("Babanın haritasını açtın. Kırmızı çizgi, Dere Rezidans'ın tam altından geçiyordu. Salon buz kesti.");if(storyFlags.imzaBelediye)ex.push("Beş esnafın imzalı dilekçesi başkanın önünde.");ex.push(messageLine('Hüsnü Amca',"(Sargılı elini kaldırdı) Kırk yıldır bu mahalledeyim. Bu çocuk benim hayatımı kurtardı."));
+  return [...ex,{t:'',fn:()=>endGame(sc>=5?'zafer':'yarim')}];}});
  say('Başkan',[...lines,{t:"Söz sende.",w:'Başkan',ch:choices}]);}
 export function endGame(type){storyState.ending=type;const E={
  zafer:['ZAFER',"Meclis projeyi oybirliğiyle reddetti. Kadir'in sahte senetleri savcılığa gitti, Ferhat İnşaat ihaleden men edildi. Demir Oto'nun kepengi yeniden açıldı; tabelayı Kemal Usta astı. Çınaraltı Kahvesi yeniden boyandı ve Hüsnü Amca'nın tabure yine aynı yerde. Deniz bir akşam kafesinin önünde sana bir kahve uzattı: \"Dere yatağını buldu, değil mi?\""],

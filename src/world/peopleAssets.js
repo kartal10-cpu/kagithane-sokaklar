@@ -204,7 +204,8 @@ export function createPersonModel(look = {}) {
   let handR = null;
   model.traverse(o => { if (o.name === 'mixamorigRightHand') handR = o; });
   g.userData = { rig, handR, legL: dummy(), legR: dummy(), armL: dummy(), armR: dummy(), kneeL: dummy(), kneeR: dummy(), elbL: dummy(), elbR: dummy(), head: dummy(), hair: null, torso: dummy() };
-  const s = (look.scale || 1) * MODEL_SCALE * (0.97 + Math.random() * 0.06);
+  // Hikâye kişileri ve Barış (template verilenler) hep aynı boyda; diğerleri ±%3 oynar.
+  const s = (look.scale || 1) * MODEL_SCALE * (look.template ? 1 : 0.97 + Math.random() * 0.06);
   g.scale.set(s, s, s);
   setRigMode(g, 'idle');
   liveRigs.add(rig);
@@ -228,7 +229,8 @@ export function setRigMode(g, mode) {
 export function driveRigWalk(g, t, a) {
   const rig = g.userData.rig;
   if (a > 0) {
-    setRigMode(g, 'walk');
+    // a büyükse (koşarken eski kod .85 verir) koşma hareketi
+    setRigMode(g, a >= 0.8 ? 'run' : 'walk');
     const d = rig.current.getClip().duration;
     rig.current.time = ((t / (Math.PI * 2)) % 1 + 1) % 1 * d;
     rig.mixer.update(0);
@@ -236,6 +238,9 @@ export function driveRigWalk(g, t, a) {
     setRigMode(g, 'idle');
   }
 }
+
+// Oturuş / el sallama bittiğinde modeli normal duruşa döndürür (kutu insanda bir şey yapmaz).
+export function resetRigPose(g) { setRigMode(g, 'idle'); }
 
 // Sağ ele bir eşya (poşet, çanta) takar. Eşyanın ölçüsü metre cinsinden verilir.
 export function attachToRightHand(g, object, offsetY = -.15) {
@@ -286,7 +291,7 @@ export function tickPeopleRigs(dt, px, pz) {
     rig.root.getWorldPosition(tmpPos);
     const d = Math.hypot(tmpPos.x - px, tmpPos.z - pz);
     setBand(rig, d < NEAR ? 0 : d < FAR ? 1 : 2);
-    if (rig.mode === 'walk' || d > 60) continue;  // yürüyenleri driveRigWalk sürüyor; uzaktakiler donar
+    if (rig.mode === 'walk' || rig.mode === 'run' || d > 60) continue;  // yürüyenleri driveRigWalk sürüyor; uzaktakiler donar
     rig.mixer.update(dt);
   }
 }

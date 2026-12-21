@@ -10,7 +10,9 @@ import { shopItems, shopKeepers, roomSizes } from '../world/interiors.js';
 import { saveGame } from '../systems/save.js';
 
 // ---------- oyuncu modelini yenile ----------
-export function rebuildPlayer(){const old=player.m;const par=old.parent||scene;const nm=createPerson(places.look);nm.position.copy(old.position);nm.rotation.copy(old.rotation);nm.visible=old.visible;par.remove(old);scene.remove(nm);par.add(nm);player.m=nm;}
+// Barış hazır modelle çizilir (yüklenemezse kutu insan). Kıyafet ve saç rengi places.look'tan boyanır.
+export const playerLook=()=>({...places.look,model:true,template:'remy',gender:'m'});
+export function rebuildPlayer(){const old=player.m;const par=old.parent||scene;const nm=createPerson(playerLook());nm.position.copy(old.position);nm.rotation.copy(old.rotation);nm.visible=old.visible;par.remove(old);scene.remove(nm);par.add(nm);player.m=nm;}
 // ---------- kıyafet mağazası ve berber ----------
 businessTypes.giyim={lab:'Giyim',col:'#8e44ad',int:'giyim'};businessTypes.mobilya={lab:'Mobilya',col:'#7a5a3a',int:'mobilya'};
 {const a=businessList.find(b=>b[0]==='ayakkabi');if(a)a[1]='Moda Giyim';const n=businessList.find(b=>b[0]==='nalbur');if(n)n[1]='Ev Dünyası Mobilya';}

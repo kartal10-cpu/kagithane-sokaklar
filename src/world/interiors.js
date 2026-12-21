@@ -5,6 +5,7 @@ import { camera, scene } from '../core/renderer.js';
 import { sidewalkWidth } from './layout.js';
 import { buildingLots, places, lotFront, signTexture } from './cityBuild.js';
 import { carColors, createCarMesh, createPerson, animateWalk } from './models.js';
+import { setRigMode } from './peopleAssets.js';
 import { player, storyState, cameraYaw, clockMinutes, money, setCameraYaw, setClockMinutes } from '../core/state.js';
 import { addItem, addMoney, dialogue, fadeThen, say, toast } from '../ui/dialogue.js';
 import { currentStep, updateObjective } from '../story/story.js';
@@ -37,8 +38,8 @@ export function buildRoom(Sh){if(currentRoom)interiorScene.remove(currentRoom.g)
  else if(T_==='home'){add(3,.8,1,'#7a3b2e',-w/2+2,.4,-d/2+1);add(2.6,.05,1.8,'#a0522d',-w/2+2,.02,-d/2+2.6,false);add(1.4,.9,.5,'#222',w/2-1,1,-d/2+.3);add(2,.7,1,'#d9d0c0',0,.35,0);add(2,.5,2.2,'#e8e0d0',w/2-1.4,.25,d/2-2.2);places.bed={x:w/2-1.4,z:d/2-2.2};kp=null;homeFurniture(add,w,d);
   if(storyState.ch<=1){const a=createPerson({shirt:'#7a5a6a',scarf:'#a05a6a',pants:'#3a2f2f',template:'kate',model:true});scene.remove(a);g.add(a);a.position.set(-2,0,-.5);a.rotation.y=.6;const e=createPerson({shirt:'#2c6fbb',pants:'#2a2a2a',hairc:'#3b2a1d',template:'megan',model:true});scene.remove(e);g.add(e);e.position.set(1,0,-1);e.rotation.y=-.3;}}
  else {add(w-2,1,.7,'#cfc6b6',0,.5,-d/2+2);kp=[0,-d/2+1.2];}
- if(kp){keeper=createPerson({shirt:randomPick(['#f4f1ea','#2a4d7a','#3a3a3a','#7a3b2e']),apron:T_==='firin'||T_==='kafe'||T_==='kahve'?'#f4f1ea':T_==='eczane'||T_==='saglik'?'#ffffff':undefined});scene.remove(keeper);g.add(keeper);keeper.position.set(kp[0],0,kp[1]);keeper.rotation.y=Math.atan2(-kp[0],d/2-kp[1]);}
- for(const [x,z] of extra){const p=createPerson({hairc:'#bbbbbb',mustache:true,shirt:randomPick(['#5a4a3a','#3a3a3a','#4a4a5a'])});scene.remove(p);g.add(p);p.position.set(x,-.38,z);p.userData.legL.rotation.x=-1.4;p.userData.legR.rotation.x=-1.4;p.rotation.y=-Math.PI/2;}
+ if(kp){keeper=createPerson({shirt:randomPick(['#f4f1ea','#2a4d7a','#3a3a3a','#7a3b2e']),apron:T_==='firin'||T_==='kafe'||T_==='kahve'?'#f4f1ea':T_==='eczane'||T_==='saglik'?'#ffffff':undefined,model:true});scene.remove(keeper);g.add(keeper);keeper.position.set(kp[0],0,kp[1]);keeper.rotation.y=Math.atan2(-kp[0],d/2-kp[1]);}
+ for(const [x,z] of extra){const p=createPerson({hairc:'#bbbbbb',mustache:true,shirt:randomPick(['#5a4a3a','#3a3a3a','#4a4a5a']),model:true});scene.remove(p);g.add(p);p.position.set(x,p.userData.rig?-.25:-.38,z);if(p.userData.rig)setRigMode(p,Math.random()<.5?'sittalk':'sit');p.userData.legL.rotation.x=-1.4;p.userData.legR.rotation.x=-1.4;p.rotation.y=-Math.PI/2;}
  interiorScene.add(g);currentRoom={g,w,d,sh:Sh,keeper,obst,door:[0,d/2-.6],T:T_};interiorLight.distance=Math.max(w,d)*2;}
 export function enterShop(Sh){if(player.car)return;if(!shopGate(Sh))return;const st=currentStep();if(st&&st.night&&st.enter===Sh.id){const h=(clockMinutes/60)%24;if(h>6&&h<21){toast('Kapı kilitli','Gece gel ya da evde uyu');return;}}
  fadeThen(Sh==='home'?'Ev':Sh.name,()=>{buildRoom(Sh);player.inside=Sh;scene.remove(player.m);interiorScene.add(player.m);player.ix=0;player.iz=currentRoom.d/2-1.5;player.h=Math.PI;setCameraYaw(Math.PI);player.m.position.set(0,0,player.iz);camera.position.set(0,3.2,currentRoom.d/2-.3);

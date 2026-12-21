@@ -8,6 +8,7 @@ import { toast } from './dialogue.js';
 import { stepTarget } from '../story/story.js';
 import { currentJob } from '../systems/jobs.js';
 import { mapScale, drawBigMap } from './minimap.js';
+import { CITY_HALF } from '../world/layout.js';
 import { objectiveBeam } from '../core/loop.js';
 
 // ---------- GPS / işaret ----------
@@ -29,7 +30,7 @@ export function drawRouteMini(ctx,W,z){if(!route)return;ctx.save();ctx.translate
 export function drawRouteBig(ctx,T_){if(!route)return;ctx.save();ctx.lineJoin=ctx.lineCap='round';for(const [lw,c] of [[7,'rgba(0,0,0,.6)'],[4,waypoint?'#c08cff':'#f2b134']]){ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.beginPath();route.forEach((p,i)=>{const [x,y]=T_(p.x,p.z);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();}
  if(waypoint){const [x,y]=T_(waypoint.x,waypoint.z);ctx.fillStyle='#c08cff';ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y-16,9,Math.PI*.8,Math.PI*2.2);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y-16,3.5,0,7);ctx.fill();}ctx.restore();}
 export const waypointBeam=objectiveBeam.clone();waypointBeam.material=objectiveBeam.material.clone();waypointBeam.material.color.set(0xb97cff);scene.add(waypointBeam);waypointBeam.visible=false;
-byId('bigc').addEventListener('click',e=>{e.stopPropagation();const r=byId('bigc').getBoundingClientRect();const x=(e.clientX-r.left)/r.width*1700-850,z=(e.clientY-r.top)/r.height*1700-850;
+byId('bigc').addEventListener('click',e=>{e.stopPropagation();const r=byId('bigc').getBoundingClientRect();const x=(e.clientX-r.left)/r.width*(CITY_HALF+50)*2-(CITY_HALF+50),z=(e.clientY-r.top)/r.height*(CITY_HALF+50)*2-(CITY_HALF+50);
  if(waypoint&&Math.hypot(waypoint.x-x,waypoint.z-z)<40){setWaypoint(null);toast('İşaret kaldırıldı','');}else if(isInsideCity(x,z)){setWaypoint({x,z});toast('İşaret kondu','Mor rota seni oraya götürür');}updateRoute();drawBigMap();});
 
 // Başka dosyalardan değiştirilebilmesi için (import edilen değişkene doğrudan atama yapılamaz):

@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { linearColor, randomPick, random } from '../core/utils.js';
 import { randomRange } from '../core/periodic.js';
 import { scene } from '../core/renderer.js';
-import { roadEdges, sidewalkWidth, districtAt, cityBlocks, riverX } from '../world/layout.js';
+import { roadEdges, sidewalkWidth, districtAt, cityBlocks, riverX, RIVER_HALF } from '../world/layout.js';
 import { shopFronts } from '../world/cityBuild.js';
 import { balconySpots } from '../world/apartmentDetails.js';
 import { createPerson } from '../world/models.js';
@@ -73,7 +73,7 @@ function spawnShopkeeper(h) {
 
 // Bir nokta gerçek kaldırımda mı (yükseltilmiş blokların içinde ve derenin dışında)?
 function onSidewalk(x, z) {
-  if (Math.abs(x - riverX) < 14) return false;
+  if (Math.abs(x - riverX) < RIVER_HALF + 4) return false;
   return cityBlocks.some(b => x > b.x0 + 0.3 && x < b.x1 - 0.3 && z > b.z0 + 0.3 && z < b.z1 - 0.3);
 }
 

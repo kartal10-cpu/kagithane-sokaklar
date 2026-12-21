@@ -11,7 +11,7 @@ export const offsetPos=(s,dx,dz)=>({x:s.x+(dx||0),z:s.z+(dz||0)});
 export const npcDefs={
  ali:{name:'Minik Ali',o:{shirt:'#c0392b',pants:'#3a3f55',scale:.75,hairc:'#2a1c12',template:'remy'},pos:h=>h<21?{x:places.busStopDere.x+3,z:places.busStopDere.z-2}:{x:places.home.x+6,z:places.home.z}},
  husnu:{name:'Hüsnü Amca',o:{shirt:'#6b5a46',jacket:'#4a3f33',pants:'#3a3a3a',hairc:'#cfcfcf',mustache:true,cap:'#3a3530',template:'brian'},pos:h=>offsetPos(findShop('cinaralti'),2,0)},
- cengo:{name:'Cengo',o:{shirt:'#1f1f1f',jacket:'#2f3b4f',pants:'#2b3a52',hairc:'#1d1611',template:'remy'},pos:h=>h<17?offsetPos(findShop('cinaralti'),-2.5,0):h<22?{x:places.park.x+38,z:places.park.z+6}:offsetPos(findShop('emekli'),2,0)},
+ cengo:{name:'Cengo',o:{shirt:'#1f1f1f',jacket:'#2f3b4f',pants:'#2b3a52',hairc:'#1d1611',template:'remy'},pos:h=>h<17?offsetPos(findShop('cinaralti'),-2.5,0):h<22?{x:places.park.x+24,z:places.park.z+6}:offsetPos(findShop('emekli'),2,0)},
  sukru:{name:'Bakkal Şükrü',o:{shirt:'#efe9df',apron:'#2c6fbb',pants:'#3a3a3a',hairc:'#5a4a3a',mustache:true,template:'brian'},pos:h=>offsetPos(findShop('sukru'),1.5,0)},
  yasar:{name:'Berber Yaşar',o:{shirt:'#f4f4f4',pants:'#222',hairc:'#111',mustache:true,template:'josh'},pos:h=>offsetPos(findShop('yasar'),1.5,0)},
  kemal:{name:'Kemal Usta',o:{shirt:'#34495e',pants:'#34495e',hairc:'#9a9a9a',mustache:true,template:'joe'},pos:h=>offsetPos(findShop('kemal'),2,0)},

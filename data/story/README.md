@@ -7,7 +7,7 @@ yazıyı değiştir, kaydet. `npm run dev` açıksa oyun kendiliğinden yenileni
 | Dosya | İçinde ne var |
 |---|---|
 | `chapters.json` | Bölüm kartları, oynanış sırasıyla: `t` (başlık), `p` (açılış yazısı), `key` (kalıcı ad). "BÖLÜM N" yazısı sıradan üretilir |
-| `chapter1.json` … `chapter6.json` | Her bölümün bütün adımları ve konuşmaları |
+| `chapter1.json` … `chapter7.json` | Her bölümün bütün adımları ve konuşmaları |
 | `final.json` | Son bölüm (meclis). Hep en sonda kalır |
 | `TASLAK.md` | 15 bölümün planı |
 

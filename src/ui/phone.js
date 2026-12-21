@@ -42,6 +42,8 @@ export const storyMessages={
  '4.4':()=>[['elif',"Abi duyduk, iyi misin? Hüsnü Amca nasıl? Annem dua ediyor."]],
  'kul.0':()=>[['elif',"Abi, Hüsnü Amca hastaneden kaçmış! Hemşire bizi aradı. Kesin kahvededir."]],
  'kul.3':()=>[['cengo',"Kanka mahallenin yarısı burada, süpürge yetmiyor. Çayı getir çabuk!"]],
+ 'sir.0':()=>[['anne',"Oğlum kahvaltı hazır. Gelirken acele etme ama... gel. Sana bir şey göstereceğim."]],
+ 'sir.4':()=>[['kemal',"Küçük anahtar mı? Hayri'nin çelik dolabı vardı evlat, lastik rafının arkasında. Kimseye açtırmazdı."]],
  'meclis.0':()=>storyFlags.rusvet?[['elif',"Abi... Deniz abla bir şeyler duymuş. Tuna'dan para aldığını söylüyorlar. Doğru değil, di mi?"],['husnu',"Evlat, bugün meclis var. Ne yaptıysan yaptın, şimdi doğru olanı yapma zamanı."]]:[['deniz',"Afişler asıldı, salon dolacak. Belediye'de görüşürüz. İyi ki geldin Barış."],['husnu',"Evlat, bugün meclis. Herkes seni bekliyor."]],
  'end':()=>({zafer:[['elif',"ABİ! Gurur duyuyorum seninle! Annem mutluluktan ağlıyor!"],['cengo',"Demir Oto'nun açılışına davul zurna getiriyorum, haberin olsun 😄"]],yarim:[['kemal',"İyi iş evlat. Bitmedi ama, bunu unutma. Dükkân seni bekliyor."]],kurtulus:[['cengo',"...Kahveye gel. Çayın benden. Konuşacağız ama."]],yalniz:[['anne',"Oğlum... akşam yemeğine gelecek misin? Elif odasından çıkmıyor."]]}[storyState.ending]||[])
 };

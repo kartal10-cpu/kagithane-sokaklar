@@ -130,6 +130,8 @@ function tintPart(mesh, modelName, color, grayMap) {
 
 // Görünüşe (look) göre bir karakter seçer. look.gender: 'm' / 'f' (yoksa ikisi de olur).
 function pickTemplate(look) {
+  // Hikâye kişileri hep aynı karakterle çıksın diye adını doğrudan verebilir (look.template).
+  if (look.template && templates[look.template]) return [look.template, templates[look.template]];
   let tag = null;
   if (look.kid) tag = 'kid';
   else if (look.scarf || look.hairc === '#cccccc' || look.hairc === '#bbbbbb') tag = 'old';

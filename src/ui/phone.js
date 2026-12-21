@@ -4,7 +4,7 @@ import { byId, randomPick } from '../core/utils.js';
 import { places } from '../world/cityBuild.js';
 import { bag, npcs, player, storyState, clockMinutes, money } from '../core/state.js';
 import { storyFlags, dialogue, say, toast } from './dialogue.js';
-import { chapters, currentStep, stepTarget } from '../story/story.js';
+import { chapterKey, chapters, currentStep, stepTarget } from '../story/story.js';
 import { currentJob } from '../systems/jobs.js';
 import { isMapOpen, toggleMap } from '../core/input.js';
 import { clearKeys, dayNumber, formatTime, setPause, showPause } from './pause.js';
@@ -40,10 +40,12 @@ export const storyMessages={
  '3.0':()=>[['kadir',"Süre doluyor Barış Demir. Ben unutmam, unutturmam da."],['kemal',"Evlat dükkâna gel. Senetle ilgili aklıma bir şey geldi."]],
  '4.0':()=>[['cengo',"BARIŞ ÇINARALTI YANIYOR!!! HÜSNÜ AMCA İÇERİDE, KOŞ!!!"]],
  '4.4':()=>[['elif',"Abi duyduk, iyi misin? Hüsnü Amca nasıl? Annem dua ediyor."]],
- '5.0':()=>storyFlags.rusvet?[['elif',"Abi... Deniz abla bir şeyler duymuş. Tuna'dan para aldığını söylüyorlar. Doğru değil, di mi?"],['husnu',"Evlat, bugün meclis var. Ne yaptıysan yaptın, şimdi doğru olanı yapma zamanı."]]:[['deniz',"Afişler asıldı, salon dolacak. Belediye'de görüşürüz. İyi ki geldin Barış."],['husnu',"Evlat, bugün meclis. Herkes seni bekliyor."]],
+ 'kul.0':()=>[['elif',"Abi, Hüsnü Amca hastaneden kaçmış! Hemşire bizi aradı. Kesin kahvededir."]],
+ 'kul.3':()=>[['cengo',"Kanka mahallenin yarısı burada, süpürge yetmiyor. Çayı getir çabuk!"]],
+ 'meclis.0':()=>storyFlags.rusvet?[['elif',"Abi... Deniz abla bir şeyler duymuş. Tuna'dan para aldığını söylüyorlar. Doğru değil, di mi?"],['husnu',"Evlat, bugün meclis var. Ne yaptıysan yaptın, şimdi doğru olanı yapma zamanı."]]:[['deniz',"Afişler asıldı, salon dolacak. Belediye'de görüşürüz. İyi ki geldin Barış."],['husnu',"Evlat, bugün meclis. Herkes seni bekliyor."]],
  'end':()=>({zafer:[['elif',"ABİ! Gurur duyuyorum seninle! Annem mutluluktan ağlıyor!"],['cengo',"Demir Oto'nun açılışına davul zurna getiriyorum, haberin olsun 😄"]],yarim:[['kemal',"İyi iş evlat. Bitmedi ama, bunu unutma. Dükkân seni bekliyor."]],kurtulus:[['cengo',"...Kahveye gel. Çayın benden. Konuşacağız ama."]],yalniz:[['anne',"Oğlum... akşam yemeğine gelecek misin? Elif odasından çıkmıyor."]]}[storyState.ending]||[])
 };
-export function phoneStoryHook(){if(dialogue.open||byId('card').style.display==='flex')return;const key=storyState.ending?'end':storyState.ch+'.'+storyState.st;if(phoneState.sent[key]||!storyMessages[key])return;phoneState.sent[key]=true;storyMessages[key]().forEach((m,i)=>setTimeout(()=>sendMsg(m[0],m[1]),900+i*5200));}
+export function phoneStoryHook(){if(dialogue.open||byId('card').style.display==='flex')return;const key=storyState.ending?'end':chapterKey(storyState.ch)+'.'+storyState.st;if(phoneState.sent[key]||!storyMessages[key])return;phoneState.sent[key]=true;storyMessages[key]().forEach((m,i)=>setTimeout(()=>sendMsg(m[0],m[1]),900+i*5200));}
 // telefonla arama
 export const callLines={anne:["Alo oğlum? Yemek yedin mi? Bak üşütme.","Kemal Usta'ya selam söyle. Babanın en iyi dostuydu.","Elif yine ders çalışıyor, gece yarısına kadar."],elif:["Abi! Ders çalışıyorum, çabuk söyle. Ama söyle tabii.","Ali'ye matematik öğretiyorum, kafası çalışıyor aslında.","Abi bana çikolata alır mısın? Şaka şaka. Al ama."],
  ali:["Abiii! Telefonum var artık, babamın eskisi!","Abi Kadir'in minibüsü yine sanayide dolanıyo."],husnu:["Evlat, telefonda konuşmayı sevmem. Kahveye gel, yüz yüze konuşalım."],cengo:["Kanka söyle! Halı saha var akşam, gelirsin di mi?","Bugün kahvede Hüsnü Amca beni yine tavlada yendi. Bu adam yenilmiyor."],

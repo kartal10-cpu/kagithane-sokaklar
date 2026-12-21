@@ -143,12 +143,6 @@ body.cine #notif,body.cine .hud,body.cine #mini,body.cine #hudBtns,body.cine #ca
 #cineTxt{position:absolute;left:50%;bottom:13vh;transform:translateX(-50%);width:min(820px,90vw);text-align:center;font-size:clamp(16px,2.2vw,22px);font-weight:600;text-shadow:0 2px 6px #000;line-height:1.4}
 #cineSkip{position:absolute;right:18px;bottom:3.5vh;font-size:12px;opacity:.7;z-index:2}
 #hsHud{position:fixed;top:58px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#c0392b,#1f4e9a);padding:7px 18px;border-radius:18px;font-weight:800;display:none;z-index:6}#hsHud.on{display:block}
-#seri{position:fixed;inset:0;z-index:14;display:none;align-items:center;justify-content:center;background:rgba(6,5,4,.8);padding:14px}
-#seriBox{width:min(560px,94vw);background:#1a1510;border:1px solid #5b4a35;border-radius:14px;padding:20px}#seriBox h3{color:#f2b134;font-size:22px;font-weight:900;margin-bottom:6px}
-#seriBox p{font-size:14px;opacity:.85;line-height:1.5;margin-bottom:10px}#seriSum{font-size:14px;line-height:1.7;margin-bottom:10px}
-#seriTxt{width:100%;height:90px;background:#0f0c09;color:#f4ede0;border:1px solid #5b4a35;border-radius:8px;padding:8px;font:12px monospace;resize:none}
-#seriBox .row2{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}#seriBox button{background:#f2b134;color:#1a140c;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:800;cursor:pointer}#seriBox button.alt{background:#3a2f22;color:#f4ede0;border:1px solid #6b5940}
 .prel{display:block;font-size:11px;color:#ff8fa3}
-#cB2{display:none;margin-left:10px;background:transparent!important;color:#f4ede0!important;border:2px solid #f2b134!important}
 body.locked #c{cursor:none}
 #lockHint{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);background:rgba(15,12,9,.82);border:1px solid #6b5940;border-radius:14px;padding:12px 22px;font-size:16px;font-weight:700;display:none;z-index:5;pointer-events:none;text-align:center}#lockHint small{display:block;font-size:12px;opacity:.7;font-weight:500;margin-top:3px}

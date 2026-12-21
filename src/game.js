@@ -88,7 +88,6 @@ export * from './minigames/launcher.js';
 export * from './world/events/pitchMatch.js';
 export * from './story/sideQuests.js';
 export * from './story/cutscenes.js';
-export * from './story/continueCode.js';
 export * from './ui/phoneExtras.js';
 export * from './core/lateHooks.js';
 export * from './core/pointerLock.js';

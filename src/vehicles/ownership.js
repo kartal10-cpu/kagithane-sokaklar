@@ -2,8 +2,9 @@
 import { byId, randomPick, random } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
 import { roadEdges } from '../world/layout.js';
+import { shops } from '../world/cityBuild.js';
 import { obstacleAt } from '../world/collision.js';
-import { player, parkedCars, cameraYaw, clockMinutes, money } from '../core/state.js';
+import { npcs, player, parkedCars, cameraYaw, clockMinutes, money } from '../core/state.js';
 import { addMoney, toast } from '../ui/dialogue.js';
 import { findShop } from '../npc/npcs.js';
 import { edgePosition, makeParkedCar, randomEdgeNear } from '../npc/population.js';
@@ -35,7 +36,7 @@ export function dealerMenu(){return [{t:'Hangisini istersin? Hepsi elden geçti,
 export function sellMenu(){const L=ownedVehicles.filter(c=>c!==player.car).slice(0,7);return [{t:'Hangisini satıyorsun? Yarı fiyatına alırım, hasarı varsa düşerim.',ch:L.map(c=>{const pr=Math.round(c.price*.5*(1-.6*c.dmg)/50)*50;return {t:`${c.name} · ₺ ${pr.toLocaleString('tr-TR')}`,go:()=>{addMoney(pr);scene.remove(c.m);parkedCars.splice(parkedCars.indexOf(c),1);ownedVehicles.splice(ownedVehicles.indexOf(c),1);saveGame();return['Anlaştık. Paran burada. Hayırlı olsun bana!'];}};}).concat([{t:'Vazgeç',go:()=>[]}])}];}
 export let lockedHintTime=0;export function lockedHint(){if(player.car||player.inside)return;const c=parkedCars.find(c=>c.ambient&&Math.hypot(c.x-player.x,c.z-player.z)<3.8);if(c&&performance.now()-lockedHintTime>2500){lockedHintTime=performance.now();toast('Bu araç senin değil','Kent Oto Galeri\'den (Hürriyet) araç satın alabilirsin');}}
 export function spawnParkedNear(){if(parkedCars.filter(c=>c.ambient).length>=12)return;const e=randomEdgeNear(player.x,player.z,25,200);if(!e||e.len<36||e===market.e||e===wedding.e)return;const s=randomRange(14,e.len-14);const side=random()<.5?1:-1;const r=random();const type=r<.6?'sedan':r<.68?'taxi':r<.85?'panelvan':'moto';const moto=type==='moto';
- const off=moto?e.r.w/2+1.3:e.r.main?e.r.w/2-1.1:e.r.w/2+.15;const p=edgePosition(e,s,1,side*off);if(obstacleAt(p.x,p.z,1.1))return;if(parkedCars.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<6))return;if(busStops.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<14))return;
+ const off=moto?e.r.w/2+1.3:e.r.main?e.r.w/2-1.1:e.r.w/2+.15;const p=edgePosition(e,s,1,side*off);if(obstacleAt(p.x,p.z,1.1))return;if(parkedCars.some(c=>Math.hypot(c.x-p.x,c.z-p.z)<6))return;if(busStops.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<14))return;/* kişilerin ve dükkân kapılarının önünü kapatmasın */if([...shops,...Object.values(npcs)].some(o=>Math.hypot(o.x-p.x,o.z-p.z)<4.5))return;
  const h=Math.atan2(p.fx,p.fz)+(random()<.5?Math.PI:0)+(moto?Math.PI/2*(side>0?1:-1)*.85:0);const c=makeParkedCar(p.x,p.z,h,{type,name:randomPick(vehicleNames[type])});c.ambient=true;if(!moto&&!e.r.main){c.m.position.y=.09;c.m.rotation.set(0,h,-side*.05*(e.r.v?1:-1),'YXZ');}if(moto)c.m.position.y=.16;}
 export function spawnStoryCar(shopId,name){const s=findShop(shopId);const sp=findCurbSpot(s.x+s.nx*5,s.z+s.nz*5)||{x:s.x+s.nx*6,z:s.z+s.nz*6,h:0};const c=makeParkedCar(sp.x,sp.z,sp.h,{type:'sedan',name,col:'#7d8d6a',fuel:.8});c.story='cengo';c.keep=true;parkHalfOnCurb(c,sp);return c;}
 export function drawOwnedBig(ctx,T_){for(const c of ownedVehicles){if(c===player.car)continue;const [x,y]=T_(c.x,c.z);ctx.fillStyle='#4caf50';ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(x-8,y-6,16,12,3):ctx.rect(x-8,y-6,16,12);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('A',x,y+1);}}

@@ -50,7 +50,10 @@ export function driveCar(dt,ix,iz){const c=player.car,sp=c.spec||vehicleSpecs.se
  // Diğer araçlar: kendi aracımızın ön, orta ve arka noktası (yarı eni kadar payla, yani tamponu ve yanları)
  // onların gerçek ölçüdeki kutusuna değerse çarpışma.
  const own=c.box||(c.box=vehicleHalfSize(c.m,c.type));
- const hitBox=(ox,oz,oh,size,o)=>{if(Math.abs(ox-nx)>own[1]+size[1]+1||Math.abs(oz-nz)>own[1]+size[1]+1)return;const tip=own[1]-own[0]*.9;for(const f of [tip,0,-tip]){const px=nx+Math.sin(c.h)*f,pz=nz+Math.cos(c.h)*f;if(pushOutOfVehicleBox(px,pz,ox,oz,oh,size[0],size[1],own[0]*.9)[2]){col(ox,oz,1e9,o);return;}}};
+ const hitBox=(ox,oz,oh,size,o)=>{if(Math.abs(ox-nx)>own[1]+size[1]+1||Math.abs(oz-nz)>own[1]+size[1]+1)return;const tip=own[1]-own[0]*.9;
+  /* iki araç zaten iç içeyse uzaklaşan hareket serbest; yoksa ikisi de sonsuza kadar kilitli kalır */
+  if(Math.hypot(ox-nx,oz-nz)>Math.hypot(ox-c.x,oz-c.z)&&[tip,0,-tip].some(f=>pushOutOfVehicleBox(c.x+Math.sin(c.h)*f,c.z+Math.cos(c.h)*f,ox,oz,oh,size[0],size[1],own[0]*.9)[2]))return;
+  for(const f of [tip,0,-tip]){const px=nx+Math.sin(c.h)*f,pz=nz+Math.cos(c.h)*f;if(pushOutOfVehicleBox(px,pz,ox,oz,oh,size[0],size[1],own[0]*.9)[2]){col(ox,oz,1e9,o);return;}}};
  if(!bikeRide){for(const a of aiCars)hitBox(a.m.position.x,a.m.position.z,a.m.rotation.y,a.box||(a.box=vehicleHalfSize(a.m,a.type)),a);for(const o of parkedCars)if(o!==c)hitBox(o.x,o.z,o.h,o.box||(o.box=vehicleHalfSize(o.m,o.type)));for(const b of buses)hitBox(b.x,b.z,b.h,b.box||(b.box=vehicleHalfSize(b.m,'bus')));}
  if(vehicleDamage&&impact>4.5){c.dmg=Math.min(1,c.dmg+(impact-3.5)/38);if(c.dmg>=1)toast('Araç hurdaya döndü','Motor çalışmıyor, tamir lazım');}
  // yaya çarpması

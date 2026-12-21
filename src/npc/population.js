@@ -6,6 +6,8 @@ import { aiCars, player, parkedCars, pedestrians, clockMinutes } from '../core/s
 import { quality, initVehicle, spawnAiCar, spawnParkedNear, spawnPedestrian, createVehicleMesh } from '../game.js';
 
 // ---------------- traffic & pedestrians ----------------
+// Görev arabası konacak yerdeki sıradan park etmiş arabaları kaldırır; yoksa iki araba iç içe girer.
+export function clearParkingSpot(x,z){for(let i=parkedCars.length-1;i>=0;i--){const c=parkedCars[i];if(c.keep||c===player.car||Math.hypot(c.x-x,c.z-z)>6.5)continue;scene.remove(c.m);parkedCars.splice(i,1);}}
 export function makeParkedCar(x,z,h,o){o=o||{};const m=createVehicleMesh(o.type||'sedan',o);const c={m,x,z,h,v:0,pitch:0,name:o.name||'Araba'};m.position.set(x,0,z);m.rotation.y=h;initVehicle(c,o);parkedCars.push(c);return c;}
 export const nightFactor=()=>{const h=(clockMinutes/60)%24;return h<5.5||h>20.5?1:h<7?(7-h)/1.5:h>19?(h-19)/1.5:0;};
 export function edgePosition(e,s,dir,lane){const A=e.A,B=e.B;const dx=(B.x-A.x)/e.len,dz=(B.z-A.z)/e.len;const fx=dx*dir,fz=dz*dir;const x=A.x+dx*s,z=A.z+dz*s;return {x:x-fz*lane,z:z+fx*lane,fx,fz};}

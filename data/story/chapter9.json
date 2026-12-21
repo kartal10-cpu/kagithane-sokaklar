@@ -150,7 +150,6 @@
       "d": "İlk müşterinin arabası Sarıyer'de. Arabaya bin (F).",
       "car": "cust",
       "tgt": "customerCar",
-      "resume": -1,
       "after": [
         {
           "toast": [
@@ -168,7 +167,6 @@
       },
       "r": 12,
       "needCar": "cust",
-      "resume": -2,
       "speaker": "Kemal Usta",
       "lines": [
         "Akü kablosu gevşemiş, o kadar. Beş dakikalık iş. Al bak, sen sık.",

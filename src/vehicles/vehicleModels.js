@@ -6,6 +6,7 @@ import { materials } from '../world/textures.js';
 import { places, signTexture } from '../world/cityBuild.js';
 import { createCarMesh, createPerson } from '../world/models.js';
 import { carModelsReady } from '../world/vehicleAssets.js';
+import { setRigMode } from '../world/peopleAssets.js';
 import { makeParkedCar } from '../npc/population.js';
 
 // ================= AŞAMA C: araç çeşitleri, trafik ışıkları, yakıt/hasar/tamir, toplu taşıma, polis =================
@@ -45,7 +46,7 @@ export function createMotoMesh(o){const g=new THREE.Group();const col=linearColo
  const h=new THREE.Mesh(new THREE.BoxGeometry(.2,.16,.06),places.hlm);h.position.set(0,.98,.66);g.add(h);const t=new THREE.Mesh(new THREE.BoxGeometry(.16,.08,.04),places.tlm);t.position.set(0,.82,-.84);g.add(t);
  if(o.rider){const r=createPerson({jacket:randomPick(['#1f1f1f','#3a2e24','#2a3a5a']),pants:'#222'});scene.remove(r);const hel=new THREE.Mesh(new THREE.SphereGeometry(.21,12,10),new THREE.MeshStandardMaterial({color:linearColor(randomPick(['#111','#b32b25','#eee','#2a4d8a'])),roughness:.3,metalness:.3}));hel.position.y=1.88;r.add(hel);applySeatPose(r);r.position.set(0,.3,-.25);g.add(r);}
  scene.add(g);g.userData.L=2.1;return g;}
-export function applySeatPose(p){const u=p.userData;u.legL.rotation.x=u.legR.rotation.x=-1.35;if(u.kneeL)u.kneeL.rotation.x=u.kneeR.rotation.x=1.2;u.legL.rotation.z=.12;u.legR.rotation.z=-.12;u.armL.rotation.x=u.armR.rotation.x=-1.15;}
+export function applySeatPose(p){const u=p.userData;if(u.rig){setRigMode(p,'sit');return;}u.legL.rotation.x=u.legR.rotation.x=-1.35;if(u.kneeL)u.kneeL.rotation.x=u.kneeR.rotation.x=1.2;u.legL.rotation.z=.12;u.legR.rotation.z=-.12;u.armL.rotation.x=u.armR.rotation.x=-1.15;}
 export function createBusMesh(line){const g=new THREE.Group();const L=11,W=2.5;const col=linearColor(line.col);const body=new THREE.MeshStandardMaterial({color:linearColor('#efefe9'),roughness:.45,metalness:.2});const band=new THREE.MeshStandardMaterial({color:col,roughness:.5});
  addBox(g,W,2.6,L,body,0,1.65,0);addBox(g,W+.02,.35,L+.02,band,0,.75,0);addBox(g,W+.03,.9,L-1.6,materials.glass,0,2.15,-.5);addBox(g,W-.2,1.1,.06,materials.glass,0,2.05,L/2+.01);addBox(g,1.6,.3,2.4,body,0,3.1,-1.2);
  const [t]=signTexture(line.id+' · '+line.short,'#111');const sg=new THREE.Mesh(new THREE.PlaneGeometry(2,.36),new THREE.MeshBasicMaterial({map:t,color:0xffc84a}));sg.position.set(0,2.78,L/2+.03);g.add(sg);

@@ -17,6 +17,7 @@ import { phoneState, phoneElement, renderPhone, sendMsg, setRenderPhone } from '
 import { soundEffects } from '../systems/audio.js';
 import { weather } from '../world/weather.js';
 import { msToKmh, vehicleSpecs, applySeatPose } from './vehicleModels.js';
+import { resetRigPose } from '../world/peopleAssets.js';
 import { signals, buildSignals, setSignalTime, signalState, signalTime, updateSignalLamps } from './trafficLights.js';
 import { buses, metroStations, speedCameras, busStops, waitingAtStop, buildTransit, busArrivalTime, findNearbyMetro, findNearbyStop, rideBus, rideMetro, setWaitingAtStop, updateBuses } from './transit.js';
 import { chase, speedLimitAt, speedingTimer, setSpeedingTimer, updateChase, reportViolation, onBike } from './police.js';
@@ -61,7 +62,7 @@ export function toggleLights(force){if(!player.car)return;const c=player.car;c.l
 export function toggleBlinker(side){const c=player.car;if(!c||c.spec.moto&&false)return;if(!c.blinkM){c.blinkM=[];const L=c.spec.L||4.3,w=(c.spec.moto?.25:.95);for(const s of ['L','R'])for(const z of [L/2-.1,-L/2+.1]){const m=new THREE.Mesh(new THREE.BoxGeometry(.14,.1,.14),new THREE.MeshStandardMaterial({color:0x7a4a00,emissive:0xffa000,emissiveIntensity:0}));m.position.set((s==='L'?1:-1)*w,.85,z);m.userData.side=s;c.m.add(m);c.blinkM.push(m);}}
  c.blink=c.blink===side?null:side;c.blinkT=0;c.blinkH=c.h;if(!c.blink)for(const b of c.blinkM)b.material.emissiveIntensity=0;}
 export function onEnterCar(c){if(c.spec&&c.spec.moto){player.m.visible=true;}if(nightFactor()>.5||weather.fog>.5)toggleLights(true);byId('carhud').classList.add('on');}
-export function onExitCar(c){if(c.lights)toggleLights(false);if(c.blinkM){c.blink=null;for(const b of c.blinkM)b.material.emissiveIntensity=0;}player.m.rotation.set(0,player.m.rotation.y,0);animateWalk(player.m,0,0);c.warned=false;byId('carhud').classList.remove('on');}
+export function onExitCar(c){if(c.lights)toggleLights(false);if(c.blinkM){c.blink=null;for(const b of c.blinkM)b.material.emissiveIntensity=0;}player.m.rotation.set(0,player.m.rotation.y,0);resetRigPose(player.m);animateWalk(player.m,0,0);c.warned=false;byId('carhud').classList.remove('on');}
 // benzinlik ve tamirci
 export function findNearbyGasStation(){if(!player.car)return null;for(const s of shops){if(s.type!=='benzin')continue;const l=s.lot;const cx=(l.x0+l.x1)/2,cz=(l.z0+l.z1)/2;if(Math.hypot(player.x-cx,player.z-cz)<14)return s;}return null;}
 export function findNearbyRepairShop(){if(!player.car)return null;for(const s of shops){if(s.type!=='tamir')continue;if(Math.hypot(player.x-s.x,player.z-s.z)<13)return s;}return null;}

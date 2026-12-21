@@ -40,7 +40,7 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 
 ### Şimdiki sıra (Kartal, 22 Aralık 2026)
 1. [ ] Bir hafta oyna, başkalarına oynat, çıkan hataları düzelt
-2. [ ] Emeği geçenler ekranı (model/doku yapanlar ve lisanslar) ve kaydı dosyaya indirme
+2. [x] Emeği geçenler ekranı (model/doku yapanlar ve lisanslar) ve kaydı dosyaya indirme
 3. [ ] CLAUDE.md temizliği
 4. [ ] Kod temizliği
 5. [ ] Kendi alan adımız (domain); satın almayı Kartal yapar
@@ -88,6 +88,7 @@ Bu listede olmayan işler (çizgi film tarzı binalar, itch.io) Kartal isteyince
 - **Oynanış denemesinde çıkan kurallar (Aralık 2026):** Oyun baştan sona otomatik oynatılıp düzeltildi. E tuşu (`findNearbyNpc`, `core/input.js`): önce görevdeki kişi, sonra kapı ile kişiden hangisi yakınsa o. Konuşmada 9 ve 0 tuşları 9. ve 10. seçenek; menüler 10 seçeneği geçmesin. Görev arabası koymadan önce `clearParkingSpot` (`npc/population.js`) çağrılır. İç içe giren araçlar birbirinden uzaklaşabilir (`driveCar` → `hitBox`), araçtan boş tarafa inilir (`exitSpot`). Müşteri arabası teslim edilince oyuncu iner (`lockCustomerCar`); kayıtta tutulmaz, yüklemede yeniden konur.
 - **İhtiyaçlar:** Tokluk (`needs.hun`) ve Su (`needs.su`); enerji kalktı. `edibleItems` değerleri [tokluk, su]; su bakkal/market, çay, kafe, meyve ve evdeki buzdolabından gelir. Tokluk ~30 dk'da, su ~25 dk'da biter; su 8'in altındaysa koşulamaz. Uyumak sadece zamanı ilerletir.
 - **Kayıt sürümü:** `src/systems/save.js` → `SAVE_VERSION` (şu an 3; 2→3: enerji yerine su, kamyonet → sedan). Kaydın biçimi değişirse sayıyı artır ve `saveMigrations` listesine eski kaydı çeviren adımı ekle. Sürümsüz eski kayıtlar 0 sayılır; oyundan yeni sürümlü kayıt uyarıyla yüklenir.
+- **Emeği geçenler ve kayıt dosyası:** Liste `data/credits.json`, ekran `src/ui/credits.js` (ana menü ve duraklatma menüsü). Yeni model/doku/ses eklenince adını, yapanını ve lisansını buraya da yaz. `src/systems/saveFile.js`: `downloadSave` kaydı JSON dosyası olarak indirir; `readSaveText` dosyayı doğrular ve yazılardaki `<` `>` işaretlerini temizler (dosya başkasından gelebilir). Yükleme sadece ana menüde; eski kayıt `ks_save_yedek` olarak saklanır.
 - **Hatalar:** Boş catch yok. Yakalanan hatalar `reportError('nerede', e)` ile konsola yazılır; açılışı durduran hatalar `showFatalError` ile ekranda gösterilir (ikisi de `src/core/errors.js`).
 - **Yüklenme sırası önemli.** `src/game.js` bütün parçaları eski tek dosyadaki sırayla yükler (`export * from ...`). Bir dosya kendinden ÖNCE yüklenen dosyalardan doğrudan, SONRA yüklenenlerden `game.js` üzerinden import eder. Böylece "Cannot access 'X' before initialization" hatası olmaz. Yeni dosya eklerken `game.js`'teki doğru yere yaz.
 - Başka dosyadan değiştirilen değişkenler için "setter" fonksiyonları var (ör. `setMoney`, `setClockMinutes`, `setRenderPhone`); import edilen değişkene doğrudan atama yapılamaz. Kodun "AŞAMA A–F" katmanlarındaki "üzerine yazma" düzeni (ör. `renderPhone`, `jobPrompt`) bu setter'larla çalışıyor.

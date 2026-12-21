@@ -239,6 +239,15 @@ export function driveRigWalk(g, t, a) {
   }
 }
 
+// Kutu insana göre ölçülmüş eşyaları (davul, kask, balon…) modele takmak için kap.
+// Model büyütüldüğü için kap ters ölçekte durur; eşyanın konumu kutu insandaki gibi kalır.
+export function propHolder(g) {
+  if (!g.userData.rig) return g;
+  let h = g.userData.props;
+  if (!h) { h = new THREE.Group(); h.scale.setScalar(1 / g.scale.x); g.add(h); g.userData.props = h; }
+  return h;
+}
+
 // Oturuş / el sallama bittiğinde modeli normal duruşa döndürür (kutu insanda bir şey yapmaz).
 export function resetRigPose(g) { setRigMode(g, 'idle'); }
 
@@ -257,9 +266,13 @@ export function attachToRightHand(g, object, offsetY = -.15) {
 // Ölçüler kişinin kendi ölçüsünde (yetişkin boyu); modellerin kemik birimleri farklı olduğu için
 // eşya önce kişiye göre yerleştirilir, sonra yerini bozmadan kemiğe aktarılır (attach).
 export function attachToBack(g, object, up = 0.02, back = -0.17) {
+  return attachToBone(g, object, 'mixamorigSpine2', up, back);
+}
+// Aynısı, istenen kemiğe (ör. kask için 'mixamorigHead'). Oturma pozu verildiyse önce o uygulanmış olmalı.
+export function attachToBone(g, object, boneName, up = 0, back = 0) {
   const rig = g.userData.rig;
   let spine = null;
-  rig && rig.model.traverse(o => { if (!spine && o.name === 'mixamorigSpine2') spine = o; });
+  rig && rig.model.traverse(o => { if (!spine && o.name === boneName) spine = o; });
   if (!spine) return false;
   g.updateMatrixWorld(true);
   const p = g.worldToLocal(spine.getWorldPosition(new THREE.Vector3()));

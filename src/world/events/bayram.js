@@ -6,6 +6,7 @@ import { materials } from '../textures.js';
 import { GeometryBuilder } from '../geometry.js';
 import { collisionGrid, places, addCollider, collisionCellKey } from '../cityBuild.js';
 import { createPerson } from '../models.js';
+import { propHolder } from '../peopleAssets.js';
 import { player } from '../../core/state.js';
 import { eventDefs, isEventActive } from './calendar.js';
 
@@ -23,6 +24,6 @@ export function buildBayram(){if(bayram.built||!places.plaza)return;bayram.built
  car.position.set(pl.x+30,0,pl.z+28);g.add(car);bayram.car=car;addCollider({x0:pl.x+26,x1:pl.x+34,z0:pl.z+24,z1:pl.z+32,h:4,kind:'fair',off:true});bayram.col=collisionGrid[collisionCellKey(pl.x+30,pl.z+28)].slice(-1)[0];
  // pamuk şeker ve balon
  const cart=new THREE.Mesh(new THREE.BoxGeometry(1.4,1,.8),new THREE.MeshStandardMaterial({color:linearColor('#e86aa0'),roughness:.6}));cart.position.set(pl.x-24,.6,pl.z+26);g.add(cart);const cc=new THREE.Mesh(new THREE.SphereGeometry(.4,12,10),new THREE.MeshStandardMaterial({color:linearColor('#ffb6d9'),roughness:1}));cc.position.set(pl.x-24,1.5,pl.z+26);g.add(cc);
- const bs=createPerson({shirt:'#2c6fbb',cap:'#c0392b'});scene.remove(bs);bs.position.set(pl.x+8,0,pl.z-26);g.add(bs);bayram.balloons=[];for(let i=0;i<9;i++){const bl=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),new THREE.MeshStandardMaterial({color:linearColor(randomPick(['#d62b20','#2c6fbb','#e0a02a','#2f8a4c','#e86aa0','#7a3fa0'])),roughness:.3}));bl.scale.y=1.2;bl.position.set(.3+Math.sin(i)*.5,3+i%3*.4,Math.cos(i)*.5);bs.add(bl);bayram.balloons.push(bl);}
+ const bs=createPerson({shirt:'#2c6fbb',cap:'#c0392b',model:true,gender:'m'});scene.remove(bs);bs.position.set(pl.x+8,0,pl.z-26);g.add(bs);bayram.balloons=[];for(let i=0;i<9;i++){const bl=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),new THREE.MeshStandardMaterial({color:linearColor(randomPick(['#d62b20','#2c6fbb','#e0a02a','#2f8a4c','#e86aa0','#7a3fa0'])),roughness:.3}));bl.scale.y=1.2;bl.position.set(.3+Math.sin(i)*.5,3+i%3*.4,Math.cos(i)*.5);propHolder(bs).add(bl);bayram.balloons.push(bl);}
  g.visible=false;scene.add(g);bayram.g=g;}
 export function bayramTick(dt){const on=isEventActive(eventDefs[3]);if(on&&!bayram.built&&places.plaza&&Math.hypot(places.plaza.x-player.x,places.plaza.z-player.z)<300)buildBayram();if(!bayram.built)return;bayram.g.visible=on;if(bayram.col)bayram.col.off=!on;if(!on)return;const tt=performance.now()/1000;bayram.car.rotation.y+=dt*.5;bayram.horses.forEach((h,i)=>h.position.y=1.2+Math.sin(tt*2+i)*.25);bayram.balloons.forEach((b,i)=>{b.position.y=3+i%3*.4+Math.sin(tt*1.5+i)*.08;});}

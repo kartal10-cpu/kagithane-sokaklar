@@ -113,7 +113,7 @@ function spawnBalconyNeighbor(h) {
     const old = random() < 0.6;
     // yaşlılar: başörtülü teyze, başı açık teyze ya da amca
     const w = random();
-    const m = createPerson(old ? (w < 0.33 ? { scarf: randomPick(['#8a3a4a', '#4a5a8a', '#6a6a3a']), model: true } : w < 0.66 ? { hairc: '#bbbbbb', gender: 'f', model: true } : { hairc: '#cccccc', mustache: true, model: true }) : { model: true });
+    const m = createPerson(old ? (w < 0.33 ? { scarf: randomPick(['#8a3a4a', '#4a5a8a', '#6a6a3a']), old: true, model: true } : w < 0.66 ? { hairc: '#bbbbbb', gender: 'f', model: true } : { hairc: '#cccccc', mustache: true, model: true }) : { model: true });
     m.position.set(b.x, b.y, b.z); m.rotation.y = Math.atan2(b.nx, b.nz);
     scene.add(m);
     pedestrians.push({ m, e: roadEdges[0], s: 0, dir: 1, side: 1, v: 0, t: 0, lines: randomPick(BALCONY_LINES), name: old ? 'Balkondaki Komşu' : 'Komşu', pause: 1e9, stay: true, custom: true, streetLife: 'balkon', balcony: b });

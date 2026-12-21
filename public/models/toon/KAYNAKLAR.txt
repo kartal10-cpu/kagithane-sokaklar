@@ -1,0 +1,2 @@
+Hikâye kişilerinin ve sokaktaki insanların (y_...) çizgi film modelleri. Şekilleri bu proje için kodla üretildi: tools/characters/ (cast.mjs ve crowd.mjs tarifler, build.mjs üretim, shrink.mjs küçültme).
+İskeletleri Mixamo (Adobe) iskeletinden uyarlandı; hareketler ../people/animations.glb dosyasından gelir (bkz. ../people/License.txt).

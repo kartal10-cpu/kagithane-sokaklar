@@ -1,18 +1,19 @@
-// İnsan 3B modelleri: Mixamo karakterlerini (.glb) ve hareketlerini yükler, oyundaki insanlara giydirir ve oynatır.
-// Modeller public/models/people/ altında. Yüklenemezse oyun eski kutu insanlarla devam eder.
+// İnsan 3B modelleri: çizgi film karakterlerini (public/models/toon/) ve hareketleri yükler, oyundaki insanlara giydirir ve oynatır.
+// Hikâye kişileri toonPeople.js'te, sokaktaki insanlar toonCrowd.js'te. Biri bile yüklenemezse eski Mixamo karakterleri
+// (public/models/people/) de indirilip boşluğu doldurur; o da olmazsa oyun kutu insanlarla devam eder.
 //
 // Nasıl çalışır (kısaca):
 // - Her karakter bir "iskelet" (kemikler) ve o iskelete bağlı "deri"den (gövde, gömlek, pantolon...) oluşur.
 // - Hareket dosyası (animations.glb) sadece "hangi kemik ne zaman nasıl döner" bilgisini taşır.
 //   Bütün karakterlerin kemik adları aynı olduğu için aynı hareket hepsine takılır.
-// - Gömlek ve pantolon parçaları gri tonlu bir dokuyla çizilir ve istenen renge boyanır; böylece 8 model
-//   sokakta onlarca farklı insan gibi görünür.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { reportError } from '../core/errors.js';
 import { linearColor, randomPick } from '../core/utils.js';
+import { CROWD, paintCrowd, pickCrowd } from './toonCrowd.js';
+import { TOON_NAMES, TOON_SCALE, dressToon, seatLift } from './toonPeople.js';
 
 // Karakterler: dosya adı ve cinsiyet (yaya seçerken "Abla" kadın, "Amca" erkek olsun diye).
 const CHARACTER_LIST = {
@@ -66,47 +67,75 @@ function grayTexture(texture) {
   return t;
 }
 
+// Hareketi bu iskelete uydurur: kalça kayması boya göre oranlanır, diğer bütün hareket bilgisi ortak kullanılır.
+function fitClips(clips, hipsHeight) {
+  const own = {};
+  for (const [k, c] of Object.entries(clips)) {
+    own[k] = new THREE.AnimationClip(c.name, c.duration, c.tracks.map(t => {
+      if (t.name !== 'mixamorigHips.position') return t;
+      const scaled = t.clone();
+      scaled.values = scaled.values.map(v => v * hipsHeight / REFERENCE_HIPS_HEIGHT);
+      return scaled;
+    }));
+  }
+  return own;
+}
+
+// Çizgi film modellerini yükler; yüklenemeyenlerin sayısını döndürür.
+async function loadToonPeople(loader, clips) {
+  let missing = 0;
+  await Promise.all([...TOON_NAMES, ...Object.keys(CROWD)].map(async (name) => {
+    try {
+      const root = (await loader.loadAsync(import.meta.env.BASE_URL + 'models/toon/' + name + '.glb')).scene;
+      let hipsHeight = REFERENCE_HIPS_HEIGHT;
+      root.traverse(o => {
+        if (o.name === 'mixamorigHips') hipsHeight = o.position.y;
+        if (o.isMesh) { o.castShadow = true; o.material.envMapIntensity = .6; }
+      });
+      const ownClips = fitClips(clips, hipsHeight);
+      const bounds = new THREE.Sphere(new THREE.Vector3(0, hipsHeight * 1.05, 0), hipsHeight * 1.45);
+      templates[name] = { root, toon: true, crowd: name in CROWD, tags: [], clips: ownClips, grayMaps: {}, bounds, lift: seatLift(hipsHeight, REFERENCE_HIPS_HEIGHT, ownClips.sit) };
+    } catch (error) { missing++; reportError('Çizgi film karakteri yüklenemedi: ' + name, error); }
+  }));
+  return missing;
+}
+
+// Yedek: eski Mixamo karakterleri. Sadece çizgi film modellerinden eksik varsa indirilir.
+async function loadMixamoPeople(loader, base, clips) {
+  const names = Object.keys(CHARACTER_LIST);
+  const chars = await Promise.all(names.map(name => loader.loadAsync(base + name + '.glb')));
+  names.forEach((name, i) => {
+    const root = chars[i].scene;
+    let hips = null;
+    // Parça adı → gri doku. (userData'ya koymuyoruz: Three.js kopyalarken userData'yı JSON olarak çoğaltır.)
+    const grayMaps = {};
+    const grayByMaterial = new Map();
+    root.traverse(o => {
+      if (o.name === 'mixamorigHips') hips = o;
+      if (!o.isMesh) return;
+      o.castShadow = true;
+      const mat = o.material;
+      mat.envMapIntensity = .6;
+      if ((TOP_PARTS.test(o.name) || BOTTOM_PARTS.test(o.name) || HAIR_PARTS.test(o.name)) && mat.map) {
+        if (!grayByMaterial.has(mat)) grayByMaterial.set(mat, grayTexture(mat.map));
+        grayMaps[o.name] = grayByMaterial.get(mat);
+      }
+    });
+    // Ekranda mı diye bakmak için sabit bir "kapsayan küre" (kemik birimiyle; kalça yüksekliğine göre).
+    const hipsHeight = hips ? hips.position.y : REFERENCE_HIPS_HEIGHT;
+    const bounds = new THREE.Sphere(new THREE.Vector3(0, hipsHeight * .9, 0), hipsHeight * 1.2);
+    templates[name] = { root, ...CHARACTER_LIST[name], clips: fitClips(clips, hipsHeight), grayMaps, bounds };
+  });
+}
+
 // Bütün insan modellerini ve hareketleri yükler. Hata olursa reddetmez: raporlar, oyun kutu insanlarla açılır.
 export async function loadPeopleModels() {
   const loader = new GLTFLoader();
   const base = import.meta.env.BASE_URL + 'models/people/';
   try {
-    const [anims, ...chars] = await Promise.all([
-      loader.loadAsync(base + 'animations.glb'),
-      ...Object.keys(CHARACTER_LIST).map(name => loader.loadAsync(base + name + '.glb')),
-    ]);
     const clips = {};
-    for (const c of anims.animations) clips[c.name] = c;
-    Object.keys(CHARACTER_LIST).forEach((name, i) => {
-      const root = chars[i].scene;
-      let hips = null;
-      // Parça adı → gri doku. (userData'ya koymuyoruz: Three.js kopyalarken userData'yı JSON olarak çoğaltır.)
-      const grayMaps = {};
-      const grayByMaterial = new Map();
-      root.traverse(o => {
-        if (o.name === 'mixamorigHips') hips = o;
-        if (!o.isMesh) return;
-        o.castShadow = true;
-        const mat = o.material;
-        mat.envMapIntensity = .6;
-        if ((TOP_PARTS.test(o.name) || BOTTOM_PARTS.test(o.name) || HAIR_PARTS.test(o.name)) && mat.map) {
-          if (!grayByMaterial.has(mat)) grayByMaterial.set(mat, grayTexture(mat.map));
-          grayMaps[o.name] = grayByMaterial.get(mat);
-        }
-      });
-      // Bu karakterin kalçası referanstan ne kadar yüksek/alçak: hareketteki kalça kaymasını ona göre oranla.
-      const factor = hips ? hips.position.y / REFERENCE_HIPS_HEIGHT : 1;
-      const ownClips = {};
-      for (const [k, c] of Object.entries(clips)) {
-        const cc = c.clone();
-        for (const t of cc.tracks) if (t.name === 'mixamorigHips.position') t.values = t.values.map(v => v * factor);
-        ownClips[k] = cc;
-      }
-      // Ekranda mı diye bakmak için sabit bir "kapsayan küre" (kemik birimiyle; kalça yüksekliğine göre).
-      const hipsHeight = hips ? hips.position.y : REFERENCE_HIPS_HEIGHT;
-      const bounds = new THREE.Sphere(new THREE.Vector3(0, hipsHeight * .9, 0), hipsHeight * 1.2);
-      templates[name] = { root, ...CHARACTER_LIST[name], clips: ownClips, grayMaps, bounds };
-    });
+    for (const c of (await loader.loadAsync(base + 'animations.glb')).animations) clips[c.name] = c;
+    if (await loadToonPeople(loader, clips)) await loadMixamoPeople(loader, base, clips);
     baseClips = clips;
   } catch (error) {
     reportError('İnsan modelleri yüklenemedi, kutu insanlar kullanılacak', error);
@@ -131,7 +160,10 @@ function tintPart(mesh, modelName, color, grayMap) {
 // Görünüşe (look) göre bir karakter seçer. look.gender: 'm' / 'f' (yoksa ikisi de olur).
 function pickTemplate(look) {
   // Hikâye kişileri hep aynı karakterle çıksın diye adını doğrudan verebilir (look.template).
+  if (look.toon && templates[look.toon]) return [look.toon, templates[look.toon]];
   if (look.template && templates[look.template]) return [look.template, templates[look.template]];
+  const crowd = Object.keys(templates).filter(n => templates[n].crowd);
+  if (crowd.length) { const name = pickCrowd(look, crowd); return [name, templates[name]]; }
   let tag = null;
   if (look.kid) tag = 'kid';
   else if (look.scarf || look.hairc === '#cccccc' || look.hairc === '#bbbbbb') tag = 'old';
@@ -139,9 +171,10 @@ function pickTemplate(look) {
   else if (look.worker) tag = 'worker';
   else if (look.young) tag = 'young';
   let gender = look.gender || (look.scarf ? 'f' : look.mustache ? 'm' : null);
-  let list = Object.entries(templates).filter(([, t]) => (!gender || t.gender === gender) && (!tag || t.tags.includes(tag)));
-  if (!list.length) list = Object.entries(templates).filter(([, t]) => !gender || t.gender === gender);
-  if (!list.length) list = Object.entries(templates);
+  const everyone = Object.entries(templates).filter(([, t]) => !t.toon);
+  let list = everyone.filter(([, t]) => (!gender || t.gender === gender) && (!tag || t.tags.includes(tag)));
+  if (!list.length) list = everyone.filter(([, t]) => !gender || t.gender === gender);
+  if (!list.length) list = everyone;
   return randomPick(list);
 }
 
@@ -189,7 +222,9 @@ export function createPersonModel(look = {}) {
     else if (BOTTOM_PARTS.test(o.name)) tintPart(o, name, look.pants, gray);
     else if (HAIR_PARTS.test(o.name)) tintPart(o, name, look.hairc, gray);
   });
-  if (look.scarf) addHeadscarf(model, look.scarf);
+  if (t.crowd) model.traverse(o => { if (o.isMesh) paintCrowd(o, name, look); });
+  else if (t.toon) dressToon(model, look);
+  else if (look.scarf) addHeadscarf(model, look.scarf);
 
   const g = new THREE.Group();
   g.add(model);
@@ -198,7 +233,7 @@ export function createPersonModel(look = {}) {
   for (const [k, c] of Object.entries(t.clips)) actions[k] = mixer.clipAction(c);
   const meshes = [];
   model.traverse(o => { if (o.isMesh) meshes.push(o); });
-  const rig = { mixer, actions, clips: t.clips, mode: null, current: null, offset: Math.random() * 20, root: g, model, meshes, band: -1 };
+  const rig = { toon: !!t.toon, mixer, actions, clips: t.clips, mode: null, current: null, offset: Math.random() * 20, lift: t.lift || 0, root: g, model, meshes, band: -1 };
   // Eski kodun kol/bacak döndürdüğü yerler bozulmasın diye boş "kemik" yerleri (dokunulursa bir şey olmaz).
   const dummy = () => new THREE.Object3D();
   let handR = null;
@@ -209,7 +244,7 @@ export function createPersonModel(look = {}) {
   rig.arms = ['Left', 'Right'].map(s => [bones[s + 'Arm'], bones[s + 'ForeArm'], bones[s + 'Hand']]).filter(a => a.every(Boolean));
   g.userData = { rig, handR, legL: dummy(), legR: dummy(), armL: dummy(), armR: dummy(), kneeL: dummy(), kneeR: dummy(), elbL: dummy(), elbR: dummy(), head: dummy(), hair: null, torso: dummy() };
   // Hikâye kişileri ve Barış (template verilenler) hep aynı boyda; diğerleri ±%3 oynar.
-  const s = (look.scale || 1) * MODEL_SCALE * (look.template ? 1 : 0.97 + Math.random() * 0.06);
+  const s = (look.scale || 1) * MODEL_SCALE * (t.toon ? TOON_SCALE : 1) * (look.toon || look.template ? 1 : 0.97 + Math.random() * 0.06);
   g.scale.set(s, s, s);
   setRigMode(g, 'idle');
   liveRigs.add(rig);
@@ -222,6 +257,7 @@ export function setRigMode(g, mode) {
   if (!rig || rig.mode === mode || !rig.actions[mode]) return;
   if (rig.current) rig.current.stop();
   rig.mode = mode;
+  rig.model.position.y = mode === 'sit' || mode === 'sittalk' ? rig.lift : 0;
   rig.current = rig.actions[mode];
   rig.current.reset().play();
   rig.current.time = rig.offset % rig.current.getClip().duration;
@@ -321,7 +357,8 @@ export function attachToRightHand(g, object, offsetY = -.15) {
   if (!hand) return false;
   // Kemikler santimetre ile çalışıyor (model 0,01 ile küçültülmüş): eşyayı 100 kat büyütüp yerleştir.
   object.scale.multiplyScalar(100);
-  object.position.set(0, offsetY * 100, 0);
+  // Çizgi film karakterinde eşya parmakların altından sarkar (el kemiğinin +y yönü parmaklara bakar).
+  object.position.set(0, (g.userData.rig.toon ? Math.abs(offsetY) + .06 : offsetY) * 100, 0);
   hand.add(object);
   return true;
 }
@@ -375,4 +412,5 @@ export function tickPeopleRigs(dt, px, pz) {
 }
 
 export function liveRigCount() { return liveRigs.size; }
-export function peopleModelTemplates() { return Object.keys(templates); }
+export function peopleModelTemplates() { return Object.keys(templates).filter(k => !templates[k].toon); }
+export function toonModelNames() { return Object.keys(templates).filter(k => templates[k].toon); }

@@ -87,7 +87,8 @@ Yazının içine `{money}` koyarsan oyuncunun o anki parası yazılır (ör. `"(
 | `{ "setTime": { "hour": 21.5, "addDays": 0 } }` | saati ayarla (21.5 = 21:30) |
 | `{ "when": {koşul}, "then": [ ... ], "else": [ ... ] }` | koşula göre farklı komutlar |
 | `{ "clearNpc": "kadir" }` | karakteri normal yerine geri gönder |
-| `{ "placeNpc": "kadir", "nearShop": "cinaralti", "dx": 6, "dz": 4 }` | karakteri bir dükkânın yanına koy |
+| `{ "placeNpc": "kadir", "nearShop": "cinaralti", "dx": 6, "dz": 4 }` | karakteri bir dükkânın yanına koy (`dx`/`dz` haritaya göre metre) |
+| `{ "placeNpc": "tuna", "nearShop": "kose", "side": 2.5, "out": 0.5 }` | dükkânın kapısına göre koy: `side` kapının yanına, `out` kaldırıma doğru metre. Yer kayıtta saklanır |
 | `{ "toast": ["Başlık", "Açıklama"] }` | ekranın üstünde bildirim göster |
 | `{ "wait": 400, "then": [ ... ] }` | 400 milisaniye bekle, sonra içindekileri yap |
 | `{ "action": "isim" }` | kodda tanımlı özel bir olayı çalıştır |

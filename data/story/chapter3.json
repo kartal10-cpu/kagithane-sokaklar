@@ -33,7 +33,7 @@
     {
       "d": "İmzalar tamam. Deniz'e dön.",
       "who": "deniz",
-      "before": [{ "placeNpc": "tuna", "nearShop": "kose", "dx": 5, "dz": 3 }],
+      "before": [{ "placeNpc": "tuna", "nearShop": "kose", "side": 2.5, "out": 1.2 }],
       "speaker": "Deniz",
       "lines": [
         "Beşi de mi? Barış, sen bir mucizesin!",

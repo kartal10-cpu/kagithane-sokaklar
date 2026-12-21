@@ -8,6 +8,8 @@ import { collisionGrid, places, collisionCellKey } from '../world/cityBuild.js';
 import { isInsideCity, pushOutOfObstacles, obstacleAt, streetAt } from '../world/collision.js';
 import { animateWalk } from '../world/models.js';
 import { tickPeopleRigs } from '../world/peopleAssets.js';
+import { tickVehicleShadows } from '../world/realVehicles.js';
+import { vehicleHalfSize, pushOutOfVehicleBox } from '../vehicles/vehicleBox.js';
 import { npcs, player, parkedCars, storyState, cameraPitch, cameraYaw, clockMinutes, setClockMinutes } from './state.js';
 import { storyFlags, addMoney, dialogue, toast } from '../ui/dialogue.js';
 import { findShop } from '../npc/npcs.js';
@@ -28,12 +30,12 @@ export function updateWorld(dt){const Tm=performance.now()/1000;if(byId('card').
  if(player.inside){updateInside(dt,ix,iz);return;}
  if(player.car){driveCar(dt,ix,iz);}
  else{const run=(keysDown['shift']||runToggle)&&canRun();const l=Math.hypot(ix,iz);if(l>.05){const fx=Math.sin(cameraYaw),fz=Math.cos(cameraYaw);let vx=fx*iz-fz*ix,vz=fz*iz+fx*ix;const vl=Math.hypot(vx,vz)||1;vx/=vl;vz/=vl;const k=Math.min(1,l);const sp=(run?7.5*skillMultiplier('stam',.04):3.6)*k*(needs.hun<8?.85:1);
-   let nx=player.x+vx*sp*dt,nz=player.z+vz*sp*dt;[nx,nz]=pushOutOfObstacles(nx,nz,.35);for(const c of parkedCars){const d=Math.hypot(c.x-nx,c.z-nz);if(d<1.9){nx=c.x+(nx-c.x)/d*1.9;nz=c.z+(nz-c.z)/d*1.9;}}if(isInsideCity(nx,nz)){player.x=nx;player.z=nz;}player.h=Math.atan2(vx,vz);player.t+=dt*(run?11:7.5)*k;animateWalk(player.m,player.t,(run?.85:.6)*k);if(isPointerLocked())player.h=cameraYaw;}else{animateWalk(player.m,0,0);if(isPointerLocked()&&!player.seat)player.h=cameraYaw;}
+   let nx=player.x+vx*sp*dt,nz=player.z+vz*sp*dt;[nx,nz]=pushOutOfObstacles(nx,nz,.35);for(const c of parkedCars){if(Math.abs(c.x-nx)>9||Math.abs(c.z-nz)>9)continue;const [hw,hl]=c.box||(c.box=vehicleHalfSize(c.m,c.type));[nx,nz]=pushOutOfVehicleBox(nx,nz,c.x,c.z,c.h,hw,hl,.35);}if(isInsideCity(nx,nz)){player.x=nx;player.z=nz;}player.h=Math.atan2(vx,vz);player.t+=dt*(run?11:7.5)*k;animateWalk(player.m,player.t,(run?.85:.6)*k);if(isPointerLocked())player.h=cameraYaw;}else{animateWalk(player.m,0,0);if(isPointerLocked()&&!player.seat)player.h=cameraYaw;}
   const onWalk=cityBlocks.some(b=>player.x>b.x0&&player.x<b.x1&&player.z>b.z0&&player.z<b.z1);player.m.position.set(player.x,onWalk?.16:0,player.z);player.m.rotation.y+=angleDiff(player.m.rotation.y,player.h)*Math.min(1,dt*12);}
  if(places.buyCar){places.buyCar=false;const s=player.inside?null:{x:player.x,z:player.z};const e=randomEdgeNear(player.x,player.z,0,40,e=>!e.r.main)||randomEdgeNear(player.x,player.z,0,90);if(e){const p=edgePosition(e,e.len/2,1,e.r.w/2-1.1);const c=makeParkedCar(p.x,p.z,Math.atan2(p.fx,p.fz),{col:'#b32b25',name:"Senin Şahin'in",fuel:1});c.keep=true;places.ownCar=c;}}
  updateAiCars(dt);
  updatePedestrians(dt);
- tickPeopleRigs(dt,player.x,player.z);
+ tickPeopleRigs(dt,player.x,player.z);tickVehicleShadows(dt,player.x,player.z);
  for(const id in npcs){const n=npcs[id];const d=Math.hypot(n.x-player.x,n.z-player.z);if(d<9)n.m.rotation.y+=angleDiff(n.m.rotation.y,Math.atan2(player.x-n.x,player.z-n.z))*Math.min(1,dt*3);n.m.userData.armR.rotation.x=Math.sin(Tm*2+n.x)*.12;}
  populationTimer-=dt;if(populationTimer<=0){populationTimer=.25;updatePopulation();}
  // story checks

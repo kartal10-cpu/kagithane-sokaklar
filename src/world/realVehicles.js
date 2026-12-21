@@ -123,12 +123,20 @@ function splitFrontBack(geo) {
 }
 
 // Geometriyi birleştirmeye uygun hâle getirir: sadece konum, normal, uv (ve renk) kalır.
+// Her bilgiyi düz 32 bitlik sayı dizisine çevirir. Model dosyasında bazı parçalar sıkıştırılmış ya da
+// iç içe (interleaved) dizilerle gelir; türler farklı olunca parçalar tek parçada birleştirilemiyor.
+function plainAttribute(a) {
+  const n = a.itemSize, arr = new Float32Array(a.count * n);
+  const get = [a.getX, a.getY, a.getZ, a.getW];
+  for (let i = 0; i < a.count; i++) for (let k = 0; k < n; k++) arr[i * n + k] = get[k].call(a, i);
+  return new THREE.BufferAttribute(arr, n);
+}
 function cleanGeometry(geo, keepColor) {
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', geo.attributes.position);
-  if (geo.attributes.normal) g.setAttribute('normal', geo.attributes.normal);
-  if (geo.attributes.uv) g.setAttribute('uv', geo.attributes.uv);
-  if (keepColor && geo.attributes.color) g.setAttribute('color', geo.attributes.color);
+  g.setAttribute('position', plainAttribute(geo.attributes.position));
+  if (geo.attributes.normal) g.setAttribute('normal', plainAttribute(geo.attributes.normal));
+  if (geo.attributes.uv) g.setAttribute('uv', plainAttribute(geo.attributes.uv));
+  if (keepColor && geo.attributes.color) g.setAttribute('color', plainAttribute(geo.attributes.color));
   if (geo.index) g.setIndex(geo.index);
   return g;
 }
@@ -202,6 +210,7 @@ function prepare(name, cfg, scene) {
     }
     try { geo = grp.geos.length === 1 ? grp.geos[0] : mergeGeometries(grp.geos, false); }
     catch (error) { reportError('Araç parçaları birleştirilemedi: ' + name, error); }
+    if (!geo) reportError('Araç parçaları birleştirilemedi: ' + name, new Error('mergeGeometries null döndü'));
     const list = geo ? [geo] : grp.geos;
     for (const g of list) {
       if (!g.attributes.normal) g.computeVertexNormals();
@@ -245,9 +254,11 @@ export function buildRealVehicle(name, { color = null, lights = null, shadow = t
   const t = templates[name];
   if (!t) return null;
   const model = t.root.clone(true);
+  const meshes = [];
   model.traverse(o => {
     if (!o.isMesh) return;
-    o.castShadow = shadow;
+    meshes.push(o);
+    o.castShadow = false;  // gölgeyi tickVehicleShadows yakındayken açar
     const role = o.userData.role;
     if (role === 'paint' && color) o.material = paintMaterial(o.material, color);
     else if (!role && color && t.cfg.byMat && t.cfg.byMat[o.material.name] === 'paint') o.material = paintMaterial(o.material, color);
@@ -261,5 +272,27 @@ export function buildRealVehicle(name, { color = null, lights = null, shadow = t
   g.userData.top = t.height;
   if (t.cfg.seat) g.userData.seat = [t.cfg.seat[0] * G, t.cfg.seat[1] * G];
   if (t.cfg.grip) { const [y, z, w, lean] = t.cfg.grip; g.userData.grips = [[w * G, y * G, z * G], [-w * G, y * G, z * G]]; g.userData.rideLean = lean; }
+  if (shadow) shadowVehicles.add({ g, meshes, on: false });
   return g;
+}
+
+// ---------- gölge sadece yakındaki araçlarda ----------
+// Gölge, ekran kartının sahneyi bir kez daha çizmesi demek. Araç modelleri ağır olduğu için
+// sadece oyuncuya SHADOW_DIST metreden yakın olanlar gölge düşürür (yarım saniyede bir bakılır).
+const SHADOW_DIST = 35;
+const shadowVehicles = new Set();
+const tmpVehiclePos = new THREE.Vector3();
+let shadowTimer = 0;
+function inScene(o) { while (o.parent) o = o.parent; return o.isScene; }
+export function tickVehicleShadows(dt, px, pz) {
+  shadowTimer -= dt;
+  if (shadowTimer > 0) return;
+  shadowTimer = 0.5;
+  for (const v of shadowVehicles) {
+    if (!inScene(v.g)) { if (v.seen) shadowVehicles.delete(v); continue; }
+    v.seen = true;
+    v.g.getWorldPosition(tmpVehiclePos);
+    const on = Math.hypot(tmpVehiclePos.x - px, tmpVehiclePos.z - pz) < SHADOW_DIST;
+    if (on !== v.on) { v.on = on; for (const m of v.meshes) m.castShadow = on; }
+  }
 }

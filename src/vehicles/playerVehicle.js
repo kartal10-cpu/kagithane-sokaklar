@@ -18,6 +18,7 @@ import { soundEffects } from '../systems/audio.js';
 import { weather } from '../world/weather.js';
 import { msToKmh, vehicleSpecs, vehicleSpecsByName, applySeatPose } from './vehicleModels.js';
 import { resetRigPose, setRideVehicle } from '../world/peopleAssets.js';
+import { vehicleHalfSize, pushOutOfVehicleBox } from './vehicleBox.js';
 import { signals, buildSignals, setSignalTime, signalState, signalTime, updateSignalLamps } from './trafficLights.js';
 import { buses, metroStations, speedCameras, busStops, waitingAtStop, buildTransit, busArrivalTime, findNearbyMetro, findNearbyStop, rideBus, rideMetro, setWaitingAtStop, updateBuses } from './transit.js';
 import { chase, speedLimitAt, speedingTimer, setSpeedingTimer, updateChase, reportViolation, noTrafficRules } from './police.js';
@@ -40,7 +41,11 @@ export function driveCar(dt,ix,iz){const c=player.car,sp=c.spec||vehicleSpecs.se
  const bikeRide=!!sp.bike;
  let impact=0;if(hit>.01){nx+=ax/2;nz+=az/2;if(hit>.12&&!bikeRide){impact=Math.abs(v0);c.v*=-.25;}}
  const col=(ox,oz,rad,o)=>{if(Math.hypot(ox-nx,oz-nz)<rad){impact=Math.max(impact,Math.abs(v0));c.v*=-.3;nx=c.x;nz=c.z;if(o)o.cur=0;return true;}return false;};
- if(!bikeRide){for(const a of aiCars)col(a.m.position.x,a.m.position.z,(a.L+sp.L)/4+.7,a);for(const o of parkedCars)if(o!==c)col(o.x,o.z,(o.spec?o.spec.L:4.3)/4+sp.L/4+.6);for(const b of buses){for(const k of [-3.5,0,3.5])col(b.x+Math.sin(b.h)*k,b.z+Math.cos(b.h)*k,2.2+sp.rad*.6);}}
+ // Diğer araçlar: kendi aracımızın ön, orta ve arka noktası (yarı eni kadar payla, yani tamponu ve yanları)
+ // onların gerçek ölçüdeki kutusuna değerse çarpışma.
+ const own=c.box||(c.box=vehicleHalfSize(c.m,c.type));
+ const hitBox=(ox,oz,oh,size,o)=>{if(Math.abs(ox-nx)>own[1]+size[1]+1||Math.abs(oz-nz)>own[1]+size[1]+1)return;const tip=own[1]-own[0]*.9;for(const f of [tip,0,-tip]){const px=nx+Math.sin(c.h)*f,pz=nz+Math.cos(c.h)*f;if(pushOutOfVehicleBox(px,pz,ox,oz,oh,size[0],size[1],own[0]*.9)[2]){col(ox,oz,1e9,o);return;}}};
+ if(!bikeRide){for(const a of aiCars)hitBox(a.m.position.x,a.m.position.z,a.m.rotation.y,a.box||(a.box=vehicleHalfSize(a.m,a.type)),a);for(const o of parkedCars)if(o!==c)hitBox(o.x,o.z,o.h,o.box||(o.box=vehicleHalfSize(o.m,o.type)));for(const b of buses)hitBox(b.x,b.z,b.h,b.box||(b.box=vehicleHalfSize(b.m,'bus')));}
  if(vehicleDamage&&impact>4.5){c.dmg=Math.min(1,c.dmg+(impact-3.5)/38);if(c.dmg>=1)toast('Araç hurdaya döndü','Motor çalışmıyor, tamir lazım');}
  // yaya çarpması
  if(Math.abs(c.v)>3&&!bikeRide)for(const a of pedestrians){if(a.knock>0||a.m.position.y>1)continue;if(Math.hypot(a.m.position.x-nx,a.m.position.z-nz)<sp.rad+.9){a.knock=3.2;c.v*=.6;soundEffects.crash(.4);reportViolation('yaya');}}

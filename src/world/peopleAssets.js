@@ -375,3 +375,4 @@ export function tickPeopleRigs(dt, px, pz) {
 }
 
 export function liveRigCount() { return liveRigs.size; }
+export function peopleModelTemplates() { return Object.keys(templates); }

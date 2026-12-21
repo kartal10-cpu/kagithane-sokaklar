@@ -17,6 +17,8 @@ import { addColliderReturn } from './market.js';
 
 // ---------- düğün ----------
 export const wedding={e:null,built:false,open:false,g:null,dancers:[],music:{next:0,step:0},cols:[]};
+// Işık hep sahnede durur (kullanılmazken gücü 0): ışık sayısı değişirse ekran kartı bütün programları baştan derler ve oyun donar.
+wedding.lamp=new THREE.PointLight(0xffc98a,0,30,1.5);scene.add(wedding.lamp);
 export function buildWedding(){if(wedding.built)return;wedding.built=true;const e=wedding.e;const z=e.r.c,mc=(e.A.x+e.B.x)/2,xa=Math.max(Math.min(e.A.x,e.B.x)+8,mc-24),xb=Math.min(Math.max(e.A.x,e.B.x)-8,mc+24);const cx=(xa+xb)/2;wedding.cx=cx;wedding.cz=z;wedding.xa=xa;wedding.xb=xb;const g=new THREE.Group();const gb=new GeometryBuilder();
  // sahne
  const sx=xb-3;gb.box(sx-2.5,0,z-2.6,sx+1.5,.5,z+2.6,linearColor('#6a3a2a'));gb.box(sx+1.2,.5,z-2.6,sx+1.5,3,z+2.6,linearColor('#c0392b'));wedding.cols.push(addColliderReturn({x0:sx-2.5,x1:sx+1.5,z0:z-2.6,z1:z+2.6,h:.6,kind:'stage',off:true}));
@@ -33,7 +35,7 @@ export function buildWedding(){if(wedding.built)return;wedding.built=true;const 
  const bi=new THREE.InstancedMesh(new THREE.SphereGeometry(.07,6,4),new THREE.MeshBasicMaterial({color:0xffffff}),bulbs.length);const o=new THREE.Object3D();bulbs.forEach((b,i)=>{o.position.set(b[0],b[1],b[2]);o.updateMatrix();bi.setMatrixAt(i,o.matrix);bi.setColorAt(i,new THREE.Color(randomPick([0xffd27a,0xff6a6a,0x7ad2ff,0x9aff8a,0xffffff])));});g.add(bi);wedding.bulbs=bi;
  // halaycılar
  for(let i=0;i<11;i++){const d=createPerson(i===0?{shirt:'#c0392b',mustache:true,model:true,gender:'m'}:random()<.5?{scarf:randomPick(['#8a3a4a','#4a5a8a','#c9a43a','#2f5f4f']),model:true}:{shirt:randomPick(['#f4f4f4','#2b3a52','#7a3b2e']),model:true});scene.remove(d);g.add(d);wedding.dancers.push(d);if(i===0){const hk=new THREE.Mesh(new THREE.PlaneGeometry(.3,.3),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));hk.position.y=-.75;if(!(d.userData.rig&&attachToRightHand(d,hk,-.12)))d.userData.armR.add(hk);}}
- g.visible=false;scene.add(g);wedding.g=g;wedding.lamp=new THREE.PointLight(0xffc98a,0,30,1.5);wedding.lamp.position.set(cx,5,z);scene.add(wedding.lamp);}
+ g.visible=false;scene.add(g);wedding.g=g;wedding.lamp.position.set(cx,5,z);}
 export let danceRotation=0;
 export function weddingTick(dt){if(!wedding.e)return;const open=isEventActive(eventDefs[1]);const d=Math.hypot(((wedding.cx!=null)?wedding.cx:wedding.e.A.x)-player.x,wedding.e.r.c-player.z);if(open&&!wedding.built&&d<260)buildWedding();if(!wedding.built)return;
  if(open!==wedding.open){wedding.open=open;wedding.g.visible=open;wedding.cols.forEach(c=>c.off=!open);wedding.lamp.intensity=0;}if(!open)return;

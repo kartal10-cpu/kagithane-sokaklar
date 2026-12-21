@@ -60,6 +60,7 @@ const paintCache = {};
 let ready = false;
 export function realVehiclesReady() { return ready; }
 export function hasRealVehicle(name) { return !!templates[name]; }
+export function realVehicleNames() { return Object.keys(templates); }
 
 // Ortak malzemeler (head/tail oyunun gece yanan far malzemeleriyle değiştirilir: buildRealVehicle'a bakın)
 const std = (hex, roughness, metalness, extra) => new THREE.MeshStandardMaterial({ color: linearColor(hex), roughness, metalness, ...extra });
@@ -225,12 +226,28 @@ function prepare(name, cfg, scene) {
 }
 
 // Bütün modelleri yükler. Hata olursa reddetmez: sadece raporlar, oyun eski araçlarla açılır.
+// "Işık geçiren cam" (transmission) malzemesi, Three.js'in bütün sahneyi her karede bir kez daha ayrı bir görüntüye
+// çizmesine yol açar (ilk görüldüğünde de onlarca yeni program derlenir, oyun donar). Bunun yerine düz yarı saydam cam.
+function removeTransmission(root) {
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (!m || !(m.transmission > 0)) continue;
+      m.transmission = 0;
+      m.transparent = true;
+      m.opacity = Math.min(m.opacity, 0.6);
+      m.depthWrite = false;
+    }
+  });
+}
+
 export async function loadRealVehicles() {
   const loader = new GLTFLoader();
   const base = import.meta.env.BASE_URL + 'models/vehicles/';
   await Promise.all(Object.entries(MODELS).map(async ([name, cfg]) => {
     try {
       const gltf = await loader.loadAsync(base + cfg.file);
+      removeTransmission(gltf.scene);
       prepare(name, cfg, gltf.scene);
     } catch (error) {
       reportError('Araç modeli yüklenemedi: ' + name, error);

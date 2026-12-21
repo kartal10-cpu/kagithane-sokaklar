@@ -29,15 +29,17 @@
 <div id="notif" role="status" aria-live="polite"></div>
 <div id="pause" role="dialog" aria-modal="true" aria-label="Duraklatma menüsü"><div id="ppan"></div></div>
 <div id="phone" aria-label="Telefon"><div id="pScr"><div class="psb"><span id="pTime">08:00</span><i></i><span>5G ▮▮▮</span></div><div id="pBody"></div></div><button id="pHome" aria-label="Ana ekran"></button></div>
+<div id="credits" role="dialog" aria-modal="true" aria-label="Emeği geçenler"><div id="crPan" tabindex="-1"></div></div>
 <div id="start">
  <h1><span>KAĞITHANE</span>SOKAKLAR</h1>
  <div class="sub">Barış iki yıl sonra mahalleye döndü. Babasının tamirhanesi kapalı, kapıda bir borç senedi, derenin kenarında bir rezidans projesi. Mahalle aynı mahalle mi?</div>
  <div class="keys"><kbd>W A S D</kbd> yürü / sür · <kbd>Shift</kbd> koş · <kbd>Fare</kbd> bak (tıkla: kilitle) · <kbd>E</kbd> konuş / gir · <kbd>F</kbd> araca bin · <kbd>M</kbd> harita · <kbd>1-4</kbd> seçim</div>
  <div class="row"><button id="bNew">YENİ OYUN</button><button id="bCont" class="alt" style="display:none">DEVAM ET</button></div>
+ <div class="row small"><button id="bSaveFile" style="display:none">Kaydı indir</button><button id="bLoadFile" disabled>Dosyadan kayıt yükle</button><button id="bCredits">Emeği geçenler</button><input type="file" id="saveFileInput" accept=".json,application/json" hidden></div>
+ <div id="saveNote" role="status"></div>
  <div class="keys" id="ld" style="opacity:.6">Şehir kuruluyor…</div>
 </div>
 
-<!-- Three.js şimdilik eski yerinden (CDN) geliyor; 6. adımda npm'e taşınacak. -->
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

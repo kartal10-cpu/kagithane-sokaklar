@@ -93,3 +93,5 @@ export * from './core/lateHooks.js';
 export * from './story/nightSite.js';
 export * from './story/stepExtras.js';
 export * from './core/pointerLock.js';
+export * from './ui/credits.js';
+export * from './systems/saveFile.js';

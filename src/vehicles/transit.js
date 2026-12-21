@@ -4,7 +4,7 @@ import { linearColor, angleDiff, randomPick, random } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
 import { materials } from '../world/textures.js';
 import { GeometryBuilder, whiteColor } from '../world/geometry.js';
-import { districtInfo, mainRoadWidth, districtEdgesX, districtEdgesZ, roads, districtAt, neighborhoodAt } from '../world/layout.js';
+import { districtInfo, mainRoadWidth, districtEdgesX, districtEdgesZ, roads, districtAt, neighborhoodAt, cityScale } from '../world/layout.js';
 import { addCollider, signTexture } from '../world/cityBuild.js';
 import { pushOutOfObstacles } from '../world/collision.js';
 import { aiCars, player, cameraYaw, clockMinutes, money, setCameraYaw, setClockMinutes } from '../core/state.js';
@@ -21,7 +21,7 @@ export function nameForStop(x,z){const d=neighborhoodAt(x,z);let best=null,bd=1e
 // Otobüsler oyun açılırken (modeller yüklenmeden) kurulur; modeller gelince gerçek otobüsle değiştirilir.
 export function upgradeBusModels(){for(const b of buses){scene.remove(b.m);b.m=createBusMesh(b.L);b.box=null;}}
 export function buildTransit(){const sh=new GeometryBuilder(),gl=new GeometryBuilder(),seat=new GeometryBuilder();
- for(const L of busLines){buildLineGeometry(L);L.stops=[];for(const q of L.seg){for(let t=120;t<q.len-80;t+=330){const s=q.s0+t;const p=linePosition(L,s,mainRoadWidth/2+1.3);let ex=busStops.find(o=>Math.hypot(o.x-p.x,o.z-p.z)<35);if(!ex){ex={x:p.x,z:p.z,fx:q.fx,fz:q.fz,name:nameForStop(p.x,p.z),lines:[]};busStops.push(ex);
+ for(const L of busLines){buildLineGeometry(L);L.stops=[];for(const q of L.seg){for(let t=cityScale(120);t<q.len-cityScale(80);t+=cityScale(330)){const s=q.s0+t;const p=linePosition(L,s,mainRoadWidth/2+1.3);let ex=busStops.find(o=>Math.hypot(o.x-p.x,o.z-p.z)<35);if(!ex){ex={x:p.x,z:p.z,fx:q.fx,fz:q.fz,name:nameForStop(p.x,p.z),lines:[]};busStops.push(ex);
    const rx=-q.fz,rz=q.fx;const bx=p.x+rx*.6,bz=p.z+rz*.6;const along=q.fx!==0;const hl=1.7,hd=.6;const x0=bx-(along?hl:hd),x1=bx+(along?hl:hd),z0=bz-(along?hd:hl),z1=bz+(along?hd:hl);
    sh.box(x0,2.45,z0,x1,2.6,z1,linearColor('#3a4350'));const bk=along?[x0,z1-.06+(rz>0?0:-(z1-z0)+.12)]:[x1-.06+(rx>0?0:-(x1-x0)+.12),z0];
    if(along){const zz=rz>0?z1-.05:z0+.05;gl.box(x0,.2,zz-.03,x1,2.45,zz+.03,whiteColor);sh.box(x0,.2,zz-.06,x0+.08,2.45,zz+.06,linearColor('#3a4350'));sh.box(x1-.08,.2,zz-.06,x1,2.45,zz+.06,linearColor('#3a4350'));seat.box(x0+.3,.5,zz-(rz>0?.45:-.05),x1-.3,.6,zz-(rz>0?.05:-.45),linearColor('#8a5a36'));}

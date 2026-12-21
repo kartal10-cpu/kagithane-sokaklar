@@ -4,7 +4,7 @@ import { linearColor, seededRandom, seededPick, seededInt, seededRange } from '.
 import { camera, scene } from '../core/renderer.js';
 import { facadeTextures, materials, textures } from './textures.js';
 import { GeometryBuilder, whiteColor } from './geometry.js';
-import { cityBlocks, districtInfo, mainRoadWidth, districtEdgesZ, roadNodes, roads, riverX, sidewalkWidth } from './layout.js';
+import { cityBlocks, districtInfo, mainRoadWidth, districtEdgesZ, roadNodes, roads, riverX, sidewalkWidth, cityScale, CITY_HALF, cityBounds, cityX, cityZ, RIVER_HALF, RIVER_WATER_HALF } from './layout.js';
 import { businessList, businessTypes } from './businesses.js';
 import { houseModelsReady, placeHouseModels } from './houseAssets.js';
 import { ChunkedInstances, addSplitByArea } from './chunkedInstances.js';
@@ -23,20 +23,20 @@ export function lotsForBlock(b){const W=b.x1-b.x0-2*sidewalkWidth,D=b.z1-b.z0-2*
   const row=(axis,from,to,fixed0,fixed1,face)=>{let p=from;while(p<to-4){let w=seededRange(9,17);if(to-p-w<8)w=to-p;const r=axis==='x'?{x0:p,x1:p+w,z0:fixed0,z1:fixed1}:{x0:fixed0,x1:fixed1,z0:p,z1:p+w};r.face=face;r.corner=(p===from||p+w>=to-0.01);L.push(r);p+=w;}};
   row('x',x0,x1,z0,z0+dp,'n');row('x',x0,x1,z1-dp,z1,'s');row('z',z0+dp,z1-dp,x0,x0+dp,'w');row('z',z0+dp,z1-dp,x1-dp,x1,'e');L.court={x0:x0+dp,x1:x1-dp,z0:z0+dp,z1:z1-dp};}
  else if(kind==='tower'){const n=Math.max(1,Math.floor(W/48)),m=Math.max(1,Math.floor(D/48));const cw=W/n,cd=D/m;for(let a=0;a<n;a++)for(let c=0;c<m;c++){const s=Math.min(cw,cd)*seededRange(.42,.55);const cx=x0+cw*(a+.5),cz=z0+cd*(c+.5);L.push({x0:cx-s/2,x1:cx+s/2,z0:cz-s/2,z1:cz+s/2,face:c===0?'n':'s',tower:true});}}
- else if(kind==='ware'){const n=W>60?2:1,m=D>60?2:1;const cw=W/n,cd=D/m;for(let a=0;a<n;a++)for(let c=0;c<m;c++){const pad=seededRange(2,6);L.push({x0:x0+cw*a+pad,x1:x0+cw*(a+1)-pad,z0:z0+cd*c+pad,z1:z0+cd*c+Math.min(cd-pad,seededRange(16,26)),face:c===0?'n':'s',ware:true});if(c===1){const l=L[L.length-1];l.z0=z1-(l.z1-l.z0)-pad;l.z1=z1-pad;}}}
+ else if(kind==='ware'){const n=W>60?2:1,m=D>60?2:1;const cw=W/n,cd=D/m;for(let a=0;a<n;a++)for(let c=0;c<m;c++){const pad=seededRange(2,6);L.push({x0:x0+cw*a+pad,x1:x0+cw*(a+1)-pad,z0:z0+cd*c+pad,z1:z0+cd*c+Math.min(cd-pad,Math.max(cd*.8,seededRange(16,26))),face:c===0?'n':'s',ware:true});if(c===1){const l=L[L.length-1];l.z0=z1-(l.z1-l.z0)-pad;l.z1=z1-pad;}}}
  else if(kind==='house'){const n=Math.max(1,Math.floor(W/19)),m=Math.max(1,Math.floor(D/19));const cw=W/n,cd=D/m;for(let a=0;a<n;a++)for(let c=0;c<m;c++){if(m>2&&c>0&&c<m-1&&a>0&&a<n-1)continue;const s=seededRange(8.5,11);const cx=x0+cw*(a+.5),cz=z0+cd*(c+.5);L.push({x0:cx-s/2,x1:cx+s/2,z0:cz-s/2,z1:cz+s/2,face:c===0?'n':c===m-1?'s':a===0?'w':'e',house:true,lot:{x0:x0+cw*a,x1:x0+cw*(a+1),z0:z0+cd*c,z1:z0+cd*(c+1)}});}}
  return L;}
 export const trees=[],lamps=[],benches=[],decorations=[],streetEdges=[],shopFronts=[];
 export function buildCity(){
  // ground
  window.__cam=camera;const g0=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),materials.grass);textures.grass.repeat.set(400,400);g0.rotation.x=-Math.PI/2;g0.position.y=-0.05;g0.receiveShadow=true;scene.add(g0);
- const ga=new THREE.Mesh(new THREE.PlaneGeometry(1640,1640),materials.asphalt);ga.rotation.x=-Math.PI/2;ga.position.y=0;ga.receiveShadow=true;scene.add(ga);
+ const ga=new THREE.Mesh(new THREE.PlaneGeometry(cityBounds.x1-cityBounds.x0+mainRoadWidth,cityBounds.z1-cityBounds.z0+mainRoadWidth),materials.asphalt);ga.rotation.x=-Math.PI/2;ga.position.set((cityBounds.x0+cityBounds.x1)/2,0,(cityBounds.z0+cityBounds.z1)/2);ga.receiveShadow=true;scene.add(ga);
  const side=new GeometryBuilder(),grassG=new GeometryBuilder(),curb=new GeometryBuilder(),lines=new GeometryBuilder(),yl=new GeometryBuilder(),stoneG=new GeometryBuilder(),waterG=new GeometryBuilder();
  for(const b of cityBlocks){const di=districtInfo[b.d];
   // sidewalk slab (pavement)
   side.box(b.x0,0,b.z0,b.x1,0.16,b.z1,whiteColor,null,false);side.quad([b.x0,.16,b.z1],[b.x1,.16,b.z1],[b.x1,.16,b.z0],[b.x0,.16,b.z0],[0,1,0],[b.x0/3.2,b.z0/3.2,b.x1/3.2,b.z1/3.2],whiteColor);
   curb.box(b.x0-.12,0,b.z0-.12,b.x1+.12,.17,b.z0+.12,whiteColor);curb.box(b.x0-.12,0,b.z1-.12,b.x1+.12,.17,b.z1+.12,whiteColor);curb.box(b.x0-.12,0,b.z0,b.x0+.12,.17,b.z1,whiteColor);curb.box(b.x1-.12,0,b.z0,b.x1+.12,.17,b.z1,whiteColor);
-  if(b.river){const rx0=b.river==='e'?b.x1:riverX-10,rx1=b.river==='e'?riverX+10:b.x0;}
+  if(b.river){const rx0=b.river==='e'?b.x1:riverX-RIVER_HALF,rx1=b.river==='e'?riverX+RIVER_HALF:b.x0;}
   if(di.kind==='plaza'){buildPlaza(b,side,grassG);continue;}
   if(di.kind==='park'){buildPark(b,grassG);continue;}
   const lots=lotsForBlock(b);if(lots.court&&lots.court.x1-lots.court.x0>8&&lots.court.z1-lots.court.z0>8){const c=lots.court;grassG.quad([c.x0+1,.18,c.z1-1],[c.x1-1,.18,c.z1-1],[c.x1-1,.18,c.z0+1],[c.x0+1,.18,c.z0+1],[0,1,0],[0,0,(c.x1-c.x0)/4,(c.z1-c.z0)/4],whiteColor);for(let k=0;k<Math.min(5,(c.x1-c.x0)*(c.z1-c.z0)/220);k++)trees.push([seededRange(c.x0+3,c.x1-3),seededRange(c.z0+3,c.z1-3),seededRange(.8,1.2),'yard']);}
@@ -45,11 +45,11 @@ export function buildCity(){
   const per=[[b.x0,b.z0,b.x1,b.z0,'n'],[b.x0,b.z1,b.x1,b.z1,'s'],[b.x0,b.z0,b.x0,b.z1,'w'],[b.x1,b.z0,b.x1,b.z1,'e']];
   for(const [ax,az,bx,bz,f] of per){const len=Math.hypot(bx-ax,bz-az);const nx=f==='w'?1:f==='e'?-1:0,nz=f==='n'?1:f==='s'?-1:0;for(let s=8;s<len-6;s+=seededRange(14,22)){const t=s/len;const x=ax+(bx-ax)*t+nx*0.9,z=az+(bz-az)*t+nz*0.9;if(seededRandom()<(di.kind==='ware'?.15:di.kind==='tower'?.8:.45))trees.push([x,z,seededRange(.7,1),'street']);}for(let s=12;s<len-6;s+=34)lamps.push([ax+(bx-ax)*s/len+nx*0.5,az+(bz-az)*s/len+nz*0.5,f]);streetEdges.push([ax,az,bx,bz,f,di.kind]);}}
  // river (dere): water + stone banks + railings
- {const z0=districtEdgesZ[2]+mainRoadWidth/2,z1=820;const hs=roads.filter(r=>!r.v&&r.a<riverX&&r.b>riverX&&r.c>districtEdgesZ[2]-1).map(r=>r).sort((a,b)=>a.c-b.c);let zs=[z0];for(const h of hs){if(h.c<=z0)continue;zs.push(h.c-h.w/2,h.c+h.w/2);}zs.push(z1);
-  for(let k=0;k<zs.length-1;k+=2){const a=zs[k],b=zs[k+1];if(b-a<1)continue;waterG.quad([riverX-7,.02,b],[riverX+7,.02,b],[riverX+7,.02,a],[riverX-7,.02,a],[0,1,0],[0,a/14,1,b/14],whiteColor);stoneG.box(riverX-10,0,a,riverX-7,.5,b,whiteColor,null);stoneG.box(riverX+7,0,a,riverX+10,.5,b,whiteColor,null);
-   for(let z=a+2;z<b-1;z+=2.5){decorations.push(['rail',riverX-8.5,z]);decorations.push(['rail',riverX+8.5,z]);}places.riverSeg=(places.riverSeg||[]).concat([[a,b]]);}
+ {const z0=districtEdgesZ[2]+mainRoadWidth/2,z1=cityBounds.z1+mainRoadWidth/2;const hs=roads.filter(r=>!r.v&&r.a<riverX&&r.b>riverX&&r.c>districtEdgesZ[2]-1).map(r=>r).sort((a,b)=>a.c-b.c);let zs=[z0];for(const h of hs){if(h.c<=z0)continue;zs.push(h.c-h.w/2,h.c+h.w/2);}zs.push(z1);
+  for(let k=0;k<zs.length-1;k+=2){const a=zs[k],b=zs[k+1];if(b-a<1)continue;waterG.quad([riverX-RIVER_WATER_HALF,.02,b],[riverX+RIVER_WATER_HALF,.02,b],[riverX+RIVER_WATER_HALF,.02,a],[riverX-RIVER_WATER_HALF,.02,a],[0,1,0],[0,a/14,1,b/14],whiteColor);stoneG.box(riverX-RIVER_HALF,0,a,riverX-RIVER_WATER_HALF,.5,b,whiteColor,null);stoneG.box(riverX+RIVER_WATER_HALF,0,a,riverX+RIVER_HALF,.5,b,whiteColor,null);
+   for(let z=a+2;z<b-1;z+=2.5){decorations.push(['rail',riverX-(RIVER_WATER_HALF+RIVER_HALF)/2,z]);decorations.push(['rail',riverX+(RIVER_WATER_HALF+RIVER_HALF)/2,z]);}places.riverSeg=(places.riverSeg||[]).concat([[a,b]]);}
   // bridges: low parapets
-  for(const h of hs){stoneG.box(riverX-10,.16,h.c-h.w/2-.5,riverX+10,1.1,h.c-h.w/2,whiteColor);stoneG.box(riverX-10,.16,h.c+h.w/2,riverX+10,1.1,h.c+h.w/2+.5,whiteColor);}}
+  for(const h of hs){stoneG.box(riverX-RIVER_HALF,.16,h.c-h.w/2-.5,riverX+RIVER_HALF,1.1,h.c-h.w/2,whiteColor);stoneG.box(riverX-RIVER_HALF,.16,h.c+h.w/2,riverX+RIVER_HALF,1.1,h.c+h.w/2+.5,whiteColor);}}
  // road markings
  for(const r of roads){const L=r.b-r.a;if(r.main){for(let s=r.a+4;s<r.b-4;s+=1){}const g=yl;const w=.22;if(r.v){g.quad([r.c-.35,.03,r.b],[r.c-.35+w,.03,r.b],[r.c-.35+w,.03,r.a],[r.c-.35,.03,r.a],[0,1,0],[0,0,1,1],whiteColor);g.quad([r.c+.13,.03,r.b],[r.c+.13+w,.03,r.b],[r.c+.13+w,.03,r.a],[r.c+.13,.03,r.a],[0,1,0],[0,0,1,1],whiteColor);}else{g.quad([r.a,.03,r.c+.35],[r.b,.03,r.c+.35],[r.b,.03,r.c+.35-w],[r.a,.03,r.c+.35-w],[0,1,0],[0,0,1,1],whiteColor);g.quad([r.a,.03,r.c-.13],[r.b,.03,r.c-.13],[r.b,.03,r.c-.13-w],[r.a,.03,r.c-.13-w],[0,1,0],[0,0,1,1],whiteColor);}
    for(const off of [-3.7,3.7])for(let s=r.a+3;s<r.b-3;s+=9){if(r.v)lines.quad([r.c+off-.08,.03,s+3.5],[r.c+off+.08,.03,s+3.5],[r.c+off+.08,.03,s],[r.c+off-.08,.03,s],[0,1,0],[0,0,1,1],whiteColor);else lines.quad([s,.03,r.c+off+.08],[s+3.5,.03,r.c+off+.08],[s+3.5,.03,r.c+off-.08],[s,.03,r.c+off-.08],[0,1,0],[0,0,1,1],whiteColor);}}
@@ -71,21 +71,25 @@ export function buildPlaza(b,side,grassG){// Çarşı Meydanı: belediye, cami, 
  decorations.push(['fountain',cx,cz]);for(let a=0;a<8;a++)benches.push([cx+Math.cos(a/8*6.28)*16,cz+Math.sin(a/8*6.28)*16,a/8*6.28+Math.PI/2,cx,cz]);
  places.busStop={x:cx-60,z:b.z1+2};}
 export function buildPark(b,grassG){const x0=b.x0+sidewalkWidth,x1=b.x1-sidewalkWidth,z0=b.z0+sidewalkWidth,z1=b.z1-sidewalkWidth;grassG.quad([x0,.2,z1],[x1,.2,z1],[x1,.2,z0],[x0,.2,z0],[0,1,0],[0,0,(x1-x0)/4,(z1-z0)/4],whiteColor);
- const cx=(x0+x1)/2,cz=(z0+z1)/2;places.park={x:cx,z:cz};decorations.push(['pond',cx,cz]);for(let k=0;k<160;k++){const x=seededRange(x0+4,x1-4),z=seededRange(z0+4,z1-4);if(Math.hypot(x-cx,z-cz)<34)continue;trees.push([x,z,seededRange(.9,1.6),'park']);}
- for(let a=0;a<12;a++)benches.push([cx+Math.cos(a/12*6.28)*40,cz+Math.sin(a/12*6.28)*40,a/12*6.28+Math.PI/2,cx,cz]);decorations.push(['play',cx+70,cz-60]);}
+ const cx=(x0+x1)/2,cz=(z0+z1)/2;places.park={x:cx,z:cz};decorations.push(['pond',cx,cz-10]);/* gölet biraz kuzeyde, güneyine halı saha sığsın */for(let k=0;k<160;k++){const x=seededRange(x0+4,x1-4),z=seededRange(z0+4,z1-4);if(Math.hypot(x-cx,z-cz+10)<34)continue;trees.push([x,z,seededRange(.9,1.6),'park']);}
+ for(let a=0;a<12;a++)benches.push([cx+Math.cos(a/12*6.28)*40,cz+Math.sin(a/12*6.28)*40,a/12*6.28+Math.PI/2,cx,cz]);decorations.push(['play',cx+18,cz-36]);}
 export const specialLots=[];
 export function lotFront(l){const cx=(l.x0+l.x1)/2,cz=(l.z0+l.z1)/2;switch(l.face){case 'n':return {x:cx,z:l.z0,nx:0,nz:-1,w:l.x1-l.x0};case 's':return {x:cx,z:l.z1,nx:0,nz:1,w:l.x1-l.x0};case 'w':return {x:l.x0,z:cz,nx:-1,nz:0,w:l.z1-l.z0};default:return {x:l.x1,z:cz,nx:1,nz:0,w:l.z1-l.z0};}}
 export function placeBusinesses(){
- const pref={sukru:[60,560],cinaralti:[riverX+30,330],kose:[30,-230],yasar:[-120,-230],kemal:[620,-40],demir:[640,40],depo:[760,-700],ferhat:[-600,-600],saglik:[-60,40],galeri:[600,-300],parca:[650,-420],home:[300,420]};
+ // Hikâye dükkânlarının tercih ettiği yerler (ilk şehrin ölçüsünde yazılı, cityScale ile küçültülür).
+ const pref=Object.fromEntries(Object.entries({sukru:[60,560],cinaralti:[-300,330],kose:[30,-230],yasar:[-120,-230],kemal:[620,-40],demir:[640,40],depo:[760,-700],ferhat:[-600,-600],saglik:[-60,40],galeri:[600,-300],parca:[650,-420],sifa:[-310,-330],dereecz:[-635,-10],dem:[-635,-330],cicek:[620,280],mahmarket:[660,340],home:[300,420]}).map(([k,[x,z]])=>[k,[cityX(x),cityZ(z)]]));
  const free=buildingLots.filter(l=>lotFront(l).w>=8);
  const used=new Set();const placed=[];
  const choose=(id,type,dist,near)=>{let best=null,bs=1e9;for(const l of free){if(used.has(l))continue;if(l.d!==dist&&!(dist==='carsi'&&l.d==='carsi'))continue;const f=lotFront(l);if(type==='benzin'&&!l.corner)continue;
-  let s=near?Math.hypot(f.x-near[0],f.z-near[1]):seededRange(0,400);for(const p of placed){const d=Math.hypot(p.x-f.x,p.z-f.z);if(d<14)s+=1000;if(p.type===type&&d<160)s+=500;}if(type==='bakkal'&&l.corner)s-=60;if(s<bs){bs=s;best=l;}}return best;};
+  let s=near?Math.hypot(f.x-near[0],f.z-near[1]):seededRange(0,cityScale(400));for(const p of placed){const d=Math.hypot(p.x-f.x,p.z-f.z);if(d<14)s+=1000;if(p.type===type&&d<cityScale(160))s+=500;}if(type==='bakkal'&&l.corner)s-=60;if(s<bs){bs=s;best=l;}}return best;};
  for(const [id,name,type,dist] of businessList){const l=choose(id,type,dist,pref[id]);if(!l)continue;used.add(l);const f=lotFront(l);const S={id,name,type,lab:businessTypes[type].lab,col:businessTypes[type].col,int:businessTypes[type].int,lot:l,x:f.x+f.nx*1.6,z:f.z+f.nz*1.6,fx:f.x,fz:f.z,nx:f.nx,nz:f.nz,d:dist};l.shop=S;shops.push(S);placed.push({x:f.x,z:f.z,type});}
  // player's home (Lale Apartmanı) in Kuyulu
  {let best=null,bs=1e9;for(const l of free){if(used.has(l)||l.d!=='kuyulu')continue;const f=lotFront(l);const s=Math.hypot(f.x-pref.home[0],f.z-pref.home[1]);if(s<bs){bs=s;best=l;}}used.add(best);const f=lotFront(best);best.home=true;places.home={lot:best,x:f.x+f.nx*1.6,z:f.z+f.nz*1.6,fx:f.x,fz:f.z,nx:f.nx,nz:f.nz,name:'Lale Apartmanı No:7'};}
  // gas stations: 2 corner lots on main roads
- const gs=[['Yol Akaryakıt',[-200,200]],['Kent Petrol',[300,-160]]];for(const [n,near] of gs){let bb=null,bs=1e9;for(const b of cityBlocks){const di=districtInfo[b.d];if(!di.sp||di.kind==='tower'||b.x1-b.x0<40||b.z1-b.z0<34)continue;const s=Math.hypot(b.x0-near[0],b.z0-near[1]);if(s<bs){bs=s;bb=b;}}if(!bb)continue;const g={x0:bb.x0+sidewalkWidth,z0:bb.z0+sidewalkWidth,x1:bb.x0+sidewalkWidth+24,z1:bb.z0+sidewalkWidth+18};for(let i=buildingLots.length-1;i>=0;i--){const l=buildingLots[i];if(l.x0<g.x1&&l.x1>g.x0&&l.z0<g.z1&&l.z1>g.z0){if(l.shop){const k=shops.indexOf(l.shop);if(k>=0)shops.splice(k,1);}buildingLots.splice(i,1);}}const best=Object.assign(g,{face:'n',corner:true,gas:true,d:bb.d,block:bb});buildingLots.push(best);used.add(best);const f=lotFront(best);const S={id:'gas'+shops.length,name:n,type:'benzin',lab:'Benzinlik',col:'#e67e22',int:'market',lot:best,x:f.x+f.nx*1.6,z:f.z+f.nz*1.6,fx:f.x,fz:f.z,nx:f.nx,nz:f.nz,d:best.d};best.shop=S;shops.push(S);}
+ const gs=[['Yol Akaryakıt',[cityX(-200),cityZ(200)]],['Kent Petrol',[cityX(300),cityZ(-160)]]];for(const [n,near] of gs){let bb=null,bs=1e9;for(const b of cityBlocks){const di=districtInfo[b.d];if(!di.sp||di.kind==='tower'||b.x1-b.x0<40||b.z1-b.z0<34)continue;
+  // Benzinlik bir dükkânın ya da evin üstüne gelmesin (gelirse o dükkân haritadan silinirdi; ör. Cengo'nun gittiği Emekliler Kahvesi)
+  const gx0=b.x0+sidewalkWidth,gz0=b.z0+sidewalkWidth;if(buildingLots.some(l=>(l.shop||l.home)&&l.x0<gx0+24&&l.x1>gx0&&l.z0<gz0+18&&l.z1>gz0))continue;
+  const s=Math.hypot(b.x0-near[0],b.z0-near[1]);if(s<bs){bs=s;bb=b;}}if(!bb)continue;const g={x0:bb.x0+sidewalkWidth,z0:bb.z0+sidewalkWidth,x1:bb.x0+sidewalkWidth+24,z1:bb.z0+sidewalkWidth+18};for(let i=buildingLots.length-1;i>=0;i--){const l=buildingLots[i];if(l.x0<g.x1&&l.x1>g.x0&&l.z0<g.z1&&l.z1>g.z0){if(l.shop){const k=shops.indexOf(l.shop);if(k>=0)shops.splice(k,1);}buildingLots.splice(i,1);}}const best=Object.assign(g,{face:'n',corner:true,gas:true,d:bb.d,block:bb});buildingLots.push(best);used.add(best);const f=lotFront(best);const S={id:'gas'+shops.length,name:n,type:'benzin',lab:'Benzinlik',col:'#e67e22',int:'market',lot:best,x:f.x+f.nx*1.6,z:f.z+f.nz*1.6,fx:f.x,fz:f.z,nx:f.nx,nz:f.nz,d:best.d};best.shop=S;shops.push(S);}
  // bus stop for intro: Dereboyu south main road
  places.busStopDere={x:riverX+40,z:districtEdgesZ[5]-mainRoadWidth/2-1.5};}
 export const shopColors={};
@@ -176,4 +180,4 @@ export function buildProps(){
  const ds=new ChunkedInstances(new THREE.CylinderGeometry(.45,.08,.2,10),new THREE.MeshStandardMaterial({color:0xf2f2f2}),dishes.length);dishes.forEach((d,i)=>{o.position.set(d[1],d[2]+.6,d[3]);o.rotation.set(.9,seededRandom()*6,0);o.updateMatrix();ds.setMatrixAt(i,o.matrix);});ds.addTo(scene);
  const rl=new ChunkedInstances(new THREE.BoxGeometry(.08,1,.08),materials.metal,rails.length);rails.forEach((d,i)=>{o.position.set(d[1],.9,d[2]);o.rotation.set(0,0,0);o.updateMatrix();rl.setMatrixAt(i,o.matrix);});rl.addTo(scene);
  // river collision
- for(const [a,b] of places.riverSeg||[])addCollider({x0:riverX-10,x1:riverX+10,z0:a,z1:b,h:.5,kind:'water'});}
+ for(const [a,b] of places.riverSeg||[])addCollider({x0:riverX-RIVER_HALF,x1:riverX+RIVER_HALF,z0:a,z1:b,h:.5,kind:'water'});}

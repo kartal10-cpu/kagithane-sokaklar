@@ -1,0 +1,252 @@
+{
+  "onStart": [
+    {
+      "setTime": {
+        "hour": 12,
+        "addDays": 1
+      }
+    },
+    {
+      "placeNpc": "ferhat",
+      "nearShop": "balikci",
+      "side": 3,
+      "out": 1.2
+    }
+  ],
+  "steps": [
+    {
+      "d": "Ferhat Bey seni yemeğe çağırdı: Harmantepe'deki balıkçının önünde bekliyor.",
+      "who": "ferhat",
+      "speaker": "Ferhat Bey",
+      "lines": [
+        "Barış Bey. Geldiğin için teşekkür ederim. Kız kardeşin için de kusura bakma, bir yanlış anlaşılma olmuş.",
+        "Ben de babasız büyüdüm. Sanayide yerde yattım. Kimse bana bir şey vermedi, ben de aldım. Sende o inadı görüyorum.",
+        "Teklifim basit: Dere Rezidans'ın bütün araç servisi Demir Oto'nun olsun. On yıllık sözleşme. Karşılığında babandan kalan eski bir kâğıt. Bir harita.",
+        {
+          "t": "(Masaya bir zarf koydu. Şişkin.)",
+          "choices": [
+            {
+              "t": "\"O kâğıtta insanlar ölür yazıyor Ferhat Bey. Bunu biliyor musunuz?\"",
+              "effects": {
+                "flags": {
+                  "itibar": 1,
+                  "ferhatAcik": true
+                }
+              },
+              "then": [
+                "(Gülümsemesi dondu.) Demek sende. ...Su her yerden akar delikanlı. Önemli olan kimin üstüne aktığı.",
+                "(Zarfı cebine geri koydu.) Yarın çok geç olacak."
+              ]
+            },
+            {
+              "t": "\"Düşünmem lazım. Biraz zaman verin.\" (oyala)",
+              "effects": {
+                "flags": {
+                  "oyala": true
+                }
+              },
+              "then": [
+                "Akıllı adam. Düşün. Ama toplantıya kadar. ...Zaten o zamana kadar temel atılmış olur.",
+                {
+                  "who": "Barış",
+                  "t": "Meclis karar vermeden mi?"
+                },
+                "(Bir an sustu.) Lafın gelişi."
+              ]
+            },
+            {
+              "t": "Zarfı al, haritayı ver. (15.000 ₺)",
+              "effects": {
+                "money": 15000,
+                "flags": {
+                  "rusvet": true,
+                  "harita": false,
+                  "haritaSatildi": true,
+                  "deniz": -2,
+                  "cengo": -1
+                },
+                "item": [
+                  "Eski dere haritası",
+                  -1
+                ]
+              },
+              "then": [
+                "Doğru karar. Baban da böyle yapsaydı o kepenk hiç inmezdi.",
+                "(Haritayı katlayıp iç cebine koydu. Zarf elinde kurşun gibi ağır.)"
+              ]
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "clearNpc": "ferhat"
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Tuna mesaj attı: Dem Kafe'nin önünde (Telsizler) seni bekliyor.",
+      "who": "tuna",
+      "speaker": "Tuna",
+      "lines": [
+        {
+          "when": {
+            "flag": "tunaKirgin"
+          },
+          "then": [
+            "Yakama yapışacaksan baştan söyle. ...Yok, hak ettim. Otur."
+          ],
+          "else": [
+            "Barış. Geldin. Sağ ol."
+          ]
+        },
+        {
+          "when": {
+            "flag": "haritaSatildi"
+          },
+          "then": [
+            "Haritayı vermişsin. Ferhat Bey ofiste kahkaha attı. Hiç öyle güldüğünü duymamıştım."
+          ],
+          "else": [
+            "Seni ikna edemeyince ofiste bardak fırlattı. Hiç öyle görmemiştim."
+          ]
+        },
+        "Dinle: Geceleri bir yere gidiyor. Şoförsüz, telefonsuz. Bana bile \"nereye\" diye sordurmuyor.",
+        {
+          "t": "Proje müdürü benim, ama bu işin kâğıdı yok bende. Anlıyor musun?",
+          "choices": [
+            {
+              "t": "\"Teşekkür ederim Tuna. Bunu unutmam.\"",
+              "effects": {
+                "flags": {
+                  "tunaGuven": true
+                }
+              },
+              "then": [
+                "(Gözlerini kaçırdı.) Teşekkür etme. Sadece... mecliste yüzüme bak, yeter."
+              ]
+            },
+            {
+              "t": "\"Bana niye anlatıyorsun? Yine bir oyun mu?\"",
+              "then": [
+                "Oyun olsa gözüne bakabilir miydim? İnanma, haklısın. Ama git bak."
+              ]
+            }
+          ]
+        },
+        "Bu akşam ofisten çıkacak. Siyah araba. Uzaktan takip et, görünme."
+      ],
+      "after": [
+        {
+          "when": {
+            "hourBefore": 20
+          },
+          "then": [
+            {
+              "setTime": {
+                "hour": 20.5
+              }
+            }
+          ]
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Akşam oldu. Bir araçla Ferhat İnşaat'a git ve çıkmasını bekle (Sultan Selim).",
+      "goto": {
+        "shop": "ferhat"
+      },
+      "r": 14,
+      "speaker": "Barış",
+      "lines": [
+        "(Ofisin ışıkları söndü. Ferhat Bey tek başına çıktı, siyah arabaya bindi.)",
+        "(Farlarını yakmadan hareket etti. Fazla yaklaşma ama gözden de kaçırma.)"
+      ],
+      "after": [
+        {
+          "action": "spawnFerhatCar"
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Ferhat'ın siyah arabasını takip et! Çok uzaklaşma.",
+      "follow": true,
+      "tgt": "van",
+      "resume": -1
+    },
+    {
+      "d": "Gördüklerini Köşe Kafe'de Deniz'e anlat (Çeliktepe).",
+      "showSite": true,
+      "who": "deniz",
+      "speaker": "Deniz",
+      "lines": [
+        {
+          "when": {
+            "flag": "ferhatIzlendi"
+          },
+          "then": [
+            {
+              "who": "Barış",
+              "t": "Yahya Kemal'de bir arsaya girdi. Çevresi brandayla kapalı. İçeriden motor sesi geliyordu."
+            }
+          ],
+          "else": [
+            {
+              "who": "Barış",
+              "t": "Kaybettim. Ama Yahya Kemal tarafına döndü. Orada etrafı brandayla kapalı bir arsa var."
+            }
+          ]
+        },
+        "O arsa için ruhsat yok Barış. Dün belediyenin listesine baktım.",
+        "Bir şey soracağım. Bugün Ferhat'la balıkçıda oturmuşsun. Mahallede konuşuluyor.",
+        {
+          "t": "(Kahve makinesini kapattı. Cevap bekliyor.)",
+          "choices": [
+            {
+              "t": "Her şeyi olduğu gibi anlat.",
+              "then": [
+                {
+                  "when": {
+                    "flag": "haritaSatildi"
+                  },
+                  "then": [
+                    "(Uzun bir sessizlik.) Babanın haritasını sattın yani. ...Söylediğin için teşekkür ederim. Kızgınım. Ama yalan söyleseydin giderdim."
+                  ],
+                  "else": [
+                    "Bana sorarsan en zor kısmını yapmışsın: Oturup dinlemiş ve kalkmışsın."
+                  ]
+                },
+                {
+                  "effects": {
+                    "flags": {
+                      "deniz": 1,
+                      "denizDurust": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "t": "\"Önemli bir şey değildi.\"",
+              "effects": {
+                "flags": {
+                  "deniz": -1
+                }
+              },
+              "then": [
+                "Peki. (Bezi tezgâha bıraktı.) Önemli olunca söylersin."
+              ]
+            }
+          ]
+        },
+        "O arsada ne varsa meclisten önce görmemiz lazım."
+      ],
+      "after": [
+        "advance"
+      ]
+    }
+  ]
+}

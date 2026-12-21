@@ -20,12 +20,15 @@ export const npcDefs={
  kadir:{name:'Sarı Kadir',o:{shirt:'#e5c35a',jacket:'#3b2f1f',pants:'#222',hairc:'#c9a33a',template:'remy'},pos:h=>offsetPos(findShop('depo'),3,0)},
  ferhat:{name:'Ferhat Bey',o:{shirt:'#f4f4f4',jacket:'#2c2c2c',pants:'#2c2c2c',hairc:'#7a7a7a',template:'joe'},pos:h=>offsetPos(findShop('ferhat'),2,0)},
  gulsum:{name:'Gülsüm Teyze',o:{scarf:'#7a3a5a',shirt:'#5a4a4a',pants:'#3a2f2f',template:'martha'},pos:h=>offsetPos(findShop('cicek'),-3,0)},
+ // hidden: sadece hikâye bir yere koyunca (placeNpc) görünürler
+ elif:{name:'Elif',hidden:true,o:{shirt:'#2c6fbb',pants:'#2a2a2a',hairc:'#3b2a1d',template:'megan'},pos:h=>({x:places.home.x+3,z:places.home.z})},
+ riza:{name:'Rıza',hidden:true,o:{shirt:'#e0a02a',pants:'#1f1f1f',hairc:'#1d1611',template:'remy'},pos:h=>offsetPos(findShop('depo'),-3,0)},
 };
 // Hikâye kişileri hazır modelle çıkar (yüklenemezse kutu insan). İsim etiketi modelin büyütmesinden etkilenmesin:
 // dünyadaki yüksekliği ve boyu kutu insandakiyle aynı kalır.
 export function spawnNpcs(){for(const id in npcDefs){const d=npcDefs[id];const m=createPerson({...d.o,model:true});const tag=createNameTag(d.name);tag.position.set(0,2.35,0);if(m.userData.rig){const k=(d.o.scale||1)/m.scale.y;tag.position.y=2.35*k;tag.scale.multiplyScalar(k);}m.add(tag);npcs[id]={id,name:d.name,m,def:d,visible:true};placeNpc(id);}}
-export function placeNpc(id){const n=npcs[id];const p=n.def.pos(Math.floor(clockMinutes/60)%24);const [x,z]=pushOutOfObstacles(p.x,p.z,.4);n.m.position.set(x,.16,z);n.x=x;n.z=z;}
+export function placeNpc(id){const n=npcs[id];const p=n.def.pos(Math.floor(clockMinutes/60)%24);const [x,z]=pushOutOfObstacles(p.x,p.z,.4);n.m.position.set(x,.16,z);n.x=x;n.z=z;if(n.def.hidden)n.m.visible=false;}
 export function createNameTag(t){const c=document.createElement('canvas');const ctx=c.getContext('2d');ctx.font='700 40px Barlow,system-ui';const w=ctx.measureText(t).width+30;c.width=w;c.height=56;ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,w,56);ctx.font='700 40px Barlow,system-ui';ctx.fillStyle='#f2c14e';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,w/2,30);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthWrite:false}));s.scale.set(.45*w/56,.45,1);return s;}
 // story-temporary positions override
-export const npcOverrides={};export function setNpcPosition(id,x,z){npcOverrides[id]={x,z};const n=npcs[id];const [px,pz]=pushOutOfObstacles(x,z,.4);n.m.position.set(px,.16,pz);n.x=px;n.z=pz;}
+export const npcOverrides={};export function setNpcPosition(id,x,z){npcOverrides[id]={x,z};const n=npcs[id];const [px,pz]=pushOutOfObstacles(x,z,.4);n.m.position.set(px,.16,pz);n.x=px;n.z=pz;if(n.def.hidden)n.m.visible=true;}
 export function clearNpcOverride(id){delete npcOverrides[id];placeNpc(id);}

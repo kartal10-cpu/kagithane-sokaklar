@@ -90,4 +90,6 @@ export * from './story/sideQuests.js';
 export * from './story/cutscenes.js';
 export * from './ui/phoneExtras.js';
 export * from './core/lateHooks.js';
+export * from './story/nightSite.js';
+export * from './story/stepExtras.js';
 export * from './core/pointerLock.js';

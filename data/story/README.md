@@ -7,7 +7,7 @@ yazıyı değiştir, kaydet. `npm run dev` açıksa oyun kendiliğinden yenileni
 | Dosya | İçinde ne var |
 |---|---|
 | `chapters.json` | Bölüm kartları, oynanış sırasıyla: `t` (başlık), `p` (açılış yazısı), `key` (kalıcı ad). "BÖLÜM N" yazısı sıradan üretilir |
-| `chapter1.json` … `chapter7.json` | Her bölümün bütün adımları ve konuşmaları |
+| `chapter1.json` … `chapter14.json` | Her bölümün bütün adımları ve konuşmaları |
 | `final.json` | Son bölüm (meclis). Hep en sonda kalır |
 | `TASLAK.md` | 15 bölümün planı |
 
@@ -34,6 +34,11 @@ yazıyı değiştir, kaydet. `npm run dev` açıksa oyun kendiliğinden yenileni
 - Adımın nasıl başlayacağı: `"who": "sukru"` (bu karakterle konuş), `"enter": "home"` (bu yere gir) ya da `"goto"` (bir noktaya git; `"r"` o noktaya ne kadar yaklaşınca başlayacağı).
 - `goto` hedefleri: `{ "shop": "parca" }` (dükkân), `{ "place": "belediye" }` (özel yer), `{ "nearestShopType": "benzin" }` (en yakın o türden dükkân). Hareket eden hedefler (minibüs, müşteri arabası) kodda isimle tanımlı: `"tgt": "van"`.
 - Oyunun kendi tanıdığı diğer alanlar olduğu gibi kalır: `needCar`, `car`, `follow`, `night`, `desk`, `multi`.
+- `"limit": 110, "late": "gecKaldin"`: süreli görev. 110 saniyede bitmezse `gecKaldin` işareti açılır, görev yine devam eder.
+- `"resume": -1`: kayıt bu adımdayken yüklenirse 1 adım geriden başlar (araba takibi, müşteri arabası gibi yarım kalamayan adımlar için).
+- `"match": true`: halı saha maçı oynanır, sonuç `mac` işaretine yazılır (`kazandi` / `berabere` / `kaybetti`). `"pitchOn": true`: saha o adımda her saat açık.
+- `"site": true`: gece şantiyesinde 3 fotoğraf görevi. `"showSite": true`: şantiye sadece görünür.
+- `"noElif": true`: ev sahnesinde Elif evde değil. `"in": "depo"`: iç mekân adımında dışarı çıkılırsa geri girilebilecek yer.
 - `before`: konuşmadan hemen önce yapılacaklar (`after` ile aynı komutlar).
 - `onStart`: adım başlar başlamaz yapılacaklar. Bölüm dosyasının en üstündeki `onStart` ise bölüm başlarken çalışır.
 - `guard`: koşul tutmazsa başka bir konuşma yapılır, adım ilerlemez. Ör. `{ "if": { "money": 5000 }, "lines": ["Para tamamlanınca gel."] }`
@@ -93,6 +98,9 @@ Yazının içine `{money}` koyarsan oyuncunun o anki parası yazılır (ör. `"(
 | `{ "clearNpc": "kadir" }` | karakteri normal yerine geri gönder |
 | `{ "placeNpc": "kadir", "nearShop": "cinaralti", "dx": 6, "dz": 4 }` | karakteri bir dükkânın yanına koy (`dx`/`dz` haritaya göre metre) |
 | `{ "placeNpc": "tuna", "nearShop": "kose", "side": 2.5, "out": 0.5 }` | dükkânın kapısına göre koy: `side` kapının yanına, `out` kaldırıma doğru metre. Yer kayıtta saklanır |
+| `{ "placeNpc": "riza", "at": "pitchSide" }` | karakteri kodda adıyla tanımlı bir noktaya koy. `elif` ve `riza` sadece bir yere konunca görünür, `clearNpc` ile kaybolur |
 | `{ "toast": ["Başlık", "Açıklama"] }` | ekranın üstünde bildirim göster |
 | `{ "wait": 400, "then": [ ... ] }` | 400 milisaniye bekle, sonra içindekileri yap |
 | `{ "action": "isim" }` | kodda tanımlı özel bir olayı çalıştır |
+
+**Dikkat:** `"advance"` hiçbir zaman `wait` içinde bekletilmez. Beklerken oyuncu aynı adımı bir daha başlatırsa hikâye iki adım birden ilerler. Önce `"advance"`, sonra `exitShop`.

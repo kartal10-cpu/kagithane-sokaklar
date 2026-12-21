@@ -13,7 +13,7 @@ import { vehicleHalfSize, pushOutOfVehicleBox } from '../vehicles/vehicleBox.js'
 import { npcs, player, parkedCars, storyState, cameraPitch, cameraYaw, clockMinutes, setClockMinutes } from './state.js';
 import { storyFlags, addMoney, dialogue, toast } from '../ui/dialogue.js';
 import { findShop } from '../npc/npcs.js';
-import { fire, advanceStory, currentStep, removeVan, stepTarget } from '../story/story.js';
+import { finishChase, fire, advanceStory, currentStep, removeVan, stepTarget } from '../story/story.js';
 import { currentJob, updateSideJobText } from '../systems/jobs.js';
 import { interiorScene, updateInside } from '../world/interiors.js';
 import { edgePosition, makeParkedCar, randomEdgeNear, updatePopulation } from '../npc/population.js';
@@ -55,8 +55,8 @@ export function updateWorld(dt){const Tm=performance.now()/1000;if(byId('card').
  const want=new THREE.Vector3(tx+(cxp-tx)*f,ty+(cyp-ty)*f,tz+(czp-tz)*f);if(camera.position.distanceTo(want)>30)camera.position.copy(want);else camera.position.lerp(want,Math.min(1,dt*(f<1?14:8)));camera.lookAt(tx+Math.sin(cameraYaw)*2,ty-.1+Math.max(0,.2-cameraPitch)*7,tz+Math.cos(cameraYaw)*2);
  const sd=places.sunDir||new THREE.Vector3(-.5,.8,.4);sunLight.position.set(tx+sd.x*250,sd.y*250,tz+sd.z*250);sunLight.target.position.set(tx,0,tz);skyDome.position.set(camera.position.x,0,camera.position.z);}
 export function updateVanChase(dt){const V=places.van;const tgt=V.path[V.i+1];const d=Math.hypot(player.x-V.m.position.x,player.z-V.m.position.z);
- if(!tgt){if(d<70){storyFlags.depoBiliniyor=true;removeVan();toast('Minibüs depoya girdi','Yıldırım Lojistik Deposu');advanceStory();}else{removeVan();toast('Gözden kaybettin','Ama yönünü gördün: Sanayi');advanceStory();}return;}
- const sp=d>110?2:d>70?6:10;const vx=tgt.x-V.m.position.x,vz=tgt.z-V.m.position.z;const l=Math.hypot(vx,vz);if(l<1.5){V.i++;return;}V.m.position.x+=vx/l*sp*dt;V.m.position.z+=vz/l*sp*dt;V.m.rotation.y=Math.atan2(vx,vz);if(d>260){removeVan();toast('Gözden kaybettin','');advanceStory();}}
+ if(!tgt){finishChase(d<70);return;}
+ const sp=d>110?2:d>70?6:10;const vx=tgt.x-V.m.position.x,vz=tgt.z-V.m.position.z;const l=Math.hypot(vx,vz);if(l<1.5){V.i++;return;}V.m.position.x+=vx/l*sp*dt;V.m.position.z+=vz/l*sp*dt;V.m.rotation.y=Math.atan2(vx,vz);if(d>260)finishChase(false);}
 export const objectiveBeam=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,60,16,1,true),new THREE.MeshBasicMaterial({color:0xf2b134,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide,fog:false}));scene.add(objectiveBeam);export const jobBeam=objectiveBeam.clone();jobBeam.material=objectiveBeam.material.clone();jobBeam.material.color.set(0x63b3ff);scene.add(jobBeam);
 export function gameLoop(){requestAnimationFrame(gameLoop);const dt=Math.min(.05,frameClock.getDelta());periodicTick(dt);if(miniGame.on){miniGameTick(dt);}else if(gameStarted&&!isPaused){updateWorld(dt);weatherTick(dt);vehiclesTick(dt);liveCityTick(dt);economyTick(dt);sideQuestTick(dt);if(cutscene.on)cutsceneTick(dt);else dialogCamera(dt);}else if(!gameStarted){const T_=performance.now()/1000;camera.position.set(Math.sin(T_*.05)*cityScale(260)+cityX(80),120,Math.cos(T_*.05)*cityScale(260)+cityZ(200));camera.lookAt(cityX(0),0,cityZ(100));skyDome.position.copy(camera.position);}
  if(!player.inside)updateDistanceCulling(scene,camera,dt);renderWithLegacyLights(player.inside?interiorScene:scene,camera);frameCount++;if(gameStarted&&!player.inside&&frameCount%2===0)drawMiniMap();if(isMapOpen&&frameCount%20===0)drawBigMap();}

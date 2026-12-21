@@ -1,0 +1,264 @@
+{
+  "onStart": [
+    {
+      "setTime": {
+        "hour": 11,
+        "addDays": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "d": "Sarı Kadir haber yolladı: depo önünde seninle konuşmak istiyor (Sanayi).",
+      "who": "kadir",
+      "speaker": "Sarı Kadir",
+      "lines": [
+        "Geldin. Ben olsam gelmezdim.",
+        "Ferhat Bey avukat tutmuş. Kendine değil, bana karşı. Yangını, senetleri, hepsini \"Kadir tek başına yaptı\" diyecek.",
+        "Bende bir kâğıt var. Babanın senedi için bana verdiği talimat. Kendi el yazısı, kendi imzası. Sigortam diye saklamıştım.",
+        {
+          "when": {
+            "flag": "kadirYumusak"
+          },
+          "then": [
+            "Sen bana o akşam bir soru sordun: Niye hâlâ onun için çalışıyorum? İki gündür uyuyamadım."
+          ]
+        },
+        {
+          "t": "O kâğıt sende olursa Ferhat biter. Ne verirsin?",
+          "choices": [
+            {
+              "t": "\"Hiçbir şey. Yangının tanığı bende. Kâğıdı da ver, cezanı da çek.\"",
+              "if": {
+                "flag": "riza"
+              },
+              "effects": {
+                "flags": {
+                  "kadirAnahtar": true
+                }
+              },
+              "then": [
+                "(Uzun uzun baktı.) Rıza konuştu demek. ...Bilirdim. Peki. Batıyorsam onunla batarım. Al anahtarı."
+              ]
+            },
+            {
+              "t": "\"Fiş ve bidon bende. Mecliste adını söylemem, kâğıdı ver.\"",
+              "if": {
+                "flag": "bidon"
+              },
+              "effects": {
+                "flags": {
+                  "kadirAnahtar": true,
+                  "kadirAnlasma": true
+                }
+              },
+              "then": [
+                "Anlaştık. Yangın lafı geçmeyecek. Al anahtarı."
+              ]
+            },
+            {
+              "t": "\"Üç bin lira. Başka bir şey yok.\" (3.000 ₺)",
+              "if": {
+                "money": 3000
+              },
+              "effects": {
+                "money": -3000,
+                "flags": {
+                  "kadirAnahtar": true
+                }
+              },
+              "then": [
+                "Beş bin istedim babandan, oğlu üç bine kapattı. Güldürme beni... Ver. Al anahtarı."
+              ]
+            },
+            {
+              "t": "\"Hüsnü Amca'dan özür dile. O zaman konuşuruz.\"",
+              "then": [
+                {
+                  "when": {
+                    "any": [
+                      {
+                        "flag": "kadirYumusak"
+                      },
+                      {
+                        "not": {
+                          "flag": "kadirSert"
+                        }
+                      }
+                    ]
+                  },
+                  "then": [
+                    "(Yere baktı.) O kahvede ben de çay içtim çocukken. Bir kere bile para almadı benden.",
+                    {
+                      "effects": {
+                        "flags": {
+                          "kadirAnahtar": true,
+                          "kadirOzur": true
+                        }
+                      }
+                    },
+                    "Dilerim. Ama önce şu iş bitsin. Al anahtarı."
+                  ],
+                  "else": [
+                    "(Güldü ama sesi çıkmadı.) Özür mü? Ben özrü nasıl dilerim, onu bile bilmem. ...Git buradan. Yok, dur. Anahtarı al, belki yetişirsin.",
+                    {
+                      "effects": {
+                        "flags": {
+                          "kadirAnahtar": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "Kâğıt Talatpaşa'da, Emekliler Kahvesi'ndeki dolabımda. Ama Ferhat'ın adamları da biliyor. Şu an yoldalar. Koş!"
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Ferhat'ın adamlarından önce Emekliler Kahvesi'ne yetiş (Talatpaşa)!",
+      "goto": {
+        "shop": "emekli"
+      },
+      "r": 7,
+      "limit": 60,
+      "late": "belgeYandi",
+      "speaker": "Kahveci",
+      "lines": [
+        {
+          "when": {
+            "flag": "belgeYandi"
+          },
+          "then": [
+            "Kadir'in dolabı mı? Az önce iki kişi geldi, içindekileri varilde yaktılar. Karışamadım, kusura bakma.",
+            {
+              "who": "",
+              "t": "(Varilin dibinde yarısı yanmış bir kâğıt var. Sadece \"...senet işi tamam...\" yazısı ve kopuk bir imza okunuyor.)"
+            }
+          ],
+          "else": [
+            "Kadir'in dolabı mı? Şu köşedeki. Elini çabuk tut, karşıdan iki kişi geliyor.",
+            {
+              "who": "",
+              "t": "(Kâğıt oradaydı: \"Hayri Demir'in senedi benim talimatımla hazırlanmıştır. F.B.\" Altında ıslak imza.)"
+            },
+            "Arka kapıdan çık abi. Ben seni görmedim."
+          ]
+        }
+      ],
+      "after": [
+        {
+          "when": {
+            "flag": "belgeYandi"
+          },
+          "then": [
+            {
+              "effects": {
+                "item": "Yanık kâğıt"
+              }
+            }
+          ],
+          "else": [
+            {
+              "effects": {
+                "flags": {
+                  "kadirBelge": true
+                },
+                "item": "Ferhat'ın talimatı"
+              }
+            }
+          ]
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Kemal Usta'ya git, bulduğunu göster (Gürsel).",
+      "who": "kemal",
+      "speaker": "Kemal Usta",
+      "lines": [
+        {
+          "when": {
+            "flag": "kadirBelge"
+          },
+          "then": [
+            "(Gözlüğünü taktı, kâğıdı okudu, gözlüğünü çıkardı.) Hayri'nin adı... Şerefsizin kendi eliyle."
+          ],
+          "else": [
+            "(Yanık kâğıdı ışığa tuttu.) Bu kadarıyla kimseyi yakalayamazsın. Ama imzanın yarısı bile benziyor."
+          ]
+        },
+        "Sana bir şey söylemem lazım. İki yıldır içimde. Baban hastanedeyken Ferhat bana da geldi. \"Dükkânı kapat, sus, para al\" dedi.",
+        "Parayı almadım. Ama sustum. Sana \"senet sahte olabilir\" demem bile haftalar sürdü. Korktum evlat.",
+        {
+          "t": "(Ellerine bakıyor. Yağ lekeleri hiç çıkmamış.)",
+          "choices": [
+            {
+              "t": "\"Sen bana dükkânın anahtarını verdin usta. Korkak adam bunu yapmaz.\"",
+              "effects": {
+                "flags": {
+                  "kemalAf": true,
+                  "itibar": 1
+                }
+              },
+              "then": [
+                "(Burnunu çekti.) Toz kaçtı. Hadi, işine bak."
+              ]
+            },
+            {
+              "t": "\"Bunu bana en başta söylemeliydin.\"",
+              "effects": {
+                "flags": {
+                  "kemalAf": true
+                }
+              },
+              "then": [
+                "Söylemeliydim. Mecliste söyleyeceğim. Geç de olsa."
+              ]
+            }
+          ]
+        }
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Kadir'le konuştuğunu Hüsnü Amca'ya anlat (Çınaraltı, Ortabayır).",
+      "who": "husnu",
+      "speaker": "Hüsnü Amca",
+      "lines": [
+        {
+          "when": {
+            "flag": "kadirAnlasma"
+          },
+          "then": [
+            "Yangını konuşmayacaksın demek. (Yanık tahtalara baktı.) Sen bilirsin evlat. Büyük balık için küçüğü salıyorsun. Benim canım o ateşteydi ama... peki."
+          ],
+          "else": [
+            {
+              "when": {
+                "flag": "kadirOzur"
+              },
+              "then": [
+                "Kadir özür mü dileyecekmiş? (Uzun süre sustu.) Gelsin. Çayı koyarım. Affeder miyim, onu çayı içince anlarım."
+              ],
+              "else": [
+                "Kadir'le masaya oturup lekesiz kalkmışsın. Bu herkese nasip olmaz."
+              ]
+            }
+          ]
+        },
+        "Yarın akşam son gece. Ertesi sabah meclis var. Ferhat elini boş tutmaz, elindeki kâğıtları iyi sakla."
+      ],
+      "after": [
+        "advance"
+      ]
+    }
+  ]
+}

@@ -25,6 +25,13 @@ export const chapterCutscenes={
  4:()=>[shopCameraShot('cinaralti',40,18,1,'Gece yarısı. Ortabayır\'dan duman yükseliyor.',4.5),shopCameraShot('cinaralti',10,3,-1,'Çınaraltı Kahvesi yanıyor!',3.5)],
  kul:()=>[shopCameraShot('cinaralti',26,10,-1,'Ertesi sabah. Ortabayır is kokuyor.',4.5),shopCameraShot('cinaralti',10,3,1,'Ama Çınaraltı\'nın önünde bir çaydanlık kaynıyor.',4)],
  sir:()=>[{from:()=>[places.home.fx+places.home.nx*24-places.home.nz*12,11,places.home.fz+places.home.nz*24+places.home.nx*12],to:()=>[places.home.fx+places.home.nx*13-places.home.nz*3,4,places.home.fz+places.home.nz*13+places.home.nx*3],look:()=>[places.home.fx,4,places.home.fz],dur:5.5,text:'Çağlayan, Lale Apartmanı. Dolabın üstünde aylardır duran bir kutu var.'}],
+ mac:()=>[shopCameraShot('cinaralti',22,7,1,'Çınaraltı\'nın önü yine sıkışık. Bu sefer dumandan değil.',4.5)],
+ kepenk:()=>[shopCameraShot('demir',20,7,-1,'Gürsel. İki yıldır inmeyen toz, bugün süpürülecek.',5)],
+ elif:()=>[shopCameraShot('kirtasiye',18,6,1,'Akşamüstü. Elif öğleden beri eve dönmedi.',4.5)],
+ dost:()=>[shopCameraShot('balikci',20,6,-1,'Harmantepe. Düşmanınla aynı masaya oturmak cesaret ister. Kalkmak daha çok.',5.5)],
+ santiye:()=>[{from:()=>[118,24,-178],to:()=>[104,9,-190],look:()=>[93,1,-211],dur:5.5,text:'Yahya Kemal. Haritada boş görünen bir arsa. Boş değil.'}],
+ hesap:()=>[shopCameraShot('depo',26,9,-1,'Sanayi. Sarı Kadir\'in kapısında bu sefer kendi eşyaları duruyor.',5)],
+ gece:()=>[{from:()=>[places.plaza.x+70,34,places.plaza.z+95],to:()=>[places.plaza.x+24,12,places.plaza.z+58],look:()=>[places.plaza.x,6,places.plaza.z],dur:5.5,text:'Yarın bu salonda herkesin gözü önünde konuşacaksın. Bu gece kimse uyumayacak.'}],
  meclis:()=>[{from:()=>[places.belediye.x+60,30,places.belediye.z+90],to:()=>[places.belediye.x+8,5,places.belediye.z+22],look:()=>[places.belediye.x,7,places.belediye.z-6],dur:6,text:'Kağıthane Belediyesi. Bugün mahallenin kaderi oylanacak.'}]};
 export const endingCutscenes={zafer:()=>[shopCameraShot('demir',14,4,1,"Demir Oto'nun kepengi yeniden açıldı. Tabelayı Kemal Usta astı.",6),shopCameraShot('cinaralti',12,4,-1,'Çınaraltı\'nda çaylar yine demleniyor.',5)],yarim:()=>[{from:()=>[riverX+40,18,cityZ(300)],to:()=>[riverX+14,6,cityZ(420)],look:()=>[riverX,0,cityZ(520)],dur:6,text:'Dere akmaya devam ediyor. Mücadele de.'}],kurtulus:()=>[shopCameraShot('cinaralti',14,4,1,'Geç gelen doğru da doğrudur. Mahalle affetmeyi bilir.',6)],yalniz:()=>[{from:()=>[riverX+30,10,cityZ(600)],to:()=>[riverX+12,3,cityZ(520)],look:()=>[riverX,0,cityZ(460)],dur:7,text:'Su akar, yatağını bulur. Barış ise yalnız.'}]};
 export function playChapterCutscene(i){const f=chapterCutscenes[chapterKey(i)];if(f)playCutscene(f());}

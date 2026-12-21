@@ -4,8 +4,11 @@ import { linearColor, angleDiff, randomPick, random } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
 import { materials } from '../world/textures.js';
 import { GeometryBuilder, whiteColor } from '../world/geometry.js';
-import { districtInfo, mainRoadWidth, districtEdgesX, districtEdgesZ, roads, districtAt, neighborhoodAt, cityScale } from '../world/layout.js';
-import { addCollider, signTexture } from '../world/cityBuild.js';
+import { districtInfo, mainRoadWidth, districtEdgesX, districtEdgesZ, roads, districtAt, neighborhoodAt, cityScale, riverX, RIVER_HALF } from '../world/layout.js';
+import { addCollider, signTexture, trees } from '../world/cityBuild.js';
+import { hideTreesInArea } from '../world/streetProps.js';
+// Şehir (ağaçlar) kurulduktan sonra çağrılır: durakların önündeki ağaçları kaldırır.
+export function clearTreesAtBusStops(){for(const p of busStops)hideTreesInArea(trees,p.x-5,p.x+5,p.z-5,p.z+5);}
 import { pushOutOfObstacles } from '../world/collision.js';
 import { aiCars, player, cameraYaw, clockMinutes, money, setCameraYaw, setClockMinutes } from '../core/state.js';
 import { addMoney, fadeThen, say } from '../ui/dialogue.js';
@@ -15,13 +18,16 @@ import { createBusMesh } from './vehicleModels.js';
 // ---------- toplu taşıma: otobüs hatları, duraklar, metro ----------
 export const busLines=[{id:'15',short:'ÇARŞI HALKASI',col:'#c0392b',pts:[[districtEdgesX[1],districtEdgesZ[1]],[districtEdgesX[4],districtEdgesZ[1]],[districtEdgesX[4],districtEdgesZ[4]],[districtEdgesX[1],districtEdgesZ[4]]]},{id:'34',short:'DERE – YENİKENT',col:'#1f6fb2',pts:[[districtEdgesX[2],districtEdgesZ[0]],[districtEdgesX[2],districtEdgesZ[5]],[districtEdgesX[0],districtEdgesZ[5]],[districtEdgesX[0],districtEdgesZ[0]]]}];
 export const busStops=[],buses=[];
+// Durak derenin taş kenarına ya da bir kavşağın/ara sokağın ağzına denk gelmesin (yoksa yolun üstünde kalır).
+function badStopSpot(p,q){const alongX=Math.abs(q.fx)>.5;if(alongX&&Math.abs(p.x-riverX)<RIVER_HALF+6&&p.z>districtEdgesZ[2])return true;
+ return roads.some(r=>alongX?(r.v&&Math.abs(p.x-r.c)<r.w/2+6&&p.z>=r.a-2&&p.z<=r.b+2):(!r.v&&Math.abs(p.z-r.c)<r.w/2+6&&p.x>=r.a-2&&p.x<=r.b+2));}
 export function buildLineGeometry(L){L.seg=[];let s=0;for(let i=0;i<L.pts.length;i++){const a=L.pts[i],b=L.pts[(i+1)%L.pts.length];const len=Math.hypot(b[0]-a[0],b[1]-a[1]);const fx=(b[0]-a[0])/len,fz=(b[1]-a[1])/len;L.seg.push({a,b,len,fx,fz,s0:s});s+=len;}L.len=s;}
 export function linePosition(L,s,lane){s=((s%L.len)+L.len)%L.len;let sg=L.seg[0];for(const q of L.seg)if(s>=q.s0)sg=q;const t=s-sg.s0;const rx=-sg.fz,rz=sg.fx;return {x:sg.a[0]+sg.fx*t+rx*lane,z:sg.a[1]+sg.fz*t+rz*lane,fx:sg.fx,fz:sg.fz,t,sg};}
 export function nameForStop(x,z){const d=neighborhoodAt(x,z);let best=null,bd=1e9;for(const r of roads){if(r.main)continue;const dd=r.v?Math.abs(r.c-x):Math.abs(r.c-z);const inr=r.v?(z>=r.a-20&&z<=r.b+20):(x>=r.a-20&&x<=r.b+20);if(inr&&dd<bd){bd=dd;best=r;}}return d+' · '+(best&&bd<70?best.name.replace(' Sokak',' Sk.'):'Merkez');}
 // Otobüsler oyun açılırken (modeller yüklenmeden) kurulur; modeller gelince gerçek otobüsle değiştirilir.
 export function upgradeBusModels(){for(const b of buses){scene.remove(b.m);b.m=createBusMesh(b.L);b.box=null;}}
 export function buildTransit(){const sh=new GeometryBuilder(),gl=new GeometryBuilder(),seat=new GeometryBuilder();
- for(const L of busLines){buildLineGeometry(L);L.stops=[];for(const q of L.seg){for(let t=cityScale(120);t<q.len-cityScale(80);t+=cityScale(330)){const s=q.s0+t;const p=linePosition(L,s,mainRoadWidth/2+1.3);let ex=busStops.find(o=>Math.hypot(o.x-p.x,o.z-p.z)<35);if(!ex){ex={x:p.x,z:p.z,fx:q.fx,fz:q.fz,name:nameForStop(p.x,p.z),lines:[]};busStops.push(ex);
+ for(const L of busLines){buildLineGeometry(L);L.stops=[];for(const q of L.seg){for(let t=cityScale(120);t<q.len-cityScale(80);t+=cityScale(330)){let s=q.s0+t;let p=linePosition(L,s,mainRoadWidth/2+1.3);for(let k=0;k<12&&badStopSpot(p,q);k++){s+=4;p=linePosition(L,s,mainRoadWidth/2+1.3);}let ex=busStops.find(o=>Math.hypot(o.x-p.x,o.z-p.z)<35);if(!ex){ex={x:p.x,z:p.z,fx:q.fx,fz:q.fz,name:nameForStop(p.x,p.z),lines:[]};busStops.push(ex);
    const rx=-q.fz,rz=q.fx;const bx=p.x+rx*.6,bz=p.z+rz*.6;const along=q.fx!==0;const hl=1.7,hd=.6;const x0=bx-(along?hl:hd),x1=bx+(along?hl:hd),z0=bz-(along?hd:hl),z1=bz+(along?hd:hl);
    sh.box(x0,2.45,z0,x1,2.6,z1,linearColor('#3a4350'));const bk=along?[x0,z1-.06+(rz>0?0:-(z1-z0)+.12)]:[x1-.06+(rx>0?0:-(x1-x0)+.12),z0];
    if(along){const zz=rz>0?z1-.05:z0+.05;gl.box(x0,.2,zz-.03,x1,2.45,zz+.03,whiteColor);sh.box(x0,.2,zz-.06,x0+.08,2.45,zz+.06,linearColor('#3a4350'));sh.box(x1-.08,.2,zz-.06,x1,2.45,zz+.06,linearColor('#3a4350'));seat.box(x0+.3,.5,zz-(rz>0?.45:-.05),x1-.3,.6,zz-(rz>0?.05:-.45),linearColor('#8a5a36'));}

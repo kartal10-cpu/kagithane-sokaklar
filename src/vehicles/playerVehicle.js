@@ -35,7 +35,13 @@ export function driveCar(dt,ix,iz){const c=player.car,sp=c.spec||vehicleSpecs.se
  if(iz>0&&!dead)c.v+=(c.v<0?20:sp.acc*(dry?.3:1))*dt;else if(iz<0&&!dead)c.v-=(c.v>0?20*(.55+.45*grip):6)*dt;else c.v*=Math.pow(.55+.2*(1-grip),dt);
  if((dead||dry)&&iz&&!c.warned){c.warned=true;toast(dead?'Motor çalışmıyor':'Benzin bitti',dead?'Arabayı tamirciye götürmen lazım':'Yedek depoyla en yakın benzinliğe yavaşça git');}
  c.v=Math.max(-sp.rev,Math.min(maxV,c.v));if(Math.abs(c.v)<.05&&!iz)c.v=0;
- c.h+=-ix*dt*sp.turn*skillMultiplier('drive',.03)*Math.max(-1,Math.min(1,c.v/5))*(.75+.25*grip);let nx=c.x+Math.sin(c.h)*c.v*dt,nz=c.z+Math.cos(c.h)*c.v*dt;
+ // Gerçekçi dönüş: direksiyon (c.steer, radyan) yavaş yavaş kırılır ve bırakınca toplanır. Araç kendi ortasında
+ // fırıl fırıl dönmez; dönüş hızı = hız ÷ dingil mesafesi × tan(direksiyon). Yani durunca dönmez, yavaşken dar,
+ // hızlıyken geniş döner (hızlanınca direksiyon daha az kırılır).
+ const steerBase=(sp.moto?.35:.6*(sp.turn/2))*skillMultiplier('drive',.03),steerFade=sp.moto?12:14;
+ const steerTarget=-ix*steerBase/(1+(c.v/steerFade)**2);c.steer=c.steer||0;
+ const steerRate=(ix&&Math.sign(steerTarget)===Math.sign(c.steer)?2.2:3.5)*dt;c.steer+=Math.max(-steerRate,Math.min(steerRate,steerTarget-c.steer));
+ c.h+=c.v/(sp.L*.58)*Math.tan(c.steer)*(.75+.25*grip)*dt;let nx=c.x+Math.sin(c.h)*c.v*dt,nz=c.z+Math.cos(c.h)*c.v*dt;
  const pr=sp.L*.37;let hit=0,ax=0,az=0;for(const f of [pr,-pr]){const px=nx+Math.sin(c.h)*f,pz=nz+Math.cos(c.h)*f;const [qx,qz]=pushOutOfObstacles(px,pz,sp.rad);hit+=Math.hypot(qx-px,qz-pz);ax+=qx-px;az+=qz-pz;}
  // Bisiklette kaza yok: duvardan sadece kayarak itilir; arabalar, otobüs ve yayalar hızını etkilemez.
  const bikeRide=!!sp.bike;
@@ -85,8 +91,8 @@ export function transitTick(dt){if(waitingAtStop){if(player.car||player.inside||
 // harita simgeleri
 export function drawStaticMapIcons(x){const ic=(px,pz,col,t,r)=>{x.fillStyle=col;x.beginPath();x.arc(px,pz,r||9,0,7);x.fill();x.strokeStyle='#000';x.lineWidth=2;x.stroke();x.fillStyle='#fff';x.font='bold 12px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,px,pz+1);};
  for(const s of busStops)ic(s.x,s.z,'#1f6fb2','B',8);for(const m of metroStations)ic(m.x,m.z,'#c0392b','M',10);for(const s of shops){if(s.type==='benzin')ic(s.fx,s.fz,'#e67e22','⛽',9);if(s.type==='tamir')ic(s.fx,s.fz,'#34495e','T',8);}}
-export function drawBusesMini(ctx,W,z){for(const b of buses){const dx=(b.x-player.x)*mapScale*z,dz=(b.z-player.z)*mapScale*z;const a=-cameraYaw+Math.PI,c=Math.cos(a),s=Math.sin(a);const rx=c*dx-s*dz,rz=s*dx+c*dz;if(Math.hypot(rx,rz)>W/2-10)continue;ctx.fillStyle=b.L.col;ctx.fillRect(W/2+rx-6,W/2+rz-6,12,12);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(W/2+rx-6,W/2+rz-6,12,12);}
- if(chase){const m=chase.cop.m;const dx=(m.position.x-player.x)*mapScale*z,dz=(m.position.z-player.z)*mapScale*z;const a=-cameraYaw+Math.PI,c=Math.cos(a),s=Math.sin(a);let rx=c*dx-s*dz,rz=s*dx+c*dz;const l=Math.hypot(rx,rz);if(l>W/2-14){rx*=(W/2-14)/l;rz*=(W/2-14)/l;}ctx.fillStyle=Math.floor(performance.now()/200)%2?'#ff2a2a':'#2a6aff';ctx.beginPath();ctx.arc(W/2+rx,W/2+rz,9,0,7);ctx.fill();}}
+export function drawBusesMini(ctx,W,z){for(const b of buses){const dx=(b.x-player.x)*mapScale*z,dz=(b.z-player.z)*mapScale*z;const a=0/* harita sabit, kuzey yukarıda */,c=Math.cos(a),s=Math.sin(a);const rx=c*dx-s*dz,rz=s*dx+c*dz;if(Math.hypot(rx,rz)>W/2-10)continue;ctx.fillStyle=b.L.col;ctx.fillRect(W/2+rx-6,W/2+rz-6,12,12);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(W/2+rx-6,W/2+rz-6,12,12);}
+ if(chase){const m=chase.cop.m;const dx=(m.position.x-player.x)*mapScale*z,dz=(m.position.z-player.z)*mapScale*z;const a=0/* harita sabit */,c=Math.cos(a),s=Math.sin(a);let rx=c*dx-s*dz,rz=s*dx+c*dz;const l=Math.hypot(rx,rz);if(l>W/2-14){rx*=(W/2-14)/l;rz*=(W/2-14)/l;}ctx.fillStyle=Math.floor(performance.now()/200)%2?'#ff2a2a':'#2a6aff';ctx.beginPath();ctx.arc(W/2+rx,W/2+rz,9,0,7);ctx.fill();}}
 // araç paneli
 export function updateCarHud(){const c=player.car;if(!c)return;const kmh=Math.round(Math.abs(c.v)*msToKmh),lim=speedLimitAt(c.x,c.z);byId('chS').textContent=kmh;byId('chS').style.color=kmh>lim+5?'#ff6b5a':'';byId('chL').textContent=lim;
  byId('chF').parentElement.parentElement.style.display=c.spec&&c.spec.bike?'none':'';byId('chF').style.width=Math.round(c.fuel*100)+'%';byId('chF').style.background=c.fuel<.15?'#e74c3c':'#8fdc7a';byId('chD').style.width=Math.round(c.dmg*100)+'%';byId('chN').textContent=c.name;

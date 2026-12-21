@@ -9,7 +9,7 @@ import { bank, sideQuestFlags, careerState, musicState, needs, ownedVehicles, ph
 // ---------------- save / load ----------------
 // Kayıt sürümü. Kaydın biçimini değiştirdiğinde (bir alanın adı ya da anlamı değişirse) bu sayıyı
 // bir artır ve aşağıdaki saveMigrations listesine eski kaydı yeni biçime çeviren bir adım ekle.
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 // saveMigrations[n]: sürüm n olan kaydı sürüm n+1'e çevirir.
 // Sürüm numarası olmayan kayıtlar (bu sistemden önceki kayıtlar) sürüm 0 sayılır.
 const saveMigrations = [
@@ -17,6 +17,13 @@ const saveMigrations = [
   // 1 → 2: şehir küçüldü (CITY_SCALE). Eski konumlar yeni şehirde anlamsız: oyuncu evinin önünde,
   // araçları evin yakınındaki boş park yerlerinde başlar (loadGame boş konumu böyle doldurur).
   data => { data.x = data.z = null; for (const v of data.veh || []) v.x = v.z = null; return data; },
+  // 2 → 3: enerji yerine su geldi (eski kayıtta su dolu başlar); kamyonet oyundan kalktı, eldeki kamyonet Tofaş Şahin olur.
+  data => {
+    const need = data.ex && data.ex.need;
+    if (need) { delete need.en; need.su = 100; }
+    for (const v of data.veh || []) if (v.type === 'kamyonet') { v.type = 'sedan'; v.name = 'Tofaş Şahin'; }
+    return data;
+  },
 ];
 // Eski bir kaydı bugünkü biçime getirir.
 export function migrateSave(data){

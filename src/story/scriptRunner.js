@@ -93,6 +93,7 @@ function compileChoice(choice) {
 //   { setTime: { hour: 21.5, addDays: 0 } }     → saati ayarla (21.5 = 21:30)
 //   { clearNpc: "kadir" }                       → karakteri normal yerine geri gönder
 //   { placeNpc: "kadir", nearShop: "cinaralti", dx: 6, dz: 4 } → karakteri bir dükkânın yanına koy
+//   { placeNpc: "tuna", nearShop: "kose", side: 2.5, out: .5 }  → kapıya göre: yanına ve kaldırıma doğru
 //   { toast: ["başlık", "açıklama"] }           → ekranın üstünde bildirim göster
 //   { wait: 400, then: [...] }                  → 400 milisaniye bekle, sonra bunları yap
 //   { when: {...}, then: [...], else: [...] }   → koşula göre farklı komutlar
@@ -109,7 +110,10 @@ export function runCommands(list, actions) {
     } else if (item.clearNpc) clearNpcOverride(item.clearNpc);
     else if (item.placeNpc) {
       const shop = findShop(item.nearShop);
-      setNpcPosition(item.placeNpc, shop.x + (item.dx || 0), shop.z + (item.dz || 0));
+      // side/out: dükkânın kapısına göre (side = kapının yanı, out = kaldırıma doğru); dx/dz: haritaya göre
+      const side = item.side || 0, out = item.out || 0;
+      setNpcPosition(item.placeNpc, shop.x + (item.dx || 0) - shop.nz * side + shop.nx * out,
+        shop.z + (item.dz || 0) + shop.nx * side + shop.nz * out);
     } else if (item.toast) toast(...item.toast);
     else if (item.wait != null) setTimeout(() => runCommands(item.then || [], actions), item.wait);
     else if (item.action) {

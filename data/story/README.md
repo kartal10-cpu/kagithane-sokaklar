@@ -35,7 +35,7 @@ yazıyı değiştir, kaydet. `npm run dev` açıksa oyun kendiliğinden yenileni
 - `goto` hedefleri: `{ "shop": "parca" }` (dükkân), `{ "place": "belediye" }` (özel yer), `{ "nearestShopType": "benzin" }` (en yakın o türden dükkân). Hareket eden hedefler (minibüs, müşteri arabası) kodda isimle tanımlı: `"tgt": "van"`.
 - Oyunun kendi tanıdığı diğer alanlar olduğu gibi kalır: `needCar`, `car`, `follow`, `night`, `desk`, `multi`.
 - `"limit": 110, "late": "gecKaldin"`: süreli görev. 110 saniyede bitmezse `gecKaldin` işareti açılır, görev yine devam eder.
-- `"resume": -1`: kayıt bu adımdayken yüklenirse 1 adım geriden başlar (araba takibi, müşteri arabası gibi yarım kalamayan adımlar için).
+- `"resume": -1`: kayıt bu adımdayken yüklenirse 1 adım geriden başlar (araba takibi gibi yarım kalamayan adımlar için; müşteri arabası yüklemede kendiliğinden yeniden konur).
 - `"match": true`: halı saha maçı oynanır, sonuç `mac` işaretine yazılır (`kazandi` / `berabere` / `kaybetti`). `"pitchOn": true`: saha o adımda her saat açık.
 - `"site": true`: gece şantiyesinde 3 fotoğraf görevi. `"showSite": true`: şantiye sadece görünür.
 - `"noElif": true`: ev sahnesinde Elif evde değil. `"in": "depo"`: iç mekân adımında dışarı çıkılırsa geri girilebilecek yer.

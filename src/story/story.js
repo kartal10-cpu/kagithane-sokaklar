@@ -26,7 +26,7 @@ import chapter12Data from '../../data/story/chapter12.json';
 import chapter13Data from '../../data/story/chapter13.json';
 import chapter14Data from '../../data/story/chapter14.json';
 import finalData from '../../data/story/final.json';
-import { currentJob, soundEffects, exitShop, makeParkedCar, playChapterCutscene, playEndingCutscene, pitch, siteTarget, saveGame, spawnStoryCar, unlockPointer } from '../game.js';
+import { currentJob, soundEffects, exitShop, enterOrExitCar, findCurbSpot, parkHalfOnCurb, ownedVehicles, makeParkedCar, clearParkingSpot, playChapterCutscene, playEndingCutscene, pitch, siteTarget, saveGame, spawnStoryCar, unlockPointer } from '../game.js';
 
 // ---------------- STORY ----------------
 // step: {d, who|goto|enter|multi|drive, tgt()->{x,z}, act()}
@@ -36,7 +36,10 @@ export let chapters=[];
 const storyActions={
  advance:()=>advanceStory(),
  spawnCustomerCar:()=>spawnCustomerCar(),
- lockCustomerCar:()=>{places.custCar.locked=true;},
+ // Araba teslim edildi: oyuncu içindeyse iner, araba kilitlenir ve oyuncu uzaklaşınca kalkar.
+ lockCustomerCar:()=>{const c=places.custCar;if(!c)return;if(player.car===c){c.v=0;enterOrExitCar();}c.locked=true;c.keep=false;},
+ // Kemal Usta'nın çırağı bisikleti Demir Oto'nun önüne getirir (minibüs takibinde araç bulunsun).
+ bikeToDemir:()=>{const c=ownedVehicles.find(v=>v.type==='bisiklet');if(!c||c===player.car)return;const s=findShop('demir'),sp=findCurbSpot(s.x+s.nx*5,s.z+s.nz*5,true);if(!sp)return;c.x=sp.x;c.z=sp.z;c.h=sp.h;c.m.position.set(sp.x,0,sp.z);c.m.rotation.set(0,sp.h,0);parkHalfOnCurb(c,sp);},
  spawnVanEvent:()=>spawnVanEvent(),
  removeVan:()=>removeVan(),
  spawnFerhatCar:()=>spawnFerhatCar(),
@@ -94,7 +97,7 @@ export function stepTarget(){const st=currentStep();if(!st)return currentJob?{x:
 // story helpers
 // Müşteri arabalarının çıktığı yer: Sarıyer karesindeki ıhlamur tipi parseller (yoksa hepsi)
 export function sariyerLots(){const all=buildingLots.filter(l=>l.d==='ihlamur');const s=all.filter(l=>neighborhoodAt((l.x0+l.x1)/2,(l.z0+l.z1)/2)==='Sarıyer');return s.length?s:all;}
-export function spawnCustomerCar(){const ih=sariyerLots();const l=seededPick(ih);const f=lotFront(l);const x=f.x+f.nx*(sidewalkWidth+2.2),z=f.z+f.nz*(sidewalkWidth+2.2);const c=makeParkedCar(x,z,f.nz?Math.PI/2:0,{col:'#7a8a9a',name:'Müşteri arabası (Fiat Tempra)'});c.keep=true;c.story='cust';places.custCar=c;}
+export function spawnCustomerCar(){const ih=sariyerLots();const l=seededPick(ih);const f=lotFront(l);const x=f.x+f.nx*(sidewalkWidth+2.2),z=f.z+f.nz*(sidewalkWidth+2.2);clearParkingSpot(x,z);const c=makeParkedCar(x,z,f.nz?Math.PI/2:0,{col:'#7a8a9a',name:'Müşteri arabası (Fiat Tempra)'});c.keep=true;c.story='cust';places.custCar=c;}
 export function spawnVanEvent(){const s=findShop('demir');const dep=findShop('depo');const start=nearestNode(s.x,s.z),goal=nearestNode(dep.x,dep.z);const path=findPath(start,goal);const m=createCarMesh({van:true,col:'#2b2b2b'});places.van={m,path,i:0,x:start.x,z:start.z,goal:dep,v:9};m.position.set(start.x,0,start.z);}
 // Takip edilen araç: bir dükkândan bir noktaya gider. done(yakın): yol bitince (yakın = oyuncu 70 m içinde).
 function spawnChaseCar(from,to,model,done){const start=nearestNode(from.x,from.z),goal=nearestNode(to.x,to.z);const m=createCarMesh(model);places.van={m,path:findPath(start,goal),i:0,x:start.x,z:start.z,goal:to,v:9,done};m.position.set(start.x,0,start.z);}

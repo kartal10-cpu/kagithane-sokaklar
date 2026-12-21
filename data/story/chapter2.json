@@ -46,13 +46,15 @@
       "lines": [
         "Getirdin mi? Bak sen, tek çizik yok. Babası gibi ince eller.",
         "Al bu da emeğinin karşılığı. Yarın gene gel, iş bitmez burada.",
-        "Bu arada... gece dükkânına bi bak. Kepenk açıldı açılmasına ama mahallede gözler var."
+        "Bu arada... gece dükkânına bi bak. Kepenk açıldı açılmasına ama mahallede gözler var.",
+        "Bisikletini de merak etme, çırak Demir Oto'nun önüne bıraktı."
       ],
       "after": [
         { "effects": { "money": 600, "item": ["Triger kayışı", -1] } },
         { "when": { "hourBefore": 21 }, "then": [{ "setTime": { "hour": 21.5 } }] },
         "advance",
-        { "action": "lockCustomerCar" }
+        { "action": "lockCustomerCar" },
+        { "action": "bikeToDemir" }
       ]
     },
     {
@@ -68,7 +70,7 @@
           "t": "Ne yapacaksın?",
           "choices": [
             {
-              "t": "Bir arabaya atla, minibüsü takip et.",
+              "t": "Bir araca atla, minibüsü takip et.",
               "effects": { "flags": { "takip": true } },
               "then": ["(Hızlı ol, gözden kaybetme!)"]
             },
@@ -91,6 +93,7 @@
     {
       "d": "Minibüsü takip et! Çok uzaklaşma.",
       "follow": true,
+      "resume": -1,
       "tgt": "van"
     },
     {

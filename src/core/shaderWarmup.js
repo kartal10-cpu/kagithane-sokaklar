@@ -7,7 +7,7 @@ import { renderer, scene, camera, sunLight } from './renderer.js';
 import { reportError } from './errors.js';
 import { updateSkyEnvironment } from './skyEnvironment.js';
 import { realVehicleNames, buildRealVehicle } from '../world/realVehicles.js';
-import { createPersonModel, peopleModelTemplates } from '../world/peopleAssets.js';
+import { createPersonModel, peopleModelTemplates, toonModelNames } from '../world/peopleAssets.js';
 import { createVehicleMesh, interiorScene } from '../game.js';
 
 const VEHICLE_TYPES = ['sedan', 'taxi', 'panelvan', 'moto', 'bisiklet', 'dolmus', 'police'];
@@ -29,6 +29,8 @@ export function warmUpShaders() {
         keep(createPersonModel({ template, ...COLORS }));
         keep(createPersonModel({ template, ...COLORS, scarf: '#5a2a4a' }));
       }
+      // Çizgi film karakterlerinin hepsi aynı programı kullanır; ekran kartına şimdi gitsinler diye yine hepsi kurulur.
+      for (const toon of toonModelNames()) keep(createPersonModel({ toon, ...COLORS }));
     } catch (e) { reportError('shaderWarmup: örnek kurulamadı', e); }
   }
   temp.updateMatrixWorld(true);

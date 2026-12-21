@@ -95,7 +95,7 @@ function buildNightSite() {
   const beamShape = new THREE.CircleGeometry(VIEW, 20, Math.PI / 2 - HALF_ANGLE, HALF_ANGLE * 2);
   const beamMat = new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: .55, depthWrite: false, side: THREE.DoubleSide });
   for (const path of patrols) {
-    const m = createPerson({ shirt: '#1f2a36', jacket: '#1f2a36', pants: '#1a1a1a', cap: '#111', template: 'joe', model: true });
+    const m = createPerson({ shirt: '#1f2a36', jacket: '#1f2a36', pants: '#1a1a1a', cap: '#111', template: 'joe', toon: 'y_sakalli', model: true });
     const beam = new THREE.Mesh(beamShape, beamMat); beam.rotation.x = -Math.PI / 2; beam.rotation.order = 'YXZ';
     scene.remove(m); g.add(m, beam);
     nightSite.guards.push({ m, beam, path, i: 1, x: path[0][0], z: path[0][1], h: 0, wait: 0, ph: 0 });

@@ -15,7 +15,7 @@ export const vehicleSpecs={
  panelvan:{n:'Panelvan',max:22,acc:7,rev:6,turn:1.7,L:5.2,rad:1.05,fuel:1.3,cam:11.5,camH:2.8},
  kamyonet:{n:'Kamyonet',max:23,acc:7.5,rev:6,turn:1.75,L:5,rad:1.05,fuel:1.25,cam:11,camH:2.6},
  moto:{n:'Motosiklet',max:30,acc:13,rev:3,turn:2.7,L:2.1,rad:.5,fuel:.45,cam:6.5,camH:1.9,moto:true},
- bisiklet:{n:'Bisiklet',max:13,acc:5.5,rev:2,turn:2.6,L:1.8,rad:.45,fuel:0,cam:6,camH:1.8,moto:true,bike:true},
+ bisiklet:{n:'Bisiklet',max:13,acc:5.5,rev:2,turn:2.6,L:1.8,rad:.3,fuel:0,cam:6,camH:1.8,moto:true,bike:true},
  dolmus:{n:'Dolmuş',max:20,acc:6,rev:5,turn:1.5,L:5.8,rad:1.1,fuel:1.4,cam:12,camH:3},
  bus:{n:'Otobüs',L:11,rad:1.3},police:{n:'Polis',max:27,L:4.4,rad:.95}};
 export const msToKmh=3.6;

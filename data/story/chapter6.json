@@ -1,10 +1,337 @@
 {
+  "onStart": [
+    {
+      "setTime": {
+        "hour": 9,
+        "addDays": 1
+      }
+    }
+  ],
   "steps": [
     {
-      "d": "Merkez Meydanı'ndaki Kağıthane Belediyesi'ne git. Toplantı başlıyor.",
-      "goto": { "place": "belediye" },
-      "r": 8,
-      "act": "finale"
+      "d": "Çınaraltı Kahvesi'ne git, Hüsnü Amca'yla konuş.",
+      "who": "husnu",
+      "speaker": "Hüsnü Amca",
+      "lines": [
+        "Doktor 'yat' dedi. Ben de 'kahvem yanarken yatılmaz' dedim, çıktım geldim.",
+        "Kırk yıllık masalar... Şu köşede baban otururdu. Dün gece hepsi gitti.",
+        {
+          "who": "Barış",
+          "t": "Masa yeniden yapılır Hüsnü Amca. Sen iyi ol yeter."
+        },
+        "Yapılır evlat. Ama tek elle yapılmaz. Önce çay lazım, sonra tahta. Çay varsa insan gelir, insan gelirse iş biter.",
+        "Şükrü'ye bir uğra, çayla şeker iste. Sonra Kemal'den alet edevat al."
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Bakkal Şükrü'den kahve için çay ve şeker iste.",
+      "who": "sukru",
+      "speaker": "Bakkal Şükrü",
+      "lines": [
+        {
+          "when": {
+            "flag": "itibar",
+            "atLeast": 2
+          },
+          "then": [
+            "Barış! Dün gece alevlerin arasındaymışsın, herkes seni konuşuyor."
+          ],
+          "else": [
+            "Barış... Dün gece kahveye koşmuşsun, duydum. İyi etmişsin."
+          ]
+        },
+        "Çayla şeker hazır. Yalnız bende de kasa boş, toptancı peşin istiyor.",
+        {
+          "t": "Ne yapalım?",
+          "choices": [
+            {
+              "t": "Parasını ver (150 ₺)",
+              "if": {
+                "money": 150
+              },
+              "effects": {
+                "money": -150,
+                "flags": {
+                  "itibar": 1
+                }
+              },
+              "then": [
+                "Eyvallah. Hüsnü Amca'ya söyle, ilk çayı benim için demlesin."
+              ]
+            },
+            {
+              "t": "\"Deftere yaz abi, kahve açılınca kapatırız.\"",
+              "effects": {
+                "flags": {
+                  "kahveBorc": true
+                }
+              },
+              "then": [
+                "Kahvenin defteri mi? Hah! Kırk yıldır ilk defa. Peki, yazdım."
+              ]
+            },
+            {
+              "t": "\"Sen de bir ucundan tut Şükrü abi. O kahve hepimizin.\"",
+              "then": [
+                {
+                  "when": {
+                    "flag": "itibar",
+                    "atLeast": 1
+                  },
+                  "then": [
+                    "...Doğru söylüyorsun. Babam da orada otururdu. Al, benden olsun.",
+                    {
+                      "effects": {
+                        "flags": {
+                          "cengo": 1
+                        }
+                      }
+                    }
+                  ],
+                  "else": [
+                    "Kolay söylemesi. Neyse, al hadi. Ama bunu unutmam.",
+                    {
+                      "effects": {
+                        "flags": {
+                          "kahveBorc": true
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "effects": {
+            "item": "Çay ve şeker"
+          }
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Gürsel'de Kemal Usta'dan alet çantasını al.",
+      "who": "kemal",
+      "speaker": "Kemal Usta",
+      "lines": [
+        "Alet çantası mı? Dur, sana bunu vereyim. Babanın çantası bu. Dükkân kapanınca ben sakladım.",
+        "(Çantanın kapağında kazınmış iki harf var: H.D. Hayri Demir.)",
+        {
+          "who": "Barış",
+          "t": "...Bunu bana neden daha önce vermedin?"
+        },
+        "Çünkü o zaman satardın evlat. Şimdi kullanacaksın.",
+        "Bir de şunu bil: O yangın kendiliğinden çıkmadı. Kahvenin elektriğini geçen ay ben elden geçirdim. Kablolar sağlamdı. Külleri kaldırırken gözünü aç."
+      ],
+      "after": [
+        {
+          "effects": {
+            "item": "Babamın alet çantası"
+          }
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Çayı ve aletleri Çınaraltı'na götür, kahveyi toparla.",
+      "goto": {
+        "shop": "cinaralti"
+      },
+      "r": 7,
+      "speaker": "Cengo",
+      "lines": [
+        "Geldi benim kardeşim! Bak, herkes burada: Yaşar abi süpürgeyi kaptı, Gülsüm Teyze börek getirdi.",
+        "(Öğlene kadar çalıştınız. Yanık tahtalar söküldü, camların yerine naylon gerildi. Hüsnü Amca ilk çayı bardağa doldurdu.)",
+        "Barış... Bi baksana şuna. Arka kapının dibinde, küllerin altından çıktı.",
+        "(Yarısı erimiş bir benzin bidonu. Sapında metal bir etiket: 'Yıldırım Lojistik · 14'.)",
+        {
+          "who": "Barış",
+          "t": "Yıldırım Lojistik... Kadir'in deposu."
+        },
+        {
+          "t": "Bunu ne yapacağız?",
+          "choices": [
+            {
+              "t": "\"Kimseye söyleme. Önce nereden doldurulduğunu bulacağım.\"",
+              "effects": {
+                "flags": {
+                  "bidonYol": "gizli"
+                }
+              },
+              "then": [
+                "Tamam. Ağzımı bıçak açmaz. Ama yalnız gitme oraya."
+              ]
+            },
+            {
+              "t": "\"Herkes görsün. Mahalle bilsin kimin yaktığını.\"",
+              "effects": {
+                "flags": {
+                  "bidonYol": "acik",
+                  "itibar": 1,
+                  "kadirOfke": true
+                }
+              },
+              "then": [
+                "(Bidonu masanın üstüne koydun. Kahvede çıt çıkmadı. Sonra Hüsnü Amca bardağını yavaşça bıraktı.)",
+                {
+                  "who": "Hüsnü Amca",
+                  "t": "Demek öyle. O zaman bunu ispatlayacaksın evlat. Lafla olmaz."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "effects": {
+            "item": [
+              "Çay ve şeker",
+              -1
+            ]
+          }
+        },
+        {
+          "effects": {
+            "item": "Yanık bidon"
+          }
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Bidonun nerede doldurulduğunu öğren: en yakın benzinlikteki pompacıya sor.",
+      "goto": {
+        "nearestShopType": "benzin"
+      },
+      "r": 7,
+      "speaker": "Pompacı",
+      "lines": [
+        {
+          "who": "Barış",
+          "t": "Abi, geçen gece kahve yangını için sizden tüp almıştık. Bir şey daha soracağım. Bu bidonu tanıyor musun?"
+        },
+        "(Pompacı bidona baktı, sonra etrafına.) ...Yıldırım'ın bidonu. Kamyonlara mazot diye alırlar. O akşam mazot almadılar ama. Benzin aldılar.",
+        {
+          "t": "Fişi duruyor. Ama başım derde girsin istemem.",
+          "choices": [
+            {
+              "t": "\"Yaşlı bir adam ölüyordu abi. Siz tüp verdiniz diye kurtuldu.\"",
+              "effects": {
+                "flags": {
+                  "bidon": true
+                }
+              },
+              "then": [
+                "...Haklısın. O gece uyuyamadım zaten. Al, fişin aslı. Saat 22.40, plaka da yazıyor."
+              ]
+            },
+            {
+              "t": "Fiş için 300 ₺ uzat.",
+              "if": {
+                "money": 300
+              },
+              "effects": {
+                "money": -300,
+                "flags": {
+                  "bidon": true
+                }
+              },
+              "then": [
+                "(Parayı cebine attı.) Benden almadın bunu. Saat 22.40, plaka da üstünde."
+              ]
+            },
+            {
+              "t": "\"Boş ver abi, başını derde sokma.\"",
+              "then": [
+                "Sağ ol. Vallahi sağ ol. Allah o adamın belasını versin ama ben karışmayayım.",
+                "(Elinde yalnızca yanık bir bidon kaldı.)"
+              ]
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "when": {
+            "flag": "bidon"
+          },
+          "then": [
+            {
+              "effects": {
+                "item": "Benzin fişi"
+              }
+            }
+          ]
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Bulduklarını Köşe Kafe'de Deniz'e göster (Çeliktepe).",
+      "who": "deniz",
+      "speaker": "Deniz",
+      "lines": [
+        {
+          "when": {
+            "flag": "rusvet"
+          },
+          "then": [
+            "Tuna'dan para aldığını duydum Barış. Yüzüme bakıp anlatmanı beklerdim.",
+            {
+              "who": "Barış",
+              "t": "Anlatacağım. Ama önce şuna bak. Lütfen."
+            },
+            "(Deniz bidonu görünce sustu.)"
+          ],
+          "else": [
+            "Barış! Sabahtan beri kahvede çalışmışsın, üstün başın is. Otur, bir su iç."
+          ]
+        },
+        {
+          "when": {
+            "flag": "bidon"
+          },
+          "then": [
+            "Fiş, saat, plaka... Barış, bu kundaklama. Bunu mecliste kimse görmezden gelemez.",
+            "Fotoğraflarını çekiyorum. Aslı sende kalsın, kopyası bende. Birine bir şey olursa öbürü durur."
+          ],
+          "else": [
+            "Etiket Yıldırım'ın, evet. Ama Ferhat'ın avukatı 'çalınmış bidon' der, geçer.",
+            "Yine de fotoğrafını çekiyorum. Hiç yoktan iyidir."
+          ]
+        },
+        "Bir şey daha var. Kadir tek başına kahve yakmaz. Onu yıllardır bir şey Ferhat'a bağlıyor. Belki de babanın senediyle başladı bu iş.",
+        {
+          "who": "Barış",
+          "t": "Babamın senedi..."
+        },
+        "Annen bir şey biliyor olabilir. Bazen insanlar üzülmeyelim diye susar."
+      ],
+      "after": [
+        {
+          "when": {
+            "flag": "bidon"
+          },
+          "then": [
+            {
+              "effects": {
+                "flags": {
+                  "deniz": 1
+                }
+              }
+            }
+          ]
+        },
+        "advance"
+      ]
     }
   ]
 }

@@ -8,6 +8,7 @@ import { obstacleAt } from '../world/collision.js';
 import { npcs, player } from '../core/state.js';
 import { dialogue } from '../ui/dialogue.js';
 import { findShop } from '../npc/npcs.js';
+import { chapterKey } from './story.js';
 
 // ---------- ARA SAHNELER ----------
 export const cutscene={on:false};
@@ -22,9 +23,10 @@ export const chapterCutscenes={
  2:()=>[{from:()=>[places.plaza.x-90,40,places.plaza.z+120],to:()=>[places.plaza.x-20,14,places.plaza.z+60],look:()=>[places.plaza.x,6,places.plaza.z],dur:5,text:'Merkez Meydanı. Ferhat İnşaat\'ın afişleri her köşede: "Dere Rezidans · Geleceğe yatırım."'},shopCameraShot('kose',12,4,-1,'Köşe Kafe. Deniz bir dilekçe başlatmak üzere.',4)],
  3:()=>[shopCameraShot('depo',30,12,1,'Yıldırım Lojistik. Sarı Kadir\'in deposu. Saat işliyor.',5.5)],
  4:()=>[shopCameraShot('cinaralti',40,18,1,'Gece yarısı. Ortabayır\'dan duman yükseliyor.',4.5),shopCameraShot('cinaralti',10,3,-1,'Çınaraltı Kahvesi yanıyor!',3.5)],
- 5:()=>[{from:()=>[places.belediye.x+60,30,places.belediye.z+90],to:()=>[places.belediye.x+8,5,places.belediye.z+22],look:()=>[places.belediye.x,7,places.belediye.z-6],dur:6,text:'Kağıthane Belediyesi. Bugün mahallenin kaderi oylanacak.'}]};
+ kul:()=>[shopCameraShot('cinaralti',26,10,-1,'Ertesi sabah. Ortabayır is kokuyor.',4.5),shopCameraShot('cinaralti',10,3,1,'Ama Çınaraltı\'nın önünde bir çaydanlık kaynıyor.',4)],
+ meclis:()=>[{from:()=>[places.belediye.x+60,30,places.belediye.z+90],to:()=>[places.belediye.x+8,5,places.belediye.z+22],look:()=>[places.belediye.x,7,places.belediye.z-6],dur:6,text:'Kağıthane Belediyesi. Bugün mahallenin kaderi oylanacak.'}]};
 export const endingCutscenes={zafer:()=>[shopCameraShot('demir',14,4,1,"Demir Oto'nun kepengi yeniden açıldı. Tabelayı Kemal Usta astı.",6),shopCameraShot('cinaralti',12,4,-1,'Çınaraltı\'nda çaylar yine demleniyor.',5)],yarim:()=>[{from:()=>[riverX+40,18,cityZ(300)],to:()=>[riverX+14,6,cityZ(420)],look:()=>[riverX,0,cityZ(520)],dur:6,text:'Dere akmaya devam ediyor. Mücadele de.'}],kurtulus:()=>[shopCameraShot('cinaralti',14,4,1,'Geç gelen doğru da doğrudur. Mahalle affetmeyi bilir.',6)],yalniz:()=>[{from:()=>[riverX+30,10,cityZ(600)],to:()=>[riverX+12,3,cityZ(520)],look:()=>[riverX,0,cityZ(460)],dur:7,text:'Su akar, yatağını bulur. Barış ise yalnız.'}]};
-export function playChapterCutscene(i){const f=chapterCutscenes[i];if(f)playCutscene(f());}
+export function playChapterCutscene(i){const f=chapterCutscenes[chapterKey(i)];if(f)playCutscene(f());}
 export function playEndingCutscene(t){const f=endingCutscenes[t];if(f)playCutscene(f());}
 // konuşma kamerası
 export let dialogCamState={n:null};

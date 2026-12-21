@@ -6,8 +6,12 @@ yazıyı değiştir, kaydet. `npm run dev` açıksa oyun kendiliğinden yenileni
 
 | Dosya | İçinde ne var |
 |---|---|
-| `chapters.json` | 6 bölümün kartı: `k` (BÖLÜM 1), `t` (başlık), `p` (açılış yazısı) |
+| `chapters.json` | Bölüm kartları, oynanış sırasıyla: `t` (başlık), `p` (açılış yazısı), `key` (kalıcı ad). "BÖLÜM N" yazısı sıradan üretilir |
 | `chapter1.json` … `chapter6.json` | Her bölümün bütün adımları ve konuşmaları |
+| `final.json` | Son bölüm (meclis). Hep en sonda kalır |
+| `TASLAK.md` | 15 bölümün planı |
+
+**Yeni bölüm eklemek:** dosyayı yaz, kartını `chapters.json`'da finalden hemen önce ekle, `src/story/story.js` içinde import edip `defineStory` listesine aynı sıraya koy. Araya başka yere ekleme: eski kayıtlar yanlış bölümden devam eder.
 
 İmza toplama konuşmaları (`petitionTalk`) ve final toplantısı (`finale`) şimdilik kodda (`src/story/story.js`); JSON onları `"act"` ile çağırır.
 

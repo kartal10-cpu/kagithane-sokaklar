@@ -9,7 +9,7 @@ import { bag, npcs, player, storyState, clockMinutes, money, setClockMinutes } f
 import { storyFlags, messageLine, addItem, addMoney, say, toast } from '../ui/dialogue.js';
 import { clearNpcOverride, setNpcPosition, findShop } from '../npc/npcs.js';
 import { buildChapter } from './scriptRunner.js';
-// Hikâye metinleri: data/story/ (bölüm kartları + Bölüm 1). Bölüm 2–6 henüz burada, kodun içinde.
+// Hikâye metinleri: data/story/. Yeni bölüm eklerken: chapters.json'a kart, aşağıya dosya, defineStory listesine sıra.
 import chapterCards from '../../data/story/chapters.json';
 import chapter1Data from '../../data/story/chapter1.json';
 import chapter2Data from '../../data/story/chapter2.json';
@@ -17,7 +17,8 @@ import chapter3Data from '../../data/story/chapter3.json';
 import chapter4Data from '../../data/story/chapter4.json';
 import chapter5Data from '../../data/story/chapter5.json';
 import chapter6Data from '../../data/story/chapter6.json';
-import { currentJob, soundEffects, exitShop, makeParkedCar, playChapterCutscene, playEndingCutscene, saveGame, showSeri, spawnStoryCar, unlockPointer } from '../game.js';
+import finalData from '../../data/story/final.json';
+import { currentJob, soundEffects, exitShop, makeParkedCar, playChapterCutscene, playEndingCutscene, saveGame, spawnStoryCar, unlockPointer } from '../game.js';
 
 // ---------------- STORY ----------------
 // step: {d, who|goto|enter|multi|drive, tgt()->{x,z}, act()}
@@ -51,13 +52,14 @@ const storyActions={
  },
 };
 export function defineStory(){
-chapters=[
-buildChapter(chapterCards[0],chapter1Data,storyActions),
-buildChapter(chapterCards[1],chapter2Data,storyActions),
-buildChapter(chapterCards[2],chapter3Data,storyActions),
-buildChapter(chapterCards[3],chapter4Data,storyActions),
-buildChapter(chapterCards[4],chapter5Data,storyActions),
-buildChapter(chapterCards[5],chapter6Data,storyActions)];}
+// Sıra chapters.json ile aynı olmalı; son bölüm her zaman final. "BÖLÜM N" yazısı sıradan üretilir.
+const data=[chapter1Data,chapter2Data,chapter3Data,chapter4Data,chapter5Data,chapter6Data,finalData];
+chapters=data.map((d,i)=>buildChapter({...chapterCards[i],k:'BÖLÜM '+(i+1)},d,storyActions));}
+// Bölümün kalıcı adı: araya bölüm eklenince numara kayar ama ad değişmez (telefon mesajları ve sinematikler bunu kullanır).
+export const chapterKey=i=>chapters[i]&&chapters[i].key||String(i);
+// Yeni bölümler hep finalden hemen önce eklenir: finalde kalmış eski bir kayıt aynı numarayla ilk yeni bölümden devam eder.
+// Hikâyesi bitmiş kayıt ise bitmiş kalır.
+export function resumeChapter(ch,ending){if(ending)return chapters.length;return Math.min(ch,chapters.length-1);}
 export function petitionTalk(id){const done=()=>{storyState.sig[id]=true;const n=Object.keys(storyState.sig).length;toast(`İmza ${n}/5`,npcs[id].name);addItem('İmza dosyası',bag['İmza dosyası']?0:1);if(n>=5)advanceStory();};
  if(id==='husnu')return say('Hüsnü Amca',["İmza mı? Kırk yıldır bu kahvenin önünde çınar gölgesinde oturuyorum. Ver kalemi.","(Hüsnü Amca titrek bir elle imzaladı.)"],done);
  if(id==='kemal')return say('Kemal Usta',["Ferhat'a karşı mı? Ver bakayım. Hayri olsa ilk o imzalardı."],done);
@@ -67,8 +69,8 @@ export function petitionTalk(id){const done=()=>{storyState.sig[id]=true;const n
   return say('Gülsüm Teyze',["Getirdin mi? Allah razı olsun evladım. Annene selam söyle, Nermin bizim can dostumuzdur.","(Gülsüm Teyze dualar ederek imzaladı.)"],done);}}
 export function advanceStory(){const ch=chapters[storyState.ch];storyState.st++;if(storyState.st>=ch.steps.length){storyState.ch++;storyState.st=0;if(storyState.ch<chapters.length){const done=storyState.ch-1,next=storyState.ch;setTimeout(()=>chapterDoneCard(done,()=>chapterCard(next)),600);}saveGame();updateObjective();return;}const st=ch.steps[storyState.st];if(st.onStart)st.onStart();if(st.multi)storyState.sig=storyState.sig||{};updateObjective();saveGame();}
 // Bir bölüm bitince gösterilen ara ekran: "Bölüm 1 tamamlandı". DEVAM ile sıradaki bölümün kartı açılır.
-function chapterDoneCard(i,onContinue){const c=chapters[i];soundEffects.sting();byId('cK').textContent=c.k+' TAMAMLANDI';byId('cH').textContent=c.t;byId('cP').textContent='İlerlemen kaydedildi. Cebinde '+money+' ₺ var. Hikâye devam ediyor…';byId('card').style.display='flex';unlockPointer();byId('cB2').style.display='none';byId('cB').onclick=()=>{byId('card').style.display='none';onContinue();};}
-export function chapterCard(i){const c=chapters[i];soundEffects.sting();byId('cK').textContent=c.k;byId('cH').textContent=c.t;byId('cP').textContent=c.p;byId('card').style.display='flex';unlockPointer();byId('cB2').style.display='none';byId('cB').onclick=()=>{byId('card').style.display='none';if(c.on)c.on();updateObjective();playChapterCutscene(i);};}
+function chapterDoneCard(i,onContinue){const c=chapters[i];soundEffects.sting();byId('cK').textContent=c.k+' TAMAMLANDI';byId('cH').textContent=c.t;byId('cP').textContent='İlerlemen kaydedildi. Cebinde '+money+' ₺ var. Hikâye devam ediyor…';byId('card').style.display='flex';unlockPointer();byId('cB').onclick=()=>{byId('card').style.display='none';onContinue();};}
+export function chapterCard(i){const c=chapters[i];soundEffects.sting();byId('cK').textContent=c.k;byId('cH').textContent=c.t;byId('cP').textContent=c.p;byId('card').style.display='flex';unlockPointer();byId('cB').onclick=()=>{byId('card').style.display='none';if(c.on)c.on();updateObjective();playChapterCutscene(i);};}
 export function currentStep(){const c=chapters[storyState.ch];return c&&c.steps[storyState.st];}
 export function updateObjective(){const c=chapters[storyState.ch];if(!c){byId('oT').textContent='SERBEST';byId('oD').textContent='Hikâye bitti. Kağıthane\'de yaşamaya devam: teslimat işleri, tamir işleri, mahalle.';byId('oX').textContent='';return;}const st=c.steps[storyState.st];byId('oT').textContent=c.k+' · '+c.t;let d=st.d;if(st.multi)d+=` (${Object.keys(storyState.sig).length}/5)`;if(st.who==='gulsum'||(st.multi&&storyState.done.gulsumNeed&&!storyState.done.gulsumBag))d+= storyState.done.gulsumNeed&&!storyState.done.gulsumBag?' · Gülsüm Teyze için Mahalle Market\'ten erzak al.':'';byId('oD').textContent=d;}
 export function stepTarget(){const st=currentStep();if(!st)return currentJob?{x:currentJob.to.x,z:currentJob.to.z}:null;if(st.who&&npcs[st.who])return {x:npcs[st.who].x,z:npcs[st.who].z};if(st.multi){if(storyState.done.gulsumNeed&&!storyState.done.gulsumBag){const s=findShop('mahmarket');return {x:s.x,z:s.z};}const r=st.multi.find(id=>!storyState.sig[id]);return r?{x:npcs[r].x,z:npcs[r].z}:null;}if(st.enter==='home')return {x:places.home.x,z:places.home.z};if(st.enter)return {x:findShop(st.enter).x,z:findShop(st.enter).z};if(st.desk)return null;if(st.goto||st.tgt)return (st.goto||st.tgt)();return null;}
@@ -87,12 +89,12 @@ export let fire=null;export function startFire(){const s=findShop('cinaralti');c
  for(let i=0;i<22;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(seededRange(1,2.2),8,6),sm);p.position.set(s.fx,seededRange(4,25),s.fz);p.userData.v=seededRange(1.5,3);g.add(p);smoke.push(p);}
  const light=fireLight;light.intensity=3;light.position.set(s.fx-s.nx*2,4,s.fz-s.nz*2);scene.add(g);fire={g,flames,smoke,light,s};}
 export function stopFire(){if(fire){scene.remove(fire.g);fireLight.intensity=0;fire=null;}}
-export function finale(){const sc=(storyFlags.rusvet?0:2)+(storyFlags.kanit?2:0)+(storyFlags.tanik?1:0)+(storyFlags.imzaBelediye?1:0)+(storyFlags.itibar>=2?1:0)+(storyFlags.odedi?0:0);
+export function finale(){const sc=(storyFlags.rusvet?0:2)+(storyFlags.kanit?2:0)+(storyFlags.tanik?1:0)+(storyFlags.imzaBelediye?1:0)+(storyFlags.bidon?1:0)+(storyFlags.itibar>=2?1:0)+(storyFlags.odedi?0:0);
  const lines=["(Salon kalabalık. Başkan masaya vurdu: \"Dere Rezidans projesi hakkında söz almak isteyen?\")",messageLine('Ferhat Bey',"Sayın başkan, bu proje mahalleye değer katacak. Çürük binalar, plansız dükkânlar... Biz geleceği getiriyoruz."),messageLine('Deniz',storyFlags.rusvet?"(Deniz salonun arkasında, kollarını kavuşturmuş, sana bakmıyor.)":"Mahallenin söyleyecekleri var. Barış Demir söz istiyor.")];
  const choices=[];
  if(storyFlags.rusvet)choices.push({t:"Ayağa kalk ve itiraf et: \"Ferhat'ın adamlarından para aldım. Geri veriyorum. Her şeyi anlatacağım.\"",go:()=>{storyFlags.itiraf=true;return["(Salonda bir uğultu. Ferhat Bey'in yüzü bembeyaz.)",...(storyFlags.kanit?["Kadir'in defterini masaya koydun. Sahte senetler, 'F.B. talimatı' notları..."]:[]),...(storyFlags.tanik?[messageLine('Tuna',"(Tuna ayağa kalktı) Ben de konuşacağım. Yangın gecesi oradaydım.")]:[]),{t:'',fn:()=>endGame(sc>=3?'kurtulus':'yarim')}];}});
  choices.push({t:storyFlags.rusvet?"Sessiz kal. Paranı al ve otur.":"Konuş: mahallenin hikâyesini, babanın dükkânını, yangını anlat.",go:()=>{if(storyFlags.rusvet)return["(Sustun. Ferhat Bey sana bakıp hafifçe başını salladı. Hüsnü Amca başını öne eğdi.)",{t:'',fn:()=>endGame('yalniz')}];
-  const ex=[];if(storyFlags.kanit)ex.push("Kadir'in defterini masaya koydun: sahte senetler, babanın hastanedeyken 'imzaladığı' senet, altında 'F.B. talimatı – dere hattı'.");if(storyFlags.tanik)ex.push(messageLine('Tuna',"(Tuna ayağa kalktı) Yangın gecesi Kadir'in adamlarını ben getirdim. Ferhat Bey 'boşaltın' dedi. Utanıyorum."));if(storyFlags.imzaBelediye)ex.push("Beş esnafın imzalı dilekçesi başkanın önünde.");ex.push(messageLine('Hüsnü Amca',"(Sargılı elini kaldırdı) Kırk yıldır bu mahalledeyim. Bu çocuk benim hayatımı kurtardı."));
+  const ex=[];if(storyFlags.kanit)ex.push("Kadir'in defterini masaya koydun: sahte senetler, babanın hastanedeyken 'imzaladığı' senet, altında 'F.B. talimatı – dere hattı'.");if(storyFlags.tanik)ex.push(messageLine('Tuna',"(Tuna ayağa kalktı) Yangın gecesi Kadir'in adamlarını ben getirdim. Ferhat Bey 'boşaltın' dedi. Utanıyorum."));if(storyFlags.bidon)ex.push("Yanık bidonu ve benzin fişini masaya koydun: Yıldırım Lojistik, saat 22.40. Yangından bir saat önce.");if(storyFlags.imzaBelediye)ex.push("Beş esnafın imzalı dilekçesi başkanın önünde.");ex.push(messageLine('Hüsnü Amca',"(Sargılı elini kaldırdı) Kırk yıldır bu mahalledeyim. Bu çocuk benim hayatımı kurtardı."));
   return [...ex,{t:'',fn:()=>endGame(sc>=4?'zafer':'yarim')}];}});
  say('Başkan',[...lines,{t:"Söz sende.",w:'Başkan',ch:choices}]);}
 export function endGame(type){storyState.ending=type;const E={
@@ -100,4 +102,4 @@ export function endGame(type){storyState.ending=type;const E={
  yarim:['YARIM ZAFER',"Proje askıya alındı ama tamamen iptal edilmedi. Kadir mahalleden çekildi, borç meselesi kapandı. Mahalle sana minnettar ama yorgun. Demir Oto açık, Çınaraltı Kahvesi ayakta. Ferhat İnşaat'ın tabelası hâlâ derenin karşısında duruyor. Mücadele bitmedi; sadece biraz nefes alındı."],
  kurtulus:['GEÇ GELEN DOĞRU',"İtirafın salonu sarstı. Parayı belediye kasasına bağışladın; delillerle birlikte proje iptal edildi. Cengo bir hafta seninle konuşmadı, sonra kahvede yanına oturup çayını uzattı. Deniz'in güvenini kazanmak daha uzun sürecek. Ama mahalle, hata yapıp geri döneni affetmeyi bilir."],
  yalniz:['YALNIZ',"Proje onaylandı. İş makineleri Ortabayır'a girdi. Hesabında para var, ama Çağlayan'da selam veren kalmadı. Annen akşam yemeğinde gözlerini kaçırıyor. Cengo numaranı silmiş. Bir akşam derenin kenarında tek başına oturdun; su hâlâ akıyordu, ama artık başka bir yatakta."]}[type];
- setTimeout(()=>{byId('cK').textContent='SON';byId('cH').textContent=E[0];byId('cP').textContent=E[1]+" (Oyun serbest modda devam ediyor.)";byId('card').style.display='flex';unlockPointer();byId('cB2').style.display='inline-block';byId('cB2').onclick=()=>showSeri();byId('cB').onclick=()=>{byId('card').style.display='none';byId('cB2').style.display='none';playEndingCutscene(type);};storyState.ch=chapters.length;storyState.st=0;updateObjective();saveGame();if(type==='zafer'||type==='yarim'||type==='kurtulus'){addMoney(type==='zafer'?3000:1000);}},500);}
+ setTimeout(()=>{byId('cK').textContent='SON';byId('cH').textContent=E[0];byId('cP').textContent=E[1]+" (Oyun serbest modda devam ediyor.)";byId('card').style.display='flex';unlockPointer();byId('cB').onclick=()=>{byId('card').style.display='none';playEndingCutscene(type);};storyState.ch=chapters.length;storyState.st=0;updateObjective();saveGame();if(type==='zafer'||type==='yarim'||type==='kurtulus'){addMoney(type==='zafer'?3000:1000);}},500);}

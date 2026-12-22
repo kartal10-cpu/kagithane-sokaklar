@@ -1,0 +1,163 @@
+/* Telefon ve tablet yerleşimi. "body.touch" sadece dokunmatik ekranda vardır; bilgisayar görünümü style.css'te.
+   --l / --r / --t / --b: çentikli telefonlarda ekranın kesik kenarlarına girmemek için bırakılan pay. */
+:root {
+  --l: env(safe-area-inset-left, 0px);
+  --r: env(safe-area-inset-right, 0px);
+  --t: env(safe-area-inset-top, 0px);
+  --b: env(safe-area-inset-bottom, 0px);
+}
+body.touch { -webkit-touch-callout: none; overscroll-behavior: none; }
+body.touch button, body.touch .tb, body.touch #mini { -webkit-tap-highlight-color: transparent; }
+#mapClose { display: none; }
+
+/* ---------- açılış ekranı ve bölüm kartı: sığmazsa kayar ---------- */
+#start, #card { overflow-y: auto; touch-action: pan-y; justify-content: safe center; }
+@media (max-height: 480px) {
+  #start { padding: 10px calc(20px + var(--r)) 10px calc(20px + var(--l)); }
+  #start h1 { font-size: 34px; line-height: 1; }
+  #start h1 span { display: inline; font-size: .6em; letter-spacing: 4px; margin-right: 10px; }
+  #start .sub { font-size: 14px; margin-top: 6px; line-height: 1.4; }
+  #start .keys { font-size: 12.5px; line-height: 1.7; margin-top: 8px; }
+  #start button { margin-top: 12px; font-size: 17px; padding: 10px 32px; }
+  #start .small { margin: 10px 0 0; }
+  #saveNote { margin-top: 4px; min-height: 0; }
+  #card { padding: 12px 24px; }
+  #card p { font-size: 15px; line-height: 1.5; margin-top: 8px; }
+  #card button { margin-top: 14px; padding: 10px 36px; }
+}
+
+/* ---------- ekran üstü bilgiler ---------- */
+body.touch #loc { font-size: 17px; }
+body.touch #street { font-size: 12px; }
+body.touch #money { font-size: 20px; }
+body.touch #clock { font-size: 13px; }
+body.touch #wx { font-size: 12px; }
+body.touch #debt { font-size: 11.5px; padding: 2px 6px; }
+body.touch #bag { font-size: 11px; max-width: 150px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-left: auto; }
+body.touch #obj, body.touch #side { max-width: min(250px, 40vw); padding: 6px 10px; }
+body.touch #obj span { font-size: 13px; line-height: 1.3; display: block; }
+body.touch #side { font-size: 12px; }
+body.touch #toast { font-size: 22px; }
+body.touch #toast small { font-size: 13px; }
+body.touch #hudBtns { top: calc(8px + var(--t)); }
+body.touch .hb { min-height: 40px; }
+body.touch #topL { top: calc(8px + var(--t)); left: calc(12px + var(--l)); }
+body.touch #obj { left: calc(12px + var(--l)); }
+body.touch #side { left: calc(12px + var(--l)) !important; }
+body.touch #mini {
+  width: 104px; height: 104px; bottom: auto; border-width: 2px;
+  top: calc(8px + var(--t)); right: calc(10px + var(--r)); pointer-events: auto; touch-action: none;
+}
+body.touch #prompt { pointer-events: auto; font-size: 14px; padding: 10px 16px; touch-action: none; }
+
+/* ---------- düğmeler ---------- */
+body.touch #touch { display: block; }
+#joy { touch-action: none; opacity: .75; }
+#joy.held { opacity: 1; }
+.tb { touch-action: none; transition: opacity .15s; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
+.tb:active { filter: brightness(1.25); }
+.tb.dim { opacity: .4; }
+#joy { left: calc(20px + var(--l)); bottom: calc(20px + var(--b)); }
+#tE { right: calc(18px + var(--r)); bottom: calc(16px + var(--b)); width: 76px; height: 76px; font-size: 22px; }
+#tF { right: calc(22px + var(--r)); bottom: calc(104px + var(--b)); width: 66px; height: 66px; }
+#tR { right: calc(106px + var(--r)); bottom: calc(16px + var(--b)); width: 60px; height: 60px; }
+#tJ { right: calc(100px + var(--r)); bottom: calc(88px + var(--b)); width: 60px; height: 60px; }
+#tR, #tJ { background: rgba(20, 16, 12, .6); border: 2px solid rgba(255, 255, 255, .45); color: #fff; }
+#tR.active { background: rgba(242, 177, 52, .92); border-color: #f2b134; color: #1a140c; }
+/* konuşma, telefon, harita ya da menü açıkken düğmeler araya girmesin */
+body.uiopen #touch, body.uiopen #prompt { visibility: hidden; }
+
+body.touch #chN, body.touch #chI:empty { display: none; }
+
+/* ---------- yatay telefon ---------- */
+@media (orientation: landscape) {
+  body.touch #topR { top: calc(8px + var(--t)); right: calc(124px + var(--r)); }
+  body.touch #obj { top: calc(58px + var(--t)); }
+  body.touch #prompt { bottom: calc(18px + var(--b)); max-width: calc(100vw - 390px); }
+  body.touch.driving #prompt { bottom: calc(122px + var(--b)); }
+  body.touch #carhud { right: auto; left: 50%; transform: translateX(-50%); bottom: calc(8px + var(--b)); width: 180px; padding: 6px 12px; }
+  body.touch .chRow .spd b { font-size: 28px; }
+  body.touch .chRow .lim { width: 34px; height: 34px; border-width: 4px; font-size: 13px; }
+  body.touch #radio { bottom: calc(166px + var(--b)); }
+}
+
+/* ---------- dik telefon ---------- */
+@media (orientation: portrait) {
+  body.touch #topL { top: calc(56px + var(--t)); }
+  body.touch #topR { top: calc(56px + var(--t)); right: calc(12px + var(--r)); }
+  body.touch #mini { top: calc(168px + var(--t)); }
+  body.touch #obj { top: calc(108px + var(--t)); max-width: calc(100vw - 168px); }
+  body.touch #side { max-width: calc(100vw - 168px); }
+  body.touch #joy { bottom: calc(44px + var(--b)); }
+  body.touch #tE { bottom: calc(40px + var(--b)); }
+  body.touch #tF { bottom: calc(128px + var(--b)); }
+  body.touch #tR { bottom: calc(40px + var(--b)); }
+  body.touch #tJ { bottom: calc(112px + var(--b)); }
+  body.touch #prompt { bottom: calc(214px + var(--b)); }
+  body.touch #carhud { right: auto; left: calc(12px + var(--l)); bottom: calc(256px + var(--b)); width: 170px; padding: 6px 12px; }
+  body.touch #mgBox::after { content: 'Telefonu yan çevirirsen masa büyür.'; font-size: 13px; opacity: .7; text-align: center; }
+  body.touch #radio { bottom: calc(400px + var(--b)); }
+  body.touch #notif, body.touch #hsHud, body.touch #chase { top: calc(56px + var(--t)); }
+}
+
+/* ---------- konuşma kutusu ---------- */
+body.touch #dlg {
+  bottom: calc(10px + var(--b)); max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px);
+  overflow-y: auto; touch-action: pan-y; width: min(700px, calc(100vw - 24px - var(--l) - var(--r)));
+}
+@media (max-height: 480px) {
+  body.touch #dlg { padding: 10px 16px; }
+  body.touch #dTxt { font-size: calc(16px * var(--txt, 1)); line-height: 1.4; min-height: 40px; }
+  /* seçenekler ikişer yan yana: dört seçenek de kaydırmadan görünür */
+  body.touch #dCh { display: grid; grid-template-columns: 1fr 1fr; }
+  body.touch #dCh:empty { display: none; }
+  body.touch #dCh button { font-size: calc(14px * var(--txt, 1)); line-height: 1.3; padding: 8px 10px; }
+}
+
+/* ---------- büyük harita: ekrandan büyük çizilir, parmakla kaydırılır ---------- */
+body.touch #big { display: none; overflow: auto; touch-action: pan-x pan-y; align-items: safe center !important; justify-content: safe center !important; }
+body.touch #bigc { width: max(640px, 100vmin); height: max(640px, 100vmin); flex: none; margin: 0; }
+body.touch #mapClose {
+  display: block; position: fixed; z-index: 1; top: calc(10px + var(--t)); right: calc(12px + var(--r));
+  background: #f2b134; color: #1a140c; border: 0; border-radius: 22px; padding: 0 18px; min-height: 44px;
+  font: inherit; font-weight: 800; font-size: 15px;
+}
+body.touch #bigHint { position: fixed; font-size: 12px; bottom: calc(10px + var(--b)); }
+
+/* ---------- telefon, menü, mini oyun ---------- */
+#pBody, #ppan, #crPan, #mgBox { touch-action: pan-y; overscroll-behavior: contain; }
+#ppan input[type=range] { touch-action: none; }
+body.touch #phone { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }
+body.touch #phone.open { bottom: calc(10px + var(--b)); }
+body.touch #pHome { position: relative; }
+body.touch #pHome::after { content: ''; position: absolute; inset: -14px -40px; } /* parmakla vurulabilsin */
+body.touch .pback { width: 44px; height: 44px; }
+body.touch .pbtn { min-height: 42px; }
+body.touch .seg button { min-height: 42px; }
+body.touch #mgX { min-height: 42px; }
+@media (max-height: 480px) {
+  body.touch #phone { width: 400px; border-radius: 26px; padding: 7px; }
+  body.touch #pScr { border-radius: 19px; }
+  .pclock { font-size: 34px; margin-top: 2px; }
+  .pgrid { grid-template-columns: repeat(5, 1fr); gap: 12px 4px; margin: 12px 0; }
+  .papp i { width: 48px; height: 48px; font-size: 22px; border-radius: 14px; }
+  .papp { font-size: 11px; }
+  body.touch #mg { padding: 4px calc(4px + var(--r)) 4px calc(4px + var(--l)); }
+  /* mini oyun: masa solda bütün yüksekliği kaplar, yazı ve düğmeler sağdaki sütunda */
+  body.touch #mgBox {
+    display: grid; grid-template: 'masa ust' auto 'masa yazi' 1fr 'masa dugme' auto / auto minmax(130px, 200px);
+    justify-content: center; width: auto; padding: 6px 8px; gap: 6px 10px; max-height: 100dvh; overflow-y: auto;
+  }
+  body.touch #mgTop { grid-area: ust; flex-wrap: wrap; gap: 4px 10px; }
+  body.touch #mgTop b { font-size: 17px; flex: 1; }
+  body.touch #mgS { order: 3; flex-basis: 100%; font-size: 12px; }
+  body.touch #mgc { grid-area: masa; width: auto; height: auto; max-width: calc(100vw - 170px - var(--l) - var(--r)); max-height: calc(100dvh - 24px); }
+  body.touch #mgMsg { grid-area: yazi; font-size: 13px; }
+  body.touch #mgBar { grid-area: dugme; }
+  body.touch #mgBar button { flex: 1 1 100%; padding: 6px 10px; font-size: 13px; }
+  body.touch #notif { width: 300px; padding: 7px 12px; }
+  body.touch #ppan { max-height: 96dvh; padding: 14px 18px; }
+}
+@media (max-width: 480px) {
+  #ppan .row { flex-wrap: wrap; gap: 8px 14px; }
+}

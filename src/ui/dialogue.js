@@ -1,6 +1,7 @@
 // Konuşma kutusu, para ekleme, çanta, kısa bildirimler (toast) ve ekran kararması.
 import { byId } from '../core/utils.js';
 import { isTouch } from '../core/renderer.js';
+import { keyText } from '../core/touchText.js';
 import { bag, storyState, money, setMoney } from '../core/state.js';
 import {
   closeCallScreen,
@@ -123,7 +124,7 @@ export function toast(a, b) {
   t.append(a);
   if (b) {
     const s = document.createElement('small');
-    s.textContent = b;
+    s.textContent = keyText(b);
     t.append(s);
   }
   t.style.opacity = 1;

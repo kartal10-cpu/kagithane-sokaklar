@@ -2,7 +2,10 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Kağıthane Sokaklar</title>
 <meta name="claude:search" content="Kağıthane Sokaklar: tarayıcıda oynanan, GTA tarzı arkadan kameralı 3D açık dünya sokak oyunu. Özgün bir İstanbul mahalle şehri; bakkal, berber, kahvehane, kafe, tamirci, benzinlik ve apartmanlar. Yürü, koş, araba sür, dükkânlara gir, evine git, para kazan. Kararların sonucu değiştirdiği altı bölümlük Türkçe hikâye modu.">
 </head>
@@ -16,11 +19,11 @@
 <div id="toast" class="hud"></div>
 <div id="speed" class="hud"></div>
 <canvas id="mini" width="380" height="380"></canvas>
-<div id="big"><canvas id="bigc" width="2000" height="2000"></canvas><div id="bigHint">Haritaya tıkla: işaret koy / kaldır · M veya ESC: kapat</div></div>
+<div id="big"><canvas id="bigc" width="2000" height="2000"></canvas><button id="mapClose">Haritayı kapat</button><div id="bigHint">Haritaya tıkla: işaret koy / kaldır · M veya ESC: kapat</div></div>
 <div id="dlg"><div id="dWho"></div><div id="dTxt"></div><div id="dCh"></div><div id="dNext">E / Boşluk / tıkla → devam</div></div>
 <div id="card"><div class="k" id="cK"></div><h2 id="cH"></h2><p id="cP"></p><div><button id="cB">DEVAM</button></div></div>
 <div id="fade"></div>
-<div id="touch"><div id="joy"><div id="knob"></div></div><div class="tb" id="tE">E</div><div class="tb" id="tF">ARAÇ</div><div class="tb" id="tR">KOŞ</div><div class="tb" id="tM">HARİTA</div><div class="tb" id="tJ">ZIPLA</div></div>
+<div id="touch"><div id="joy"><div id="knob"></div></div><div class="tb" id="tE">E</div><div class="tb" id="tF">ARAÇ</div><div class="tb" id="tR">KOŞ</div><div class="tb" id="tJ">ZIPLA</div></div>
 <div id="hudBtns"><button class="hb" id="hbMenu" aria-label="Duraklat">☰ Menü</button><button class="hb" id="hbPhone" aria-label="Telefon">Telefon <em class="bd" id="hbPhoneBd" style="display:none">0</em></button></div>
 <div id="fps"></div><div id="lockHint">Oynamak için tıkla<small>Fare ekrana kilitlenir · ESC: menü</small></div><div id="mg"><div id="mgBox"><div id="mgTop"><b id="mgT"></b><span id="mgS"></span><button id="mgX">Kapat</button></div><canvas id="mgc" width="900" height="560"></canvas><div id="mgBar"></div><div id="mgMsg"></div></div></div>
 <div id="cine"><div id="cineTxt"></div><div id="cineSkip">E / Boşluk: atla</div></div><div id="hsHud" role="status"></div>

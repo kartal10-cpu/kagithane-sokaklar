@@ -19,7 +19,11 @@ export function applyVolume() {
 }
 
 export function initAudio() {
-  if (audioCtx) return;
+  if (audioCtx) {
+    // iPhone sesi kapalı başlatır, arama gelince de durdurur: her dokunuşta yeniden açmayı dene
+    if (audioCtx.state !== 'running') audioCtx.resume().catch(e => reportError('Ses başlatılamadı', e));
+    return;
+  }
   try {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   } catch (e) {
@@ -114,6 +118,9 @@ export function initAudio() {
 
 addEventListener('pointerdown', initAudio, { once: false, passive: true });
 addEventListener('keydown', initAudio, { passive: true });
+// Telefonlar sesi ancak parmak kalkınca açtırır
+addEventListener('pointerup', initAudio, { passive: true });
+addEventListener('touchend', initAudio, { passive: true });
 
 // ---- yardımcı sentezleyiciler ----
 export function envelopeGain(t, a, peak, d) {

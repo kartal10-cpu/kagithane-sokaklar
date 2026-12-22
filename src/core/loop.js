@@ -1,6 +1,7 @@
 // Ana oyun döngüsü: her karede oyuncuyu, kamerayı ve dünyayı günceller.
 import * as THREE from 'three';
 import { byId, angleDiff, escapeHtml, seededInt } from './utils.js';
+import { keyText } from './touchText.js';
 import { camera, isTouch, renderWithLegacyLights, scene, skyDome, sunLight } from './renderer.js';
 import { updateDistanceCulling } from './distanceCulling.js';
 import { cityBlocks, neighborhoodAt, cityScale, cityX, cityZ } from '../world/layout.js';
@@ -70,6 +71,7 @@ export const frameClock = new THREE.Clock();
 export function showPrompt(pr) {
   const e = byId('prompt');
   e.style.display = pr ? 'block' : 'none';
+  pr = keyText(pr);
   if (e.innerHTML !== pr) e.innerHTML = pr;
 }
 

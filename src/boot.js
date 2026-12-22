@@ -139,6 +139,7 @@ import {
   startGame,
   stepTarget,
   talkKeeper,
+  enterMobileFullscreen,
   enterOrExitCar,
   toggleLights,
   toggleMap,
@@ -213,6 +214,7 @@ function begin(cont) {
   document.body.classList.add('on');
   setGameStarted(true);
   setTimeout(tryLockPointer, 0);
+  enterMobileFullscreen();
   if (cont && saved) {
     loadGame(saved);
   } else {

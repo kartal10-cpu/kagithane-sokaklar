@@ -44,7 +44,7 @@ export function showPause(v) {
   const c = chapters[storyState.ch];
   if (v === 'main') {
     p.innerHTML = `<h3>DURAKLATILDI</h3><div class="pinfo">${c?escapeHtml(c.k+' · '+c.t):'Hikâyenin devamı yakında'} · Gün ${dayNumber()}, ${formatTime(clockMinutes)} · ₺ ${money.toLocaleString('tr-TR')}</div>
-  <button class="mb" data-a="resume">Devam et</button><button class="mb" data-a="set">Ayarlar</button><button class="mb" data-a="save">Kaydet</button><button class="mb" data-a="saveFile">Kaydı bilgisayara indir</button><button class="mb" data-a="keys">Kontroller</button><button class="mb" data-a="credits">Emeği geçenler</button><button class="mb" data-a="quit">Ana menüye dön</button><div class="pnote" id="pnote"></div>`;
+  <button class="mb" data-a="resume">Devam et</button><button class="mb" data-a="set">Ayarlar</button><button class="mb" data-a="save">Kaydet</button><button class="mb" data-a="saveFile">Kaydı dosyaya indir</button><button class="mb" data-a="keys">Kontroller</button><button class="mb" data-a="credits">Emeği geçenler</button><button class="mb" data-a="quit">Ana menüye dön</button><div class="pnote" id="pnote"></div>`;
   } else if (v === 'set') {
     const seg = (
       key,
@@ -58,6 +58,19 @@ export function showPause(v) {
   <div class="row"><span>Mini harita</span>${seg('mini',[['true','Açık'],['false','Kapalı']])}</div>
   <div class="row"><span>FPS göstergesi</span>${seg('fps',[['false','Kapalı'],['true','Açık']])}</div><div class="psub">SES</div><div class="row"><span>Ana ses</span><input type="range" min="0" max="1" step="0.05" value="${settings.vol}" data-r="vol" aria-label="Ana ses"></div><div class="row"><span>Müzik ve radyo</span><input type="range" min="0" max="1" step="0.05" value="${settings.mus}" data-r="mus" aria-label="Müzik"></div><div class="row"><span>Efektler</span><input type="range" min="0" max="1" step="0.05" value="${settings.sfx}" data-r="sfx" aria-label="Efektler"></div><div class="row"><span>Ortam sesleri</span><input type="range" min="0" max="1" step="0.05" value="${settings.amb}" data-r="amb" aria-label="Ortam sesleri"></div><div class="row"><span>Yürürken müzik<small>Kulaklık: radyo yürürken de çalar</small></span>${seg('walkMus',[['false','Kapalı'],['true','Açık']])}</div><div class="psub">DÜNYA</div><div class="row"><span>Hava durumu<small>Yağmur, sis, kar, fırtına</small></span>${seg('wxOn',[['true','Değişken'],['false','Hep açık']])}</div>
   <button class="mb" data-a="main">← Geri</button>`;
+  } else if (v === 'keys' && isTouch) {
+    const rows = [
+      ['Sol yarı', 'Yürü / sür: parmağını bas ve kaydır'],
+      ['Sağ yarı', 'Etrafa bak: parmağını kaydır'],
+      ['E', 'Konuş, gir, incele'],
+      ['ARAÇ', 'Araca bin / in'],
+      ['KOŞ', 'Bir dokun koş, bir daha dokun yürü'],
+      ['KORNA, RADYO', 'Araçtayken çıkar'],
+      ['Küçük harita', 'Büyük haritayı aç, dokunup işaret koy'],
+    ];
+    p.innerHTML = '<h3>KONTROLLER</h3><div class="klist">' +
+      rows.map(([k, t]) => `<div><kbd>${k}</kbd><span>${t}</span></div>`).join('') +
+      '</div><button class="mb" data-a="main">← Geri</button>';
   } else if (v === 'keys') {
     p.innerHTML = `<h3>KONTROLLER</h3><div class="klist">
   <div><kbd>W A S D</kbd><span>Yürü / sür</span></div><div><kbd>Shift</kbd><span>Koş</span></div><div><kbd>Fare</kbd><span>Etrafa bak (imleç kilitli)</span></div><div><kbd>Tıkla</kbd><span>Fareyi yeniden kilitle</span></div>

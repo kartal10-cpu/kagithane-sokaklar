@@ -4,7 +4,8 @@ import { byId } from './utils.js';
 
 // ---------------- renderer ----------------
 export const canvas = byId('c');
-export const isTouch = 'ontouchstart' in window;
+// Telefon ve tablet: dokunmatik ve faresi yok. Dokunmatik ekranlı dizüstü bilgisayar fareyle oynar.
+export const isTouch = 'ontouchstart' in window && matchMedia('(pointer: coarse)').matches;
 export const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouch, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1.3 : 1.75));
 renderer.shadowMap.enabled = true;

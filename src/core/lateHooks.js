@@ -8,7 +8,18 @@ import { sideQuestInteract, sideQuestPrompt, sideQuestStepTick } from '../story/
 import { stepExtrasTick } from '../game.js';
 
 // ---------- tik ----------
-export function sideQuestTick(dt){if(!gameStarted||isPaused)return;pitchMatchTick(dt);sideQuestStepTick(dt);stepExtrasTick(dt);}
-export const baseJobPrompt=jobPrompt;setJobPrompt(function(){return sideQuestPrompt()||baseJobPrompt();});export const baseJobInteract=jobInteract;setJobInteract(function(){return sideQuestInteract()||baseJobInteract();});
-export const baseEventPrompt=eventPrompt;setEventPrompt(function(){return pitchPrompt()||baseEventPrompt();});
-export const baseEventInteract=eventInteract;setEventInteract(function(){return pitchInteract()||baseEventInteract();});
+export function sideQuestTick(dt) {
+  if (!gameStarted || isPaused) return;
+  pitchMatchTick(dt);
+  sideQuestStepTick(dt);
+  stepExtrasTick(dt);
+}
+
+export const baseJobPrompt = jobPrompt;
+setJobPrompt(function () { return sideQuestPrompt() || baseJobPrompt(); });
+export const baseJobInteract = jobInteract;
+setJobInteract(function () { return sideQuestInteract() || baseJobInteract(); });
+export const baseEventPrompt = eventPrompt;
+setEventPrompt(function () { return pitchPrompt() || baseEventPrompt(); });
+export const baseEventInteract = eventInteract;
+setEventInteract(function () { return pitchInteract() || baseEventInteract(); });

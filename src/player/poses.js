@@ -29,7 +29,7 @@ export function sitToggle() {
     return;
   }
   if (player.inside) {
-    if (['kahve', 'kafe'].includes(currentRoom && currentRoom.T)) {
+    if (['kahve', 'cay'].includes(currentRoom && currentRoom.T)) {
       player.seat = { inside: true, y: .0 };
       applySeatPose(player.m);
       player.m.position.y = player.m.userData.rig ? -.25 : -.35;
@@ -76,7 +76,7 @@ export function wave() {
       a.pause = Math.max(a.pause, 1.5);
       speechBubble(
         a.m,
-        randomPick(['Selam!', 'Merhaba komşu!', 'Hayırlı günler!', 'Ooo Barış!', 'Selamün aleyküm!']),
+        randomPick(['Selam!', 'Merhaba komşu!', 'Hayırlı günler!', 'Ooo Burak!', 'Selamün aleyküm!']),
         2.5
       );
     }

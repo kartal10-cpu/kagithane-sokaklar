@@ -1,100 +1,239 @@
 {
+  "onStart": [
+    {
+      "setTime": {
+        "hour": 10,
+        "addDays": 1
+      }
+    }
+  ],
   "steps": [
     {
-      "d": "Çeliktepe'de Köşe Kafe'nin önünde Deniz ile konuş.",
-      "who": "deniz",
-      "speaker": "Deniz",
+      "d": "Cengo ile konuş (Çınaraltı Kahvesi).",
+      "who": "cengo",
+      "speaker": "Cengo",
       "lines": [
-        "Barış, değil mi? Cengo bahsetti. Otur, kahve ısmarlıyorum.",
-        "Ferhat İnşaat projeyi belediyeye sundu. Derenin iki yakası, kırk yıllık dükkânlar. 'Kentsel dönüşüm' diyorlar, ama içinde kimse için yer yok.",
-        "Mahalle Meclisi'ne dilekçe vereceğiz. Beş esnaf imzası lazım. Ben çok uğraştım, bana kapıyı kapatıyorlar. Seni tanıyorlar, babanı seviyorlardı.",
+        "Kardeşim, dün seni gördüm. Elinde tepsi, sırtında ter. Çalışan adama bakılmaz, saygı duyulur. Ben ikisini de yaptım.",
+        "Şimdi beni dinle. Yusuf'un motoru Şanzıman Rıfat'ta yatıyormuş. O motor onun canıydı. Adam canını bırakıp gidiyorsa ya çok korkmuştur, ya bize bir şey bırakmıştır.",
         {
-          "t": "Hüsnü Amca, Bakkal Şükrü, Berber Yaşar, Kemal Usta ve Gülsüm Teyze. Yardım eder misin?",
+          "t": "Haydar da dün adam yolladı, \"süre işliyor\" dedi. Yusuf'u bulmak artık ikimizin derdi. Var mısın?",
           "choices": [
             {
-              "t": "\"Tabii. Bu benim de mahallem.\"",
-              "effects": { "flags": { "deniz": 1 } },
-              "then": ["Teşekkür ederim. Gerçekten."]
-            },
-            {
-              "t": "\"Bende ne çıkar?\"",
-              "then": ["...Babanın dükkânının olduğu sokak da projede, biliyor musun? Ama peki, düşün."]
-            }
-          ]
-        }
-      ],
-      "after": ["advance"]
-    },
-    {
-      "d": "5 imza topla: Hüsnü Amca, Bakkal Şükrü, Berber Yaşar, Kemal Usta, Gülsüm Teyze.",
-      "multi": ["husnu", "sukru", "yasar", "kemal", "gulsum"],
-      "act": "petitionTalk"
-    },
-    {
-      "d": "İmzalar tamam. Deniz'e dön.",
-      "who": "deniz",
-      "before": [{ "placeNpc": "tuna", "nearShop": "kose", "side": 2.5, "out": 1.2 }],
-      "speaker": "Deniz",
-      "lines": [
-        "Beşi de mi? Barış, sen bir mucizesin!",
-        "Yarın belediyeye götür. Ben de afişleri asarım."
-      ],
-      "after": [
-        "advance",
-        { "toast": ["Biri seni çağırıyor", "Takım elbiseli bir adam"] }
-      ]
-    },
-    {
-      "d": "Takım elbiseli biri seni çağırıyor: Tuna.",
-      "who": "tuna",
-      "speaker": "Tuna",
-      "lines": [
-        "Barış! Kanka! Liseden Tuna, hatırladın mı? Ne değişmişsin yahu.",
-        "Şimdi Ferhat İnşaat'ta proje müdürüyüm. Takım elbise falan, alıştık.",
-        "Bak, dolandırmayayım: O imzalar Ferhat Bey'e çok değerli. Sen o dosyayı bana verirsen, on bin lira. Peşin. Babanın borcu kapanır, üstüne kalır.",
-        {
-          "t": "Kimse bilmez. Deniz'e 'kaybettim' dersin. Ne dersin?",
-          "choices": [
-            {
-              "t": "Dosyayı ver, 10.000 ₺ al.",
+              "t": "\"Yusuf'un borcu bende, motoru da bende olsun.\"",
               "effects": {
-                "flags": { "rusvet": true, "deniz": -2, "cengo": -1 },
-                "money": 10000,
-                "item": ["İmza dosyası", -1]
+                "flags": {
+                  "cengo": 1
+                }
               },
               "then": [
-                "Akıllısın kanka. Gerçekten. Bu mahalle zaten bitmiş, sen kendini kurtardın.",
-                "(Tuna dosyayı çantasına koydu. İçinde bir şey ağırlaştı.)"
+                "İşte bu. Emanete sahip çıkan, sahibini de bulur."
               ]
             },
             {
-              "t": "\"Babamın oğluyum Tuna. Satılık değilim.\"",
-              "effects": { "flags": { "deniz": 1, "cengo": 1, "itibar": 1 } },
+              "t": "\"Motor bize ne anlatacak ki?\"",
               "then": [
-                "...Peki. Pişman olacaksın. Ferhat Bey hayır cevabını sevmez.",
-                "(Tuna gitti. Ellerin titriyordu ama doğru olanı yaptığını biliyordun.)"
+                "Motor yalan söylemez kardeşim. İnsan söyler, motor söylemez."
               ]
             }
           ]
         }
       ],
       "after": [
-        { "clearNpc": "tuna" },
-        { "when": { "flag": "rusvet" }, "then": [{ "skipSteps": 1 }] },
         "advance"
       ]
     },
     {
-      "d": "İmza dosyasını Merkez Meydanı'ndaki Kağıthane Belediyesi'ne teslim et.",
-      "goto": { "place": "belediye" },
-      "r": 7,
-      "speaker": "Belediye Memuru",
+      "d": "Sanayiye git, Şanzıman Rıfat ile konuş (Rıfat Usta Oto).",
+      "who": "kemal",
+      "speaker": "Şanzıman Rıfat",
       "lines": [
-        "Dilekçe mi? Beş esnaf imzalı. Tamam, Mahalle Meclisi gündemine alınacak.",
-        "Toplantı tarihi size bildirilecek. Kolay gelsin."
+        "Hoş geldin. Elini uzatma, yağlıyım. Uzattın. Eyvallah. Eli kirlenmekten korkmayanın yüzü temiz olur.",
+        "Yusuf'un motoru şu köşede. Getirdi, \"usta, bunu benden başkasına verme\" dedi. Sonra döndü, \"Burak gelirse ver\" dedi. İki hafta kimseye söylemedim. Geldin, söylüyorum.",
+        "Zinciri kopuk, bujisi bitik. Parçayı getir, yaparım. İşçilik almam. Ben Yusuf'a kızgınım, motora değil.",
+        "Parça Jilet Modifiye'de. Nurtepe'de. Oraya giren İdareli önce arkasını sağlama alır. Dik yürü, kimseye çarpma, kimseden de kaçma."
       ],
       "after": [
-        { "effects": { "flags": { "imzaBelediye": true }, "item": ["İmza dosyası", -1] } },
+        "advance"
+      ]
+    },
+    {
+      "d": "Jilet Modifiye'den buji ve zincir al (Nurtepe).",
+      "goto": {
+        "shop": "jilet"
+      },
+      "r": 5,
+      "speaker": "Modifiyeci",
+      "lines": [
+        "İdareliye satış yapmam aslında. Gökhan kapıdan bakıyor, bir şey demedi. Demek bu seferlik satarım. Ne lazım, buji ile zincir mi?",
+        {
+          "t": "İkisi yüz elli lira. Pazarlık yok. Nurtepe'de fiyatı satan söyler.",
+          "choices": [
+            {
+              "t": "Parasını öde (150 ₺)",
+              "if": {
+                "money": 150
+              },
+              "effects": {
+                "money": -150,
+                "item": [
+                  "Buji ve zincir",
+                  1
+                ]
+              },
+              "then": [
+                "(Parayı ışığa tuttu.) Sağlam. Al parçanı. Çıkarken sağa bakma, çocuklar gergin."
+              ]
+            },
+            {
+              "t": "\"Yusuf'un motoruna, Yusuf'un hesabına yaz.\"",
+              "effects": {
+                "item": [
+                  "Buji ve zincir",
+                  1
+                ],
+                "flags": {
+                  "jiletVeresiye": true
+                }
+              },
+              "then": [
+                "Yusuf'un hesabına ha? (Defteri çevirdi.) Altına senin adını yazdım. Nurtepe'nin defteri Sabri'ninkine benzemez. Bizde makbuz yok, hafıza var."
+              ]
+            }
+          ]
+        }
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Parçaları Şanzıman Rıfat'a götür.",
+      "who": "kemal",
+      "speaker": "Şanzıman Rıfat",
+      "lines": [
+        {
+          "effects": {
+            "item": [
+              "Buji ve zincir",
+              -1
+            ]
+          }
+        },
+        {
+          "when": {
+            "flag": "jiletVeresiye"
+          },
+          "then": [
+            "Modifiyeci aradı. Nurtepe'ye borç yazdırmışsın. Yürek mi bu, akılsızlık mı, sonra konuşuruz."
+          ],
+          "else": [
+            "Peşin vermişsin. Doğru. Düşmana borç bırakılmaz, selam bırakılır."
+          ]
+        },
+        "(Yarım saat çekiç sesi. Bir küfür. Bir türkü. Bir küfür daha.)",
+        "Tamamdır. Fren sağlam, far sağlam. Bu motor artık seni taşır. Sen de onun sahibini.",
+        "Bir tur at, Ortabayır'a kadar git gel. Yusuf hep o yolu yapardı. Yol hatırlar."
+      ],
+      "after": [
+        {
+          "action": "giveYusufMotor"
+        },
+        {
+          "toast": [
+            "Yusuf'un motoru sende",
+            "Dükkânın önünde duruyor · F ile bin"
+          ]
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Yusuf'un motosikletine bin, Ortabayır'a sür.",
+      "goto": {
+        "place": "start"
+      },
+      "r": 16,
+      "needCar": "Yusuf'un motosikleti",
+      "speaker": "Burak",
+      "lines": [
+        "(Motor öksürdü, hapşırdı, sonra düzeldi. Durunca selenin altından bir şey düştü.)",
+        "(Katlanmış bir kâğıt. Yusuf'un yazısı: \"S. bana 3 verdi, 5 yazdırdı. T. biliyor. Defter gece masada.\")",
+        {
+          "t": "(Üç bin mi, beş bin mi? Peki T. kim?)",
+          "choices": [
+            {
+              "t": "(Kâğıdı cebine koy, Hakan Abi'ye göster.)",
+              "then": [
+                "(Bu kâğıt Sabri'nin makbuzlarından daha değerli olabilir.)"
+              ]
+            },
+            {
+              "t": "(Önce fotoğrafını çek, sonra göster.)",
+              "effects": {
+                "flags": {
+                  "notFoto": true
+                }
+              },
+              "then": [
+                "(İçeride bir şey öğrendiysen, o da şu: kâğıt kaybolur, yedeği kalır.)"
+              ]
+            }
+          ]
+        },
+        {
+          "effects": {
+            "item": [
+              "Yusuf'un notu",
+              1
+            ],
+            "flags": {
+              "okanNot": true
+            }
+          }
+        }
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Notu Hakan Abi'ye göster (Çınaraltı Kahvesi).",
+      "who": "husnu",
+      "speaker": "Hakan Abi",
+      "lines": [
+        "(Gözlüğünü taktı, okudu. Kapıya baktı, bir daha okudu.) Bu Yusuf'un yazısı. Kaçan adam uzun yazmaz, doğru yazar.",
+        "Sabri'nin bir kara defteri var. Makbuz yalan söyler, o defter söylemez derler. Gören olmadı. Gördüm diyen de bir daha konuşmadı.",
+        {
+          "t": "Bu kâğıt adamı yakar da, kurtarır da. Ne yapacaksın?",
+          "choices": [
+            {
+              "t": "\"Şimdilik kimseye söylemem.\"",
+              "effects": {
+                "flags": {
+                  "notGizli": true
+                }
+              },
+              "then": [
+                "Doğrusu bu. Koz masaya erken konmaz. Demini almamış çay da dökülmez."
+              ]
+            },
+            {
+              "t": "\"Gidip Sabri'nin önüne koyacağım.\"",
+              "effects": {
+                "flags": {
+                  "notGizli": false
+                }
+              },
+              "then": [
+                "Koy. O da alsın, sobaya atsın, sen de elin boş kal. Yürek lazım ama yanında akıl da lazım. Otur, çayını iç.",
+                "(Haklı. Kâğıdı geri cebine koydun.)"
+              ]
+            }
+          ]
+        },
+        "Taksitlerini öde, yüzüne gülümse. Yusuf'u bulursak defterin de günü gelir."
+      ],
+      "after": [
         "advance"
       ]
     }

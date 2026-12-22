@@ -43,7 +43,7 @@ export function showPause(v) {
   const p = byId('ppan');
   const c = chapters[storyState.ch];
   if (v === 'main') {
-    p.innerHTML = `<h3>DURAKLATILDI</h3><div class="pinfo">${c?escapeHtml(c.k+' · '+c.t):'Serbest mod'} · Gün ${dayNumber()}, ${formatTime(clockMinutes)} · ₺ ${money.toLocaleString('tr-TR')}</div>
+    p.innerHTML = `<h3>DURAKLATILDI</h3><div class="pinfo">${c?escapeHtml(c.k+' · '+c.t):'Hikâyenin devamı yakında'} · Gün ${dayNumber()}, ${formatTime(clockMinutes)} · ₺ ${money.toLocaleString('tr-TR')}</div>
   <button class="mb" data-a="resume">Devam et</button><button class="mb" data-a="set">Ayarlar</button><button class="mb" data-a="save">Kaydet</button><button class="mb" data-a="saveFile">Kaydı bilgisayara indir</button><button class="mb" data-a="keys">Kontroller</button><button class="mb" data-a="credits">Emeği geçenler</button><button class="mb" data-a="quit">Ana menüye dön</button><div class="pnote" id="pnote"></div>`;
   } else if (v === 'set') {
     const seg = (

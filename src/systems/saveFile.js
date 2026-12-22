@@ -3,6 +3,7 @@
 import { reportError } from '../core/errors.js';
 import { byId } from '../core/utils.js';
 import { chapters } from '../story/story.js';
+import { SAVE_VERSION } from './save.js';
 import { vehicleSpecs } from '../vehicles/vehicleModels.js';
 
 const GAME_ID = 'kagithane-sokaklar', SAVE_KEY = 'ks_save', BACKUP_KEY = 'ks_save_yedek';
@@ -38,8 +39,8 @@ export function readSaveText(text) {
   const file = JSON.parse(text);
   const save = file && file.oyun === GAME_ID ? cleanValue(file.kayit) : null;
   const ok = save && Number.isInteger(save.ch) && Number.isInteger(save.st) && Number.isFinite(save.money) && isPlace(save.x) && isPlace(save.z)
-    && (save.ending || (chapters[save.ch] && chapters[save.ch].steps[save.st]))
-    && (save.veh == null || (Array.isArray(save.veh) && save.veh.every(v => v && (vehicleSpecs[v.type] || v.type === 'kamyonet') && isPlace(v.x) && isPlace(v.z))));
+    && (save.v !== SAVE_VERSION || save.ch === chapters.length || (chapters[save.ch] && chapters[save.ch].steps[save.st]))
+    && (save.veh == null || (Array.isArray(save.veh) && save.veh.every(v => v && (vehicleSpecs[v.type] || ['kamyonet', 'bisiklet', 'taxi'].includes(v.type)) && isPlace(v.x) && isPlace(v.z))));
   if (!ok) throw new Error('Dosya bu oyunun kaydı değil ya da bozuk');
   return save;
 }

@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { linearColor, randomPick, random } from '../core/utils.js';
 import { randomRange } from '../core/periodic.js';
 import { scene } from '../core/renderer.js';
-import { roadEdges, sidewalkWidth, districtAt, cityBlocks, riverX, RIVER_HALF } from '../world/layout.js';
+import { roadEdges, sidewalkWidth, districtAt, cityBlocks } from '../world/layout.js';
 import { shopFronts } from '../world/cityBuild.js';
 import { balconySpots } from '../world/apartmentDetails.js';
 import { createPerson } from '../world/models.js';
@@ -21,7 +21,7 @@ const dist = (x, z) => Math.hypot(x - player.x, z - player.z);
 
 const SHOPKEEPER_LINES = [
   ["Hoş geldin evladım, otur bir çay iç."], ["Bugün iş yok, sinek avlıyoruz."],
-  ["Kırk yıldır bu dükkândayım. Mahalle değişti, ben değişmedim."], ["Kira yine arttı. Ferhat İnşaat'ın adamları dükkânı soruyor."],
+  ["Kırk yıldır bu dükkândayım. Mahalle değişti, ben değişmedim."], ["Kira yine arttı. Ben de çaya zam yaptım, kimse gelmedi, geri aldım."],
   ["Akşama maç var, dükkânı erken kapatırım belki."],
 ];
 const SIMIT_LINES = [
@@ -29,7 +29,7 @@ const SIMIT_LINES = [
   ["Susamlı simit, gevrek simit! Gel bak, gel!"], ["Eskiden bu köşede üç simitçi vardı, şimdi bir ben kaldım."],
 ];
 const BALCONY_LINES = [
-  ["Evladım, yukarı bak! Annene söyle, akşam bize gelsin."], ["Ay şu çamaşırlar kurumadı daha, yine yağmur mu yağacak?"],
+  ["Evladım, yukarı bak! Akşam bize gel, börek var."], ["Ay şu çamaşırlar kurumadı daha, yine yağmur mu yağacak?"],
   ["Kimin arabası bu, kapının önünü kapatmış yine!"], ["Buradan bütün sokağı görüyorum, kimse benden habersiz geçemez."],
 ];
 
@@ -71,9 +71,8 @@ function spawnShopkeeper(h) {
   pedestrians.push({ m, e: roadEdges[0], s: 0, dir: 1, side: 1, v: 0, t: 0, lines: randomPick(SHOPKEEPER_LINES), name: 'Esnaf', pause: 1e9, stay: true, custom: true, streetLife: 'esnaf', shopFront: sf });
 }
 
-// Bir nokta gerçek kaldırımda mı (yükseltilmiş blokların içinde ve derenin dışında)?
+// Bir nokta gerçek kaldırımda mı (yükseltilmiş blokların içinde)?
 function onSidewalk(x, z) {
-  if (Math.abs(x - riverX) < RIVER_HALF + 4) return false;
   return cityBlocks.some(b => x > b.x0 + 0.3 && x < b.x1 - 0.3 && z > b.z0 + 0.3 && z < b.z1 - 0.3);
 }
 
@@ -87,7 +86,7 @@ function spawnSimitci(h) {
   // Kaldırımın bina tarafında durur (yayalar kaldırımın ortasından yürür, içinden geçmesinler).
   const s = randomRange(6, e.len - 6), side = random() < 0.5 ? 1 : -1, lane = side * (e.r.w / 2 + sidewalkWidth * 0.86);
   const p = edgePosition(e, s, 1, lane);
-  // Kendisi ve iki yanı (arabanın yeri) gerçek kaldırımda olmalı; dere kenarındaki yolun su tarafına çıkmasın.
+  // Kendisi ve iki yanı (arabanın yeri) gerçek kaldırımda olmalı.
   if (![-1.3, 0, 1.3].every(k => onSidewalk(p.x + p.fx * k, p.z + p.fz * k))) return;
   // yola doğru bakan yön (kaldırımdan yolun ortasına)
   const tx = p.fz * lane, tz = -p.fx * lane;

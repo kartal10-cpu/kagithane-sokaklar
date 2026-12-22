@@ -13,7 +13,7 @@ setRenderPhone(function () {
     const q = sideQuestDefs[sideQuest.active.id], s = currentSideQuestStep();
     const c = phoneElement('div', 'pcard hi');
     c.append(
-      phoneElement('small', '', 'YAN GÖREV · ' + (contacts[sideQuest.active.id] || { n: '' }).n.toUpperCase()),
+      phoneElement('small', '', 'YAN GÖREV · ' + (contacts[sideQuest.active.id] || { n: '' }).n.toLocaleUpperCase('tr-TR')),
       phoneElement('b', '', q.t),
       phoneElement('div', '', s ? s.d : '')
     );

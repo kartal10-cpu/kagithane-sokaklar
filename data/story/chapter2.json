@@ -1,121 +1,381 @@
 {
+  "onStart": [
+    {
+      "setTime": {
+        "hour": 9,
+        "addDays": 1
+      }
+    }
+  ],
   "steps": [
     {
-      "d": "Gürsel'de Kemal Usta'yı bul.",
-      "who": "kemal",
-      "speaker": "Kemal Usta",
+      "d": "Mesajı atan kişi seni bekliyor: Emekliler Kahvesi.",
+      "who": "kadir",
+      "speaker": "Makbuz Sabri",
       "lines": [
-        "Hele hele... Hayri'nin oğlu. Gel bakayım ışığa. Tıpkı babası, aynı kaşlar.",
-        "Dükkânı ben kapatmadım, Kadir mühürletti. Ama kapının anahtarı bende. Önce para kazanman lazım, değil mi?",
-        "İşim çok, elim az. Sarıyer'de bir müşterinin arabası yolda kalmış. Git, getir buraya. Ama önce yedek parçacıdan bir triger kayışı al, Usta Yedek Parça. Parası benden."
-      ],
-      "after": [
-        { "effects": { "money": 300 } },
-        "advance"
-      ]
-    },
-    {
-      "d": "Usta Yedek Parça'ya git (Hürriyet) ve parçayı al.",
-      "goto": { "shop": "parca" },
-      "r": 5,
-      "speaker": "Yedek Parçacı",
-      "lines": [
-        "Kemal Usta mı yolladı? Al, triger kayışı. 250 lira, ustaya özel fiyat."
-      ],
-      "after": [
-        { "effects": { "money": -250, "item": "Triger kayışı" } },
-        "advance",
-        { "action": "spawnCustomerCar" }
-      ]
-    },
-    {
-      "d": "Müşterinin arabası Sarıyer'de. Arabaya bin (F).",
-      "tgt": "customerCar",
-      "car": "cust",
-      "after": [
-        { "toast": ["Müşteri arabası", "Kemal Usta'nın dükkânına götür"] },
-        "advance"
-      ]
-    },
-    {
-      "d": "Arabayı Kemal Usta'nın dükkânına götür.",
-      "goto": { "shop": "kemal" },
-      "r": 12,
-      "needCar": "cust",
-      "speaker": "Kemal Usta",
-      "lines": [
-        "Getirdin mi? Bak sen, tek çizik yok. Babası gibi ince eller.",
-        "Al bu da emeğinin karşılığı. Yarın gene gel, iş bitmez burada.",
-        "Bu arada... gece dükkânına bi bak. Kepenk açıldı açılmasına ama mahallede gözler var.",
-        "Bisikletini de merak etme, çırak Demir Oto'nun önüne bıraktı."
-      ],
-      "after": [
-        { "effects": { "money": 600, "item": ["Triger kayışı", -1] } },
-        { "when": { "hourBefore": 21 }, "then": [{ "setTime": { "hour": 21.5 } }] },
-        "advance",
-        { "action": "lockCustomerCar" },
-        { "action": "bikeToDemir" }
-      ]
-    },
-    {
-      "d": "Gece oldu. Babanın dükkânı Demir Oto'ya git.",
-      "goto": { "shop": "demir" },
-      "r": 8,
-      "before": [{ "action": "spawnVanEvent" }],
-      "speaker": "Barış",
-      "lines": [
-        "(Demir Oto'nun camı kırılmış. Kepengin üstüne kırmızı spreyle SATILIK yazmışlar.)",
-        "(Köşede bir minibüs çalışıyor. İki adam aceleyle biniyor.)",
+        "Otur Burak Bey. Mesajı ben attım. Benim masama çağrılan gelir. Gelmeyenin makbuzu gider.",
+        "Bana Makbuz Sabri derler. Yusuf benden beş bin lira aldı. Altında senin imzan var. Kalem hafiftir Burak Bey, imza ağırdır.",
         {
-          "t": "Ne yapacaksın?",
+          "who": "Burak",
+          "t": "(Hatırladın. Yusuf geçen yıl görüşe gelmiş, camın altından bir kâğıt uzatmıştı. \"Bir imza at, formalite\" demişti.)"
+        },
+        "Kefil demek, o yoksa sen varsın demek. Yusuf iki hafta önce kayboldu. Ben kaybolanı aramam, kalanı çağırırım.",
+        {
+          "t": "Beş taksit yaptım: 600, 800, 1.000, 1.200, 1.400. Her gün bir parça. Söz namustur derler. Ben sözü yazıya dökerim, namusu size kalır.",
           "choices": [
             {
-              "t": "Bir araca atla, minibüsü takip et.",
-              "effects": { "flags": { "takip": true } },
-              "then": ["(Hızlı ol, gözden kaybetme!)"]
+              "t": "\"İmza benimse borç da benim. Öderim.\"",
+              "effects": {
+                "flags": {
+                  "sabriSaygi": true
+                }
+              },
+              "then": [
+                "İşte bu. Lafının arkasında duran adama makbuzu iki elimle uzatırım."
+              ]
             },
             {
-              "t": "Peşlerine düşme. Hüsnü Amca'ya haber ver.",
-              "effects": { "flags": { "itibar": 1, "takip": false } },
-              "then": ["(Telefonu açtın. Hüsnü Amca: \"Sakın peşlerine düşme evlat. Sabah mahalle toplanacak. Biz buradayız.\")"]
+              "t": "\"Yusuf'u bulursam bu defter kapanır mı?\"",
+              "effects": {
+                "flags": {
+                  "okanSoz": true
+                }
+              },
+              "then": [
+                "Bulursan iki kişi olursunuz. Borç aynı kalır, omuz çoğalır."
+              ]
+            },
+            {
+              "t": "\"Ödemezsem ne olur?\"",
+              "effects": {
+                "flags": {
+                  "sabriInat": true
+                }
+              },
+              "then": [
+                "Kapıda kırmızı bir CG var. Haydar'dan çıkma, biliyorum. Önce onu alırım. Haydar'dan da önce. Bu mahallede alacaklının da sırası var."
+              ]
+            }
+          ]
+        },
+        "İlk taksit altı yüz lira. Bugün. Çay benden. Çayı borca yazmam, o kadar da düşmedik."
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "İş sor: Derya'nın Çay Ocağı'na git, Derya ile konuş.",
+      "who": "deniz",
+      "speaker": "Derya",
+      "lines": [
+        "Sen Burak'sın. Yusuf'un kefili. Burada herkesin borcu bilinir, ama kimin adam olduğu ayrıca bilinir. Göreceğiz.",
+        "Bana ayağı hızlı, eli titremeyen biri lazım. Son çırağın eli titredi. Tepsi gitti, ben göndermeden o da gitti.",
+        {
+          "t": "Berber Yaşar üç çay istedi. Götürür müsün?",
+          "choices": [
+            {
+              "t": "\"Tek damla dökersem paramı alma.\"",
+              "effects": {
+                "flags": {
+                  "deniz": 1
+                }
+              },
+              "then": [
+                "Büyük konuştun. Altında kalmazsan severim."
+              ]
+            },
+            {
+              "t": "\"Ne kadar veriyorsun?\"",
+              "then": [
+                "Parayı baştan konuşan sonda kavga etmez. Güzel. İki teslimat, üç yüz lira."
+              ]
+            }
+          ]
+        },
+        {
+          "effects": {
+            "item": [
+              "Çay tepsisi",
+              1
+            ]
+          }
+        }
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Çayları Berber Yaşar'a götür.",
+      "who": "yasar",
+      "speaker": "Berber Yaşar",
+      "lines": [
+        {
+          "effects": {
+            "item": [
+              "Çay tepsisi",
+              -1
+            ]
+          }
+        },
+        "Koy şuraya. Hoş geldin Burak. Bu saçı sana içeride kim kesti? Adını ver, meslekten men ettireyim.",
+        "Yusuf da bu koltuğa otururdu. Son gelişinde bıyığını yarıda bırakıp fırladı. Telefonu çaldı, \"geliyorlar\" dedi. Adam bıyığını yarım bırakıyorsa arkasındaki dert tamdır.",
+        {
+          "t": "Öteki yarısı bende. Kavanozda. Emanettir.",
+          "choices": [
+            {
+              "t": "\"Kim geliyormuş?\"",
+              "effects": {
+                "flags": {
+                  "yarimBiyik": true
+                }
+              },
+              "then": [
+                "Söylemedi. Ama kapıdan çıkınca sağa sola bakmadı, aşağı baktı. Nurtepe tarafına. Ben ustura tutarım, göz okurum."
+              ]
+            },
+            {
+              "t": "\"Neden sakladın onu?\"",
+              "effects": {
+                "flags": {
+                  "yarimBiyik": true
+                }
+              },
+              "then": [
+                "Müşteri malı atılmaz. Gelir, ister, veririm. Esnaflık budur."
+              ]
+            }
+          ]
+        },
+        "Tepsiyi geri götürme, Tamer Bey bekliyor. Altın Kuyumcu'da. O adam soğuk çayı içmez, getireni hatırlar.",
+        {
+          "effects": {
+            "item": [
+              "Çay tepsisi",
+              1
+            ]
+          }
+        }
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Çay soğumadan Altın Kuyumcu'ya, Tamer Bey'e yetiş!",
+      "who": "ferhat",
+      "limit": 100,
+      "late": "cayGec",
+      "speaker": "Tamer Bey",
+      "lines": [
+        {
+          "effects": {
+            "item": [
+              "Çay tepsisi",
+              -1
+            ]
+          }
+        },
+        {
+          "when": {
+            "flag": "cayGec"
+          },
+          "then": [
+            "(Bardağa dokundu, içmedi.) Ilık. Geç gelen çay, geç gelen adam gibidir. İşe yaramaz."
+          ],
+          "else": [
+            "(Bir yudum aldı.) Sıcak. Demek bu mahallede işini vaktinde yapan bir adam kalmış."
+          ]
+        },
+        "Sen Yusuf'un kefilisin. Ben de Yusuf'u ararım. İki adam aynı kapıyı çalıyorsa, ya ortak olur ya rakip.",
+        {
+          "t": "Bir şey duyarsan önce benim kulağım duysun. Ben iyiliği unutmam. Kötülüğü hiç unutmam.",
+          "choices": [
+            {
+              "t": "\"Neden arıyorsunuz?\"",
+              "then": [
+                "Onda bir emanetim var. Emanetin ne olduğu sorulmaz, nerede olduğu sorulur."
+              ]
+            },
+            {
+              "t": "\"Olur, söylerim.\"",
+              "effects": {
+                "flags": {
+                  "tamerSoz": true
+                }
+              },
+              "then": [
+                "Akıllı adam. Akıllı adamın borcu çabuk biter."
+              ]
             }
           ]
         }
       ],
       "after": [
-        {
-          "when": { "flag": "takip" },
-          "then": ["advance"],
-          "else": [{ "action": "removeVan" }, { "skipSteps": 1 }, "advance"]
-        }
+        "advance"
       ]
     },
     {
-      "d": "Minibüsü takip et! Çok uzaklaşma.",
-      "follow": true,
-      "resume": -1,
-      "tgt": "van"
-    },
-    {
-      "d": "Kemal Usta'ya olanları anlat.",
-      "who": "kemal",
-      "speaker": "Kemal Usta",
+      "d": "Derya'ya dön, paranı al.",
+      "who": "deniz",
+      "speaker": "Derya",
       "lines": [
         {
-          "when": { "flag": "depoBiliniyor" },
+          "when": {
+            "flag": "cayGec"
+          },
           "then": [
-            "Yıldırım Lojistik Deposu'na mı girdiler? Kadir'in deposu. Demek o kadar açık oynuyor.",
-            "Bu bilgi kıymetli. Bir gün işimize yarar. Ama yalnız oraya gitme."
+            {
+              "t": "Tamer aradı, \"ılık\" dedi, kapattı. Bende iş neyse parası o. Elli lira kestim. Al, iki yüz elli.",
+              "effects": {
+                "money": 250
+              }
+            }
           ],
           "else": [
-            "Camı kırmışlar ha? Bu Kadir'in işi, başka kimse cesaret edemez.",
-            "Hüsnü'yü aradın, iyi ettin. Mahalle bir olursa Kadir'in kolu kısalır."
+            {
+              "t": "Bardaklar sağlam, sözün de sağlam çıktı. Al, üç yüz lira. Hakkın.",
+              "effects": {
+                "money": 300
+              }
+            }
           ]
         },
-        "Camı ben taktırırım. Sen işine bak. Deniz diye bir kız var, Köşe Kafe'nin sahibi, Çeliktepe'de. Seni görmek istiyor. Ferhat İnşaat meselesi."
+        "Tamer Bey'e dikkat et. Vitrinindeki yüzükleri iki yıldır kimse almadı, ama o her ay araba değiştiriyor. Altının parlağından değil, adamın parlağından kork.",
+        "Para lazımsa Şükrü bir koli için adam arıyordu. Benden selam söyle, pazarlık etmesin."
       ],
       "after": [
-        { "setTime": { "addDays": 1, "hour": 9 } },
+        "advance"
+      ]
+    },
+    {
+      "d": "Bakkal Şükrü'den koliyi al.",
+      "who": "sukru",
+      "speaker": "Bakkal Şükrü",
+      "lines": [
+        "Gel Burak. Gülsüm Teyze'nin emaneti var: iki kilo nohut, bir kolonya, bir de \"dedikodu varsa onu da gönder\" dedi.",
+        "Koli bende, omuz sende. İki yüz lira, peşin. Ben adamın parasını teri kurumadan veririm. Laf taşımam ama bunu duyan olursa sevinirim.",
+        {
+          "who": "",
+          "t": "(Koliyi kucakladın. Nohut değil, kaya taşıyor gibisin.)",
+          "effects": {
+            "money": 200,
+            "item": [
+              "Gülsüm Teyze'nin kolisi",
+              1
+            ]
+          }
+        }
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Koliyi Gülsüm Teyze'ye götür (Lale Apartmanı'nın önü).",
+      "who": "gulsum",
+      "speaker": "Gülsüm Teyze",
+      "lines": [
+        {
+          "effects": {
+            "item": [
+              "Gülsüm Teyze'nin kolisi",
+              -1
+            ]
+          }
+        },
+        "Ellerin dert görmesin evladım. Dolmayı yedin mi? Küçükken balkonuma top atardın. Beşi hâlâ bende. Gelip mertçe istesen verirdim.",
+        {
+          "t": "Şimdi otur, asıl emaneti ver. Dedikodu var mı?",
+          "choices": [
+            {
+              "t": "\"Yusuf'un yarım bıyığı Yaşar'daymış.\"",
+              "effects": {
+                "money": 50,
+                "flags": {
+                  "itibar": 1
+                }
+              },
+              "then": [
+                "Kavanozda mı? Bu haftalık bana yeter! Al şu elli lirayı. Bende haber karşılıksız kalmaz."
+              ]
+            },
+            {
+              "t": "\"Ben laf taşımam teyzeciğim.\"",
+              "then": [
+                "Sınadım seni, geçtin. Ağzı sıkı adamın kapısı da sağlam olur."
+              ]
+            }
+          ]
+        },
+        "Şimdi beni iyi dinle. Yusuf gittiği gece motorunu ite ite sanayiye götürdü. Çalıştırmadı ki ses çıkmasın. Üç kere durup ağladı. Erkek adam ağlar evladım, ama motorunu bırakmaz."
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "İlk taksiti Makbuz Sabri'ye öde (Emekliler Kahvesi).",
+      "who": "kadir",
+      "speaker": "Makbuz Sabri",
+      "guard": {
+        "if": {
+          "any": [
+            {
+              "installmentsPaid": 1
+            },
+            {
+              "installment": true
+            }
+          ]
+        },
+        "lines": [
+          "Cebin boş, yüzünden belli. Benim masama boş elle bir kere gelinir. Bir dükkâna gir, iş sor, alnının teriyle dön. Masa burada, ben de buradayım."
+        ]
+      },
+      "lines": [
+        {
+          "when": {
+            "installmentsPaid": 1
+          },
+          "then": [
+            "Bu taksiti ödemişsin, makbuzda yazıyor. Yine de geldin, yüzünü gösterdin. Bunu da yazdım, iyi haneye."
+          ],
+          "else": [
+            {
+              "t": "(Paraları saydı. Sonra bir de tersinden saydı.) Tamam. İlk taksit. Sözünü tuttun.",
+              "effects": {
+                "payInstallment": true
+              }
+            }
+          ]
+        },
+        "Al makbuzun. Kaybetme. Bu kâğıt senin namusunun fotokopisi.",
+        {
+          "t": "Bir şey soracağım, bir kere soracağım. Yusuf sana bir şey bıraktı mı? Defter, kâğıt, anahtar?",
+          "choices": [
+            {
+              "t": "\"Hayır. Neden sordun?\"",
+              "then": [
+                "Soruyu ben sorarım Burak Bey. Cevabını aldım, yeter."
+              ]
+            },
+            {
+              "t": "\"Bıraktıysa sana mı söyleyeceğim?\"",
+              "effects": {
+                "flags": {
+                  "sabriInat": true
+                }
+              },
+              "then": [
+                "(Kalemini kapattı.) Yürekli laf. Yürekli lafın da vadesi gelir, onu da yazdım."
+              ]
+            }
+          ]
+        }
+      ],
+      "after": [
         "advance"
       ]
     }

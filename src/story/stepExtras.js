@@ -1,16 +1,13 @@
-// Hikâye adımlarının ek özellikleri: süreli görevler ("limit") ve gece şantiyesinin E tuşu.
+// Hikâye adımlarının ek özelliği: süreli görevler ("limit").
 //   "limit": 110, "late": "gecKaldin" → 110 saniyede bitmezse "gecKaldin" işareti açılır; görev yine devam eder.
 import { byId } from '../core/utils.js';
 import { storyState } from '../core/state.js';
 import { storyFlags, dialogue, toast } from '../ui/dialogue.js';
-import { eventInteract, eventPrompt, setEventInteract, setEventPrompt } from '../world/events/interactions.js';
 import { currentStep } from './story.js';
 import { cutscene } from './cutscenes.js';
-import { nightSiteTick, siteInteract, sitePrompt } from './nightSite.js';
 
 export const stepTimer = { key: '', left: 0 };
 export function stepExtrasTick(dt) {
-  nightSiteTick(dt);
   const st = currentStep();
   if (!st || !st.limit) { stepTimer.key = ''; return; }
   const key = storyState.ch + '.' + storyState.st;
@@ -24,5 +21,3 @@ export function stepExtrasTick(dt) {
   hud.classList.add('on');
   hud.textContent = t ? `ACELE ET · ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}` : 'GEÇ KALDIN · yine de git';
 }
-const previousPrompt = eventPrompt; setEventPrompt(() => sitePrompt() || previousPrompt());
-const previousInteract = eventInteract; setEventInteract(() => siteInteract() || previousInteract());

@@ -7,19 +7,40 @@ import { npcs, clockMinutes } from '../core/state.js';
 
 // ---------------- NPC definitions ----------------
 export const findShop = id =>
-  shops.find(s => s.id === id) || { x: 0, z: 0, fx: 0, fz: 0, nx: 0, nz: 1, name: id, col: '#555', int: 'dukkan', id };
-export const offsetPos = (s, dx, dz) => ({ x: s.x + (dx || 0), z: s.z + (dz || 0) });
+  shops.find(s => s.id === id) || { x: 0, z: 0, fx: 0, fz: 0, nx: 0, nz: 1, name: id, col: '#555', int: 'cay', id };
+// Dükkân kapısının yanı: side metre sağa (eksi: sola), kaldırım boyunca
+const doorPos = (id, side) => {
+  const s = findShop(id);
+  return { x: s.x + s.nz * side, z: s.z - s.nx * side };
+};
+// Anahtarlar (husnu, cengo...) ve "toon" görünüşleri ilk hikâyeden kaldı; kayıtlar bozulmasın diye değişmez.
+// Ekrandaki ad "name"dir.
 export const npcDefs = {
+  gardiyan: {
+    name: 'Gardiyan',
+    o: { shirt: '#2b3a52', pants: '#1f2a3a', hairc: '#2a1c12', template: 'josh', toon: 'y_memur' },
+    pos: h => ({ x: places.prison.x - 1.1, z: places.prison.z - 1.6 }),
+  },
+  bilo: {
+    name: 'Bilo',
+    o: { shirt: '#4a7a5a', pants: '#2b3a52', hairc: '#1d1611', template: 'remy', toon: 'y_genc' },
+    pos: h => doorPos('cinaralti', 4.2),
+  },
+  sedat: {
+    name: 'Sedat Abi',
+    o: { shirt: '#5a2f3a', pants: '#1f1f24', hairc: '#1d1611', mustache: true, template: 'brian', toon: 'y_abi' },
+    pos: h => doorPos('cinaralti', -4.6),
+  },
   ali: {
     name: 'Minik Ali',
     o: { shirt: '#c0392b', pants: '#3a3f55', scale: .75, hairc: '#2a1c12', template: 'remy', toon: 'ali' },
     pos: h =>
       h < 21
-        ? { x: places.busStopDere.x + 3, z: places.busStopDere.z - 2 }
+        ? { x: places.start.x + 3, z: places.start.z - 2 }
         : { x: places.home.x + 6, z: places.home.z },
   },
   husnu: {
-    name: 'Hüsnü Amca',
+    name: 'Hakan Abi',
     o: {
       shirt: '#6b5a46',
       jacket: '#4a3f33',
@@ -30,17 +51,17 @@ export const npcDefs = {
       template: 'brian',
       toon: 'husnu',
     },
-    pos: h => offsetPos(findShop('cinaralti'), 2, 0),
+    pos: h => doorPos('cinaralti', 2),
   },
   cengo: {
     name: 'Cengo',
     o: { shirt: '#1f1f1f', jacket: '#2f3b4f', pants: '#2b3a52', hairc: '#1d1611', template: 'remy', toon: 'cengo' },
     pos: h =>
       h < 17
-        ? offsetPos(findShop('cinaralti'), -2.5, 0)
+        ? doorPos('cinaralti', -2.5)
         : h < 22
-          ? { x: places.park.x + 24, z: places.park.z + 6 }
-        : offsetPos(findShop('emekli'), 2, 0),
+          ? { x: places.pitch.x + 10, z: places.pitch.z - 15.5 }
+        : doorPos('emekli', -3),
   },
   sukru: {
     name: 'Bakkal Şükrü',
@@ -53,55 +74,49 @@ export const npcDefs = {
       template: 'brian',
       toon: 'sukru',
     },
-    pos: h => offsetPos(findShop('sukru'), 1.5, 0),
+    pos: h => doorPos('sukru', 1.5),
   },
   yasar: {
     name: 'Berber Yaşar',
     o: { shirt: '#f4f4f4', pants: '#222', hairc: '#111', mustache: true, template: 'josh', toon: 'yasar' },
-    pos: h => offsetPos(findShop('yasar'), 1.5, 0),
+    pos: h => doorPos('yasar', 1.5),
   },
   kemal: {
-    name: 'Kemal Usta',
+    name: 'Şanzıman Rıfat',
     o: { shirt: '#34495e', pants: '#34495e', hairc: '#9a9a9a', mustache: true, template: 'joe', toon: 'kemal' },
-    pos: h => offsetPos(findShop('kemal'), 2, 0),
+    pos: h => doorPos('rifat', 2),
   },
   deniz: {
-    name: 'Deniz',
+    name: 'Derya',
     o: { shirt: '#c86b3c', pants: '#2b3a52', hairc: '#3b2a1d', template: 'elizabeth', toon: 'deniz' },
-    pos: h => offsetPos(findShop('kose'), 2, 0),
+    pos: h => doorPos('derya', 2),
   },
   tuna: {
-    name: 'Tuna',
-    o: { shirt: '#ffffff', jacket: '#1b2631', pants: '#1b2631', hairc: '#2a1c12', template: 'josh', toon: 'tuna' },
-    pos: h => offsetPos(findShop('dem'), 2, 0),
+    name: 'Gökhan',
+    o: { shirt: '#26262b', jacket: '#17171a', pants: '#23262e', hairc: '#17120f', template: 'josh', toon: 'tuna' },
+    pos: h => doorPos('jilet', 2),
   },
   kadir: {
-    name: 'Sarı Kadir',
+    name: 'Makbuz Sabri',
     o: { shirt: '#e5c35a', jacket: '#3b2f1f', pants: '#222', hairc: '#c9a33a', template: 'remy', toon: 'kadir' },
-    pos: h => offsetPos(findShop('depo'), 3, 0),
+    pos: h => doorPos('emekli', 2),
   },
   ferhat: {
-    name: 'Ferhat Bey',
+    name: 'Tamer Bey',
     o: { shirt: '#f4f4f4', jacket: '#2c2c2c', pants: '#2c2c2c', hairc: '#7a7a7a', template: 'joe', toon: 'ferhat' },
-    pos: h => offsetPos(findShop('ferhat'), 2, 0),
+    pos: h => doorPos('kuyumcu', 2),
   },
   gulsum: {
     name: 'Gülsüm Teyze',
     o: { scarf: '#7a3a5a', shirt: '#5a4a4a', pants: '#3a2f2f', template: 'martha', toon: 'gulsum' },
-    pos: h => offsetPos(findShop('cicek'), -3, 0),
+    pos: h => ({ x: places.home.x + places.home.nz * 4, z: places.home.z - places.home.nx * 4 }),
   },
   // hidden: sadece hikâye bir yere koyunca (placeNpc) görünürler
-  elif: {
-    name: 'Elif',
-    hidden: true,
-    o: { shirt: '#2c6fbb', pants: '#2a2a2a', hairc: '#3b2a1d', template: 'megan', toon: 'elif' },
-    pos: h => ({ x: places.home.x + 3, z: places.home.z }),
-  },
   riza: {
-    name: 'Rıza',
+    name: 'Kayıp Yusuf',
     hidden: true,
     o: { shirt: '#e0a02a', pants: '#1f1f1f', hairc: '#1d1611', template: 'remy', toon: 'riza' },
-    pos: h => offsetPos(findShop('depo'), -3, 0),
+    pos: h => doorPos('emekli', -3),
   },
 };
 

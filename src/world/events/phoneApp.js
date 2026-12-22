@@ -14,7 +14,6 @@ import {
 } from '../../ui/phone.js';
 import { setWaypoint } from '../../ui/gps.js';
 import { dayNames, dayIndex, dayOfWeek } from '../../systems/calendar.js';
-import { dutyPharmacy } from '../shopHours.js';
 import { eventDefs, isEventActive, eventHoursText, isEventToday, isBayram } from './calendar.js';
 
 // ---------- telefon: mahalle uygulaması ----------
@@ -32,12 +31,8 @@ setRenderPhone(function () {
   const d = dayIndex();
   const hd = phoneElement('div', 'pcard hi');
   hd.append(
-    phoneElement('small', '', 'BUGÜN · ' + dayNames[dayOfWeek(d)].toUpperCase() + (isBayram(d) ? ' · BAYRAM' : '')),
-    phoneElement(
-      'div',
-      '',
-      'Nöbetçi eczane: ' + (dutyPharmacy() === 'sifa' ? 'Şifa Eczanesi (Şirintepe)' : 'Dere Eczanesi (İdare)')
-    )
+    phoneElement('small', '', 'BUGÜN · ' + dayNames[dayOfWeek(d)].toLocaleUpperCase('tr-TR') + (isBayram(d) ? ' · BAYRAM' : '')),
+    phoneElement('div', '', 'Bu haftanın etkinlikleri aşağıda.')
   );
   B.append(hd);
   for (let k = 0; k < 7; k++) {
@@ -45,7 +40,7 @@ setRenderPhone(function () {
     const L = eventDefs.filter(e => isEventToday(e, dd) && (k === 0 || e.id !== 'mac'));
     if (!L.length) continue;
     B.append(
-      phoneElement('div', 'psec', k === 0 ? 'BUGÜN' : k === 1 ? 'YARIN' : dayNames[dayOfWeek(dd)].toUpperCase())
+      phoneElement('div', 'psec', k === 0 ? 'BUGÜN' : k === 1 ? 'YARIN' : dayNames[dayOfWeek(dd)].toLocaleUpperCase('tr-TR'))
     );
     for (const e of L) {
       const c = phoneElement('div', 'pcard');

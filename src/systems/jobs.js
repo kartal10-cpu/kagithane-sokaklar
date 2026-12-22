@@ -7,10 +7,10 @@ import { player } from '../core/state.js';
 export let currentJob = null;
 
 export function offerJob(fromShop) {
-  const c = shops.filter(s => s !== fromShop && s.type !== 'depo' && s.type !== 'ofis').map(s => [
+  const c = shops.filter(s => s !== fromShop).map(s => [
     Math.hypot(s.x - fromShop.x, s.z - fromShop.z),
     s,
-  ]).filter(a => a[0] > 200 && a[0] < 1300);
+  ]).filter(a => a[0] > 120);
   if (!c.length) return null;
   const [d, s] = randomPick(c);
   return {

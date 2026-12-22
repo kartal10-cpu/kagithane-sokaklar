@@ -3,7 +3,6 @@ import { places } from '../cityBuild.js';
 import { neighborhoodAt } from '../layout.js';
 import { contacts, nameToId, phoneState, sendMsg } from '../../ui/phone.js';
 import { dayNames, dayIndex, dayOfWeek, formatHour, hourOfDay } from '../../systems/calendar.js';
-import { dutyPharmacy } from '../shopHours.js';
 import { currentStep, pitch, market, wedding } from '../../game.js';
 
 // ---------- etkinlik takvimi ----------
@@ -42,7 +41,7 @@ export const eventDefs = [
     h: [18, 23],
     wk: [10, 23],
     where: () => pitch.cx != null && { x: pitch.cx, z: pitch.cz },
-    place: () => 'Gülbahçe Parkı',
+    place: () => 'Emniyetevler Halı Sahası',
   },
   {
     id: 'bayram',
@@ -73,8 +72,8 @@ export function eventHoursText(ev, d) {
   return formatHour(H[0]) + '–' + formatHour(H[1]);
 }
 
-contacts.muhtar = { n: 'Çağlayan Muhtarlığı', r: 'Mahalle duyuruları', c: '#6a4a2a' };
-nameToId['Çağlayan Muhtarlığı'] = 'muhtar';
+contacts.muhtar = { n: 'İdare Muhtarlığı', r: 'Mahalle duyuruları', c: '#6a4a2a' };
+nameToId['İdare Muhtarlığı'] = 'muhtar';
 
 export function announceEvents() {
   const d = dayIndex();
@@ -85,10 +84,8 @@ export function announceEvents() {
   if (L.length) {
     t += ' ' + L.map(e => e.n + ': ' + e.place() + ' (' + eventHoursText(e, d) + ')').join(' · ') + '.';
   } else {
-    t += ' Akşam Gülbahçe halı sahasında maç var, gelin tezahürat edin.';
+    t += ' Akşam Emniyetevler halı sahasında maç var, gelin tezahürat edin.';
   }
-  const ne = dutyPharmacy() === 'sifa' ? 'Şifa Eczanesi' : 'Dere Eczanesi';
-  t += ' Nöbetçi eczane: ' + ne + '.';
   sendMsg('muhtar', t);
 }
 

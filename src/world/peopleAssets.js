@@ -35,7 +35,7 @@ const HAIR_PARTS = /^Hair$/;
 // Hareket dosyasındaki kalça yüksekliği (Brian'ın iskeleti, santimetre). Başka boydaki iskelete takarken oranlanır.
 const REFERENCE_HIPS_HEIGHT = 99.16;
 
-// Oyunun dünyası (kapılar, arabalar, Barış) ~2,05 m boyundaki kutu insanlara göre kurulu; modeller 1,75 m.
+// Oyunun dünyası (kapılar, arabalar, Burak) ~2,05 m boyundaki kutu insanlara göre kurulu; modeller 1,75 m.
 // Aynı boya gelsinler diye büyütülür. Herkes birebir aynı boyda olmasın diye ±%3 oynar.
 export const MODEL_SCALE = 1.17;
 
@@ -243,7 +243,7 @@ export function createPersonModel(look = {}) {
   rig.spine = bones.Spine;
   rig.arms = ['Left', 'Right'].map(s => [bones[s + 'Arm'], bones[s + 'ForeArm'], bones[s + 'Hand']]).filter(a => a.every(Boolean));
   g.userData = { rig, handR, legL: dummy(), legR: dummy(), armL: dummy(), armR: dummy(), kneeL: dummy(), kneeR: dummy(), elbL: dummy(), elbR: dummy(), head: dummy(), hair: null, torso: dummy() };
-  // Hikâye kişileri ve Barış (template verilenler) hep aynı boyda; diğerleri ±%3 oynar.
+  // Hikâye kişileri ve Burak (template verilenler) hep aynı boyda; diğerleri ±%3 oynar.
   const s = (look.scale || 1) * MODEL_SCALE * (t.toon ? TOON_SCALE : 1) * (look.toon || look.template ? 1 : 0.97 + Math.random() * 0.06);
   g.scale.set(s, s, s);
   setRigMode(g, 'idle');
@@ -291,7 +291,7 @@ export function propHolder(g) {
 // Oturuş / el sallama bittiğinde modeli normal duruşa döndürür (kutu insanda bir şey yapmaz).
 export function resetRigPose(g) { setRigMode(g, 'idle'); setRideVehicle(g, null); }
 
-// ---------- gidonu tutma (motor ve bisiklet) ----------
+// ---------- gidonu tutma (motor) ----------
 // Oturan modelin ellerini aracın gidonuna götürür. vehicle.userData.grips yoksa bir şey yapmaz.
 export function setRideVehicle(g, vehicle) {
   const rig = g.userData && g.userData.rig;

@@ -7,33 +7,44 @@ import { chapterKey, chapters, currentStep, stepTarget } from '../story/story.js
 import { currentJob } from '../systems/jobs.js';
 import { isMapOpen, toggleMap } from '../core/input.js';
 import { clearKeys, dayNumber, formatTime, setPause, showPause } from './pause.js';
-import { soundEffects, waypoint, setWaypoint, tryLockPointer, unlockPointer } from '../game.js';
+import {
+  creditorName,
+  debtActive,
+  debtLeft,
+  dueText,
+  nextInstallment,
+  soundEffects,
+  waypoint,
+  setWaypoint,
+  tryLockPointer,
+  unlockPointer,
+} from '../game.js';
 
 // ---------- telefon ----------
 export const contacts = {
-  anne: { n: 'Annem', r: 'Lale Apartmanı No:7', c: '#c0567a', home: true },
-  elif: { n: 'Elif', r: 'Kız kardeşin', c: '#2c6fbb', home: true },
   ali: { n: 'Minik Ali', r: 'Mahallenin çocuğu', c: '#c0392b' },
-  husnu: { n: 'Hüsnü Amca', r: 'Çınaraltı Kahvesi, Ortabayır', c: '#7b4a26' },
+  husnu: { n: 'Hakan Abi', r: 'Çınaraltı Kahvesi', c: '#7b4a26' },
   cengo: { n: 'Cengo', r: 'Çocukluk arkadaşın', c: '#2f3b4f' },
-  sukru: { n: 'Bakkal Şükrü', r: "Şükrü'nün Bakkalı, Şişli", c: '#2c6fbb' },
-  yasar: { n: 'Berber Yaşar', r: 'Berber, Çeliktepe', c: '#4a6a9a' },
-  kemal: { n: 'Kemal Usta', r: 'Kemal Usta Oto, Gürsel', c: '#34495e' },
-  deniz: { n: 'Deniz', r: 'Köşe Kafe, Çeliktepe', c: '#c86b3c' },
-  tuna: { n: 'Tuna', r: 'Ferhat İnşaat', c: '#1b2631' },
-  kadir: { n: 'Sarı Kadir', r: 'Yıldırım Lojistik', c: '#b8962e' },
-  ferhat: { n: 'Ferhat Bey', r: 'Ferhat İnşaat, Yeşilce', c: '#555' },
-  gulsum: { n: 'Gülsüm Teyze', r: 'Komşu, Sarıyer', c: '#7a3a5a' },
-  riza: { n: 'Rıza', r: 'Yıldırım Lojistik, şoför', c: '#8a6a2a' },
+  sedat: { n: 'Sedat Abi', r: 'İdare\'nin abisi', c: '#5a2f3a' },
+  bilo: { n: 'Bilo', r: 'Çınaraltı Kahvesi', c: '#4a7a5a' },
+  sukru: { n: 'Bakkal Şükrü', r: "Şükrü'nün Bakkalı", c: '#2c6fbb' },
+  yasar: { n: 'Berber Yaşar', r: 'Berber, çarşı', c: '#4a6a9a' },
+  kemal: { n: 'Şanzıman Rıfat', r: 'Rıfat Usta Oto, sanayi', c: '#34495e' },
+  deniz: { n: 'Derya', r: "Derya'nın Çay Ocağı, çarşı", c: '#c86b3c' },
+  tuna: { n: 'Gökhan', r: 'Nurtepe, Jilet Modifiye', c: '#1b2631' },
+  kadir: { n: 'Makbuz Sabri', r: 'Emekliler Kahvesi', c: '#b8962e' },
+  ferhat: { n: 'Tamer Bey', r: 'Altın Kuyumcu, çarşı', c: '#555' },
+  gulsum: { n: 'Gülsüm Teyze', r: 'Komşu, Lale Apartmanı', c: '#7a3a5a' },
+  riza: { n: 'Kayıp Yusuf', r: 'Aranıyor', c: '#8a6a2a' },
+  bilinmeyen: { n: 'Bilinmeyen Numara', r: 'Kayıtlı değil', c: '#444' },
 };
 export const nameToId = {};
 for (const id in contacts) nameToId[contacts[id].n] = id;
-nameToId['Annen Nermin'] = 'anne';
 export const phoneState = {
   open: false,
   view: 'home',
   msgs: [],
-  met: { anne: true, elif: true },
+  met: { cengo: true, gulsum: true },
   sent: {},
   stats: { earn: 0, spend: 0 },
   thread: null,
@@ -120,82 +131,27 @@ export function nextNotification() {
 
 // hikâyeye bağlı mesajlar
 export const storyMessages = {
-  '0.0': () => [['anne', "Oğlum otobüsten indin mi? Yavaş gel, sokaklar değişti biraz. Annen."]],
-  '0.1': () => [
-    [
-      'elif',
-      "ABİİ! Ali haber verdi, döndün mü?? Annem pencereden ayrılmıyor. Lale Apartmanı, Çağlayan. Haritaya bak, M tuşu.",
-    ],
+  'donus.5': () => [['gulsum', "Evladım çıkmışsın, gözümüz aydın! Evini havalandırdım, masaya dolma koydum."]],
+  'donus.11': () => [['cengo', "Parktayım, yeşil yolda. Çekirdek aldım. Gel, konuşacağımız laf birikti."]],
+  'taksit.0': () => [['bilinmeyen', "Emekliler Kahvesi. Çayı ben ısmarlıyorum. Gelmemek de bir cevaptır, onu da yazarım."]],
+  'taksit.1': () => [
+    ['kadir', "Taksit gününü unutma. Ben unutmam, defter hiç unutmaz."],
+    ['cengo', "Kardeşim, Derya'nın Çay Ocağı'nda iş varmış. Çarşıda. Benim adımı ver, seninkini unutturma."],
   ],
-  '0.3': () => [
-    ['cengo', "KANKAAA! Döndüğünü duydum. Çınaraltı'na gel, Ortabayır'da derenin yanında. Hüsnü Amca da burada."],
-  ],
-  '1.0': () => [['kemal', "Evlat, Kemal Usta ben. Gürsel'deyim, dükkâna uğra. Konuşacaklarımız var."]],
-  '1.4': () => [['anne', "Oğlum saat geç oldu, neredesin? Yemeğin ocakta. Dikkat et kendine."]],
-  '2.0': () => [
-    [
-      'deniz',
-      "Merhaba Barış, ben Deniz. Numaranı Cengo verdi. Köşe Kafe'ye (Çeliktepe) uğrayabilir misin? Mahalle için önemli.",
-    ],
-  ],
-  '2.3': () => [['tuna', "Kanka, Tuna ben, liseden! Köşe Kafe'nin önündeyim. Bir dakika konuşalım mı?"]],
-  '3.0': () => [
-    ['kadir', "Süre doluyor Barış Demir. Ben unutmam, unutturmam da."],
-    ['kemal', "Evlat dükkâna gel. Senetle ilgili aklıma bir şey geldi."],
-  ],
-  '4.0': () => [['cengo', "BARIŞ ÇINARALTI YANIYOR!!! HÜSNÜ AMCA İÇERİDE, KOŞ!!!"]],
-  '4.4': () => [['elif', "Abi duyduk, iyi misin? Hüsnü Amca nasıl? Annem dua ediyor."]],
-  'kul.0': () => [['elif', "Abi, Hüsnü Amca hastaneden kaçmış! Hemşire bizi aradı. Kesin kahvededir."]],
-  'kul.3': () => [['cengo', "Kanka mahallenin yarısı burada, süpürge yetmiyor. Çayı getir çabuk!"]],
-  'sir.0': () => [['anne', "Oğlum kahvaltı hazır. Gelirken acele etme ama... gel. Sana bir şey göstereceğim."]],
-  'sir.4': () => [
-    ['kemal', "Küçük anahtar mı? Hayri'nin çelik dolabı vardı evlat, lastik rafının arkasında. Kimseye açtırmazdı."],
-  ],
-  'mac.0': () => [['cengo', "Kanka kahveye gel. Acil değil ama sinirden çatlayacağım."]],
-  'mac.4': () => [['yasar', "Üç kurtarış yaptım, gördün değil mi? Belim tutuldu ama değdi."]],
-  'kepenk.0': () => [
-    ['anne', "Oğlum bugün dükkânı açıyormuşsun. Baban ilk gün hep şeker dağıtırdı. Cebine koydum, bak."],
-  ],
-  'kepenk.5': () => [
-    ['elif', "Abi zabıta gelmiş diyorlar?! Ruhsat dilekçesi sende, belediyede kayıt numarasını söyle!"],
-  ],
-  'elif.0': () => [['anne', "Barış eve gel oğlum. Elif'e ulaşamıyorum."]],
-  'elif.3': () => [['anne', "Buldun mu? Buldun de ne olur."]],
-  'dost.0': () => [['ferhat', "Balıkçıdayım. Hesap benden. Yalnız gel lütfen."]],
-  'dost.1': () => [['tuna', "Konuşmamız lazım. Telefonda olmaz. Dem Kafe."]],
-  'santiye.0': () => [['husnu', "Evlat ben Hüsnü. Cengo yazıyor bunu. Dereye bir bak, sonra bana uğra."]],
-  'santiye.2': () => [
-    ['cengo', "Bekçiler fenerle geziyormuş. Işığa girme, toprak yığınlarının arkasına saklan. Dikkat et lan."],
-  ],
-  'hesap.0': () => [['kadir', "Depodayım. Silah yok, adam yok. Konuşacağız."]],
-  'gece.0': () => [['deniz', "Son hazırlık. Bütün belgeleri tek çantaya koydum. Bir karar vermemiz lazım, gel."]],
-  'gece.3': () => [['cengo', "KALK! KOŞ!"]],
-  'meclis.0': () => storyFlags.rusvet
-    ? [
-      ['elif', "Abi... Deniz abla bir şeyler duymuş. Tuna'dan para aldığını söylüyorlar. Doğru değil, di mi?"],
-      ['husnu', "Evlat, bugün meclis var. Ne yaptıysan yaptın, şimdi doğru olanı yapma zamanı."],
-    ]
-    : [
-      ['deniz', "Afişler asıldı, salon dolacak. Belediye'de görüşürüz. İyi ki geldin Barış."],
-      ['husnu', "Evlat, bugün meclis. Herkes seni bekliyor."],
-    ],
-  'end': () => (
-    {
-      zafer: [
-        ['elif', "ABİ! Gurur duyuyorum seninle! Annem mutluluktan ağlıyor!"],
-        ['cengo', "Demir Oto'nun açılışına davul zurna getiriyorum, haberin olsun 😄"],
-      ],
-      yarim: [['kemal', "İyi iş evlat. Bitmedi ama, bunu unutma. Dükkân seni bekliyor."]],
-      kurtulus: [['cengo', "...Kahveye gel. Çayın benden. Konuşacağız ama."]],
-      yalniz: [['anne', "Oğlum... akşam yemeğine gelecek misin? Elif odasından çıkmıyor."]],
-    }[storyState.ending] ||
-      []
-  ),
+  'taksit.7': () => [['gulsum', "Koli için sağ ol evladım. Nohutu ıslattım, yarın sana da bir tabak var."]],
+  'motor.0': () => [['cengo', "Uyan kardeşim. Yusuf'un motorunu buldum. Çınaraltı'na gel, telefonda konuşulmaz."]],
+  'motor.5': () => [['kemal', "Motor gidiyor mu? Gidiyorsa hakkını ver. Emanet motor, hor kullanılmaz."]],
+  'yaka.0': () => [['cengo', "TABELAM ÇALINDI!!! YÜZÜM ÇALINDI!!!"]],
+  'yaka.5': () => [['tuna', "Cengo'nun hurdası hâlâ kapımın önünde lan. Akşama kadar çekilmezse Nurtepe'nin malı olur."]],
+  'mac.0': () => [['yasar', "Maç varmış, bana son söylenmiş. Alınmadım. Ama yazdım bir kenara."]],
+  'mac.5': () => [['kadir', "Emekliler Kahvesi. Hemen. Ben iki kere çağırmam."]],
+  'koli.7': () => [['bilinmeyen', "Kolunun altındakini gördük. Eve yavaş git."]],
+  'koli.0': () => [['deniz', "Sabri sana koli mi teklif etti? Hemen evet deme. Kapalı koli, kapalı mezar gibidir. Önce bana uğra."]],
 };
 
 export function phoneStoryHook() {
   if (dialogue.open || byId('card').style.display === 'flex') return;
-  const key = storyState.ending ? 'end' : chapterKey(storyState.ch) + '.' + storyState.st;
+  const key = chapterKey(storyState.ch) + '.' + storyState.st;
   if (phoneState.sent[key] || !storyMessages[key]) return;
   phoneState.sent[key] = true;
   storyMessages[key]().forEach((m, i) => setTimeout(() => sendMsg(m[0], m[1]), 900 + i * 5200));
@@ -203,34 +159,27 @@ export function phoneStoryHook() {
 
 // telefonla arama
 export const callLines = {
-  anne: [
-    "Alo oğlum? Yemek yedin mi? Bak üşütme.",
-    "Kemal Usta'ya selam söyle. Babanın en iyi dostuydu.",
-    "Elif yine ders çalışıyor, gece yarısına kadar.",
-  ],
-  elif: [
-    "Abi! Ders çalışıyorum, çabuk söyle. Ama söyle tabii.",
-    "Ali'ye matematik öğretiyorum, kafası çalışıyor aslında.",
-    "Abi bana çikolata alır mısın? Şaka şaka. Al ama.",
-  ],
-  ali: ["Abiii! Telefonum var artık, babamın eskisi!", "Abi Kadir'in minibüsü yine sanayide dolanıyo."],
-  husnu: ["Evlat, telefonda konuşmayı sevmem. Kahveye gel, yüz yüze konuşalım."],
+  ali: ["Abi sokak temiz! Şüpheli iki kedi var, takipteyim.", "Abi Yusuf abi beni aradı! Yok, yanlış numaraymış."],
+  husnu: ["Laf telefonda küçülür evlat. Kahveye gel, yüz yüze konuşalım."],
   cengo: [
-    "Kanka söyle! Halı saha var akşam, gelirsin di mi?",
-    "Bugün kahvede Hüsnü Amca beni yine tavlada yendi. Bu adam yenilmiyor.",
+    "Söyle kardeşim! Dert mi var? Yoksa niye aradın, dert olunca mı arıyorsun?",
+    "Hakan Abi beni yine tavlada yendi. Zar da adamına göre geliyor.",
   ],
-  sukru: ["Alo, Şükrü. Ekmek bitti, yarın sabah gel. Ha bu arada Yaşar'ın kızı..."],
-  yasar: ["Berber Yaşar! Saçın uzadıysa gel, bekletmem."],
-  kemal: ["Evlat, elim yağlı, kısa kes. İş var mı diye mi sordun? Dükkâna gel, hep var."],
-  deniz: ["Barış? Afiş asıyorum, kısa konuşalım. Kafeye uğra."],
-  tuna: ["Kanka meşgulüm, toplantıdayım. Sonra ararım."],
-  kadir: ["Bu numarayı nereden buldun? ...Paramı ne zaman getiriyorsun?"],
-  ferhat: ["Ferhat Bey şu an müsait değil. (Sekreter kapattı.)"],
-  gulsum: ["Evladım, sen misin? Allah razı olsun, annene selam söyle."],
+  bilo: ["Alo? Burak! Bekle, dışarı çıkıyorum, burada çekmiyor. ...Burada da çekmiyor."],
+  sedat: ["Telefonda isim söyleme. Kendi adını da söyleme. ...Kimsin sen? Söyleme.", "Derdin varsa gel, dert beklemez. Derdin yoksa kıymetini bil."],
+  bilinmeyen: ["(Uzun uzun çaldı. Açan olmadı.)"],
+  sukru: ["Alo, Şükrü. Ekmek bitti. Sana bir tane ayırdım, adamına göre ekmek de saklanır."],
+  yasar: ["Berber Yaşar! Saçın uzadıysa gel. Duruşu bozuk adamın lafı dinlenmez."],
+  kemal: ["Elim yağlı, kısa konuş. İş lazımsa gel, çalışana kapım açık."],
+  deniz: ["Burak? Çay taşıyor, lafı uzatma. Söyleyeceğin varsa gel, yüzüme söyle."],
+  tuna: ["Lan numaramı kim verdi sana? Bulurum onu. Derdin varsa gel yüzüme söyle, telefona sığınma."],
+  kadir: ["Laf telefonda, para masada konuşulur. Masadayım."],
+  ferhat: ["Tamer Bey şu an müsait değil. (Sesi Tamer Bey'e çok benziyordu.)"],
+  riza: ["(Aradığınız kişiye ulaşılamıyor. Arkadan biri 'ulaşamıyorlar, iyi' diyor.)"],
+  gulsum: ["Evladım, sen misin? Allah razı olsun. Yemeğin var mı evde?"],
 };
 
 export function npcPosition(id) {
-  if (contacts[id] && contacts[id].home) return { x: places.home.x, z: places.home.z };
   const n = npcs[id];
   return n ? { x: n.x, z: n.z } : null;
 }
@@ -242,8 +191,6 @@ export function callContact(id) {
   if (st && st.who === id) {
     line = "Neredesin? Yanıma gel, konuşmamız lazım. Yerimi işaretliyorum.";
     setWaypoint(npcPosition(id));
-  } else if (storyState.ending === 'yalniz' && ['cengo', 'deniz', 'husnu'].includes(id)) {
-    line = "(Telefon çalıyor, çalıyor... açan yok.)";
   } else {
     line = randomPick(callLines[id] || ['Alo?']);
   }
@@ -340,8 +287,8 @@ export function renderPhone() {
     const t = stepTarget();
     const cd = phoneElement('div', 'pcard hi');
     cd.append(
-      phoneElement('small', '', c ? c.k + ' · ' + c.t : 'SERBEST MOD'),
-      phoneElement('div', '', st ? byId('oD').textContent : 'Hikâye bitti. Kağıthane\'de hayat devam ediyor.')
+      phoneElement('small', '', c ? c.k + ' · ' + c.t : 'DEVAMI YAKINDA'),
+      phoneElement('div', '', st ? byId('oD').textContent : 'Yeni bölümler yazılıyor. Bu arada mahallede hayat devam ediyor.')
     );
     if (t) {
       cd.append(phoneElement('small', '', Math.round(Math.hypot(t.x - player.x, t.z - player.z)) + ' m uzakta'));
@@ -376,7 +323,7 @@ export function renderPhone() {
       const j = phoneElement('div', 'pcard');
       j.append(
         phoneElement('small', '', 'TAMİR İŞİ'),
-        phoneElement('div', '', 'Arızalı arabayı Kemal Usta\'ya götür.')
+        phoneElement('div', '', 'Arızalı arabayı Rıfat Usta\'ya götür.')
       );
       const b = phoneElement('button', 'pbtn', 'Arabayı işaretle');
       b.onclick = () => {
@@ -411,29 +358,20 @@ export function renderPhone() {
           )
       );
     }
-    if (storyFlags.kadirOfke) dec.push("Sarı Kadir'e kafa tuttun");
-    if (storyFlags.takip === true) dec.push('Minibüsün peşine düştün');
-    if (storyFlags.takip === false) dec.push('Minibüsü kovalamak yerine mahalleye haber verdin');
-    if (storyFlags.depoBiliniyor) dec.push("Kadir'in deposunu buldun");
-    if (storyFlags.rusvet) {
-      dec.push("Tuna'nın 10.000 ₺'sini aldın");
-    } else if (storyState.ch > 2 || (storyState.ch === 2 && storyState.st > 3)) {
-      dec.push('Rüşveti reddettin');
-    }
-    if (storyFlags.imzaBelediye) dec.push('Dilekçeyi belediyeye teslim ettin');
-    if (storyFlags.odedi) dec.push('Babanın borcunu ödedin');
-    if (storyFlags.kanit) dec.push('Sahte senedin kanıtını buldun');
-    if (storyFlags.hastane) dec.push("Hüsnü Amca'yı zamanında yetiştirdin");
-    if (storyFlags.tanik) dec.push('Tuna mecliste konuşmayı kabul etti');
-    if (storyFlags.bidon) dec.push('Benzin fişini aldın');
-    if (storyFlags.sahteImza) dec.push('Kırtasiyeciden yazılı ifade aldın');
-    if (storyFlags.riza) dec.push('Rıza yangın gecesini anlatmayı kabul etti');
-    if (storyFlags.haritaSatildi) dec.push('Babanın haritasını Ferhat\'a sattın');
-    if (storyFlags.santiyeFoto) dec.push('Şantiye fotoğraflarını meclise sakladın');
-    if (storyFlags.santiyePaylas) dec.push('Şantiye fotoğraflarını hemen paylaştın');
-    if (storyFlags.kadirAnlasma) dec.push('Kadir\'le anlaştın: yangın konuşulmayacak');
-    if (storyFlags.delilKayip) dec.push('Belge çantasını çaldırdın');
-    if (storyFlags.itiraf) dec.push('Mecliste itiraf ettin');
+    if (storyFlags.haydarBorc) dec.push("Cengo'nun tefeci Haydar'a 3.000 ₺ CG borcu var, bir hafta süre verdi");
+    if (storyFlags.sabriInat) dec.push("Makbuz Sabri'ye kafa tuttun");
+    if (storyFlags.tamerSoz) dec.push("Tamer Bey'e haber vereceğine söz verdin");
+    if (storyFlags.yarimBiyik) dec.push("Yusuf'un yarım bıyığının yerini biliyorsun");
+    if (storyFlags.okanNot) dec.push("Yusuf'un notunu buldun: borç aslında 3.000 olabilir");
+    if (storyFlags.takip === true) dec.push('Siyah arabanın peşine düştün');
+    if (storyFlags.takip === false) dec.push('Siyah arabanın plakasını aldın');
+    if (storyFlags.zarf === true) dec.push("Tamer Bey'in zarfını aldın");
+    if (storyFlags.zarf === false) dec.push("Tamer Bey'in zarfını geri çevirdin");
+    if (storyFlags.dogruSoyledi === true) dec.push("Cengo'ya tabelanın hırsızını söyledin");
+    if (storyFlags.dogruSoyledi === false) dec.push("Cengo'dan bir şey sakladın");
+    if (storyFlags.koliIz) dec.push("Yusuf'un kaybolduğu gece taşıdığı koliyi öğrendin");
+    if (storyFlags.yolKesme) dec.push('Nurtepe yolu kesti, koliyi açtırmadın');
+    if (storyFlags.gokhanBiliyor === true) dec.push("Gökhan'a koliyi kuyumcunun almadığını söyledin");
     if (!dec.length) dec.push('Henüz önemli bir karar vermedin.');
     for (const d of dec) B.append(phoneElement('div', 'prow', '• ' + d));
   } else if (v === 'msgs') {
@@ -532,9 +470,13 @@ export function renderPhone() {
     const it = Object.entries(bag).filter(a => a[1] > 0);
     if (!it.length) B.append(phoneElement('div', 'pempty', 'Çanta boş.'));
     for (const [k, c] of it) B.append(phoneElement('div', 'prow', '• ' + k + (c > 1 ? ' ×' + c : '')));
-    if (!storyFlags.odedi && storyState.ch >= 1 && storyState.ch <= 3) {
+    if (debtActive()) {
       const d = phoneElement('div', 'pcard warn');
-      d.append(phoneElement('small', '', 'BORÇ'), phoneElement('div', '', "Sarı Kadir'e senet: ₺ 5.000"));
+      d.append(
+        phoneElement('small', '', 'TAKSİTLİ BORÇ'),
+        phoneElement('b', '', 'Sıradaki: ₺ ' + nextInstallment().toLocaleString('tr-TR') + ' · ' + dueText()),
+        phoneElement('div', '', creditorName() + ' · kalan ₺ ' + debtLeft().toLocaleString('tr-TR'))
+      );
       B.append(d);
     }
   }

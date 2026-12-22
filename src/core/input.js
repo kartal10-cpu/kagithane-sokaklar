@@ -4,57 +4,11 @@ import { canvas, isTouch } from './renderer.js';
 import { places, shops } from '../world/cityBuild.js';
 import { obstacleAt, pushOutOfObstacles } from '../world/collision.js';
 import { vehicleHalfSize, pushOutOfVehicleBox } from '../vehicles/vehicleBox.js';
-import {
-  npcs,
-  player,
-  parkedCars,
-  pedestrians,
-  storyState,
-  cameraPitch,
-  cameraYaw,
-  setCameraPitch,
-  setCameraYaw,
-} from './state.js';
+import { npcs, player, parkedCars, pedestrians, cameraPitch, cameraYaw, setCameraPitch, setCameraYaw } from './state.js';
 import { storyFlags, choose, dialogue, nextLine, toast } from '../ui/dialogue.js';
 import { currentStep } from '../story/story.js';
 import { enterShop, interactInside } from '../world/interiors.js';
-import {
-  currentSideQuestStep,
-  cutscene,
-  miniGame,
-  isPointerLocked,
-  phoneState,
-  settings,
-  animalInteract,
-  findLostCat,
-  toggleBlinker,
-  carInteract,
-  drawBigMap,
-  endCutscene,
-  eventInteract,
-  honkHorn,
-  jobInteract,
-  jump,
-  lockLostTime,
-  lockedHint,
-  miniGameKey,
-  onEnterCar,
-  onExitCar,
-  isPaused,
-  pedTalk,
-  togglePhone,
-  nextRadioStation,
-  relationshipTalk,
-  setPause,
-  sitToggle,
-  snack,
-  toggleLights,
-  transportInteract,
-  tryLockPointer,
-  isUiOpen,
-  unlockPointer,
-  wave,
-} from '../game.js';
+import { currentSideQuestStep, cutscene, miniGame, isPointerLocked, phoneState, settings, animalInteract, debtTalk, findLostCat, toggleBlinker, carInteract, drawBigMap, endCutscene, eventInteract, honkHorn, jobInteract, jump, lockLostTime, lockedHint, miniGameKey, onEnterCar, onExitCar, isPaused, pedTalk, togglePhone, nextRadioStation, relationshipTalk, setPause, sitToggle, snack, toggleLights, fineInteract, tryLockPointer, isUiOpen, unlockPointer, wave } from '../game.js';
 
 // ---------------- input ----------------
 export const keysDown = {};
@@ -309,7 +263,7 @@ export function findNearbyNpc() {
   /* yan yana iki kişi varsa görevdeki kişi önce gelir, yoksa E tuşu yanındakiyle konuşur */ const st = currentStep(),
     side = currentSideQuestStep(),
     isGoal = n =>
-      (st && (st.who === n.id || (st.multi && st.multi.includes(n.id) && !storyState.sig[n.id]))) ||
+      (st && st.who === n.id) ||
         (side && side.talk === n.id);
   /* görev "şuraya gir" diyorsa kapı her zaman önce */ const door = st && st.enter && findNearbyShop();
   if (door && st.enter === (door === 'home' ? 'home' : door.id)) return null;
@@ -389,10 +343,6 @@ export function interact() {
       st.act();
       return;
     }
-    if (st && st.multi && st.multi.includes(n.id) && !storyState.sig[n.id]) {
-      st.act(n.id);
-      return;
-    }
     chatWithNpc(n);
     return;
   }
@@ -402,7 +352,7 @@ export function interact() {
     return;
   }
   if (eventInteract()) return;
-  if (transportInteract()) return;
+  if (fineInteract()) return;
   if (animalInteract()) return;
   const p = findNearbyPedestrian();
   if (p) {
@@ -414,48 +364,47 @@ export function interact() {
 
 export function chatWithNpc(n) {
   n.m.rotation.y = Math.atan2(player.x - n.x, player.z - n.z);
-  const E = storyState.ending;
+  if (debtTalk(n)) return;
   const L = {
+    gardiyan: ["Bu kapıya dönüp bakma Burak. Çıkan adam önüne bakar."],
+    bilo: [
+      "Bıyık nasıl? Biraz yaklaş, görürsün. Bıyık kıl değil, duruştur.",
+      "Sen yokken okeye dördüncü almadık. Yeri dolmaz dedik, üç kişi oynadık.",
+    ],
     ali: [
-      "Abi bana bi su alır mısın? Şaka şaka. Sana bi şey diyim: Kadir'in minibüsü hep gece çıkıyo.",
-      "Elif abla bana matematik çalıştırıyo. Ben de ona mahallenin dedikodusunu anlatıyom.",
+      "Abi sokak bende, rahat ol. Yalnız akşam ezanında eve girmem lazım.",
+      "Derya abla bana matematik çalıştırıyo. Karşılıksız iş olmaz, ben de ona mahalleyi anlatıyom.",
     ],
     husnu: [
-      "Otur bir çay iç. Acele eden yolda kalır.",
-      "Baban bu masada tavla oynardı. Hiç yenemedi beni, ama hiç kızmadı.",
+      "Otur bir çay iç. Acele edenin çayı da soğur, lafı da.",
+      "Demli mi olsun, açık mı? Açık çay içenle ağır konu konuşulmaz.",
     ],
     cengo: [
-      storyFlags.cengo >= 2 ? "Kardeşim benim! Ne lazımsa söyle." : "Ne var ne yok kanka?",
-      "Deniz seni soruyodu. Ben bi şey demedim, merak etme.",
+      storyFlags.cengo >= 2 ? "Kardeşim benim! Sen öne düş, ben arkandayım." : "Söyle kardeşim. Derdin varsa ortağım, yoksa çay içelim.",
+      "Yusuf'un altı dürüm borcu var. Dürümü sildim, gelsin yeter.",
     ],
-    sukru: ["Duydun mu, Yaşar'ın kızı nişanlanmış... yok ben laf taşımam.", "Veresiye defteri kalın, kalbim ince."],
-    yasar: [
-      "Gel otur, saçın uzamış! Ha bu arada, Ferhat İnşaat'ın müdürü de buraya tıraşa geliyo. Ağzı çok laf yapar.",
-    ],
-    kemal: ["İş bitmez burada. Tamir işi lazımsa içeri gir, çırak verir.", "Baban vidayı sıkarken türkü söylerdi."],
+    sukru: ["Yaşar'ın kızı nişanlanmış... Neyse, laf taşıyan adam olmaz. Damat da kısaymış.", "Veresiye defteri kalındır, ama adamına göre açılır."],
+    yasar: ["Gel otur, saçın uzamış. Kavanoza bakma, emanete göz değmez."],
+    kemal: ["İş isteyene iş var. İçeri gir, elini kirlet, paranı al.", "Şanzıman bozulursa ses verir. İnsan bozulursa susar. Ona dikkat et."],
     deniz: [
-      storyFlags.deniz >= 2
-        ? "Gelsene, sana bir kahve borcum var."
-        : "Selam Barış. Afişleri asıyorum, yardım edersen sevinirim.",
-      "Bu mahallenin hafızası insanlarda, binalarda değil. Ama binalar da gitmesin.",
+      storyFlags.deniz >= 1 ? "Gel, senin çayın hazır. Sözünü tutanın bardağı ayrıdır." : "Selam Burak. Tepsi emanet, sözün de öyle.",
+      "Bu mahallede sırlar çaydan önce demlenir.",
     ],
-    tuna: [storyFlags.rusvet ? "Kanka! Para işine yaradı mı?" : "Barış. Hâlâ inat ediyor musun?"],
-    kadir: [storyFlags.odedi ? "Hesap kapandı delikanlı. Yolun açık olsun." : "Saat işliyor, Barış Demir."],
-    ferhat: ["Genç adam, gelecek beton ve camdan yapılır. Nostalji karın doyurmaz."],
-    gulsum: ["Evladım, annene selam söyle. Nermin'in dolmaları gibisi yoktur."],
+    sedat: [
+      storyFlags.sedat >= 1 ? "Gel Burak. Benim masamda sana sıra yok." : "Derdin varsa otur. Derdin yoksa da otur, Nurtepe izliyor.",
+      "Nurtepe bu sabah sessiz. Sessiz köpekten korkulur.",
+    ],
+    tuna: [
+      storyFlags.kaan > 0
+        ? "Selam. Dost değiliz, ama yüzüme bakarak konuşuyorsun. Onu saydım."
+        : "Ne bakıyorsun İdareli? Buradan geçiş var, duruş yok. Yürü.",
+    ],
+    kadir: ["Hoş geldin. Borcu olmayanın selamı da başka oluyor."],
+    ferhat: ["Vitrine bakmak serbest. Dokunan bedelini öder."],
+    gulsum: ["Evladım, yemek yedin mi? Tabağı boş getirme. Komşunun tabağı boş dönmez."],
   }[n.id] ||
     ["Merhaba."];
-  let t = randomPick(L);
-  if (E === 'zafer' && ['husnu', 'cengo', 'deniz', 'sukru', 'yasar', 'kemal', 'gulsum', 'ali'].includes(n.id)) {
-    t = randomPick([
-      "Mahallenin kahramanı geliyor!",
-      "Sen olmasan bu mahalle şimdi beton yığınıydı.",
-      "Demir Oto açılmış, hayırlı olsun!",
-    ]);
-  }
-  if (E === 'yalniz' && ['husnu', 'cengo', 'deniz', 'sukru'].includes(n.id)) {
-    t = randomPick(["...", "Senin gibilerle konuşacak bir şeyim yok.", "Git, paranla mutlu ol."]);
-  }
+  const t = randomPick(L);
   relationshipTalk(n, t);
 }
 
@@ -501,8 +450,6 @@ export function enterOrExitCar() {
   onEnterCar(c);
   byId('speed').style.display = 'block';
   toast(c.name, 'F ile in');
-  const st = currentStep();
-  if (st && st.car === 'cust' && c === places.custCar) st.act();
 }
 
 // Başka dosyalardan değiştirilebilmesi için (import edilen değişkene doğrudan atama yapılamaz):

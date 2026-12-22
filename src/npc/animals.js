@@ -122,7 +122,7 @@ export function spawnAnimals() {
     const e = edgeAround(player.x, player.z, 28, 100);
     if (!e || e.len < 10 || e === market.e && market.open) continue;
     const d = districtAt((e.A.x + e.B.x) / 2, (e.A.z + e.B.z) / 2);
-    if (kind === 'dog' && !['dere', 'sanayi', 'park', 'bahce', 'kuyulu'].includes(d) && random() < .6) continue;
+    if (kind === 'dog' && !['dere', 'sanayi', 'site', 'bahce', 'kuyulu'].includes(d) && random() < .6) continue;
     const side = random() < .5 ? 1 : -1;
     const off = e.r.w / 2 + sidewalkWidth * (kind === 'cat' ? .82 : .7);
     const m = kind === 'cat' ? createCatMesh() : createDogMesh();
@@ -353,7 +353,6 @@ export const pigeonFlocks = [];
 export function pigeonSpots() {
   const L = [];
   if (places.plaza) L.push([places.plaza.x + 14, places.plaza.z + 10]);
-  if (places.park) L.push([places.park.x + 22, places.park.z + 4]);
   const sk = findShop('cinaralti');
   if (sk) L.push([sk.x + sk.nx * 4, sk.z + sk.nz * 4]);
   return L;

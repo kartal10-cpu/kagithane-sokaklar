@@ -1,14 +1,12 @@
 // Telefon uygulamaları: profil, işler, banka.
 import { byId } from '../core/utils.js';
-import { scene } from '../core/renderer.js';
-import { bag, storyState, clockMinutes, money } from '../core/state.js';
-import { storyFlags, addMoney, toast } from './dialogue.js';
+import { bag, clockMinutes, money } from '../core/state.js';
+import { storyFlags, addMoney } from './dialogue.js';
 import { findShop } from '../npc/npcs.js';
 import { saveGame } from '../systems/save.js';
 import { formatTime } from './pause.js';
 import { phoneApps, phoneState, phoneElement, phoneHeader, renderPhone, sendMsg, setRenderPhone } from './phone.js';
 import { setWaypoint } from './gps.js';
-import { ownedVehicles } from '../vehicles/ownership.js';
 import { dayNames, dayOfWeek } from '../systems/calendar.js';
 import { bank, careerState, needs, skills } from '../player/stats.js';
 import { skillNames, skillThresholds, skillLevel } from '../player/skills.js';
@@ -47,7 +45,7 @@ setRenderPhone(function () {
     B.append(phoneHeader('Profil'));
     const c = phoneElement('div', 'pcard hi');
     c.append(
-      phoneElement('small', '', 'BARIŞ DEMİR'),
+      phoneElement('small', '', 'SİNAN'),
       phoneElement(
         'div',
         '',
@@ -92,7 +90,7 @@ setRenderPhone(function () {
           'small',
           '',
           {
-            drive: 'Araç sürdükçe ve taksi, kurye işleriyle gelişir',
+            drive: 'Araç sürdükçe ve kurye işleriyle gelişir',
             stam: 'Koştukça gelişir',
             ikna: 'Pazarlık, satış ve okumayla gelişir',
             usta: 'Tamir işleri ve atölye vardiyasıyla gelişir',
@@ -108,7 +106,6 @@ setRenderPhone(function () {
       ['Toplam harcama', '₺ ' + (st.spend || 0).toLocaleString('tr-TR')],
       ['Sevilen hayvan', st.pets || 0],
       ['Beslenen kedi', st.fed || 0],
-      ['Taksi kazancı', '₺ ' + careerState.earn.taxi],
       ['Kurye kazancı', '₺ ' + careerState.earn.kurye],
     ]) B.append(phoneElement('div', 'prow', a + ': ' + b));
   } else if (v === 'jobs') {
@@ -128,39 +125,6 @@ setRenderPhone(function () {
       }
       B.append(c);
     };
-    const hasTaxi = ownedVehicles.some(c => c.type === 'taxi');
-    card(
-      'Taksicilik',
-      'Kendi taksinle yolcu taşı. Rahat ve hızlı yolculuk bahşiş getirir.',
-      {
-        t: careerState.taxi ? 'Vardiyayı bitir' : 'Vardiyaya başla',
-        dis: !hasTaxi && !careerState.taxi,
-        alt: careerState.taxi,
-      },
-      () => {
-        careerState.taxi = !careerState.taxi;
-        if (!careerState.taxi && careerState.fare) {
-          if (careerState.fare.m) scene.remove(careerState.fare.m);
-          careerState.fare = null;
-          setWaypoint(null);
-        }
-        toast(
-          careerState.taxi ? 'Taksi vardiyası başladı' : 'Vardiya bitti',
-          careerState.taxi ? 'Taksine bin, çağrılar gelecek' : ''
-        );
-      },
-      hasTaxi
-        ? (
-          careerState.fare
-            ? (
-              careerState.fare.st === 'pickup'
-                ? 'Yolcu seni bekliyor'
-                : 'Yolcu ' + careerState.fare.dname + "'na gidiyor"
-            )
-            : 'Kazanç: ₺ ' + careerState.earn.taxi
-        )
-        : 'Taksi gerekli · Kent Oto Galeri ₺ 9.000'
-    );
     card(
       'Kuryelik',
       'Paketleri kapıya teslim et. Motorla %30 fazla kazanırsın.',
@@ -180,30 +144,30 @@ setRenderPhone(function () {
     );
     card(
       'Garsonluk',
-      'Köşe Kafe, Lezzet Lokantası, Dem Kafe ve lokantalarda vardiya: içeri gir, sahibiyle konuş.',
-      { t: 'Köşe Kafe\'yi işaretle' },
+      'Kahvehanelerde ve çay ocaklarında vardiya: içeri gir, sahibiyle konuş.',
+      { t: 'Derya\'nın Çay Ocağı\'nı işaretle' },
       () => {
-        const s = findShop('kose');
+        const s = findShop('derya');
         setWaypoint({ x: s.x, z: s.z });
       },
       'Kazanç: ₺ ' + careerState.earn.garson
     );
     card(
       'Tamircilik',
-      'Kemal Usta\'da atölye vardiyası ve çekici işleri. Ustalık arttıkça yevmiye artar.',
-      { t: 'Kemal Usta\'yı işaretle' },
+      'Rıfat Usta\'da atölye vardiyası ve çekici işleri. Ustalık arttıkça yevmiye artar.',
+      { t: 'Rıfat Usta\'yı işaretle' },
       () => {
-        const s = findShop('kemal');
+        const s = findShop('rifat');
         setWaypoint({ x: s.x, z: s.z });
       },
       'Kazanç: ₺ ' + careerState.earn.tamir
     );
     card(
       'Simitçilik',
-      'Fırından simit tablası al, sokakta insanlara sat (tanesi ₺ 15).',
-      { t: 'Taş Fırın\'ı işaretle' },
+      'Bakkaldan simit tablası al, sokakta insanlara sat (tanesi ₺ 15).',
+      { t: 'Dere Bakkal\'ı işaretle' },
       () => {
-        const s = findShop('tasfirin');
+        const s = findShop('derebakkal');
         setWaypoint({ x: s.x, z: s.z });
       },
       'Elinde: ' + (bag['Satılık simit'] || 0) + ' simit · Kazanç: ₺ ' + careerState.earn.simit
@@ -362,9 +326,6 @@ setRenderPhone(function () {
         c.append(b);
       }
       B.append(c);
-    }
-    if (['zafer', 'yarim', 'kurtulus'].includes(storyState.ending)) {
-      B.append(phoneElement('div', 'pcard hi', 'Demir Oto artık açık: haftalık ₺ 700 işletme geliri.'));
     }
   }
 });

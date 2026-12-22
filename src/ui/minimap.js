@@ -1,109 +1,42 @@
 // Köşedeki küçük harita ve büyük harita ekranı.
 import { byId } from '../core/utils.js';
-import {
-  cityBlocks,
-  districtInfo,
-  districtEdgesX,
-  districtEdgesZ,
-  roads,
-  riverX,
-  CITY_HALF,
-  CITY_SCALE,
-  cityBounds,
-  RIVER_WATER_HALF,
-} from '../world/layout.js';
-// Harita resmi şehrin kenarından 50 m taşar; ölçek şehirle birlikte büyür ki haritada aynı ayrıntı görünsün.
-const MAP_HALF = CITY_HALF + 50;
-import neighborhoodData from '../../data/map/neighborhoods.json';
-import { buildings, places, shops } from '../world/cityBuild.js';
+import { CITY_HALF, CITY_SCALE } from '../world/layout.js';
+import { buildBigImage, buildMiniImage, mapView } from './mapDrawing.js';
+import { places } from '../world/cityBuild.js';
 import { player } from '../core/state.js';
 import { stepTarget } from '../story/story.js';
 import { currentJob } from '../systems/jobs.js';
 import {
   waypoint,
-  drawBusesMini,
+  drawChaseMini,
   drawOwnedBig,
   drawOwnedMini,
   drawRouteBig,
   drawRouteMini,
-  drawStaticMapIcons,
 } from '../game.js';
 
 // ---------------- minimap ----------------
-export let miniMapCanvas = null;
+// Harita resmi şehrin kenarından 50 m taşar
+const MAP_HALF = CITY_HALF + 50;
+const MINI_ZOOM = 1.9, BIG_SIZE = 1000, BIG_DENSITY = 2;
+let miniMapCanvas = null, bigMapCanvas = null;
 export const mapScale = 0.25 / CITY_SCALE;
 
 export function buildMiniMap() {
-  const s = mapScale;
-  const W = Math.ceil((MAP_HALF * 2) * s);
-  const c = document.createElement('canvas');
-  c.width = W;
-  c.height = W;
-  const x = c.getContext('2d');
-  x.fillStyle = '#4d5a3a';
-  x.fillRect(0, 0, W, W);
-  x.save();
-  x.scale(s, s);
-  x.translate(MAP_HALF, MAP_HALF);
-  x.fillStyle = '#3a3a3c';
-  x.fillRect(
-    cityBounds.x0 - 20,
-    cityBounds.z0 - 20,
-    cityBounds.x1 - cityBounds.x0 + 40,
-    cityBounds.z1 - cityBounds.z0 + 40
-  );
-  for (const b of cityBlocks) {
-    x.fillStyle = districtInfo[b.d].kind === 'park' ? '#5f7d3e' : '#9b958a';
-    x.fillRect(b.x0, b.z0, b.x1 - b.x0, b.z1 - b.z0);
-  }
-  x.fillStyle = '#5f7d3e';
-  for (const b of cityBlocks) {
-    if (districtInfo[b.d].kind === 'plaza') {
-      x.fillStyle = '#b9ad95';
-      x.fillRect(b.x0 + 6, b.z0 + 6, b.x1 - b.x0 - 12, b.z1 - b.z0 - 12);
-    }
-  }
-  x.fillStyle = '#d1c9b8';
-  for (const B of buildings) x.fillRect(B.x0, B.z0, B.x1 - B.x0, B.z1 - B.z0);
-  x.fillStyle = '#3f7fa0';
-  x.fillRect(riverX - RIVER_WATER_HALF, districtEdgesZ[2], RIVER_WATER_HALF * 2, cityBounds.z1 - districtEdgesZ[2]);
-  for (const r of roads) {
-    x.fillStyle = r.main ? '#efe3c2' : '#cfcabe';
-    if (r.v) {
-      x.fillRect(r.c - r.w / 2, r.a, r.w, r.b - r.a);
-    } else {
-      x.fillRect(r.a, r.c - r.w / 2, r.b - r.a, r.w);
-    }
-  }
-  for (const S_ of shops) {
-    x.fillStyle = S_.col;
-    x.beginPath();
-    x.arc(S_.fx, S_.fz, 5, 0, 7);
-    x.fill();
-  }
-  x.fillStyle = '#63b3ff';
-  x.beginPath();
-  x.arc(places.home.fx, places.home.fz, 7, 0, 7);
-  x.fill();
-  drawStaticMapIcons(x);
-  x.restore();
-  miniMapCanvas = c;
+  miniMapCanvas = buildMiniImage(MAP_HALF, mapScale * MINI_ZOOM);
 }
 
 export const miniMapCtx = byId('mini').getContext('2d'), bigMapCtx = byId('bigc').getContext('2d');
 
 export function drawMiniMap() {
   const W = 380;
-  const z = 1.9;
+  const z = MINI_ZOOM;
   miniMapCtx.save();
-  miniMapCtx.fillStyle = '#4d5a3a';
+  miniMapCtx.fillStyle = '#5b6b45';
   miniMapCtx.fillRect(0, 0, W, W);
-  /* Küçük harita sabit: kuzey hep yukarıda, sadece oyuncunun oku döner (simgeler ve yazılar dönmesin). */ miniMapCtx.translate(
-    W / 2,
-    W / 2
-  );
-  miniMapCtx.scale(z, z);
-  miniMapCtx.drawImage(miniMapCanvas, -(player.x + MAP_HALF) * mapScale, -(player.z + MAP_HALF) * mapScale);
+  // Küçük harita sabit: kuzey hep yukarıda, sadece oyuncunun oku döner (simgeler ve yazılar dönmesin).
+  const k = mapScale * z;
+  miniMapCtx.drawImage(miniMapCanvas, W / 2 - (player.x + MAP_HALF) * k, W / 2 - (player.z + MAP_HALF) * k);
   miniMapCtx.restore();
   miniMapCtx.save();
   miniMapCtx.translate(W / 2, W / 2);
@@ -139,7 +72,7 @@ export function drawMiniMap() {
     miniMapCtx.stroke();
   };
   drawRouteMini(miniMapCtx, W, z);
-  drawBusesMini(miniMapCtx, W, z);
+  drawChaseMini(miniMapCtx, W, z);
   drawOwnedMini(miniMapCtx, W, z);
   mk(stepTarget(), '#f2b134');
   if (waypoint) mk(waypoint, '#c08cff');
@@ -156,44 +89,12 @@ export function drawMiniMap() {
 }
 
 export function drawBigMap() {
-  const W = 1000, s = W / (MAP_HALF * 2);
-  bigMapCtx.fillStyle = '#4d5a3a';
-  bigMapCtx.fillRect(0, 0, W, W);
-  bigMapCtx.drawImage(miniMapCanvas, 0, 0, W, W);
-  const T_ = (x, z) => [(x + MAP_HALF) * s, (z + MAP_HALF) * s];
-  bigMapCtx.textAlign = 'center';
-  bigMapCtx.textBaseline = 'middle';
-  const seen = new Set();
-  for (let j = 0; j < 5; j++) {
-    for (let i = 0; i < 5; i++) {
-      const d = { n: neighborhoodData.grid[j][i] };
-      const [x, y] = T_(
-        (districtEdgesX[i] + districtEdgesX[i + 1]) / 2,
-        (districtEdgesZ[j] + districtEdgesZ[j + 1]) / 2
-      );
-      const k = d.n + Math.floor(i / 2) + Math.floor(j / 2);
-      if (seen.has(d.n + i + j)) continue;
-      seen.add(d.n + i + j);
-      bigMapCtx.font = '800 18px Barlow,system-ui';
-      bigMapCtx.fillStyle = 'rgba(0,0,0,.55)';
-      bigMapCtx.fillText(d.n.toUpperCase(), x + 1, y + 1);
-      bigMapCtx.fillStyle = '#ffe2a8';
-      bigMapCtx.fillText(d.n.toUpperCase(), x, y);
-    }
-  }
-  bigMapCtx.font = '600 11px Barlow,system-ui';
-  for (const S_ of shops) {
-    if (['dukkan'].includes(S_.type)) continue;
-    const [x, y] = T_(S_.fx, S_.fz);
-    bigMapCtx.fillStyle = 'rgba(0,0,0,.7)';
-    bigMapCtx.fillText(S_.name, x + 1, y - 9);
-    bigMapCtx.fillStyle = '#fff';
-    bigMapCtx.fillText(S_.name, x, y - 10);
-  }
-  const [hx, hy] = T_(places.home.fx, places.home.fz);
-  bigMapCtx.font = '800 13px Barlow';
-  bigMapCtx.fillStyle = '#63b3ff';
-  bigMapCtx.fillText('EVİN', hx, hy - 12);
+  // Yollar ve yazılar bir kere çizilir (ilk açılışta); üstüne her seferinde rota, araçlar, hedef ve oyuncu gelir.
+  if (!bigMapCanvas) bigMapCanvas = buildBigImage(BIG_SIZE, BIG_DENSITY);
+  const view = mapView(), s = BIG_SIZE / view.size;
+  const T_ = (x, z) => [(x - view.x0) * s, (z - view.z0) * s];
+  bigMapCtx.setTransform(BIG_DENSITY, 0, 0, BIG_DENSITY, 0, 0);
+  bigMapCtx.drawImage(bigMapCanvas, 0, 0, BIG_SIZE, BIG_SIZE);
   drawRouteBig(bigMapCtx, T_);
   drawOwnedBig(bigMapCtx, T_);
   const t = stepTarget();
@@ -203,13 +104,14 @@ export function drawBigMap() {
     bigMapCtx.strokeStyle = '#000';
     bigMapCtx.lineWidth = 2;
     bigMapCtx.beginPath();
-    bigMapCtx.arc(x, y, 9, 0, 7);
+    bigMapCtx.arc(x, y, 11, 0, 7);
     bigMapCtx.fill();
     bigMapCtx.stroke();
   }
   const [px, py] = T_(player.x, player.z);
   bigMapCtx.save();
   bigMapCtx.translate(px, py);
+  bigMapCtx.scale(1.4, 1.4);
   bigMapCtx.rotate(-(player.car ? player.car.h : player.h) + Math.PI);
   bigMapCtx.fillStyle = '#fff';
   bigMapCtx.strokeStyle = '#000';

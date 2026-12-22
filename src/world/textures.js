@@ -76,21 +76,6 @@ textures.stone = canvasTexture(makeCanvas(128, 64, (c, w, h) => {
       }
     }
   }));
-textures.water = canvasTexture(makeCanvas(128, 128, (c, w, h) => {
-    const g = c.createLinearGradient(0, 0, w, h);
-    g.addColorStop(0, '#3f6c78');
-    g.addColorStop(1, '#33606c');
-    c.fillStyle = g;
-    c.fillRect(0, 0, w, h);
-    c.strokeStyle = 'rgba(255,255,255,.08)';
-    for (let i = 0; i < 30; i++) {
-      c.beginPath();
-      const x = seededRandom() * w, y = seededRandom() * h;
-      c.moveTo(x, y);
-      c.quadraticCurveTo(x + 8, y - 3, x + 16, y);
-      c.stroke();
-    }
-  }));
 // facades: each texture = 4 window columns x 4 floors
 export function facadeCanvas(kind, lit) { return makeCanvas(256, 256, (c, w, h) => {
     const cw = 64, ch = 64;
@@ -146,51 +131,6 @@ export function facadeCanvas(kind, lit) { return makeCanvas(256, 256, (c, w, h) 
           c.fillStyle = '#6d4a32';
           c.fillRect(x + 8, y + 8, 6, 46);
           c.fillRect(x + 50, y + 8, 6, 46);
-        } else if (kind === 'tower') {
-          if (lit) {
-            if (on) {
-              c.fillStyle = glow;
-              c.fillRect(x + 2, y + 6, 60, 48);
-            }
-            continue;
-          }
-          const g = c.createLinearGradient(x, y, x + cw, y + ch);
-          g.addColorStop(0, '#5d7891');
-          g.addColorStop(1, '#8fb0c6');
-          c.fillStyle = g;
-          c.fillRect(x + 2, y + 6, 60, 48);
-          c.fillStyle = '#cfd8de';
-          c.fillRect(x, y, cw, 6);
-          c.fillRect(x, y + 54, cw, 10);
-          c.fillStyle = 'rgba(255,255,255,.18)';
-          c.fillRect(x + 4, y + 8, 10, 44);
-        } else if (kind === 'ware') {
-          if (lit) continue;
-          c.fillStyle = '#fff';
-          c.fillRect(x, y, cw, ch);
-          c.fillStyle = 'rgba(0,0,0,.12)';
-          for (let k = 0; k < 8; k++) c.fillRect(x + k * 8, y, 3, ch);
-          if (fy === 0 && fx % 2 === 0) {
-            c.fillStyle = '#3a3f45';
-            c.fillRect(x + 12, y + 20, 40, 14);
-          }
-        } else if (kind === 'house') {
-          if (lit) {
-            if (on) {
-              c.fillStyle = glow;
-              c.fillRect(x + 20, y + 14, 24, 30);
-            }
-            continue;
-          }
-          c.fillStyle = '#fff';
-          c.fillRect(x, y, cw, ch);
-          c.fillStyle = '#f0ebe0';
-          c.fillRect(x + 16, y + 10, 32, 38);
-          c.fillStyle = '#394047';
-          c.fillRect(x + 20, y + 14, 24, 30);
-          c.fillStyle = '#5a7a54';
-          c.fillRect(x + 12, y + 12, 6, 34);
-          c.fillRect(x + 46, y + 12, 6, 34);
         }
       }
     }
@@ -198,7 +138,7 @@ export function facadeCanvas(kind, lit) { return makeCanvas(256, 256, (c, w, h) 
   }); }
 // Pürüzlülük haritası: duvar mat (açık gri), camlar parlak (koyu). Böylece camlarda gökyüzü yansır.
 // Pencerelerin yeri her cephe türünde sabit; rastgele sayı kullanmıyoruz ki şehrin rastgele düzeni değişmesin.
-const windowRects = { apt: [14, 12, 36, 36], old: [18, 10, 28, 40], tower: [2, 6, 60, 48], house: [20, 14, 24, 30] };
+const windowRects = { apt: [14, 12, 36, 36], old: [18, 10, 28, 40] };
 export function facadeRoughnessCanvas(kind) { return makeCanvas(256, 256, (c, w, h) => {
     c.fillStyle = 'rgb(230,230,230)';
     c.fillRect(0, 0, w, h);
@@ -210,7 +150,7 @@ export function facadeRoughnessCanvas(kind) { return makeCanvas(256, 256, (c, w,
     }
   }); }
 export const facadeTextures = {};
-for (const k of ['apt', 'old', 'tower', 'ware', 'house']) {
+for (const k of ['apt', 'old']) {
   const rough = canvasTexture(facadeRoughnessCanvas(k));
   rough.colorSpace = THREE.NoColorSpace;
   facadeTextures[k] = new THREE.MeshStandardMaterial({
@@ -221,7 +161,7 @@ for (const k of ['apt', 'old', 'tower', 'ware', 'house']) {
     vertexColors: true,
     roughness: 1,
     roughnessMap: rough,
-    metalness: k === 'tower' ? .35 : 0,
+    metalness: 0,
   });
 }
 export const materials = {
@@ -229,11 +169,9 @@ export const materials = {
   pave: new THREE.MeshStandardMaterial({ map: textures.pave, roughness: .9 }),
   grass: new THREE.MeshStandardMaterial({ map: textures.grass, roughness: 1 }),
   stone: new THREE.MeshStandardMaterial({ map: textures.stone, roughness: .9 }),
-  water: new THREE.MeshStandardMaterial({ map: textures.water, roughness: .15, metalness: .2, color: 0xb8d0d8 }),
   roof: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }),
   white: new THREE.MeshStandardMaterial({ color: 0xf2f0ea, roughness: .7 }),
   line: new THREE.MeshBasicMaterial({ color: 0xe9e4d6 }),
-  yline: new THREE.MeshBasicMaterial({ color: 0xe2b437 }),
   curb: new THREE.MeshStandardMaterial({ color: 0xcbc6bc, roughness: .8 }),
   dark: new THREE.MeshStandardMaterial({ color: 0x2a2c2f, roughness: .6 }),
   metal: new THREE.MeshStandardMaterial({ color: 0x5c6166, roughness: .4, metalness: .6 }),

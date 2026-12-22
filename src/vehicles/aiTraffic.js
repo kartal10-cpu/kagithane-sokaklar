@@ -6,7 +6,6 @@ import { phoneState } from '../ui/phone.js';
 import { randomRange } from '../core/periodic.js';
 import { vehicleSpecs, createMotoMesh, createVehicleMesh } from './vehicleModels.js';
 import { signals, signalState } from './trafficLights.js';
-import { buses } from './transit.js';
 import { chase, startChase, noTrafficRules } from './police.js';
 import { market, wedding } from '../game.js';
 
@@ -14,7 +13,7 @@ import { market, wedding } from '../game.js';
 // Eskiden kavşakta iki araba birbirini "önümde" görüp sonsuza kadar bekliyordu. Şimdi:
 // - aynı yöne giden: arkasında durulur (kuyruk),
 // - karşı şeritten gelen: engel sayılmaz,
-// - yandan gelen: iki arabadan sadece biri yol verir (numarası büyük olan; otobüse herkes verir). Bekleyen
+// - yandan gelen: iki arabadan sadece biri yol verir (numarası büyük olan). Bekleyen
 //   YIELD_PATIENCE saniyede geçemezse kısa süre kimseye yol vermeden kavşaktan çıkar.
 const YIELD_PATIENCE = 3, PUSH_TIME = 2.5;
 let nextCarNumber = 1;
@@ -29,14 +28,12 @@ export function trafficRelation(heading, otherHeading) {
 export function spawnAiCar(e) {
   const r = random();
   const copN = aiCars.filter(a => a.police).length;
-  let type = r < .58
+  let type = r < .72
     ? 'sedan'
-    : r < .72
-      ? 'taxi'
     : r < .86
       ? 'panelvan'
     : r < .93
-      ? (e.r.main ? 'dolmus' : 'sedan')
+      ? 'sedan'
     : 'moto';
   if (copN < 2 && random() < .06) type = 'police';
   const m = type === 'moto' ? createMotoMesh({ rider: true }) : createVehicleMesh(type, {});
@@ -49,12 +46,55 @@ export function spawnAiCar(e) {
     e,
     s: random() * e.len,
     dir: random() < .5 ? 1 : -1,
-    v: (e.r.main ? randomRange(10, 14) : randomRange(6, 9)) * (type === 'moto' ? 1.15 : type === 'dolmus' ? .9 : 1),
+    v: (e.r.main ? randomRange(10, 14) : randomRange(6, 9)) * (type === 'moto' ? 1.15 : 1),
     cur: 0,
     h: 0,
     type,
     L: sp.L,
     police: type === 'police',
+  });
+}
+
+// Oyuncunun aracı dar yolda sıkışmasın: burnunun dibinde bekleyen araba biraz sonra geri çekilip yer açar.
+const BACK_AFTER = 3, BACK_ROOM = 8, BACK_SPEED = -2.5;
+function shouldBackUp(a, p, dt) {
+  const near = player.car && Math.abs(player.car.v) < 2 && Math.hypot(player.x - p.x, player.z - p.z) < BACK_ROOM;
+  a.stuckFor = near ? (a.stuckFor || 0) + dt : 0;
+  return a.stuckFor >= BACK_AFTER && canBackUp(a, p);
+}
+
+// Arkadaki kavşaktan geri geri girilebilecek yol: varsa düz devam eden, yoksa yandaki.
+function roadBehind(a, fx, fz) {
+  const node = a.dir > 0 ? a.e.A : a.e.B;
+  let best = null, bestFit = -.5;
+  for (const e of node.e) {
+    if (e === a.e || (market.open && e === market.e) || (wedding.open && e === wedding.e)) continue;
+    const dir = e.B === node ? 1 : -1, q = edgePosition(e, e.len / 2, dir, 0);
+    const fit = q.fx * fx + q.fz * fz; // 1: düz devam, 0: yan yol
+    if (fit > bestFit) {
+      bestFit = fit;
+      best = { e, dir };
+    }
+  }
+  return best;
+}
+
+function canBackUp(a, p) {
+  const behind = a.dir > 0 ? a.s : a.e.len - a.s; // bu yolda arkasında kalan mesafe
+  const free = aiCars.every(b => {
+    const vx = b.m.position.x - p.x, vz = b.m.position.z - p.z, back = -(vx * p.fx + vz * p.fz);
+    return b === a || back < 0 || back > a.L + 3 || Math.abs(vz * p.fx - vx * p.fz) > 2;
+  });
+  return free && (behind > 3 || !!roadBehind(a, p.fx, p.fz));
+}
+
+// Kuyrukta önündeki araba geri çekilmek istiyor mu? İstiyorsa bu da çekilir ki yer açılsın.
+function leaderBacksUp(a, p) {
+  return aiCars.some(b => {
+    if (b === a || !(b.stuckFor >= BACK_AFTER)) return false;
+    const vx = b.m.position.x - p.x, vz = b.m.position.z - p.z, ahead = vx * p.fx + vz * p.fz;
+    return ahead > 0 && ahead < (a.L + b.L) / 2 + 6 && Math.abs(vz * p.fx - vx * p.fz) < 2 &&
+      trafficRelation(Math.atan2(p.fx, p.fz), b.h) === 'same';
   });
 }
 
@@ -84,23 +124,18 @@ export function updateAiCars(dt) {
       yielding = true;
       return true;
     };
-    /* kaldırımda duran oyuncu arabayı durdurmasın */ if (chk(player.x, player.z, look + 4, player.car ? 2 : 1.5)) {
-      desired = 0;
+    if (leaderBacksUp(a, p)) {
+      a.stuckFor = BACK_AFTER;
+      desired = canBackUp(a, p) ? BACK_SPEED : 0;
+    } else /* kaldırımda duran oyuncu arabayı durdurmasın */ if (chk(player.x, player.z, look + 4, player.car ? 2 : 1.5)) {
+      desired = shouldBackUp(a, p, dt) ? BACK_SPEED : 0;
     } else {
+      a.stuckFor = 0;
       for (const b of aiCars) {
         if (b !== a && blocks(b.m.position.x, b.m.position.z, b.h, look + b.L / 2, b.chase || b.no < a.no)) {
           desired = 0;
           a.waitFor = b;
           break;
-        }
-      }
-      if (desired) {
-        for (const b of buses) {
-          if (blocks(b.x, b.z, b.h, look + 6, true)) {
-            desired = 0;
-            a.waitFor = b;
-            break;
-          }
         }
       }
     }
@@ -124,11 +159,19 @@ export function updateAiCars(dt) {
     a.cur += (desired - a.cur) * Math.min(1, dt * (desired < a.cur ? 4.5 : 1.3));
     const ds = a.cur * dt;
     a.s += a.dir > 0 ? ds : -ds;
-    if (a.s > a.e.len || a.s < 0) {
+    if (ds < 0 && (a.dir > 0 ? a.s < 0 : a.s > a.e.len)) {
+      const back = roadBehind(a, fx, fz);
+      if (back) {
+        a.e = back.e;
+        a.dir = back.dir;
+      } else {
+        a.cur = 0;
+      }
+      a.s = !!back === a.dir > 0 ? a.e.len : 0;
+    } else if (a.s > a.e.len || a.s < 0) {
       const n = a.s > a.e.len ? a.e.B : a.e.A;
       const opts = n.e.filter(e =>
         e !== a.e &&
-          (a.type !== 'dolmus' || e.r.main) &&
           !(market.open && e === market.e) &&
           !(wedding.open && e === wedding.e));
       const ne = opts.length ? randomPick(opts) : a.e;
@@ -147,7 +190,7 @@ export function updateAiCars(dt) {
     a.vz += (q.z - a.vz) * follow;
     a.m.position.set(a.vx, 0, a.vz);
     const moved = Math.hypot(a.vx - ox, a.vz - oz);
-    const hh = moved > .004 ? Math.atan2(a.vx - ox, a.vz - oz) : Math.atan2(q.fx, q.fz);
+    const hh = moved > .004 && a.cur >= 0 ? Math.atan2(a.vx - ox, a.vz - oz) : Math.atan2(q.fx, q.fz);
     const dh = angleDiff(a.h, hh);
     a.h += dh * Math.min(1, dt * 7);
     a.m.rotation.y = a.h;

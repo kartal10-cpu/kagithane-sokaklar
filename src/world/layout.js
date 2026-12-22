@@ -9,21 +9,22 @@ export const CITY_SCALE = 0.5;
 // Ara sokakların sıklığı: semt türündeki aralık (districtInfo.sp) bununla çarpılır. Küçük ada = binalar arası boşluk az.
 export const BLOCK_SCALE = 0.65;
 export const cityScale = v => Math.round(v * CITY_SCALE);
-export const CITY_HALF = 250; // şehrin merkezden kenara uzaklığı (m); harita bunu kullanır. Kesin kenarlar cityBounds'ta
-// Semtlerin eni (soldan sağa) ve boyu (üstten alta), metre. Seyrek semtler dar: üst satır (Yeşilce…Sanayi),
-// sol sütun (Yeşilce…Gülbahçe) ve Merkez'in satırı/sütunu (meydan).
-// Toplam 500 m × 500 m. Merkez (3. sütun/satır) 100 m: meydan, belediye ve cami buna göre yerleşiyor, daha dar olmasın.
-export const DISTRICT_WIDTHS_X = [80, 115, 100, 95, 110], DISTRICT_WIDTHS_Z = [80, 115, 100, 95, 110];
+// Semtlerin eni (soldan sağa) ve boyu (üstten alta), metre. Üst şerit Yeşilce'den Yahya Kemal'e toplam 250 m
+// (ilk dört sütun). Merkez (3. sütun/satır) 100 m: meydan, belediye ve cami buna göre yerleşiyor, daha dar olmasın.
+// Emniyetevler de halı saha sığsın diye 100 m'lik sütunda.
+export const DISTRICT_WIDTHS_X = [40, 66, 100, 44, 110], DISTRICT_WIDTHS_Z = [55, 76, 100, 95];
+const half = ws => ws.reduce((a, b) => a + b, 0) / 2;
+export const CITY_HALF = Math.max(half(DISTRICT_WIDTHS_X), half(DISTRICT_WIDTHS_Z)); // haritanın yarı boyu (m)
 const edgesFromWidths = (ws, end) => {
   const e = [end];
   for (let k = ws.length - 1; k >= 0; k--) e.unshift(e[0] - ws[k]);
   return e;
 };
-export const districtEdgesX = edgesFromWidths(DISTRICT_WIDTHS_X, 250),
-  districtEdgesZ = edgesFromWidths(DISTRICT_WIDTHS_Z, 250);
+export const districtEdgesX = edgesFromWidths(DISTRICT_WIDTHS_X, half(DISTRICT_WIDTHS_X)),
+  districtEdgesZ = edgesFromWidths(DISTRICT_WIDTHS_Z, half(DISTRICT_WIDTHS_Z));
 // İlk şehirde (1,6 km) semt sınırları buradaydı. Elle yazılmış konumlar hâlâ o ölçüde yazılı;
 // cityX / cityZ onları aynı semtte, semt içinde aynı orana düşecek şekilde bugünkü şehre çevirir.
-const ORIGINAL_EDGES_X = [-800, -470, -150, 170, 480, 800], ORIGINAL_EDGES_Z = [-800, -490, -170, 150, 470, 800];
+const ORIGINAL_EDGES_X = [-800, -470, -150, 170, 480, 800], ORIGINAL_EDGES_Z = [-800, -490, -170, 150, 470];
 const mapToEdges = (v, from, to) => {
   let k = 0;
   while (k < from.length - 2 && v > from[k + 1]) k++;
@@ -31,35 +32,38 @@ const mapToEdges = (v, from, to) => {
 };
 export const cityX = v => mapToEdges(v, ORIGINAL_EDGES_X, districtEdgesX),
   cityZ = v => mapToEdges(v, ORIGINAL_EDGES_Z, districtEdgesZ);
-// Şehrin dış sınırları (artık merkeze göre simetrik değil)
+// Şehrin dış sınırları
 export const cityBounds = {
   x0: districtEdgesX[0],
   x1: districtEdgesX[5],
   z0: districtEdgesZ[0],
-  z1: districtEdgesZ[5],
+  z1: districtEdgesZ[4],
 };
 export const districtMap = [
   ['site', 'site', 'bahce', 'bahce', 'sanayi'],
-  ['site', 'carsi', 'carsi', 'bahce', 'sanayi'],
+  ['cezaevi', 'carsi', 'carsi', 'bahce', 'sanayi'],
   ['dere', 'dere', 'plaza', 'kuyulu', 'sanayi'],
   ['dere', 'dere', 'carsi', 'kuyulu', 'ihlamur'],
-  ['park', 'dere', 'kuyulu', 'ihlamur', 'ihlamur'],
 ];
 export const districtInfo = {
   carsi: { n: 'Çarşı', sp: 85, kind: 'apt', fl: [3, 5] },
   plaza: { n: 'Çarşı', kind: 'plaza' },
-  dere: { n: 'Dereboyu', sp: 92, kind: 'old', fl: [2, 4] },
+  dere: { n: 'Batı semtler', sp: 92, kind: 'old', fl: [2, 4] },
   kuyulu: { n: 'Kuyulu', sp: 72, kind: 'apt', fl: [4, 6] },
   ihlamur: { n: 'Ihlamurlu', sp: 82, kind: 'apt', fl: [5, 8] },
-  sanayi: { n: 'Sanayi', sp: 135, kind: 'ware', fl: [1, 2] },
-  site: { n: 'Yenikent', sp: 160, kind: 'tower', fl: [12, 22] },
-  bahce: { n: 'Gülbahçe', sp: 105, kind: 'house', fl: [2, 3] },
-  park: { n: 'Gülbahçe', kind: 'park' },
+  sanayi: { n: 'Sanayi', sp: 85, kind: 'apt', fl: [3, 5] },
+  site: { n: 'Üst semtler', sp: 80, kind: 'apt', fl: [3, 4] },
+  bahce: { n: 'Kuzey semtler', sp: 80, kind: 'apt', fl: [3, 5] },
+  cezaevi: { n: 'Cezaevi', kind: 'prison' }, // ada tek parça, yapısını story/prison.js çizer
 };
-export const riverX = cityX(-330); // dere (creek) x
-// Derenin su genişliğinin yarısı ve iki yanındaki taş kenarla birlikte yarısı (m)
-export const RIVER_WATER_HALF = 4, RIVER_HALF = 6.5;
-export const mainRoadWidth = 15, localRoadWidth = 8, sidewalkWidth = 3.2;
+// Halı sahanın olduğu semt karesi (sütun, satır): Emniyetevler. Bu karede ara sokak olmaz.
+export const PITCH_CELL = [2, 0];
+// Caddeler de sokaklar gibi tek şerit gidiş, tek şerit geliş (Kartal'ın isteği)
+export const mainRoadWidth = 9, localRoadWidth = 8, sidewalkWidth = 3.2;
+// Yeşil şeridin (eski derenin yeri) genişliğinin yarısı (m)
+export const STRIP_HALF = 6.5;
+// Yeşil şerit, Değirmen Caddesi'nin hemen yanındadır; caddeyle arasında sadece kaldırım var.
+export const stripX = districtEdgesX[1] + mainRoadWidth / 2 + sidewalkWidth + STRIP_HALF;
 export const streetNames = [
   'Gül', 'Menekşe', 'Lale', 'Kiraz', 'Ayva', 'Dut', 'Kuyu', 'Fırın', 'Kalaycı', 'Tulumba', 'Yasemin', 'Papatya',
   'Çeşme', 'Bakır', 'Hamam', 'Arı', 'Kumru', 'Serçe', 'Bülbül', 'Leylek', 'Çam', 'Söğüt', 'Kavak', 'Zeytin', 'İncir',
@@ -73,40 +77,36 @@ export const mainRoadNamesX = [
   'Gökkuşağı Bulvarı', 'Değirmen Caddesi', 'Çınar Caddesi', 'Pazar Caddesi', 'Fabrika Caddesi', 'Bostan Caddesi',
 ],
   mainRoadNamesZ = [
-    'Kuzey Yolu', 'Yenikent Bulvarı', 'Kervan Caddesi', 'Dere Caddesi', 'Ihlamur Caddesi', 'Güney Yolu',
+    'Kuzey Yolu', 'Yenikent Bulvarı', 'Kervan Caddesi', 'Dere Caddesi', 'Güney Yolu',
   ];
 export const roads = []; // {v:true/false, c (const coord), a,b (range), w, name, main}
-// Ekranda görünen semt adı: haritadaki 25 karenin her birinin kendi adı var (data/map/neighborhoods.json).
+// Ekranda görünen semt adı: haritadaki 20 karenin her birinin kendi adı var (data/map/neighborhoods.json).
 // districtAt ise karenin TÜRÜNÜ verir (çarşı, sanayi...): bina yüksekliği, dükkân türü ona göre seçilir.
-export const neighborhoodAt = (x, z) => {
+const cellAt = (x, z) => {
   let i = 0, j = 0;
-  for (let k = 0; k < 5; k++) {
-    if (x >= districtEdgesX[k]) i = k;
-    if (z >= districtEdgesZ[k]) j = k;
-  }
+  for (let k = 0; k < districtMap[0].length; k++) if (x >= districtEdgesX[k]) i = k;
+  for (let k = 0; k < districtMap.length; k++) if (z >= districtEdgesZ[k]) j = k;
+  return [i, j];
+};
+export const neighborhoodAt = (x, z) => {
+  const [i, j] = cellAt(x, z);
   return neighborhoodData.grid[j][i];
 };
 export const districtAt = (x, z) => {
-  let i = 0, j = 0;
-  for (let k = 0; k < 5; k++) {
-    if (x >= districtEdgesX[k]) i = k;
-    if (z >= districtEdgesZ[k]) j = k;
-  }
+  const [i, j] = cellAt(x, z);
   return districtMap[j][i];
 };
 
 export function generateRoads() {
   let si = 0;
   const sn = () => streetNames[(si++) % streetNames.length] + ' Sokak';
-  districtEdgesX.forEach((x, k) => roads.push({
-    v: true,
-    c: x,
-    a: cityBounds.z0,
-    b: cityBounds.z1,
-    w: mainRoadWidth,
-    name: mainRoadNamesX[k],
-    main: true,
-  }));
+  const addMainX = (k, a, b) => roads.push({
+    v: true, c: districtEdgesX[k], a, b, w: mainRoadWidth, name: mainRoadNamesX[k], main: true,
+  });
+  // En batıdaki cadde cezaevinin arkasından geçmez, iki parçadır
+  addMainX(0, cityBounds.z0, districtEdgesZ[1]);
+  addMainX(0, districtEdgesZ[2], cityBounds.z1);
+  for (let k = 1; k < districtEdgesX.length; k++) addMainX(k, cityBounds.z0, cityBounds.z1);
   districtEdgesZ.forEach((z, k) => roads.push({
     v: false,
     c: z,
@@ -116,15 +116,15 @@ export function generateRoads() {
     name: mainRoadNamesZ[k],
     main: true,
   }));
-  for (let j = 0; j < 5; j++) {
-    for (let i = 0; i < 5; i++) {
+  for (let j = 0; j < districtMap.length; j++) {
+    for (let i = 0; i < districtMap[j].length; i++) {
       const d = districtInfo[districtMap[j][i]];
-      if (!d.sp) continue;
+      if (!d.sp || (i === PITCH_CELL[0] && j === PITCH_CELL[1])) continue;
       const x0 = districtEdgesX[i], x1 = districtEdgesX[i + 1], z0 = districtEdgesZ[j], z1 = districtEdgesZ[j + 1];
       const spx = d.sp * BLOCK_SCALE * seededRange(.9, 1.15), spz = d.sp * BLOCK_SCALE * seededRange(.9, 1.15);
       for (let x = x0 + spx * seededRange(.8, 1.1); x < x1 - spx * .55; x += spx * seededRange(.85, 1.2)) {
-        if (Math.abs(x - riverX) < RIVER_HALF + 22 && z1 > districtEdgesZ[2] + 1) continue;
-        const cut = seededRandom() < .18 && d.kind !== 'tower';
+        if (Math.abs(x - stripX) < STRIP_HALF + 22 && z1 > districtEdgesZ[2] + 1) continue;
+        const cut = seededRandom() < .18;
         const zm = (z0 + z1) / 2 + seededRange(-15, 15);
         if (cut) {
           roads.push({ v: true, c: x, a: z0, b: zm, w: localRoadWidth, name: sn() });
@@ -175,8 +175,8 @@ generateRoadGraph();
 export const cityBlocks = [];
 
 export function generateBlocks() {
-  for (let j = 0; j < 5; j++) {
-    for (let i = 0; i < 5; i++) {
+  for (let j = 0; j < districtMap.length; j++) {
+    for (let i = 0; i < districtMap[j].length; i++) {
       const dk = districtMap[j][i];
       const x0 = districtEdgesX[i], x1 = districtEdgesX[i + 1], z0 = districtEdgesZ[j], z1 = districtEdgesZ[j + 1];
       const vs = roads.filter(r => r.v && r.c > x0 && r.c < x1 && !(r.b <= z0 || r.a >= z1));
@@ -204,9 +204,11 @@ export function generateBlocks() {
             ci: i,
             cj: j,
           };
-          if (riverX > r.x0 && riverX < r.x1 && r.z0 > districtEdgesZ[2]) {
-            cityBlocks.push({ ...r, x1: riverX - RIVER_HALF, river: 'e' });
-            cityBlocks.push({ ...r, x0: riverX + RIVER_HALF, river: 'w' });
+          // cezaevinin arkasında yol yok: ada şehrin kenarına kadar uzar
+          if (dk === 'cezaevi') r.x0 = cityBounds.x0 - mainRoadWidth / 2;
+          if (stripX > r.x0 && stripX < r.x1 && r.z0 > districtEdgesZ[2]) {
+            cityBlocks.push({ ...r, x1: stripX - STRIP_HALF, strip: 'e' });
+            cityBlocks.push({ ...r, x0: stripX + STRIP_HALF, strip: 'w' });
           } else {
             cityBlocks.push(r);
           }

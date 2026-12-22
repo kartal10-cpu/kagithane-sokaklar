@@ -6,7 +6,7 @@ import { shops, signMaterials, signs, lotFront } from './cityBuild.js';
 import { addMoney, toast } from '../ui/dialogue.js';
 import { currentStep } from '../story/story.js';
 import { currentJob, setCurrentJob, updateSideJobText } from '../systems/jobs.js';
-import { dayIndex, dayOfWeek, formatHour, hourOfDay } from '../systems/calendar.js';
+import { dayOfWeek, formatHour, hourOfDay } from '../systems/calendar.js';
 
 // ---------- dükkân saatleri ----------
 export const shopHours = {
@@ -14,24 +14,16 @@ export const shopHours = {
   market: [8, 22],
   berber: [9, 20, [6]],
   kahve: [7, 24],
-  kafe: [9, 24],
-  restoran: [11, 23],
+  cay: [6, 23],
   tamir: [8, 19, [6]],
+  modifiye: [9, 21, [6]],
   benzin: [0, 24],
-  firin: [6, 21],
-  eczane: [9, 19, [6]],
-  galeri: [9, 19, [6]],
-  parca: [8, 19, [6]],
-  dukkan: [9, 20, [6]],
-  saglik: [8, 17, [5, 6]],
-  ofis: [9, 18, [5, 6]],
-  depo: [0, 24],
+  giyim: [9, 21],
+  kuyumcu: [9, 20, [6]],
 };
-export const dutyPharmacy = () => dayIndex() % 2 ? 'sifa' : 'dereecz';
 
 export function isOpen(s) {
   if (!s || s === 'home' || !s.type) return true;
-  if (s.type === 'eczane' && s.id === dutyPharmacy()) return true;
   const H = shopHours[s.type] || [9, 20];
   const h = hourOfDay();
   if (H[2] && H[2].includes(dayOfWeek())) return false;
@@ -40,7 +32,6 @@ export function isOpen(s) {
 
 export function hoursText(s) {
   if (!s || s === 'home') return '';
-  if (s.type === 'eczane' && s.id === dutyPharmacy()) return 'Nöbetçi · 24 saat';
   const H = shopHours[s.type] || [9, 20];
   if (H[1] - H[0] >= 24) return '24 saat açık';
   if (isOpen(s)) return 'Açık · kapanış ' + formatHour(H[1]);
@@ -80,7 +71,7 @@ export function buildShutters() {
     }));
   const mat = new THREE.MeshStandardMaterial({ map: tx, roughness: .55, metalness: .55 });
   for (const s of shops) {
-    if (!s.lot || s.lot.ware || s.type === 'benzin' || s.type === 'depo') continue;
+    if (!s.lot || s.type === 'benzin') continue;
     const f = lotFront(s.lot);
     const w = Math.min(f.w - 1, 9);
     let m;

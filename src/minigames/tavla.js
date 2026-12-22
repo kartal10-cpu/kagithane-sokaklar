@@ -7,7 +7,7 @@ export const diceNames = ['', 'yek', 'dü', 'se', 'cihar', 'beş', 'şeş'],
   doubleNames = ['', 'Hep yek', 'Dubara', 'Düse', 'Dört cihar', 'Dübeş', 'Düşeş'];
 export const tavlaGame = { title: 'Tavla' };
 tavlaGame.init = function (o) {
-  this.opp = o.opp || 'Hüsnü Amca';
+  this.opp = o.opp || 'Hakan Abi';
   this.st = { p: new Array(24).fill(0), bar: [0, 0], off: [0, 0] };
   const p = this.st.p;
   p[23] = 2;
@@ -162,7 +162,7 @@ tavlaGame.roll = function () {
   this.refresh();
   setMiniGameMessage(
     '"' +
-      this.call[0].toUpperCase() +
+      this.call[0].toLocaleUpperCase('tr-TR') +
       this.call.slice(1) +
       '!" ' +
       (
@@ -241,7 +241,7 @@ tavlaGame.aiTurn = function () {
       best = o;
     }
   }
-  setMiniGameMessage(this.opp + ': "' + call[0].toUpperCase() + call.slice(1) + '!"');
+  setMiniGameMessage(this.opp + ': "' + call[0].toLocaleUpperCase('tr-TR') + call.slice(1) + '!"');
   this.phase = 'ai';
   const steps = best.path.slice();
   const go = () => {

@@ -77,7 +77,6 @@ export function initAudio() {
     return { g, f: fl };
   };
   ambientSounds.traffic = bed(brownNoise, 'lowpass', 420);
-  ambientSounds.water = bed(whiteNoise, 'bandpass', 1300, .6);
   ambientSounds.rain = bed(whiteNoise, 'highpass', 900);
   ambientSounds.rain2 = bed(brownNoise, 'lowpass', 700);
   ambientSounds.wind = bed(brownNoise, 'bandpass', 380, 1.2);
@@ -236,6 +235,11 @@ export const soundEffects = {
     const t = audioNow();
     playTone('sine', 880, t, .01, .08, .18, sfxBus);
     playTone('sine', 1320, t + .12, .01, .08, .22, sfxBus);
+  },
+  ring() {
+    if (!audioCtx) return;
+    const t = audioNow();
+    [76, 80, 83, 80, 76, 80, 83].forEach((m, i) => playTone('triangle', midiToFreq(m), t + i * .15, .01, .1, .16, sfxBus));
   },
   sting() {
     if (!audioCtx) return;

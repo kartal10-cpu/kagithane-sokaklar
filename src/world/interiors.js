@@ -6,13 +6,15 @@ import { sidewalkWidth } from './layout.js';
 import { buildingLots, places, lotFront, signTexture } from './cityBuild.js';
 import { carColors, createCarMesh, createPerson, animateWalk } from './models.js';
 import { setRigMode } from './peopleAssets.js';
-import { player, storyState, cameraYaw, clockMinutes, money, setCameraYaw, setClockMinutes } from '../core/state.js';
+import { player, cameraYaw, clockMinutes, money, setCameraYaw, setClockMinutes } from '../core/state.js';
 import { addItem, addMoney, dialogue, fadeThen, say, toast } from '../ui/dialogue.js';
-import { currentStep, updateObjective } from '../story/story.js';
+import { currentStep } from '../story/story.js';
 import { currentJob, offerJob, setCurrentJob, updateSideJobText } from '../systems/jobs.js';
 import {
   needs,
   ownedVehicles,
+  isPaintable,
+  paintMenu,
   applyTime,
   barberMenu,
   extraKeeperChoices,
@@ -42,51 +44,40 @@ export const roomSizes = {
   market: [14, 10, '#ece9e2', '#d8dcdd'],
   berber: [8, 6, '#f2ede4', '#bfa98e'],
   kahve: [11, 9, '#d9c7a8', '#8a6a4a'],
-  kafe: [12, 9, '#e8dccb', '#8a6a4a'],
-  eczane: [8, 7, '#f6f7f6', '#dbe7dd'],
-  firin: [8, 6, '#efe2c8', '#c49a62'],
+  cay: [8, 6, '#e8dccb', '#8a6a4a'],
   tamir: [14, 10, '#b9b6ae', '#6d6a65'],
-  galeri: [16, 12, '#f0f0f0', '#bdbdbd'],
-  dukkan: [8, 6, '#ece6da', '#c8bba4'],
-  saglik: [10, 8, '#f2f5f4', '#d0dad6'],
-  ofis: [12, 9, '#e9ecee', '#7a6a5a'],
-  depo: [16, 12, '#8e8a82', '#5c5953'],
+  modifiye: [16, 12, '#3a3540', '#77737c'],
+  giyim: [12, 9, '#f4f1ec', '#cfc6b8'],
+  kuyumcu: [8, 6, '#f3ead6', '#8a2a33'],
   home: [11, 9, '#efe4cf', '#9a6a44'],
 };
 export const shopKeepers = {
   market: ['Kasiyer', 'Hoş geldin abi, buyur.'],
   berber: ['Kalfa', 'Buyur abi, otur. Usta dışarıda, ben bakarım.'],
   kahve: ['Ocakçı', 'Çay mı, kahve mi? Okey masası dolu, tavla boş.'],
-  kafe: ['Garson', 'Hoş geldiniz! Ne alırsınız?'],
-  eczane: ['Eczacı', 'İyi günler, buyurun.'],
-  firin: ['Fırıncı', 'Ekmek yeni çıktı, sıcacık!'],
+  cay: ['Çaycı', 'Hoş geldin! Çay yeni demlendi, simit de sıcak.'],
   tamir: ['Çırak', 'Usta dışarıda abi. Bir şey mi lazım?'],
-  galeri: ['Galerici', 'Gel abi gel, bugün sana özel fiyat.'],
-  dukkan: ['Dükkân sahibi', 'Buyur kardeşim.'],
-  saglik: ['Hemşire', 'Geçmiş olsun, buyurun.'],
-  ofis: ['Sekreter', 'Ferhat Bey toplantıda. Randevunuz var mı?'],
-  depo: null,
+  modifiye: ['Modifiyeci', 'Gel abi gel. Alırız, satarız, boyarız. Sesini de açarız ama komşu kızıyor.'],
+  giyim: ['Tezgâhtar', 'Hoş geldiniz! Yeni sezon geldi, bakınabilirsiniz.'],
+  kuyumcu: ['Kuyumcu', 'Buyurun, hoş geldiniz. Bakmak bedava, dokunmak değil.'],
   home: null,
 };
 export const shopItems = {
   market: [['Su', 10], ['Ekmek', 15], ['Çikolata', 30], ['Sigara böreği', 40]],
   kahve: [['Çay', 10], ['Türk kahvesi', 40]],
-  kafe: [['Latte', 80], ['Tost', 90], ['Limonata', 60]],
-  firin: [['Ekmek', 15], ['Poğaça', 25], ['Simit', 20]],
-  eczane: [['Yara bandı', 30], ['Kolonya', 60]],
-  dukkan: [['Hediyelik', 120]],
+  cay: [['Çay', 10], ['Simit', 20], ['Poğaça', 25], ['Tost', 90], ['Limonata', 60]],
+  kuyumcu: [['Nazar boncuğu', 120]],
   tamir: [],
   berber: [],
-  galeri: [],
-  saglik: [],
-  ofis: [],
+  modifiye: [],
+  giyim: [],
 };
 
 export function buildRoom(Sh) {
   if (currentRoom) interiorScene.remove(currentRoom.g);
   const isHome = Sh === 'home';
   const T_ = isHome ? 'home' : Sh.int;
-  const [w, d, wc, fc] = roomSizes[T_] || roomSizes.dukkan;
+  const [w, d, wc, fc] = roomSizes[T_] || roomSizes.cay;
   const g = new THREE.Group();
   const h = 3.6;
   const M = c => new THREE.MeshStandardMaterial({ color: linearColor(c), roughness: .85 });
@@ -110,7 +101,7 @@ export function buildRoom(Sh) {
     return m;
   };
   const name = isHome ? 'Lale Apartmanı · Ev' : Sh.name;
-  if (!isHome && T_ !== 'depo') {
+  if (!isHome) {
     const [t, asp] = signTexture(name, Sh.col);
     const sg = new THREE.Mesh(
       new THREE.PlaneGeometry(Math.min(w - 1, asp * 1.0), 1.0),
@@ -151,33 +142,38 @@ export function buildRoom(Sh) {
       add(1.2, 1.4, .05, '#bfd3dc', x, 1.9, -d / 2 + .05, false);
     }
     kp = [w / 2 - 1.4, -d / 2 + 2.2];
-  } else if (T_ === 'kahve' || T_ === 'kafe') {
-    const n = T_ === 'kahve' ? 3 : 4;
+  } else if (T_ === 'kahve') {
+    const n = 3;
     for (let i = 0; i < n; i++) {
       for (let j = 0; j < 2; j++) {
         const x = -w / 2 + 2 + i * ((w - 4) / (n - 1)), z = -.4 + j * 2.6;
-        add(.9, .75, .9, T_ === 'kahve' ? '#6e4a2c' : '#7a5232', x, .38, z);
+        add(.9, .75, .9, '#6e4a2c', x, .38, z);
         add(.4, .45, .4, '#3a2f25', x + .75, .22, z, false);
         add(.4, .45, .4, '#3a2f25', x - .75, .22, z, false);
-        if (T_ === 'kahve') {
-          add(.5, .04, .35, '#c9a46a', x, .77, z, false);
-          extra.push([x + .75, z]);
-        }
+        add(.5, .04, .35, '#c9a46a', x, .77, z, false);
+        extra.push([x + .75, z]);
       }
     }
     add(w - 3, 1, .7, '#5a3e2a', 0, .5, -d / 2 + 1.5);
     kp = [0, -d / 2 + .8];
-  } else if (T_ === 'eczane') {
-    add(w - 2, 1, .7, '#f8f8f8', 0, .5, -d / 2 + 2);
-    for (let i = 0; i < 5; i++) add(1.2, 2.4, .4, '#e3ece6', -w / 2 + 1 + i * 1.5, 1.2, -d / 2 + .25, false);
-    kp = [0, -d / 2 + 1.2];
-  } else if (T_ === 'firin') {
-    add(w - 2, 1, .8, '#d8b98a', 0, .5, -d / 2 + 2);
-    for (let i = 0; i < 4; i++) {
-      for (let k = 0; k < 6; k++) add(.5, .18, .25, '#c98a3a', -w / 2 + 1.4 + k * .9, 1.3 + i * .4, -d / 2 + .4, false);
+  } else if (T_ === 'cay') {
+    add(w - 2, 1, .7, '#6b4a2c', 0, .5, -d / 2 + 2);
+    // tezgâhta semaver ve bardaklar
+    add(.45, .7, .45, '#c9a43a', -1.6, 1.35, -d / 2 + 2, false);
+    add(.2, .25, .2, '#c9a43a', -1.6, 1.82, -d / 2 + 2, false);
+    for (let i = 0; i < 6; i++) add(.09, .14, .09, '#b5461e', -.7 + i * .32, 1.07, -d / 2 + 2, false);
+    for (const x of [-w / 2 + 1.2, w / 2 - 1.2]) {
+      add(.8, .7, .8, '#7a5232', x, .35, 1);
+      add(.4, .45, .4, '#3a2f25', x, .22, 1.8, false);
     }
-    add(1.8, 2, 1, '#8a3a2a', w / 2 - 1.2, 1, -d / 2 + .7);
-    kp = [0, -d / 2 + 1.3];
+    kp = [0, -d / 2 + 1.1];
+  } else if (T_ === 'kuyumcu') {
+    for (const x of [-w / 4, w / 4]) {
+      add(w / 2 - .8, .9, .7, '#5a2430', x, .45, -d / 2 + 2);
+      add(w / 2 - 1, .06, .5, '#e0b83a', x, .94, -d / 2 + 2, false);
+    }
+    for (let i = 0; i < 5; i++) add(.8, .5, .06, '#e0b83a', -w / 2 + 1.4 + i * 1.3, 1.7, -d / 2 + .08, false);
+    kp = [0, -d / 2 + 1.1];
   } else if (T_ === 'tamir') {
     const c = createCarMesh({ col: randomPick(carColors) });
     scene.remove(c);
@@ -189,7 +185,7 @@ export function buildRoom(Sh) {
     for (let i = 0; i < 6; i++) add(.7, .7, .25, '#1a1a1a', w / 2 - 1, .35 + i * 0, -d / 2 + 1 + i * .9, false);
     add(2.5, 1, .8, '#7a6a5a', w / 2 - 2.5, .5, d / 2 - 2.5);
     kp = [w / 2 - 2.5, d / 2 - 3.4];
-  } else if (T_ === 'galeri') {
+  } else if (T_ === 'modifiye') {
     for (let i = 0; i < 3; i++) {
       const c = createCarMesh({ col: randomPick(carColors) });
       scene.remove(c);
@@ -200,28 +196,6 @@ export function buildRoom(Sh) {
     }
     add(2, .8, 1, '#6b5a4a', w / 2 - 2, .4, -d / 2 + 2);
     kp = [w / 2 - 2, -d / 2 + 1.2];
-  } else if (T_ === 'saglik') {
-    add(2, .6, .9, '#ffffff', -w / 2 + 1.5, .5, -d / 2 + 2);
-    add(2, .6, .9, '#ffffff', -w / 2 + 1.5, .5, 0);
-    add(2.5, 1, .7, '#dfe6e4', w / 2 - 2, .5, -d / 2 + 2);
-    kp = [w / 2 - 2, -d / 2 + 1.2];
-  } else if (T_ === 'ofis') {
-    add(3, .8, 1.4, '#3a2a1e', 0, .4, -d / 2 + 2.5);
-    add(1, 1.2, 1, '#1b2631', 0, .6, -d / 2 + 1.3, false);
-    add(.5, 1.6, .5, '#2f6f3a', w / 2 - 1, .8, -d / 2 + 1);
-    kp = [0, -d / 2 + 1.3];
-  } else if (T_ === 'depo') {
-    for (let i = 0; i < 10; i++) {
-      add(1.6, 1.6, 1.6, '#9a7b52', -w / 2 + 1.5 + (i % 5) * 2.2, .8 + (i > 4 ? 1.6 : 0), -d / 2 + 1.5, i < 5);
-    }
-    for (let i = 0; i < 6; i++) add(1.2, 1.2, 1.2, '#8a6b42', w / 2 - 2, .6, -2 + i * 1.5);
-    add(2, .8, 1, '#4a3a2a', 0, .4, 0);
-    const lamp = new THREE.PointLight(0xffd28a, 1.2, 12, 1);
-    lamp.position.set(0, 2, 0);
-    g.add(lamp);
-    add(.4, .05, .3, '#e8e0c8', 0, .83, 0, false);
-    places.desk = { x: 0, z: 0 };
-    kp = null;
   } else if (T_ === 'giyim') {
     for (let r = 0; r < 3; r++) {
       const x = -w / 2 + 2.5 + r * 3;
@@ -244,16 +218,6 @@ export function buildRoom(Sh) {
     add(1.2, 2.2, .06, '#cfd8dc', w / 2 - .1, 1.3, 1.5, false);
     add(2.2, 1, .7, '#6a5a4a', w / 2 - 2, .5, -d / 2 + 2);
     kp = [w / 2 - 2, -d / 2 + 1.2];
-  } else if (T_ === 'mobilya') {
-    add(2.6, .5, .9, '#6a4a7a', -w / 2 + 2, .25, -1);
-    add(2.6, .6, .25, '#6a4a7a', -w / 2 + 2, .7, -1.4);
-    add(1.6, .9, .08, '#111', -w / 2 + .2, 1.2, 2, false);
-    add(2.2, .25, 2.3, '#4a6a9a', 2, .3, 2.5);
-    add(.8, 1.9, .7, '#e8e8e8', w / 2 - .6, .95, -1);
-    add(1.4, 2, .35, '#6a4a32', 0, 1, -d / 2 + .25);
-    add(3, .02, 2, '#8a2a22', 0, .02, 0, false);
-    add(2.2, 1, .7, '#6a5a4a', w / 2 - 2, .5, d / 2 - 2.5);
-    kp = [w / 2 - 2, d / 2 - 3.4];
   } else if (T_ === 'home') {
     add(3, .8, 1, '#7a3b2e', -w / 2 + 2, .4, -d / 2 + 1);
     add(2.6, .05, 1.8, '#a0522d', -w / 2 + 2, .02, -d / 2 + 2.6, false);
@@ -263,37 +227,6 @@ export function buildRoom(Sh) {
     places.bed = { x: w / 2 - 1.4, z: d / 2 - 2.2 };
     kp = null;
     homeFurniture(add, w, d);
-    {
-      const st = currentStep(), scene_ = st && st.enter === 'home';
-      /* hikâye evdeyse aile de evde */ if (storyState.ch <= 1 || scene_) {
-        const a = createPerson({
-          shirt: '#7a5a6a',
-          scarf: '#a05a6a',
-          pants: '#3a2f2f',
-          template: 'kate',
-          toon: 'nermin',
-          model: true,
-        });
-        scene.remove(a);
-        g.add(a);
-        a.position.set(-2, 0, -.5);
-        a.rotation.y = .6;
-        if (!(scene_ && st.noElif)) {
-          const e = createPerson({
-            shirt: '#2c6fbb',
-            pants: '#2a2a2a',
-            hairc: '#3b2a1d',
-            template: 'megan',
-            toon: 'elif',
-            model: true,
-          });
-          scene.remove(e);
-          g.add(e);
-          e.position.set(1, 0, -1);
-          e.rotation.y = -.3;
-        }
-      }
-    }
   } else {
     add(w - 2, 1, .7, '#cfc6b6', 0, .5, -d / 2 + 2);
     kp = [0, -d / 2 + 1.2];
@@ -301,11 +234,7 @@ export function buildRoom(Sh) {
   if (kp) {
     keeper = createPerson({
       shirt: randomPick(['#f4f1ea', '#2a4d7a', '#3a3a3a', '#7a3b2e']),
-      apron: T_ === 'firin' || T_ === 'kafe' || T_ === 'kahve'
-        ? '#f4f1ea'
-        : T_ === 'eczane' || T_ === 'saglik'
-          ? '#ffffff'
-        : undefined,
+      apron: T_ === 'cay' || T_ === 'kahve' ? '#f4f1ea' : undefined,
       model: true,
     });
     scene.remove(keeper);
@@ -389,25 +318,13 @@ export function talkKeeper() {
       },
     });
   }
-  if (Sh.id === 'mahmarket' && storyState.done.gulsumNeed && !storyState.done.gulsumBag) {
-    ch.unshift({
-      t: "Gülsüm Teyze'nin erzakını al (120 ₺)",
-      if: () => money >= 120,
-      go: () => {
-        addMoney(-120);
-        storyState.done.gulsumBag = true;
-        addItem('Erzak poşeti');
-        updateObjective();
-        return ["Gülsüm Teyze için mi? Selam söyle, pirincini de koydum."];
-      },
-    });
-  }
   if (T_ === 'berber') ch.unshift({ t: 'Saç ve sakal', go: () => barberMenu() });
-  if (T_ === 'galeri') {
+  if (T_ === 'modifiye') {
     ch.push({ t: 'Araç satın al', go: () => dealerMenu() });
+    if (ownedVehicles.some(isPaintable)) ch.push({ t: 'Aracımı boyat', go: () => paintMenu() });
     if (ownedVehicles.some(c => c !== player.car)) ch.push({ t: 'Aracımı sat', go: () => sellMenu() });
   }
-  if (T_ === 'tamir' && Sh.id === 'kemal') {
+  if (T_ === 'tamir' && Sh.id === 'rifat') {
     ch.push({
       t: 'Tamir işi var mı? (araba getir)',
       go: () => {
@@ -428,7 +345,7 @@ export function talkKeeper() {
         return [`${f} mi yolladı? Sağ ol kardeşim.`];
       },
     });
-  } else if (!currentJob && !['saglik', 'ofis'].includes(T_)) {
+  } else if (!currentJob) {
     ch.push({
       t: 'Teslimat işi var mı?',
       go: () => {
@@ -463,16 +380,10 @@ export function talkKeeper() {
 export function keeperChat(T_) {
   const base = [
     'Bu mahallede esnaflık zor iş, ama komşuluk var.', 'Kira, fatura... Allah kerim.',
-    'Ferhat İnşaat\'ın adamları geçen gün yine geldi, ölçü aldılar.',
-    'Hüsnü Amca olmasa bu mahalle çoktan dağılırdı.', 'Sarı Kadir\'den uzak dur evlat, faizi faiz doğurur.',
-    'Gençler hep Yeşilce\'ye gidiyo, yeni siteler, kafeler...', 'Akşamları millet meydana iner, dükkân boşalır.',
+    'Yusuf mı? En son bıyığının yarısıyla görülmüş. Hangi yarısı, onda anlaşamıyoruz.',
+    'Hakan Abi\'nin çayını içmeyen bu mahalleyi tanımaz.',
+    'Makbuz Sabri\'ye selam verme, onu da borca yazar.', 'Gençler hep halı sahada. Müşteri de orada, para burada değil.', 'Akşamları millet meydana iner, dükkân boşalır.',
   ];
-  if (storyState.ending === 'zafer') {
-    return randomPick(['Duydun mu, proje iptal! Sen yaptın bunu evlat.', 'Demir Oto açılmış, hayırlı olsun!']);
-  }
-  if (storyState.ending === 'yalniz') {
-    return randomPick(['...Buyur. Başka bir şey?', 'Sizin gibilere satış yapmak zorundayız.']);
-  }
   return randomPick(base);
 }
 
@@ -486,7 +397,7 @@ export function spawnRepairJob() {
   c.keep = true;
   c.job = true;
   places.repairJob = c;
-  toast('Tamir işi', 'Arabayı Kemal Usta\'ya getir');
+  toast('Tamir işi', 'Arabayı Rıfat Usta\'ya getir');
 }
 
 export function updateInside(dt, ix, iz) {
@@ -520,7 +431,6 @@ export function updateInside(dt, ix, iz) {
   player.m.rotation.y += angleDiff(player.m.rotation.y, player.h) * Math.min(1, dt * 12);
   const dD = Math.hypot(Rm.door[0] - player.ix, Rm.door[1] - player.iz);
   const dK = Rm.keeper ? Math.hypot(Rm.keeper.position.x - player.ix, Rm.keeper.position.z - player.iz) : 99;
-  const dDesk = places.desk && Rm.T === 'depo' ? Math.hypot(places.desk.x - player.ix, places.desk.z - player.iz) : 99;
   const dBed = Rm.T === 'home' ? Math.hypot(places.bed.x - player.ix, places.bed.z - player.iz) : 99;
   showPrompt(
     dialogue.open
@@ -531,12 +441,8 @@ export function updateInside(dt, ix, iz) {
         ? '<kbd>E</kbd>Konuş'
       : homePrompt()
         ? homePrompt()
-      : dDesk < 2.2
-        ? '<kbd>E</kbd>Masayı incele'
       : dBed < 2.2
         ? '<kbd>E</kbd>Uyu (sabaha kadar)'
-      : Rm.T === 'home' && Math.hypot(-2 - player.ix, -.5 - player.iz) < 2.5 && storyState.ch <= 1
-        ? '<kbd>E</kbd>Annenle konuş'
       : ''
   );
   if (Rm.keeper) {
@@ -559,15 +465,6 @@ export function interactInside() {
     talkKeeper();
     return;
   }
-  if (Rm.T === 'depo' && Math.hypot(places.desk.x - player.ix, places.desk.z - player.iz) < 2.2) {
-    const st = currentStep();
-    if (st && st.desk) {
-      st.act();
-    } else {
-      say('Barış', ['(Masada boş kâğıtlar var.)']);
-    }
-    return;
-  }
   if (Rm.T === 'home') {
     if (homeInteract()) return;
     if (Math.hypot(places.bed.x - player.ix, places.bed.z - player.iz) < 2.2) {
@@ -580,13 +477,6 @@ export function interactInside() {
         applyTime();
       });
       return;
-    }
-    if (storyState.ch <= 1 && Math.hypot(-2 - player.ix, -.5 - player.iz) < 2.5) {
-      say('Annen Nermin', [randomPick([
-            "Yemek ocakta oğlum, karnını doyur.",
-            "Kemal Usta'ya git dedim, gittin mi?",
-            "Baban da böyle geç gelirdi eve. Dikkat et kendine.",
-          ])]);
     }
   }
 }

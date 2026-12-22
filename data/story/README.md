@@ -7,13 +7,12 @@ yazıyı değiştir, kaydet. `npm run dev` açıksa oyun kendiliğinden yenileni
 | Dosya | İçinde ne var |
 |---|---|
 | `chapters.json` | Bölüm kartları, oynanış sırasıyla: `t` (başlık), `p` (açılış yazısı), `key` (kalıcı ad). "BÖLÜM N" yazısı sıradan üretilir |
-| `chapter1.json` … `chapter14.json` | Her bölümün bütün adımları ve konuşmaları |
-| `final.json` | Son bölüm (meclis). Hep en sonda kalır |
+| `chapter1.json` … `chapter6.json` | Her bölümün bütün adımları ve konuşmaları |
 | `TASLAK.md` | 15 bölümün planı |
 
-**Yeni bölüm eklemek:** dosyayı yaz, kartını `chapters.json`'da finalden hemen önce ekle, `src/story/story.js` içinde import edip `defineStory` listesine aynı sıraya koy. Araya başka yere ekleme: eski kayıtlar yanlış bölümden devam eder.
+**Yeni bölüm eklemek:** dosyayı yaz, kartını `chapters.json`'ın sonuna ekle, `src/story/story.js` içinde import edip `defineStory` listesinin sonuna koy.
 
-İmza toplama konuşmaları (`petitionTalk`) ve final toplantısı (`finale`) şimdilik kodda (`src/story/story.js`); JSON onları `"act"` ile çağırır.
+**Kişilerin iç adları eskiden kaldı** (`who` ve `placeNpc` bunları kullanır): husnu = Hakan Abi, cengo = Cengo, kemal = Şanzıman Rıfat, deniz = Derya, tuna = Gökhan, kadir = Makbuz Sabri, ferhat = Tamer Bey, riza = Kayıp Yusuf. Şükrü, Yaşar, Ali, Gülsüm, Bilo ve Sedat aynı. `speaker` ise ekrandaki addır.
 
 ## JSON'da dikkat edilecekler
 - Yazılar **çift tırnak** `"…"` içinde olur. Yazının içinde çift tırnak lazımsa önüne ters eğik çizgi koy: `\"`.
@@ -32,17 +31,16 @@ yazıyı değiştir, kaydet. `npm run dev` açıksa oyun kendiliğinden yenileni
 ```
 - `d`: ekranda görünen görev yazısı.
 - Adımın nasıl başlayacağı: `"who": "sukru"` (bu karakterle konuş), `"enter": "home"` (bu yere gir) ya da `"goto"` (bir noktaya git; `"r"` o noktaya ne kadar yaklaşınca başlayacağı).
-- `goto` hedefleri: `{ "shop": "parca" }` (dükkân), `{ "place": "belediye" }` (özel yer), `{ "nearestShopType": "benzin" }` (en yakın o türden dükkân). Hareket eden hedefler (minibüs, müşteri arabası) kodda isimle tanımlı: `"tgt": "van"`.
-- Oyunun kendi tanıdığı diğer alanlar olduğu gibi kalır: `needCar`, `car`, `follow`, `night`, `desk`, `multi`.
+- `goto` hedefleri: `{ "shop": "jilet" }` (dükkân), `{ "place": "start" }` (özel yer), `{ "nearestShopType": "benzin" }` (en yakın o türden dükkân). Hareket eden hedefler (takip edilen araba, halı saha) kodda isimle tanımlı: `"tgt": "van"`.
+- Oyunun kendi tanıdığı diğer alanlar olduğu gibi kalır: `follow` (araba takibi), `needCar` (araçla gelmek şart: `"any"` herhangi bir araç, `"Yusuf'un motosikleti"` sadece o araç).
+- `motos`: `"ride"` Cengo kendi motoruyla oyuncunun peşinden gelir (`before` içine `{ "action": "stopConvoy" }` ve Cengo için `placeNpc` yaz); `"gate"` sadece 1. bölümde, Cengo iki CG ile kapıda bekler.
 - `"limit": 110, "late": "gecKaldin"`: süreli görev. 110 saniyede bitmezse `gecKaldin` işareti açılır, görev yine devam eder.
-- `"resume": -1`: kayıt bu adımdayken yüklenirse 1 adım geriden başlar (araba takibi gibi yarım kalamayan adımlar için; müşteri arabası yüklemede kendiliğinden yeniden konur).
+- `"resume": -1`: kayıt bu adımdayken yüklenirse 1 adım geriden başlar (araba takibi gibi yarım kalamayan adımlar için).
 - `"match": true`: halı saha maçı oynanır, sonuç `mac` işaretine yazılır (`kazandi` / `berabere` / `kaybetti`). `"pitchOn": true`: saha o adımda her saat açık.
-- `"site": true`: gece şantiyesinde 3 fotoğraf görevi. `"showSite": true`: şantiye sadece görünür.
-- `"noElif": true`: ev sahnesinde Elif evde değil. `"in": "depo"`: iç mekân adımında dışarı çıkılırsa geri girilebilecek yer.
 - `before`: konuşmadan hemen önce yapılacaklar (`after` ile aynı komutlar).
 - `onStart`: adım başlar başlamaz yapılacaklar. Bölüm dosyasının en üstündeki `onStart` ise bölüm başlarken çalışır.
 - `guard`: koşul tutmazsa başka bir konuşma yapılır, adım ilerlemez. Ör. `{ "if": { "money": 5000 }, "lines": ["Para tamamlanınca gel."] }`
-- `act`: adım tamamen kodda yazılıysa onun adı (ör. `"finale"`).
+- `act`: adım tamamen kodda yazılıysa onun adı.
 - `speaker`: konuşmayı başlatan kişinin ekranda görünen adı.
 - `lines`: konuşma satırları (aşağıda).
 - `after`: konuşma bitince yapılacaklar (aşağıda).
@@ -51,20 +49,23 @@ yazıyı değiştir, kaydet. `npm run dev` açıksa oyun kendiliğinden yenileni
 | Yazış | Anlamı |
 |---|---|
 | `"Merhaba!"` | `speaker` söyler |
-| `{ "who": "Elif", "t": "Abi!" }` | başka biri söyler |
-| `{ "who": "", "t": "(Annen 60 lira verdi.)", "effects": { "money": 60 } }` | satır görünürken bir etki olur |
+| `{ "who": "Derya", "t": "Çay hazır!" }` | başka biri söyler |
+| `{ "who": "", "t": "(Kavanozda 60 lira buldun.)", "effects": { "money": 60 } }` | satır görünürken bir etki olur |
 | `{ "t": "Ne diyorsun?", "choices": [ ... ] }` | oyuncuya seçenek sunulur |
+| `{ "call": "cengo" }` | bu kişi arar: telefon çalar, oyuncu E ile açar. Sonraki satırlarda `who` değeri `"Cengo · telefon"` yazılır |
 | `{ "effects": { ... } }` | yazı göstermeden, sıra gelince etki uygulanır |
 | `{ "when": {koşul}, "then": [ ... ], "else": [ ... ] }` | koşula göre farklı satırlar |
 
-Yazının içine `{money}` koyarsan oyuncunun o anki parası yazılır (ör. `"(Cebinde {money} lira var.)"`).
+Yazının içine `{money}` koyarsan oyuncunun o anki parası, `{debt}` koyarsan kalan borcu yazılır (ör. `"(Cebinde {money} lira var.)"`).
 
 ## Koşullar
 | Yazış | Anlamı |
 |---|---|
 | `{ "money": 50 }` | en az 50 lira varsa |
-| `{ "flag": "kanit" }` | işaret açıksa |
-| `{ "flag": "yol", "is": "kanit" }` | işaret tam olarak bu değerse |
+| `{ "installment": true }` | sıradaki taksiti ödeyecek para varsa |
+| `{ "installmentsPaid": 1 }` | en az bu kadar taksit ödendiyse |
+| `{ "flag": "okanNot" }` | işaret açıksa |
+| `{ "flag": "yol", "is": "okanNot" }` | işaret tam olarak bu değerse |
 | `{ "flag": "itibar", "atLeast": 2 }` | işaret en az bu sayıysa |
 | `{ "hourBefore": 21 }` | saat 21:00'den önceyse |
 | `{ "not": {…} }`, `{ "any": [ … ] }`, `{ "all": [ … ] }` | değil / herhangi biri / hepsi |
@@ -81,10 +82,10 @@ Yazının içine `{money}` koyarsan oyuncunun o anki parası yazılır (ör. `"(
 - `t`: düğmenin yazısı.
 - `if` (isteğe bağlı): seçilebilme koşulu (yukarıdaki koşullardan biri).
 - `effects` (isteğe bağlı): seçince olanlar, yazıldığı sırayla:
-  - `"money": -50` → para ekle/düş
+  - `"money": -50` → para ekle/düş; `"payInstallment": true` → sıradaki taksiti öde; `"installmentOff": true` → sıradaki taksit parasız silinir
   - `"flags": { "itibar": 1 }` → hikâye işareti; sayıysa eklenir, `true`/`false` ise olduğu gibi atanır
-  - `"item": "Ekmek"` → çantaya eklenir; `"item": ["Yangın tüpü", -2]` → bu kadar eklenir/çıkarılır
-  - `"flags": { "yol": "kanit" }` → yazı da atanabilir
+  - `"item": "Ekmek"` → çantaya eklenir; `"item": ["Çay tepsisi", -2]` → bu kadar eklenir/çıkarılır
+  - `"flags": { "yol": "okanNot" }` → yazı da atanabilir
 - `then` (isteğe bağlı): seçtikten sonra söylenecek satırlar (yukarıdaki satır kurallarıyla).
 
 ## Komutlar (`after`, `before`, `onStart`)
@@ -97,8 +98,8 @@ Yazının içine `{money}` koyarsan oyuncunun o anki parası yazılır (ör. `"(
 | `{ "when": {koşul}, "then": [ ... ], "else": [ ... ] }` | koşula göre farklı komutlar |
 | `{ "clearNpc": "kadir" }` | karakteri normal yerine geri gönder |
 | `{ "placeNpc": "kadir", "nearShop": "cinaralti", "dx": 6, "dz": 4 }` | karakteri bir dükkânın yanına koy (`dx`/`dz` haritaya göre metre) |
-| `{ "placeNpc": "tuna", "nearShop": "kose", "side": 2.5, "out": 0.5 }` | dükkânın kapısına göre koy: `side` kapının yanına, `out` kaldırıma doğru metre. Yer kayıtta saklanır |
-| `{ "placeNpc": "riza", "at": "pitchSide" }` | karakteri kodda adıyla tanımlı bir noktaya koy. `elif` ve `riza` sadece bir yere konunca görünür, `clearNpc` ile kaybolur |
+| `{ "placeNpc": "tuna", "nearShop": "derya", "side": 2.5, "out": 0.5 }` | dükkânın kapısına göre koy: `side` kapının yanına, `out` kaldırıma doğru metre. Yer kayıtta saklanır |
+| `{ "placeNpc": "tuna", "at": "pitchSide" }` | karakteri kodda adıyla tanımlı bir noktaya koy. `riza` sadece bir yere konunca görünür, `clearNpc` ile kaybolur |
 | `{ "toast": ["Başlık", "Açıklama"] }` | ekranın üstünde bildirim göster |
 | `{ "wait": 400, "then": [ ... ] }` | 400 milisaniye bekle, sonra içindekileri yap |
 | `{ "action": "isim" }` | kodda tanımlı özel bir olayı çalıştır |

@@ -2,14 +2,11 @@
 import { reportError, showFatalError } from './core/errors.js';
 import { loadCarModels } from './world/vehicleAssets.js';
 import { loadRealVehicles } from './world/realVehicles.js';
-import { loadHouseModels } from './world/houseAssets.js';
 import { loadPeopleModels } from './world/peopleAssets.js';
 import { warmUpShaders } from './core/shaderWarmup.js';
 
 import {
   showSaveFileButtons,
-  clearTreesAtBusStops,
-  upgradeBusModels,
   playerLook,
   byId,
   audioCtx,
@@ -19,7 +16,6 @@ import {
   bayram,
   bilardoGame,
   buildings,
-  buses,
   vehicleCatalog,
   chapters,
   chase,
@@ -31,7 +27,6 @@ import {
   pitch,
   careerState,
   langirtGame,
-  metroStations,
   miniGame,
   market,
   isPointerLocked,
@@ -59,9 +54,7 @@ import {
   skills,
   sideQuest,
   sideQuestDefs,
-  busStops,
   tavlaGame,
-  waitingAtStop,
   wedding,
   waypoint,
   weather,
@@ -120,7 +113,6 @@ import {
   togglePhone,
   playChapterCutscene,
   playCutscene,
-  setupExtraShopInteriors,
   pushOutOfObstacles,
   nextRadioStation,
   rebuildPlayer,
@@ -147,11 +139,9 @@ import {
   startGame,
   stepTarget,
   talkKeeper,
-  taxiTick,
   enterOrExitCar,
   toggleLights,
   toggleMap,
-  transportInteract,
   tryLockPointer,
   tavlaMoveSequences,
   isUiOpen,
@@ -159,8 +149,9 @@ import {
   reportViolation,
   wave,
   weeklyTick,
-  parkHalfOnCurb,
   loadSurfaceTextures,
+  buildPrison,
+  buildSnackKiosk,
 } from './game.js';
 
 // ---------------- boot ----------------
@@ -175,22 +166,21 @@ if (H && H.data && H.data.ch !== undefined) saved = H.data;
 // Önce araç ve ev modellerini yükle (başarısız olsa da devam eder), sonra şehri kur. Şehir kurulana kadar "Yeni oyun" kapalı.
 byId('bNew').disabled = true;
 loadSurfaceTextures();
-Promise.all([loadCarModels(), loadRealVehicles(), loadHouseModels(), loadPeopleModels()]).then(() => setTimeout(
+Promise.all([loadCarModels(), loadRealVehicles(), loadPeopleModels()]).then(() => setTimeout(
   () => {
     try {
-      upgradeBusModels();
       buildCity();
-      clearTreesAtBusStops();
-      setupExtraShopInteriors();
+      buildPrison();
+      buildSnackKiosk();
       defineStory();
       spawnNpcs();
       buildMiniMap();
       player.m = createPerson(playerLook());
-      player.x = places.busStopDere.x - 4;
-      player.z = places.busStopDere.z;
+      player.x = places.prison.x;
+      player.z = places.prison.z + 1;
       [player.x, player.z] = pushOutOfObstacles(player.x, player.z, .4);
-      player.h = Math.PI / 2;
-      setCameraYaw(Math.PI / 2);
+      player.h = Math.PI; // kuzeye bakar: Cengo iki motorla orada bekler, kamera da duvara girmez
+      setCameraYaw(Math.PI);
       applyTime();
       applySettings(true);
       warmUpShaders();
@@ -218,31 +208,6 @@ Promise.all([loadCarModels(), loadRealVehicles(), loadHouseModels(), loadPeopleM
   30
 ));
 
-export // Yeni oyunda Barış'ın bisikleti: başladığı yerin yanındaki kaldırıma park edilir
-function giveStarterBike() {
-  const sp = findCurbSpot(player.x, player.z, true);
-  if (!sp) {
-    reportError('Bisiklet için park yeri bulunamadı', new Error('findCurbSpot null'));
-    return;
-  }
-  if (sp.v) {
-    sp.z += 3.5;
-  } else {
-    sp.x += 3.5;
-  }
-  /* oyuncunun tam üstünde durmasın, yolun boyunca biraz ileride olsun */ const c = addOwned({
-    type: 'bisiklet',
-    name: 'Bisiklet',
-    col: '#2a6db0',
-    fuel: 1,
-    x: sp.x,
-    z: sp.z,
-    h: sp.h,
-    price: 300,
-  });
-  parkHalfOnCurb(c, sp);
-}
-
 function begin(cont) {
   byId('start').style.display = 'none';
   document.body.classList.add('on');
@@ -257,7 +222,6 @@ function begin(cont) {
       reportError('Eski kayıt silinemedi', e);
     }
     chapterCard(0);
-    giveStarterBike();
   }
   [player.x, player.z] = pushOutOfObstacles(player.x, player.z, .45);
   updateObjective();
@@ -309,7 +273,6 @@ window.__g = {
   snack,
   eat: eatItem,
   rebuildPlayer,
-  taxiTick,
   kuryeTick: courierTick,
   weeklyTick,
   clothMenu,
@@ -341,11 +304,7 @@ window.__g = {
   galeriMenu: dealerMenu,
   spawnAI: spawnAiCar,
   EDGES: roadEdges,
-  get WAIT() { return waitingAtStop; },
   SIG: signals,
-  STOPS: busStops,
-  BUSES: buses,
-  METRO: metroStations,
   RADARS: speedCameras,
   get CHASE() { return chase; },
   violation: reportViolation,
@@ -353,7 +312,6 @@ window.__g = {
   driveCar,
   toggleLights,
   carInteract,
-  transportInteract,
   AI: aiCars,
   PEDS: pedestrians,
   makeParked: makeParkedCar,

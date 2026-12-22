@@ -1,8 +1,7 @@
 // Ortam sesleri (kuş, trafik, adım sesleri), korna ve telefondaki hava durumu ekranı.
 import { byId, random } from '../core/utils.js';
 import { isTouch } from '../core/renderer.js';
-import { districtEdgesZ, riverX, districtAt } from '../world/layout.js';
-import { places } from '../world/cityBuild.js';
+import { districtAt } from '../world/layout.js';
 import { aiCars, player, pedestrians, clockMinutes } from '../core/state.js';
 import { joystick, keysDown, runToggle } from '../core/input.js';
 import { settings, saveSettings } from './settings.js';
@@ -10,7 +9,7 @@ import { formatTime, isPaused } from '../ui/pause.js';
 import { phoneApps, phoneState, phoneElement, phoneHeader, renderPhone, setRenderPhone } from '../ui/phone.js';
 import { randomRange } from '../core/periodic.js';
 import { audioCtx, ambienceFilter, soundEffects, ambientSounds } from './audio.js';
-import { musicState, radioStations, radioStation, setRadioStation, showRadioName, onBicycle } from './radio.js';
+import { musicState, radioStations, radioStation, setRadioStation, showRadioName } from './radio.js';
 import {
   weather,
   weatherTypes,
@@ -55,16 +54,8 @@ export function ambientSoundTick(dt, nk) {
     t,
     .4
   );
-  const dw = (player.z > districtEdgesZ[2]) ? Math.abs(player.x - riverX) : 999;
-  const dp = places.park ? Math.hypot(player.x - places.park.x, player.z - places.park.z) : 999;
-  const dfn = places.plaza ? Math.hypot(player.x - places.plaza.x, player.z - places.plaza.z) : 999;
-  ambientSounds.water.g.gain.setTargetAtTime(
-    Math.max(0, 1 - dw / 45) * .045 + Math.max(0, 1 - dp / 60) * .02 + Math.max(0, 1 - dfn / 25) * .04,
-    t,
-    .3
-  );
   const ri = Math.min(1.5, weather.rain);
-  /* yağmur ve dere sesleri yarı sesle (rahatsız etmesin) */ ambientSounds.rain.g.gain.setTargetAtTime(
+  /* yağmur sesleri yarı sesle (rahatsız etmesin) */ ambientSounds.rain.g.gain.setTargetAtTime(
     ri * .065 * (ins ? .6 : 1),
     t,
     .5
@@ -76,7 +67,7 @@ export function ambientSoundTick(dt, nk) {
     .6
   );
   ambientSounds.wind.f.frequency.setTargetAtTime(300 + Math.sin(t * .3) * 120, t, .5);
-  const kahve = ins && player.inside !== 'home' && ['kahve', 'kafe'].includes(player.inside.int);
+  const kahve = ins && player.inside !== 'home' && ['kahve', 'cay'].includes(player.inside.int);
   ambientSounds.murmur.g.gain.setTargetAtTime(kahve ? .05 : 0, t, .4);
   // rastgele ortam olayları
   setAmbientTimer(ambientTimer - (dt));
@@ -84,7 +75,7 @@ export function ambientSoundTick(dt, nk) {
     setAmbientTimer(randomRange(.6, 1.6));
     const h = (clockMinutes / 60) % 24;
     if (!ins) {
-      const green = ['bahce', 'park'].includes(d) ? 2.5 : d === 'dere' ? 1.4 : .8;
+      const green = ['bahce', 'site'].includes(d) ? 2.5 : d === 'dere' ? 1.4 : .8;
       if (nk < .5 && weather.rain < .3 && random() < .22 * green) soundEffects.bird();
       if (nk < .5 && weather.rain < .5 && random() < .035 * (d === 'dere' ? 2.5 : 1)) soundEffects.gull();
       if (nk > .5 && weather.rain < .2 && random() < .5 * (green > 1 ? 1.4 : .6)) soundEffects.cricket();
@@ -107,13 +98,13 @@ export function ambientSoundTick(dt, nk) {
   // araç: kapı, motor, kayma, çarpma
   if (player.car !== lastPlayerCar) {
     soundEffects.carDoor();
-    if (player.car && !onBicycle()) {
+    if (player.car) {
       showRadioName();
     }
     setLastPlayerCar(player.car);
   }
   const E = ambientSounds.eng;
-  if (player.car && !(player.car.spec && player.car.spec.bike)) {
+  if (player.car) {
     const v = Math.abs(player.car.v);
     const gear = Math.min(4, Math.floor(v / 6.5));
     const rpm = (v - gear * 6.5) / 6.5;
@@ -191,7 +182,7 @@ setRenderPhone(function () {
     );
     B.append(n);
     const tip = {
-      acik: 'Bisiklet havası. Gülbahçe parkı kalabalık olur.',
+      acik: 'Tam gezme havası. Meydan kalabalık olur.',
       bulutlu: 'Şemsiyeni yanına al, belli olmaz.',
       yagmur: 'Yollar kaygan, yavaş sür. Esnaf erken kapatabilir.',
       firtina: 'Dışarı çıkma diyeceğim ama sen yine çıkarsın.',

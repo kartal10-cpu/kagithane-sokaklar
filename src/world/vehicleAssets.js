@@ -6,11 +6,10 @@ import { reportError } from '../core/errors.js';
 import { recolorPalette } from './paletteColors.js';
 
 // Her model için: dosya adı ve boyanın renk paletinde durduğu hücre (sütun 0–15, satır 0–3).
-// paint: null → model kendi rengini korur (taksi sarı, polis beyaz).
+// paint: null → model kendi rengini korur (polis beyaz).
 const MODEL_LIST = {
   sedan:     { file: 'sedan.glb',            paint: [13, 1] },
   hatchback: { file: 'hatchback-sports.glb', paint: [7, 1] },
-  taxi:      { file: 'taxi.glb',             paint: null },
   police:    { file: 'police.glb',           paint: null },
   van:       { file: 'van.glb',              paint: [15, 1] },
 };

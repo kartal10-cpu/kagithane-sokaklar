@@ -4,24 +4,8 @@ import { linearColor, seededRandom, seededPick, seededInt, seededRange } from '.
 import { camera, scene } from '../core/renderer.js';
 import { facadeTextures, materials, textures } from './textures.js';
 import { GeometryBuilder, whiteColor } from './geometry.js';
-import {
-  cityBlocks,
-  districtInfo,
-  mainRoadWidth,
-  districtEdgesZ,
-  roadNodes,
-  roads,
-  riverX,
-  sidewalkWidth,
-  cityScale,
-  cityBounds,
-  cityX,
-  cityZ,
-  RIVER_HALF,
-  RIVER_WATER_HALF,
-} from './layout.js';
+import { cityBlocks, districtInfo, mainRoadWidth, districtEdgesZ, PITCH_CELL, roadNodes, roads, stripX, sidewalkWidth, cityScale, cityBounds, cityX, cityZ, STRIP_HALF } from './layout.js';
 import { businessList, businessTypes } from './businesses.js';
-import { houseModelsReady, placeHouseModels } from './houseAssets.js';
 import { ChunkedInstances, addSplitByArea } from './chunkedInstances.js';
 import { apartmentFacadeVariants, railMaterial, paneMaterial, flagMaterial } from './apartmentFacades.js';
 import { buildShopFrontProps } from './shopFronts.js';
@@ -58,10 +42,29 @@ export const colorPalettes = {
     '#d8d0bd', '#bfc9c4',
   ],
   old: ['#d9c2a0', '#c8a77f', '#b88a65', '#e0cfae', '#a97c5c', '#cdb99a'],
-  tower: ['#e8eef2', '#dfe6ea', '#f2f2f2', '#d5dde2'],
-  ware: ['#9aa3a8', '#b4b1a7', '#8f9a8f', '#a49582', '#bfc4c6', '#7f8c8d'],
-  house: ['#f1e7d4', '#e8d5b5', '#f4efe3', '#dfc8a7', '#e9d8c2', '#f0d9c4'],
 };
+
+// Dar ada (bir kenarı 26 m'den kısa): ortada avlu kalmaz. Binalar uzun kenar boyunca dizilir; en yeterse iki sıra
+// sırt sırta, yetmezse tek sıra.
+function narrowBlockLots(x0, x1, z0, z1) {
+  const alongX = x1 - x0 >= z1 - z0, L = [];
+  const [from, to] = alongX ? [x0, x1] : [z0, z1], [c0, c1] = alongX ? [z0, z1] : [x0, x1];
+  const faces = alongX ? ['n', 's'] : ['w', 'e'], mid = (c0 + c1) / 2;
+  const rows = c1 - c0 >= 17
+    ? [[c0, mid, faces[0]], [mid, c1, faces[1]]]
+    : [[c0, c1, seededPick(faces)]];
+  for (const [a, b, face] of rows) {
+    let p = from;
+    while (p < to - 4) {
+      let w = seededRange(9, 17);
+      if (to - p - w < 8) w = to - p;
+      const lot = alongX ? { x0: p, x1: p + w, z0: a, z1: b } : { x0: a, x1: b, z0: p, z1: p + w };
+      L.push({ ...lot, face, corner: p === from || p + w >= to - .01 });
+      p += w;
+    }
+  }
+  return L;
+}
 
 export function lotsForBlock(b) {
   const W = b.x1 - b.x0 - 2 * sidewalkWidth, D = b.z1 - b.z0 - 2 * sidewalkWidth;
@@ -71,6 +74,7 @@ export function lotsForBlock(b) {
   if (W < 8 || D < 8) return L;
   const kind = di.kind;
   if (kind === 'apt' || kind === 'old') {
+    if (Math.min(W, D) < 26 && Math.max(W, D) >= 24) return narrowBlockLots(x0, x1, z0, z1);
     const dp = Math.min(seededRange(11, 15), D / 2 - 2.5, W / 2 - 2.5);
     if (W < 26 || D < 26 || dp < 7) {
       L.push({ x0, z0, x1, z1, face: seededPick(['n', 's']), corner: true });
@@ -95,63 +99,6 @@ export function lotsForBlock(b) {
     row('z', z0 + dp, z1 - dp, x0, x0 + dp, 'w');
     row('z', z0 + dp, z1 - dp, x1 - dp, x1, 'e');
     L.court = { x0: x0 + dp, x1: x1 - dp, z0: z0 + dp, z1: z1 - dp };
-  } else if (kind === 'tower') {
-    const n = Math.max(1, Math.floor(W / 48)), m = Math.max(1, Math.floor(D / 48));
-    const cw = W / n, cd = D / m;
-    for (let a = 0; a < n; a++) {
-      for (let c = 0; c < m; c++) {
-        const s = Math.min(cw, cd) * seededRange(.42, .55);
-        const cx = x0 + cw * (a + .5), cz = z0 + cd * (c + .5);
-        L.push({
-          x0: cx - s / 2,
-          x1: cx + s / 2,
-          z0: cz - s / 2,
-          z1: cz + s / 2,
-          face: c === 0 ? 'n' : 's',
-          tower: true,
-        });
-      }
-    }
-  } else if (kind === 'ware') {
-    const n = W > 60 ? 2 : 1, m = D > 60 ? 2 : 1;
-    const cw = W / n, cd = D / m;
-    for (let a = 0; a < n; a++) {
-      for (let c = 0; c < m; c++) {
-        const pad = seededRange(2, 6);
-        L.push({
-          x0: x0 + cw * a + pad,
-          x1: x0 + cw * (a + 1) - pad,
-          z0: z0 + cd * c + pad,
-          z1: z0 + cd * c + Math.min(cd - pad, Math.max(cd * .8, seededRange(16, 26))),
-          face: c === 0 ? 'n' : 's',
-          ware: true,
-        });
-        if (c === 1) {
-          const l = L[L.length - 1];
-          l.z0 = z1 - (l.z1 - l.z0) - pad;
-          l.z1 = z1 - pad;
-        }
-      }
-    }
-  } else if (kind === 'house') {
-    const n = Math.max(1, Math.floor(W / 19)), m = Math.max(1, Math.floor(D / 19));
-    const cw = W / n, cd = D / m;
-    for (let a = 0; a < n; a++) {
-      for (let c = 0; c < m; c++) {
-        if (m > 2 && c > 0 && c < m - 1 && a > 0 && a < n - 1) continue;
-        const s = seededRange(8.5, 11);
-        const cx = x0 + cw * (a + .5), cz = z0 + cd * (c + .5);
-        L.push({
-          x0: cx - s / 2,
-          x1: cx + s / 2,
-          z0: cz - s / 2,
-          z1: cz + s / 2,
-          face: c === 0 ? 'n' : c === m - 1 ? 's' : a === 0 ? 'w' : 'e',
-          house: true,
-          lot: { x0: x0 + cw * a, x1: x0 + cw * (a + 1), z0: z0 + cd * c, z1: z0 + cd * (c + 1) },
-        });
-      }
-    }
   }
   return L;
 }
@@ -167,24 +114,12 @@ export function buildCity() {
   g0.position.y = -0.05;
   g0.receiveShadow = true;
   scene.add(g0);
-  const ga = new THREE.Mesh(
-    new THREE.PlaneGeometry(
-      cityBounds.x1 - cityBounds.x0 + mainRoadWidth,
-      cityBounds.z1 - cityBounds.z0 + mainRoadWidth
-    ),
-    materials.asphalt
-  );
-  ga.rotation.x = -Math.PI / 2;
-  ga.position.set((cityBounds.x0 + cityBounds.x1) / 2, 0, (cityBounds.z0 + cityBounds.z1) / 2);
-  ga.receiveShadow = true;
-  scene.add(ga);
+  buildAsphalt();
   const side = new GeometryBuilder(),
     grassG = new GeometryBuilder(),
     curb = new GeometryBuilder(),
     lines = new GeometryBuilder(),
-    yl = new GeometryBuilder(),
-    stoneG = new GeometryBuilder(),
-    waterG = new GeometryBuilder();
+    stoneG = new GeometryBuilder();
   for (const b of cityBlocks) {
     const di = districtInfo[b.d];
     // sidewalk slab (pavement)
@@ -206,11 +141,10 @@ export function buildCity() {
       buildPlaza(b, side, grassG);
       continue;
     }
-    if (di.kind === 'park') {
-      buildPark(b, grassG);
-      continue;
-    }
-    const lots = lotsForBlock(b);
+    const hasPitch = b.ci === PITCH_CELL[0] && b.cj === PITCH_CELL[1];
+    if (hasPitch) placePitch(b, grassG);
+    const prison = di.kind === 'prison';
+    const lots = prison ? [] : lotsForBlock(hasPitch ? { ...b, x0: b.x0 + PITCH_LAND } : b);
     if (lots.court && lots.court.x1 - lots.court.x0 > 8 && lots.court.z1 - lots.court.z0 > 8) {
       const c = lots.court;
       grassG.quad(
@@ -239,155 +173,49 @@ export function buildCity() {
       [b.x1, b.z0, b.x1, b.z1, 'e'],
     ];
     for (const [ax, az, bx, bz, f] of per) {
+      /* cadde ile yeşil şerit arasındaki ince kaldırım: ağaç ve lamba sadece cadde tarafında */
+      if (b.strip === 'e' && f !== 'w') continue;
+      /* cezaevinin arkası boş arazi */
+      if (prison && f === 'w') continue;
       const len = Math.hypot(bx - ax, bz - az);
       const nx = f === 'w' ? 1 : f === 'e' ? -1 : 0, nz = f === 'n' ? 1 : f === 's' ? -1 : 0;
       for (let s = 8; s < len - 6; s += seededRange(14, 22)) {
         const t = s / len;
         const x = ax + (bx - ax) * t + nx * 0.9, z = az + (bz - az) * t + nz * 0.9;
-        if (seededRandom() < (di.kind === 'ware' ? .15 : di.kind === 'tower' ? .8 : .45)) {
+        if (!prison && seededRandom() < .45) {
           trees.push([x, z, seededRange(.7, 1), 'street']);
         }
       }
       for (let s = 12; s < len - 6; s += 34) {
         lamps.push([ax + (bx - ax) * s / len + nx * 0.5, az + (bz - az) * s / len + nz * 0.5, f]);
       }
-      streetEdges.push([ax, az, bx, bz, f, di.kind]);
+      streetEdges.push([ax, az, bx, bz, f]);
     }
   }
-  // river (dere): water + stone banks + railings
-  {
-    const z0 = districtEdgesZ[2] + mainRoadWidth / 2, z1 = cityBounds.z1 + mainRoadWidth / 2;
-    const hs = roads.filter(r => !r.v && r.a < riverX && r.b > riverX && r.c > districtEdgesZ[2] - 1).map(r => r).sort((
-      a,
-      b,
-    ) =>
-      a.c - b.c);
-    let zs = [z0];
-    for (const h of hs) {
-      if (h.c <= z0) continue;
-      zs.push(h.c - h.w / 2, h.c + h.w / 2);
-    }
-    zs.push(z1);
-    for (let k = 0; k < zs.length - 1; k += 2) {
-      const a = zs[k], b = zs[k + 1];
-      if (b - a < 1) continue;
-      waterG.quad(
-        [riverX - RIVER_WATER_HALF, .02, b],
-        [riverX + RIVER_WATER_HALF, .02, b],
-        [riverX + RIVER_WATER_HALF, .02, a],
-        [riverX - RIVER_WATER_HALF, .02, a],
-        [0, 1, 0],
-        [0, a / 14, 1, b / 14],
-        whiteColor
-      );
-      stoneG.box(riverX - RIVER_HALF, 0, a, riverX - RIVER_WATER_HALF, .5, b, whiteColor, null);
-      stoneG.box(riverX + RIVER_WATER_HALF, 0, a, riverX + RIVER_HALF, .5, b, whiteColor, null);
-      for (let z = a + 2; z < b - 1; z += 2.5) {
-        decorations.push(['rail', riverX - (RIVER_WATER_HALF + RIVER_HALF) / 2, z]);
-        decorations.push(['rail', riverX + (RIVER_WATER_HALF + RIVER_HALF) / 2, z]);
-      }
-      places.riverSeg = (places.riverSeg || []).concat([[a, b]]);
-    }
-    // bridges: low parapets
-    for (const h of hs) {
-      stoneG.box(riverX - RIVER_HALF, .16, h.c - h.w / 2 - .5, riverX + RIVER_HALF, 1.1, h.c - h.w / 2, whiteColor);
-      stoneG.box(riverX - RIVER_HALF, .16, h.c + h.w / 2, riverX + RIVER_HALF, 1.1, h.c + h.w / 2 + .5, whiteColor);
-    }
-  }
+  buildParkStrip(side, grassG, stoneG);
   // road markings
   for (const r of roads) {
-    const L = r.b - r.a;
-    if (r.main) {
-      for (let s = r.a + 4; s < r.b - 4; s += 1) {}
-      const g = yl;
-      const w = .22;
+    for (let s = r.a + 3; s < r.b - 3; s += 6) {
       if (r.v) {
-        g.quad(
-          [r.c - .35, .03, r.b],
-          [r.c - .35 + w, .03, r.b],
-          [r.c - .35 + w, .03, r.a],
-          [r.c - .35, .03, r.a],
-          [0, 1, 0],
-          [0, 0, 1, 1],
-          whiteColor
-        );
-        g.quad(
-          [r.c + .13, .03, r.b],
-          [r.c + .13 + w, .03, r.b],
-          [r.c + .13 + w, .03, r.a],
-          [r.c + .13, .03, r.a],
+        lines.quad(
+          [r.c - .07, .03, s + 2.5],
+          [r.c + .07, .03, s + 2.5],
+          [r.c + .07, .03, s],
+          [r.c - .07, .03, s],
           [0, 1, 0],
           [0, 0, 1, 1],
           whiteColor
         );
       } else {
-        g.quad(
-          [r.a, .03, r.c + .35],
-          [r.b, .03, r.c + .35],
-          [r.b, .03, r.c + .35 - w],
-          [r.a, .03, r.c + .35 - w],
+        lines.quad(
+          [s, .03, r.c + .07],
+          [s + 2.5, .03, r.c + .07],
+          [s + 2.5, .03, r.c - .07],
+          [s, .03, r.c - .07],
           [0, 1, 0],
           [0, 0, 1, 1],
           whiteColor
         );
-        g.quad(
-          [r.a, .03, r.c - .13],
-          [r.b, .03, r.c - .13],
-          [r.b, .03, r.c - .13 - w],
-          [r.a, .03, r.c - .13 - w],
-          [0, 1, 0],
-          [0, 0, 1, 1],
-          whiteColor
-        );
-      }
-      for (const off of [-3.7, 3.7]) {
-        for (let s = r.a + 3; s < r.b - 3; s += 9) {
-          if (r.v) {
-            lines.quad(
-              [r.c + off - .08, .03, s + 3.5],
-              [r.c + off + .08, .03, s + 3.5],
-              [r.c + off + .08, .03, s],
-              [r.c + off - .08, .03, s],
-              [0, 1, 0],
-              [0, 0, 1, 1],
-              whiteColor
-            );
-          } else {
-            lines.quad(
-              [s, .03, r.c + off + .08],
-              [s + 3.5, .03, r.c + off + .08],
-              [s + 3.5, .03, r.c + off - .08],
-              [s, .03, r.c + off - .08],
-              [0, 1, 0],
-              [0, 0, 1, 1],
-              whiteColor
-            );
-          }
-        }
-      }
-    } else {
-      for (let s = r.a + 3; s < r.b - 3; s += 6) {
-        if (r.v) {
-          lines.quad(
-            [r.c - .07, .03, s + 2.5],
-            [r.c + .07, .03, s + 2.5],
-            [r.c + .07, .03, s],
-            [r.c - .07, .03, s],
-            [0, 1, 0],
-            [0, 0, 1, 1],
-            whiteColor
-          );
-        } else {
-          lines.quad(
-            [s, .03, r.c + .07],
-            [s + 2.5, .03, r.c + .07],
-            [s + 2.5, .03, r.c - .07],
-            [s, .03, r.c - .07],
-            [0, 1, 0],
-            [0, 0, 1, 1],
-            whiteColor
-          );
-        }
       }
     }
   }
@@ -437,9 +265,7 @@ export function buildCity() {
   add(grassG, materials.grass, false);
   add(curb, materials.curb, false);
   add(lines, materials.line, false);
-  add(yl, materials.yline, false);
   add(stoneG, materials.stone);
-  add(waterG, materials.water, false);
   placeBusinesses();
   buildBuildings();
   buildProps();
@@ -447,8 +273,37 @@ export function buildCity() {
 
 export const places = {};
 
+// Yeşil şerit: Değirmen Caddesi boyunca uzanan ince park (eski derenin yeri). Ortasında yürüyüş yolu, iki yanında ağaç
+// ve bank var. Yerleri hesapla bulunur, şehrin zarı kullanılmaz.
+function buildParkStrip(side, grassG, stoneG) {
+  const crossings = roads.filter(r => !r.v && r.a < stripX && r.b > stripX && r.c > districtEdgesZ[2] - 1)
+    .sort((a, b) => a.c - b.c);
+  const x0 = stripX - STRIP_HALF, x1 = stripX + STRIP_HALF, PATH_HALF = 1.3;
+  places.parkStrips = [];
+  crossings.forEach((road, k) => {
+    const next = crossings[k + 1];
+    if (!next) return;
+    const z0 = road.c + road.w / 2, z1 = next.c - next.w / 2;
+    if (z1 - z0 < 1) return;
+    places.parkStrips.push({ x0, x1, z0, z1 });
+    const slab = (g, a, b, y, size) => g.quad(
+      [a, y, z1], [b, y, z1], [b, y, z0], [a, y, z0], [0, 1, 0],
+      [a / size, z0 / size, b / size, z1 / size], whiteColor
+    );
+    slab(grassG, x0, x1, .15, 4);
+    slab(side, stripX - PATH_HALF, stripX + PATH_HALF, .165, 3.2);
+    for (const z of [z0, z1 - .2]) stoneG.box(x0, 0, z, x1, .17, z + .2, whiteColor);
+    let n = 0;
+    for (let z = z0 + 5; z < z1 - 4; z += 8, n++) {
+      const s = n % 2 ? 1 : -1;
+      trees.push([stripX + s * 4.4, z, .8 + n % 3 * .1, 'strip']);
+      if (n % 2 === 0) benches.push([stripX + 2.3, z, -Math.PI / 2, stripX, z]);
+    }
+  });
+}
+
 export function buildPlaza(b, side, grassG) {
-  // Çarşı Meydanı: belediye, cami, park, fountain
+  // Çarşı Meydanı: belediye, cami, park, çiçeklik
   const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
   places.plaza = { x: cx, z: cz, b };
   const pg = new GeometryBuilder();
@@ -463,7 +318,7 @@ export function buildPlaza(b, side, grassG) {
   );
   const pm = pg.mesh(materials.stone, false);
   scene.add(pm);
-  /* meydan ~85 m: kuzeyde belediye, ortada havuz, doğuda cami, güneyde iki çimen */ for (const [x0, z0, x1, z1] of [
+  /* meydan ~85 m: kuzeyde belediye, ortada çiçeklik, doğuda cami, güneyde iki çimen */ for (const [x0, z0, x1, z1] of [
     [b.x0 + 6, cz + 12, cx - 6, b.z1 - 6],
     [cx + 6, cz + 12, b.x1 - 6, b.z1 - 6],
   ]) {
@@ -483,7 +338,7 @@ export function buildPlaza(b, side, grassG) {
   // belediye (north side) & cami (east side) registered as special buildings
   specialLots.push({ type: 'belediye', x0: cx - 24, x1: cx + 24, z0: b.z0 + 5, z1: b.z0 + 21 });
   specialLots.push({ type: 'cami', x0: b.x1 - 27, x1: b.x1 - 5, z0: cz - 11, z1: cz + 11 });
-  decorations.push(['fountain', cx, cz]);
+  decorations.push(['flowerbed', cx, cz]);
   for (let a = 0; a < 8; a++) {
     benches.push([
       cx + Math.cos(a / 8 * 6.28) * 11,
@@ -493,11 +348,13 @@ export function buildPlaza(b, side, grassG) {
       cz,
     ]);
   }
-  places.busStop = { x: cx - 60, z: b.z1 + 2 };
-}
+  }
 
-export function buildPark(b, grassG) {
-  const x0 = b.x0 + sidewalkWidth, x1 = b.x1 - sidewalkWidth, z0 = b.z0 + sidewalkWidth, z1 = b.z1 - sidewalkWidth;
+// Halı saha: Emniyetevler'deki adanın batı tarafı (saha 44 x 26 m; kendisini world/events/pitch.js çizer).
+const PITCH_LAND = 53;
+
+function placePitch(b, grassG) {
+  const x0 = b.x0 + sidewalkWidth, x1 = b.x0 + PITCH_LAND, z0 = b.z0 + sidewalkWidth, z1 = b.z1 - sidewalkWidth;
   grassG.quad(
     [x0, .2, z1],
     [x1, .2, z1],
@@ -508,21 +365,29 @@ export function buildPark(b, grassG) {
     whiteColor
   );
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-  places.park = { x: cx, z: cz };
-  decorations.push(['pond', cx, cz - 10]);
-  /* gölet biraz kuzeyde, güneyine halı saha sığsın */ for (let k = 0; k < 160; k++) {
-    const x = seededRange(x0 + 4, x1 - 4), z = seededRange(z0 + 4, z1 - 4);
-    if (Math.hypot(x - cx, z - cz + 10) < 34) continue;
-    trees.push([x, z, seededRange(.9, 1.6), 'park']);
+  places.pitch = { x: cx, z: cz };
+  /* oturaklar sahaya bakar: [x, z, açı, baktığı x, baktığı z] */
+  for (const x of [-15, -5, 5, 15]) {
+    benches.push([cx + x, cz - 15.4, Math.PI, cx + x, cz]);
+    benches.push([cx + x, cz + 15.4, 0, cx + x, cz]);
   }
-  /* oturaklar [x, z, açı, baktığı x, baktığı z]: göletin kuzeyi ve güneyi gölete, bir sıra da halı sahaya bakar */
-  for (const x of [-22, -13, -4, 5]) benches.push([cx + x, cz - 31.5, Math.PI, cx + x, cz - 10]);
-  for (const x of [-21, -7, 7, 21]) {
-    benches.push([cx + x, cz + 11.5, 0, cx + x, cz - 10]);
-    benches.push([cx + x, cz + 14.5, Math.PI, cx + x, cz + 32]);
-  }
-  decorations.push(['play', cx + 18, cz - 36]);
 }
+
+// Asfalt zemin. Dokunun koordinatları metreye göre yazılır.
+function buildAsphalt() {
+  const e = mainRoadWidth / 2, x0 = cityBounds.x0 - e, x1 = cityBounds.x1 + e;
+  const z0 = cityBounds.z0 - e, z1 = cityBounds.z1 + e;
+  const geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0), uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) {
+    uv.setXY(i, (x0 + uv.getX(i) * (x1 - x0)) / ASPHALT_SIZE, (z0 + uv.getY(i) * (z1 - z0)) / ASPHALT_SIZE);
+  }
+  const m = new THREE.Mesh(geo, materials.asphalt);
+  m.rotation.x = -Math.PI / 2;
+  m.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
+  m.receiveShadow = true;
+  scene.add(m);
+}
+const ASPHALT_SIZE = 515; // dokunun tekrar sayısı bu genişliğe göre ayarlı (m)
 
 export const specialLots = [];
 
@@ -543,23 +408,16 @@ export function lotFront(l) {
 export function placeBusinesses() {
   // Hikâye dükkânlarının tercih ettiği yerler (ilk şehrin ölçüsünde yazılı, cityScale ile küçültülür).
   const pref = Object.fromEntries(Object.entries({
-      sukru: [60, 560],
-      cinaralti: [-300, 330],
-      kose: [30, -230],
+      sukru: [300, 190],
+      cinaralti: [-240, 60],
       yasar: [-120, -230],
-      kemal: [620, -40],
-      demir: [640, 40],
-      depo: [760, -700],
-      ferhat: [-600, -600],
-      saglik: [-60, 40],
-      galeri: [600, -300],
-      parca: [650, -420],
-      sifa: [-310, -330],
-      dereecz: [-635, -10],
-      dem: [-635, -330],
-      cicek: [620, 280],
+      derya: [30, -230],
+      kuyumcu: [100, 250],
+      rifat: [620, -40],
+      sanayicay: [600, -120],
+      jilet: [-560, 310],
       mahmarket: [660, 340],
-      home: [300, 420],
+      home: [-240, -70],
     }).map(([k, [x, z]]) => [k, [cityX(x), cityZ(z)]]));
   const free = buildingLots.filter(l => lotFront(l).w >= 8);
   const used = new Set();
@@ -610,11 +468,11 @@ export function placeBusinesses() {
     shops.push(S);
     placed.push({ x: f.x, z: f.z, type });
   }
-  // player's home (Lale Apartmanı) in Kuyulu
+  // player's home (Lale Apartmanı), İdare'de
   {
     let best = null, bs = 1e9;
     for (const l of free) {
-      if (used.has(l) || l.d !== 'kuyulu') continue;
+      if (used.has(l) || l.d !== 'dere') continue;
       const f = lotFront(l);
       const s = Math.hypot(f.x - pref.home[0], f.z - pref.home[1]);
       if (s < bs) {
@@ -637,13 +495,16 @@ export function placeBusinesses() {
     };
   }
   // gas stations: 2 corner lots on main roads
-  const gs = [['Yol Akaryakıt', [cityX(-200), cityZ(200)]], ['Kent Petrol', [cityX(300), cityZ(-160)]]];
+  const gs = [
+    ['Yol Akaryakıt ve Market', [cityX(-200), cityZ(200)]],
+    ['Kent Petrol ve Market', [cityX(520), cityZ(-160)]],
+  ];
   for (const [n, near] of gs) {
     let bb = null, bs = 1e9;
     for (const b of cityBlocks) {
       const di = districtInfo[b.d];
-      if (!di.sp || di.kind === 'tower' || b.x1 - b.x0 < 40 || b.z1 - b.z0 < 34) continue;
-      // Benzinlik bir dükkânın ya da evin üstüne gelmesin (gelirse o dükkân haritadan silinirdi; ör. Cengo'nun gittiği Emekliler Kahvesi)
+      if (!di.sp || (b.ci === PITCH_CELL[0] && b.cj === PITCH_CELL[1]) || b.x1 - b.x0 < 40 || b.z1 - b.z0 < 34) continue;
+      // Benzinlik bir dükkânın ya da evin üstüne gelmesin (gelirse o dükkân haritadan silinirdi)
       const gx0 = b.x0 + sidewalkWidth, gz0 = b.z0 + sidewalkWidth;
       if (
         buildingLots.some(l => (l.shop || l.home) && l.x0 < gx0 + 24 && l.x1 > gx0 && l.z0 < gz0 + 18 && l.z1 > gz0)
@@ -679,9 +540,7 @@ export function placeBusinesses() {
       id: 'gas' + shops.length,
       name: n,
       type: 'benzin',
-      lab: 'Benzinlik',
-      col: '#e67e22',
-      int: 'market',
+      ...businessTypes.benzin,
       lot: best,
       x: f.x + f.nx * 1.6,
       z: f.z + f.nz * 1.6,
@@ -694,20 +553,14 @@ export function placeBusinesses() {
     best.shop = S;
     shops.push(S);
   }
-  // bus stop for intro: Dereboyu south main road
-  places.busStopDere = { x: riverX + 40, z: districtEdgesZ[5] - mainRoadWidth / 2 - 1.5 };
+  // Mahallenin girişi (Ortabayır, güneydeki ana yol): Minik Ali burada durur, 3. bölümde motorla buraya gelinir
+  places.start = { x: stripX + 26, z: cityBounds.z1 - mainRoadWidth / 2 - 1.5 };
 }
 
 export function buildBuildings() {
-  // Ev modelleri yüklendiyse bahçeli evlerin kutu duvar/çatısı çizilmez ("throwaway"e yazılıp atılır), yerine model konur.
-  // Rastgele sayı sırası bozulmasın diye geri kalan kod aynen çalışır; böylece şehrin geri kalanı değişmez.
-  const throwaway = new GeometryBuilder(), useHouseModels = houseModelsReady(), houseSpots = [];
   const G = {
     apt: new GeometryBuilder(),
     old: new GeometryBuilder(),
-    tower: new GeometryBuilder(),
-    ware: new GeometryBuilder(),
-    house: new GeometryBuilder(),
   };
   const roofG = new GeometryBuilder(),
     dark = new GeometryBuilder(),
@@ -731,26 +584,16 @@ export function buildBuildings() {
       continue;
     }
     const di = districtInfo[l.d];
-    let kind = di.kind;
+    const kind = di.kind;
     let fl = seededInt(di.fl[0], di.fl[1]);
-    if (l.house) kind = 'house';
-    if (l.shop && l.shop.type === 'depo') {
-      kind = 'ware';
-      fl = 2;
-    }
-    if (l.shop && l.shop.type === 'ofis') {
-      kind = 'tower';
-      fl = 24;
-    }
     if (l.d === 'carsi' && seededRandom() < .25) fl += 1;
     if (kind === 'apt' && l.corner && seededRandom() < .4) fl += 1;
-    const h = kind === 'ware' ? seededRange(6, 9) : fl * FH + (kind === 'house' ? .5 : 0);
-    const inset = kind === 'apt' || kind === 'old' ? 0 : 0;
-    const x0 = l.x0 + inset, x1 = l.x1 - inset, z0 = l.z0 + inset, z1 = l.z1 - inset;
+    const h = fl * FH;
+    const { x0, x1, z0, z1 } = l;
     let col = linearColor(seededPick(colorPalettes[kind]));
     col.offsetHSL(0, 0, seededRange(-.03, .03));
     // Apartman/eski binaya kendi zarı: cephe çeşidi (yan yanaki iki bina aynı olmasın) ve renk farkı. Şehrin ortak zarına dokunmaz.
-    const rng = (kind === 'apt' || kind === 'old') ? buildingRng(x0, z0) : null;
+    const rng = buildingRng(x0, z0);
     let variant = -1;
     if (kind === 'apt') {
       const n = apartmentFacadeVariants.length + 1;
@@ -761,69 +604,35 @@ export function buildBuildings() {
       if (pal) col = linearColor(rng.pick(pal));
       col.offsetHSL(rng.range(-.015, .015), rng.range(-.06, .04), rng.range(-.03, .03));
     }
-    const asModel = useHouseModels && kind === 'house' && !l.shop;
-    const g = asModel ? throwaway : variant >= 0 ? aptG[variant] : G[kind];
-    const um = kind === 'tower' ? [3.2, 3.4, 0] : kind === 'ware' ? [4, h, 0] : [3.4, FH, 0];
-    g.box(x0, 0.16, z0, x1, h, z1, col, [um[0] * 4, um[1] * 4, 0.16], false);
+    const g = variant >= 0 ? aptG[variant] : G[kind];
+    g.box(x0, 0.16, z0, x1, h, z1, col, [3.4 * 4, FH * 4, 0.16], false);
     const B = { x0, x1, z0, z1, h, kind, lot: l };
     buildings.push(B);
     addCollider(B);
-    if (rng) {
-      addFloorBands(D, x0, x1, z0, z1, fl, col, rng);
-      if (kind === 'apt') addAirConditioners(D, lotFront(l), x0, x1, z0, z1, fl, rng);
-    }
-    if (asModel) houseSpots.push({ x0, x1, z0, z1, front: lotFront(l), box: B });
+    addFloorBands(D, x0, x1, z0, z1, fl, col, rng);
+    if (kind === 'apt') addAirConditioners(D, lotFront(l), x0, x1, z0, z1, fl, rng);
     // roof
-    if (kind === 'house') {
-      const rh = seededRange(2, 3), rc = linearColor(seededPick(['#a4513a', '#8e4a35', '#b0603f', '#7d4b3a']));
+    const rc = linearColor(seededPick(['#9b9a95', '#8f8a80', '#a8a39a', '#7e7a73']));
+    roofG.box(x0, h, z0, x1, h + .12, z1, rc, null);
+    roofG.box(x0, h, z0, x1, h + .9, z0 + .3, rc);
+    roofG.box(x0, h, z1 - .3, x1, h + .9, z1, rc);
+    roofG.box(x0, h, z0, x0 + .3, h + .9, z1, rc);
+    roofG.box(x1 - .3, h, z0, x1, h + .9, z1, rc);
+    if (seededRandom() < .7) {
+      decorations.push(['tank', seededRange(x0 + 1.5, x1 - 1.5), h, seededRange(z0 + 1.5, z1 - 1.5)]);
+    }
+    if (seededRandom() < .6) {
+      decorations.push(['dish', seededRange(x0 + 1, x1 - 1), h, seededRange(z0 + 1, z1 - 1)]);
+    }
+    if (seededRandom() < .3 && kind === 'apt') {
+      const rc2 = linearColor(seededPick(['#a4513a', '#8e4a35', '#b0603f']));
       const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
       for (const [a, b] of [
-        [[x0 - .4, h, z1 + .4], [x1 + .4, h, z1 + .4]],
-        [[x1 + .4, h, z1 + .4], [x1 + .4, h, z0 - .4]],
-        [[x1 + .4, h, z0 - .4], [x0 - .4, h, z0 - .4]],
-        [[x0 - .4, h, z0 - .4], [x0 - .4, h, z1 + .4]],
-      ]) {
-        (asModel ? throwaway : roofG).quad(a, b, [cx, h + rh, cz], [cx, h + rh, cz], [0, 1, 0], [0, 0, 1, 1], rc);
-      }
-      // garden fence & trees
-      if (l.lot) {
-        const L = l.lot;
-        for (let k = 0; k < 2; k++) {
-          trees.push([seededRange(L.x0 + 2, L.x1 - 2), seededRange(L.z0 + 2, L.z1 - 2), seededRange(.7, 1.1), 'yard']);
-        }
-        decorations.push(['fence', L]);
-      }
-    } else {
-      const rc = linearColor(
-        kind === 'tower'
-          ? '#c9cdd0'
-          : kind === 'ware'
-            ? '#7f878c'
-          : seededPick(['#9b9a95', '#8f8a80', '#a8a39a', '#7e7a73'])
-      );
-      roofG.box(x0, h, z0, x1, h + .12, z1, rc, null);
-      roofG.box(x0, h, z0, x1, h + .9, z0 + .3, rc);
-      roofG.box(x0, h, z1 - .3, x1, h + .9, z1, rc);
-      roofG.box(x0, h, z0, x0 + .3, h + .9, z1, rc);
-      roofG.box(x1 - .3, h, z0, x1, h + .9, z1, rc);
-      if (kind === 'apt' || kind === 'old') {
-        if (seededRandom() < .7) {
-          decorations.push(['tank', seededRange(x0 + 1.5, x1 - 1.5), h, seededRange(z0 + 1.5, z1 - 1.5)]);
-        }
-        if (seededRandom() < .6) {
-          decorations.push(['dish', seededRange(x0 + 1, x1 - 1), h, seededRange(z0 + 1, z1 - 1)]);
-        }
-        if (seededRandom() < .3 && kind === 'apt') {
-          const rc2 = linearColor(seededPick(['#a4513a', '#8e4a35', '#b0603f']));
-          const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-          for (const [a, b] of [
-            [[x0, h, z1], [x1, h, z1]],
-            [[x1, h, z1], [x1, h, z0]],
-            [[x1, h, z0], [x0, h, z0]],
-            [[x0, h, z0], [x0, h, z1]],
-          ]) roofG.quad(a, b, [cx, h + 2.2, cz], [cx, h + 2.2, cz], [0, 1, 0], [0, 0, 1, 1], rc2);
-        }
-      }
+        [[x0, h, z1], [x1, h, z1]],
+        [[x1, h, z1], [x1, h, z0]],
+        [[x1, h, z0], [x0, h, z0]],
+        [[x0, h, z0], [x0, h, z1]],
+      ]) roofG.quad(a, b, [cx, h + 2.2, cz], [cx, h + 2.2, cz], [0, 1, 0], [0, 0, 1, 1], rc2);
     }
     // balconies / cumba
     if (kind === 'apt') {
@@ -878,14 +687,11 @@ export function buildBuildings() {
     }
     // ground floor: shopfront or entrance
     const f = lotFront(l);
-    if (kind === 'tower' && !l.shop) {
-      continue;
-    }
-    if (l.shop || ((l.d === 'carsi' || l.d === 'dere') && seededRandom() < .35 && kind !== 'ware')) {
+    if (l.shop) {
       const S = l.shop;
-      const w = Math.min(f.w - 1, S ? 9 : 7);
-      if (S && !['depo', 'ofis', 'benzin'].includes(S.type)) shopFronts.push({ s: S, f, x0, x1, z0, z1, w });
-      const col2 = linearColor(S ? S.col : seededPick(['#7a3b2e', '#2e4a7a', '#4a6a3a', '#6a4a6a', '#555']));
+      const w = Math.min(f.w - 1, 9);
+      shopFronts.push({ s: S, f, x0, x1, z0, z1, w });
+      const col2 = linearColor(S.col);
       if (f.nz) {
         const z = f.nz < 0 ? z0 : z1, x = f.x;
         glass.box(x - w / 2, .16, Math.min(z, z + f.nz * .08), x + w / 2, 2.8, Math.max(z, z + f.nz * .08), whiteColor);
@@ -931,96 +737,11 @@ export function buildBuildings() {
           cam: true,
         });
       }
-      if (S) {
-        signs.push(S);
-      } else if (seededRandom() < .6) {
-        signs.push({
-          name: seededPick([
-            'Tekel', 'Kırtasiye', 'Terzi', 'Manav', 'Kuruyemiş', 'Çay Ocağı', 'Ayakkabı', 'Telefon', 'Emlak',
-            'Kuaför', 'Kasap', 'Nalbur', 'Züccaciye', 'Elektrik',
-          ]),
-          col: '#' + col2.clone().convertLinearToSRGB().getHexString(),
-          fx: f.x,
-          fz: f.z,
-          nx: f.nx,
-          nz: f.nz,
-          generic: true,
-        });
-      }
-    } else if (kind !== 'ware' && kind !== 'house' && rng) {
+      signs.push(S);
+    } else {
       addEntrance(D, f, x0, x1, z0, z1, rng);
-    } else if (kind !== 'ware' && kind !== 'house') {
-      const w = 1.6;
-      if (f.nz) {
-        const z = f.nz < 0 ? z0 : z1;
-        dark.box(
-          f.x - w / 2,
-          .16,
-          Math.min(z, z + f.nz * .06),
-          f.x + w / 2,
-          2.5,
-          Math.max(z, z + f.nz * .06),
-          whiteColor
-        );
-        white.box(
-          f.x - 1.4,
-          2.6,
-          Math.min(z, z + f.nz * 1.1),
-          f.x + 1.4,
-          2.75,
-          Math.max(z, z + f.nz * 1.1),
-          whiteColor
-        );
-      } else {
-        const x = f.nx < 0 ? x0 : x1;
-        dark.box(
-          Math.min(x, x + f.nx * .06),
-          .16,
-          f.z - w / 2,
-          Math.max(x, x + f.nx * .06),
-          2.5,
-          f.z + w / 2,
-          whiteColor
-        );
-        white.box(
-          Math.min(x, x + f.nx * 1.1),
-          2.6,
-          f.z - 1.4,
-          Math.max(x, x + f.nx * 1.1),
-          2.75,
-          f.z + 1.4,
-          whiteColor
-        );
-      }
-    } else if (kind === 'ware') {
-      const w = Math.min(6, f.w - 2);
-      if (f.nz) {
-        const z = f.nz < 0 ? z0 : z1;
-        metal.box(
-          f.x - w / 2,
-          .16,
-          Math.min(z, z + f.nz * .08),
-          f.x + w / 2,
-          4.5,
-          Math.max(z, z + f.nz * .08),
-          whiteColor
-        );
-      } else {
-        const x = f.nx < 0 ? x0 : x1;
-        metal.box(
-          Math.min(x, x + f.nx * .08),
-          .16,
-          f.z - w / 2,
-          Math.max(x, x + f.nx * .08),
-          4.5,
-          f.z + w / 2,
-          whiteColor
-        );
-      }
-      if (l.shop) signs.push(l.shop);
     }
   }
-  placeHouseModels(houseSpots);
   buildShopFrontProps(scene, shopFronts);
   for (const S of specialLots) buildSpecial(S, white, roofG, dark, glass);
   for (const k in G) {
@@ -1196,58 +917,27 @@ export function buildProps() {
   buildStreetFurniture(scene, streetEdges, trees.map(t => [t[0], t[1]]).concat(lamps.map(l => [l[0], l[1]])));
   const o = new THREE.Object3D();
   // decor
-  const g = new GeometryBuilder(), gm = new GeometryBuilder(), gw = new GeometryBuilder();
-  const tanks = [], dishes = [], rails = [];
+  const g = new GeometryBuilder(), gm = new GeometryBuilder();
+  const tanks = [], dishes = [];
   for (const d of decorations) {
     if (d[0] === 'tank') {
       tanks.push(d);
     } else if (d[0] === 'dish') {
       dishes.push(d);
-    } else if (d[0] === 'rail') {
-      rails.push(d);
-    } else if (d[0] === 'fountain') {
+    } else if (d[0] === 'flowerbed') {
       const [_, x, z] = d;
       g.box(x - 5, .2, z - 5, x + 5, .9, z + 5, linearColor('#d8d0c0'));
-      gw.quad(
-        [x - 4.4, .85, z + 4.4],
-        [x + 4.4, .85, z + 4.4],
-        [x + 4.4, .85, z - 4.4],
-        [x - 4.4, .85, z - 4.4],
-        [0, 1, 0],
-        [0, 0, 1, 1],
-        whiteColor
-      );
+      g.box(x - 4.4, .9, z - 4.4, x + 4.4, .96, z + 4.4, linearColor('#5a8a3c'));
+      const petals = ['#d8433b', '#f0c33c', '#e88ab0', '#f4f1ea'].map(c => linearColor(c));
+      for (let i = 0; i < 9; i++) {
+        for (let j = 0; j < 9; j++) {
+          const fx = x - 4 + i, fz = z - 4 + j, r = .16 + (i * 3 + j) % 4 * .03;
+          if (Math.hypot(fx - x, fz - z) < 1.3) continue;
+          g.box(fx - r, .96, fz - r, fx + r, 1.15 + (i + j * 2) % 3 * .08, fz + r, petals[Math.max(Math.abs(i - 4), Math.abs(j - 4)) % 4]);
+        }
+      }
       g.box(x - .6, .9, z - .6, x + .6, 3, z + .6, linearColor('#e6dfd0'));
       addCollider({ x0: x - 5, x1: x + 5, z0: z - 5, z1: z + 5, h: 1, kind: 'f' });
-    } else if (d[0] === 'pond') {
-      const [_, x, z] = d;
-      gw.quad(
-        [x - 26, .24, z + 18],
-        [x + 26, .24, z + 18],
-        [x + 26, .24, z - 18],
-        [x - 26, .24, z - 18],
-        [0, 1, 0],
-        [0, 0, 3, 2],
-        whiteColor
-      );
-      g.box(x - 27, .2, z - 19, x + 27, .45, z - 18, linearColor('#a89e8c'));
-      g.box(x - 27, .2, z + 18, x + 27, .45, z + 19, linearColor('#a89e8c'));
-      g.box(x - 27, .2, z - 18, x - 26, .45, z + 18, linearColor('#a89e8c'));
-      g.box(x + 26, .2, z - 18, x + 27, .45, z + 18, linearColor('#a89e8c'));
-      addCollider({ x0: x - 26, x1: x + 26, z0: z - 18, z1: z + 18, h: .5, kind: 'water' });
-    } else if (d[0] === 'play') {
-      const [_, x, z] = d;
-      g.box(x - .1, .2, z - 3, x + .1, 3, z - 2.8, linearColor('#c0392b'));
-      g.box(x - .1, .2, z + 2.8, x + .1, 3, z + 3, linearColor('#c0392b'));
-      g.box(x - .1, 3, z - 3, x + .1, 3.15, z + 3, linearColor('#c0392b'));
-      g.box(x + 4, .2, z - 1, x + 7, 1.8, z + 1, linearColor('#2c6fbb'));
-    } else if (d[0] === 'fence') {
-      const L = d[1];
-      const fc = linearColor('#d9d3c6');
-      gm.box(L.x0 + .3, .16, L.z0 + .3, L.x1 - .3, 1.1, L.z0 + .4, fc);
-      gm.box(L.x0 + .3, .16, L.z1 - .4, L.x1 - .3, 1.1, L.z1 - .3, fc);
-      gm.box(L.x0 + .3, .16, L.z0 + .3, L.x0 + .4, 1.1, L.z1 - .3, fc);
-      gm.box(L.x1 - .4, .16, L.z0 + .3, L.x1 - .3, 1.1, L.z1 - .3, fc);
     } else if (d[0] === 'dome') {
       const [_, x, y, z, r] = d;
       const m = new THREE.Mesh(
@@ -1284,8 +974,6 @@ export function buildProps() {
   if (mm) scene.add(mm);
   const fm = gm.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 }));
   if (fm) scene.add(fm);
-  const wm = gw.mesh(materials.water, false);
-  if (wm) scene.add(wm);
   const tk = new ChunkedInstances(
     new THREE.CylinderGeometry(.6, .6, 1.6, 10),
     new THREE.MeshStandardMaterial({ color: 0xe0ddd4, roughness: .6 }),
@@ -1311,16 +999,4 @@ export function buildProps() {
     ds.setMatrixAt(i, o.matrix);
   });
   ds.addTo(scene);
-  const rl = new ChunkedInstances(new THREE.BoxGeometry(.08, 1, .08), materials.metal, rails.length);
-  rails.forEach((d, i) => {
-    o.position.set(d[1], .9, d[2]);
-    o.rotation.set(0, 0, 0);
-    o.updateMatrix();
-    rl.setMatrixAt(i, o.matrix);
-  });
-  rl.addTo(scene);
-  // river collision
-  for (const [a, b] of places.riverSeg || []) {
-    addCollider({ x0: riverX - RIVER_HALF, x1: riverX + RIVER_HALF, z0: a, z1: b, h: .5, kind: 'water' });
-  }
 }

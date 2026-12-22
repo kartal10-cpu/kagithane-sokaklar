@@ -1,131 +1,276 @@
 {
-  "onStart": [{ "action": "startFire" }],
+  "onStart": [
+    {
+      "setTime": {
+        "hour": 13,
+        "addDays": 1
+      }
+    }
+  ],
   "steps": [
     {
-      "d": "Çınaraltı Kahvesi yanıyor! Hemen git.",
-      "goto": { "shop": "cinaralti" },
-      "r": 14,
-      "speaker": "Cengo",
-      "lines": [
-        "Barış! Hüsnü Amca içerideydi, dumandan bayıldı! Çıkardık ama nefesi zor!",
-        "İtfaiye köprüde sıkıştı! Yangın tüpü lazım, benzinlikte var!"
-      ],
-      "after": [
-        { "placeNpc": "husnu", "nearShop": "cinaralti", "dx": 5, "dz": 5 },
-        "advance"
-      ]
-    },
-    {
-      "d": "En yakın benzinlikten yangın tüpü getir.",
-      "goto": { "nearestShopType": "benzin" },
-      "r": 7,
-      "speaker": "Pompacı",
-      "lines": ["Yangın mı? Al abi, iki tüp! Koş!"],
-      "after": [
-        { "effects": { "item": ["Yangın tüpü", 2] } },
-        "advance"
-      ]
-    },
-    {
-      "d": "Tüplerle kahveye dön ve yangını söndür.",
-      "goto": { "shop": "cinaralti" },
-      "r": 10,
-      "before": [{ "action": "stopFire" }],
-      "speaker": "Barış",
-      "lines": [
-        "(Tüpün pimini çektin. Beyaz bulut... Cengo ikinci tüple yanında. Alevler sönüyor.)",
-        { "who": "Cengo", "t": "Söndü! Söndü lan! Kardeşim benim!" },
-        { "who": "Cengo", "t": "Hüsnü Amca'yı Sağlık Merkezi'ne götürmemiz lazım. Benim Doğan kahvenin önünde, anahtar üstünde! Sen sür, ben amcayı yanına oturturum." }
-      ],
-      "after": [
-        { "effects": { "item": ["Yangın tüpü", -2] } },
-        "advance"
-      ]
-    },
-    {
-      "d": "Cengo'nun arabasına (ya da kendi aracına) bin, Hüsnü Amca'yı Aile Sağlığı Merkezi'ne (Seyrantepe) götür.",
-      "goto": { "shop": "saglik" },
-      "r": 12,
-      "needCar": "any",
-      "onStart": [{ "action": "hideHusnu" }, { "action": "spawnCengoCar" }],
-      "speaker": "Doktor",
-      "lines": [
-        "Duman zehirlenmesi, ama zamanında getirmişsiniz. Yaşlı ama sağlam bir yürek.",
-        { "who": "Hüsnü Amca", "t": "(Zayıf bir sesle) Evlat... su yatağını buldu yine. Sağ ol." }
-      ],
-      "after": [
-        { "effects": { "flags": { "hastane": true } } },
-        { "action": "showHusnu" },
-        "advance"
-      ]
-    },
-    {
-      "d": "Cengo'yla konuş. Bir şey görmüş.",
+      "d": "Cengo ile konuş (Çınaraltı Kahvesi).",
       "who": "cengo",
       "speaker": "Cengo",
       "lines": [
-        "Barış, yangından hemen önce bir araba gördüm. Siyah cip. Tuna'nın arabası.",
+        "Kadroyu kurdum: sen, ben, Şükrü'nün yeğeni, bir de beşinci adam. Beşinci adamı daha bulmadım. Ama gelecek, hissediyorum. Mahalle adamı yarı yolda bırakmaz.",
         {
-          "t": "Kafam atıyor. Ne yapalım?",
+          "t": "Kaleci lazım. Gökhan'ın şutunun önünde durmak için el yetmez, yürek lazım.",
           "choices": [
             {
-              "t": "\"Tuna'yla ben konuşurum. Sakin.\"",
-              "effects": { "flags": { "tunaYol": "konus" } },
-              "then": ["Peki. Ama yanında ben de olurum, uzaktan."]
+              "t": "\"Berber Yaşar. Eli hızlı.\"",
+              "then": [
+                "Adam günde kırk kişinin boğazına ustura dayıyor. Toptan mı korkacak? Git, adamlığına seslen."
+              ]
             },
             {
-              "t": "\"Bırak, meclis toplantısında hesabını veririz.\"",
-              "effects": { "flags": { "tunaYol": "birak" } },
-              "then": ["...Haklısın. Kafa kafaya girmeyelim."]
+              "t": "\"Gülsüm Teyze. Beş topumu tuttu.\"",
+              "effects": {
+                "flags": {
+                  "itibar": 1
+                }
+              },
+              "then": [
+                "Teklif ettim. \"Maç başı yüz lira, peşin\" dedi. Kadının raconu bizden sağlam. Sen Yaşar'a git."
+              ]
             }
           ]
         }
       ],
       "after": [
-        { "when": { "flag": "tunaYol", "is": "birak" }, "then": [{ "skipSteps": 1 }] },
         "advance"
       ]
     },
     {
-      "d": "Telsizler'de Dem Kafe'nin önünde Tuna'yı bul.",
-      "who": "tuna",
-      "speaker": "Tuna",
+      "d": "Berber Yaşar'ı kaleye geçmeye ikna et.",
+      "who": "yasar",
+      "speaker": "Berber Yaşar",
       "lines": [
+        "Kale mi? Ben 1994'te bir penaltı kurtardım. Kendi takımımın penaltısıydı. Ama kaleye geçen adam dosta düşmana bakmaz, kurtarır.",
         {
-          "when": { "flag": "rusvet" },
-          "then": [
-            "Barış? Ne işin var burada? Sen de bizdensin artık kanka, unutma. Parayı aldın.",
-            "Yangın mı? Bilmem. Ben sadece... Ferhat Bey 'kahveyi boşaltın' dedi. Yakmak... yakmak benim fikrim değildi."
-          ],
-          "else": [
-            "Barış... Ne istiyorsun?",
-            "Yangın... Yemin ederim ben yakmadım. Kadir'in adamları. Ferhat Bey 'boşaltın' dedi, ben de arabayla onları getirdim. Bilmiyordum böyle olacağını."
-          ]
-        },
-        {
-          "t": "Tuna'nın gözleri doldu.",
+          "t": "Bir şartım var: önce saçını keseceğim. Nurtepe'nin karşısına bu saçla çıkılmaz. Önce duruş, sonra top.",
           "choices": [
             {
-              "t": "\"Meclis toplantısında bunu anlatırsan, belki temize çıkarsın.\"",
-              "then": [
-                {
-                  "when": { "any": [{ "not": { "flag": "rusvet" } }, { "flag": "itibar", "atLeast": 2 }] },
-                  "then": [
-                    { "effects": { "flags": { "tanik": true } } },
-                    "...Tamam. Anlatacağım. Herkes bilsin. Lisedeki Tuna'yı hatırlıyor musun? O hâlâ burada bir yerde."
-                  ],
-                  "else": ["Sana mı güveneyim? Sen de parayı aldın. İkimiz de aynı gemideyiz kanka. Hayır."]
+              "t": "Tıraş ol (100 ₺)",
+              "if": {
+                "money": 100
+              },
+              "effects": {
+                "money": -100,
+                "flags": {
+                  "yasarKeyif": true
                 }
+              },
+              "then": [
+                "(On dakika makas, otuz dakika laf.) İşte! Şimdi aynaya bak. Bu adam maç kaybetmez, kaybederse de yakışır."
               ]
             },
             {
-              "t": "Bir şey demeden git.",
-              "then": ["(Arkanı döndün. Tuna arkandan bir şey söyledi ama duymadın.)"]
+              "t": "\"Maçı alalım, sonra ne istersen kes.\"",
+              "effects": {
+                "flags": {
+                  "yasarKeyif": false
+                }
+              },
+              "then": [
+                "Söz mü? Yaşar'a verilen söz usturanın ağzında durur. Tamam, varım."
+              ]
             }
           ]
+        },
+        "Hakan Abi'ye uğra, taktik versin. Güvercin uçurmuş adamdır. Havadakini de yerdekini de okur."
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Hakan Abi'den taktik al (Çınaraltı Kahvesi).",
+      "who": "husnu",
+      "speaker": "Hakan Abi",
+      "lines": [
+        "Taktik mi? Top ayağa gelir, akıl başa. Sıra karışınca gol yersin.",
+        {
+          "t": "Rakip Gökhan. Sert girer, geri basmaz. Karşısında geri basan maçı orada kaybeder. Ne yapacaksınız?",
+          "choices": [
+            {
+              "t": "\"Üstlerine gideriz. Sürekli şut.\"",
+              "effects": {
+                "flags": {
+                  "taktik": "hucum"
+                }
+              },
+              "then": [
+                "İyi. Kapıyı çalmayan içeri giremez."
+              ]
+            },
+            {
+              "t": "\"Temiz oynarız, kavga çıkmasın.\"",
+              "effects": {
+                "flags": {
+                  "taktik": "temiz",
+                  "itibar": 1
+                }
+              },
+              "then": [
+                "Aferin. Maç bir akşam sürer, komşuluk ömür boyu. Güçlü adam faul yapmaz, faulü yer, kalkar."
+              ]
+            }
+          ]
+        },
+        "Hadi git. Bu termosu da al. Devre arasında karşı tarafa da bir bardak ver. İçmezler. Ama verdiğini herkes görür.",
+        {
+          "effects": {
+            "item": [
+              "Çay",
+              2
+            ]
+          }
         }
       ],
-      "after": ["advance"]
+      "after": [
+        {
+          "setTime": {
+            "hour": 18.5
+          }
+        },
+        {
+          "toast": [
+            "Akşam oldu",
+            "Maç Emniyetevler halı sahasında"
+          ]
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Emniyetevler'deki halı sahaya git, maça katıl (sahada E). Maç bitene kadar sahada kal.",
+      "match": true,
+      "pitchOn": true,
+      "tgt": "pitch"
+    },
+    {
+      "d": "Gökhan ile konuş (halı saha).",
+      "who": "tuna",
+      "pitchOn": true,
+      "onStart": [
+        {
+          "placeNpc": "tuna",
+          "at": "pitchSide"
+        }
+      ],
+      "speaker": "Gökhan",
+      "lines": [
+        {
+          "when": {
+            "flag": "mac",
+            "is": "kazandi"
+          },
+          "then": [
+            "Kazandınız. (Elini uzattı, senin elini kıracak gibi sıktı.) Söz sözdür: bir hafta susarız, çaylar bizden. Sekizinci gün yine konuşuruz."
+          ],
+          "else": [
+            {
+              "when": {
+                "flag": "mac",
+                "is": "berabere"
+              },
+              "then": [
+                "Berabere. Yenilmedik, yenemedik. Bu iş burada bitmedi, bunu böyle bil. Bir dahakine top olmaz."
+              ],
+              "else": [
+                "Gömdük sizi! Söz sözdür: bir hafta sesiniz çıkmayacak, çaylar da sizden. Cengo'ya söyle, tabelasına bu akşamki yüzünü koysun."
+              ]
+            }
+          ]
+        },
+        {
+          "when": {
+            "flag": "dogruSoyledi"
+          },
+          "then": [
+            "Cengo konuştu. Tabelaları Tamer topluyormuş, benim spoiler da ondaymış. O kuyumcuyla ayrıca konuşacağım. Konuşurken ayakta kalırsa."
+          ],
+          "else": [
+            "Tabelayı kimin aldığını biliyorsun, söylemiyorsun. Gözlük takıyorum lan, kör değilim. Susan adam bir gün iki tarafa da hesap verir."
+          ]
+        },
+        {
+          "t": "Gel kenara. Bir kere söylerim, duyan olursa seni bilirim. Yusuf o gece bana geldi. Bıyığı yarımdı, elinde kapalı bir koli vardı. Kapıma sığınanı düşmanım da olsa satmam.",
+          "choices": [
+            {
+              "t": "\"Koli kimindi?\"",
+              "effects": {
+                "flags": {
+                  "koliIz": true
+                }
+              },
+              "then": [
+                "Üstünde makbuz yapışıktı. Sabri'nin makbuzu. Ama teslim yeri kuyumcuydu."
+              ]
+            },
+            {
+              "t": "\"Neden bana şimdi söylüyorsun?\"",
+              "effects": {
+                "flags": {
+                  "koliIz": true,
+                  "kaan": 1
+                }
+              },
+              "then": [
+                "Sahada geri basmadın, ondan. Şımarma. O koli Sabri'nindi, kuyumcuya gidecekti."
+              ]
+            }
+          ]
+        },
+        "Açmadı koliyi. Eli titriyordu. Bir de şunu bil: Haydar sizin süreyi parmağıyla sayıyor. O benim adamım değil, kimsenin adamı değil. Ona ben karışmam."
+      ],
+      "after": [
+        {
+          "clearNpc": "tuna"
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Makbuz Sabri seni çağırıyor (Emekliler Kahvesi).",
+      "who": "kadir",
+      "speaker": "Makbuz Sabri",
+      "lines": [
+        "Otur. Maçı duydum. Top oynayan adamın dizinde yara olur, borçlu adamın uykusunda.",
+        "Taksitle yürüyen yavaş yürür. Haydar da arkanda koşuyor, onu da biliyorum. Sana kestirme bir yol buldum: bir koli var. Kapalı. Götürürsün, bir taksit düşerim.",
+        {
+          "t": "Tek kural: içine bakılmaz. Emanete bakan, emanetin altında kalır.",
+          "choices": [
+            {
+              "t": "\"Yusuf'a da böyle mi demiştin?\"",
+              "effects": {
+                "flags": {
+                  "sabriInat": true
+                }
+              },
+              "then": [
+                "(İlk defa kalemi durdu.) ...Kim söyledi sana onu? Neyse. Bazı isimler bu masada anılmaz. Koli yarın burada olur."
+              ]
+            },
+            {
+              "t": "\"Düşüneyim.\"",
+              "effects": {
+                "flags": {
+                  "sabriSaygi": true
+                }
+              },
+              "then": [
+                "Düşün. Akıllı adam düşünür. Çok düşünen de bir gün Yusuf olur. Yarına kadar vaktin var."
+              ]
+            }
+          ]
+        },
+        "(Masanın altında kalın, siyah bir defter var. Baktığını gördü, ayağıyla geri itti.)"
+      ],
+      "after": [
+        "advance"
+      ]
     }
   ]
 }

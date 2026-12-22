@@ -1,4 +1,4 @@
-// Dükkân önleri: bakkal/market önünde meyve-sebze kasaları, kahvehane/kafe/lokanta önünde masa ve tabureler,
+// Dükkân önleri: bakkal/market önünde meyve-sebze kasaları, kahvehane ve çaycı önünde masa ve tabureler,
 // diğer bazı dükkânların önünde ayaklı tabela. Hareket etmez; hepsi tek parça halinde birleştirilip çizilir.
 // Seçimler dükkânın konumundan üretilen kendi zarımızla yapılır (şehrin ortak zarı değişmesin diye).
 import * as THREE from 'three';
@@ -29,7 +29,7 @@ export function buildShopFrontProps(scene, shopFronts) {
           box(cs + 0.03, cs + 0.43, 0.74, 0.8, 0.35, 0.95, linearColor(rng.pick(produce)));
         }
       }
-    } else if (S.type === 'kahve' || S.type === 'kafe' || S.type === 'restoran') {
+    } else if (S.type === 'kahve' || S.type === 'cay') {
       // iki küçük masa, her birinin iki yanında alçak tabure
       for (const side of [-1, 1]) {
         const c = along + side * edge;

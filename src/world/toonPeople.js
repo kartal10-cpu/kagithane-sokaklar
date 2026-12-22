@@ -2,12 +2,12 @@
 // İskeletleri diğer insan modelleriyle aynıdır; yürüme, oturma gibi hareketleri peopleAssets.js oynatır.
 import { linearColor } from '../core/utils.js';
 
-export const TOON_NAMES = ['baris', 'husnu', 'cengo', 'sukru', 'yasar', 'kemal', 'deniz', 'tuna', 'kadir', 'ferhat', 'gulsum', 'nermin', 'elif', 'riza', 'ali'];
+export const TOON_NAMES = ['baris', 'husnu', 'cengo', 'sukru', 'yasar', 'kemal', 'deniz', 'tuna', 'kadir', 'ferhat', 'gulsum', 'riza', 'ali'];
 
 // Çizgi film modelleri kafa büyük olduğu için biraz daha uzun; öbür insanlarla aynı boya gelsinler.
 export const TOON_SCALE = 0.96;
 
-// Barış'ın değişebilen parçaları: hangisi görünür ve hangi renkte (giyim mağazası ve berber ayarları).
+// Burak'ın değişebilen parçaları: hangisi görünür ve hangi renkte (giyim mağazası ve berber ayarları).
 const materials = {};
 function tint(mesh, color) {
   const key = mesh.name + '|' + color;

@@ -2,334 +2,496 @@
   "onStart": [
     {
       "setTime": {
-        "hour": 9,
+        "hour": 10,
         "addDays": 1
       }
     }
   ],
   "steps": [
     {
-      "d": "Çınaraltı Kahvesi'ne git, Hüsnü Amca'yla konuş.",
-      "who": "husnu",
-      "speaker": "Hüsnü Amca",
+      "d": "Derya seninle konuşmak istiyor (Derya'nın Çay Ocağı).",
+      "who": "deniz",
+      "speaker": "Derya",
       "lines": [
-        "Doktor 'yat' dedi. Ben de 'kahvem yanarken yatılmaz' dedim, çıktım geldim.",
-        "Kırk yıllık masalar... Şu köşede baban otururdu. Dün gece hepsi gitti.",
+        "Geldin. Otur, çay koydum. Bu çay sohbet çayı değil, uyarı çayı.",
+        "Sabri'nin kapalı kolisini en son Yusuf taşıdı. Buradan geçti, bardağını yarım bıraktı. O bardağı hâlâ kaldırmadım.",
         {
-          "who": "Barış",
-          "t": "Masa yeniden yapılır Hüsnü Amca. Sen iyi ol yeter."
+          "who": "Burak",
+          "t": "Kolinin içinde ne var?"
         },
-        "Yapılır evlat. Ama tek elle yapılmaz. Önce çay lazım, sonra tahta. Çay varsa insan gelir, insan gelirse iş biter.",
-        "Şükrü'ye bir uğra, çayla şeker iste. Sonra Kemal'den alet edevat al."
+        {
+          "t": "Bilen konuşmuyor, konuşan bilmiyor. Ben sana yolu söylerim, yürüyecek olan sensin. Ne yapacaksın?",
+          "choices": [
+            {
+              "t": "\"Taşıyacağım. Yusuf'un yolundan gidersem Yusuf'a varırım.\"",
+              "effects": {
+                "flags": {
+                  "deniz": 1,
+                  "koliNiyet": "yusuf"
+                }
+              },
+              "then": [
+                "(Bardağına bir şeker attı.) Yusuf'tan akıllıca bir laf. Yusuf kadar da tehlikeli."
+              ]
+            },
+            {
+              "t": "\"Taşıyacağım. Haydar kapıda, taksit kapıda.\"",
+              "effects": {
+                "flags": {
+                  "koliNiyet": "para"
+                }
+              },
+              "then": [
+                "Borç adamı yola sokar, ama yolu seçtirmez. Gözünü açık tut."
+              ]
+            }
+          ]
+        },
+        "Bir şey olursa buraya gel. Bu ocağın arka kapısı var. Herkese söylemem."
       ],
       "after": [
         "advance"
       ]
     },
     {
-      "d": "Bakkal Şükrü'den kahve için çay ve şeker iste.",
-      "who": "sukru",
-      "speaker": "Bakkal Şükrü",
+      "d": "Koliyi Makbuz Sabri'den al (Emekliler Kahvesi).",
+      "who": "kadir",
+      "speaker": "Makbuz Sabri",
       "lines": [
+        "Vaktinde geldin. Koli burada. Üstünde makbuz, altında benim sözüm var.",
+        "Teslim yeri Altın Kuyumcu. Yol Nurtepe'den geçiyor. Öbür yolda soran çok olur.",
         {
-          "when": {
-            "flag": "itibar",
-            "atLeast": 2
-          },
-          "then": [
-            "Barış! Dün gece alevlerin arasındaymışsın, herkes seni konuşuyor."
-          ],
-          "else": [
-            "Barış... Dün gece kahveye koşmuşsun, duydum. İyi etmişsin."
-          ]
+          "who": "Burak",
+          "t": "Nurtepe'den İdareli geçmez. Bunu sen de biliyorsun."
         },
-        "Çayla şeker hazır. Yalnız bende de kasa boş, toptancı peşin istiyor.",
         {
-          "t": "Ne yapalım?",
+          "t": "Biliyorum. O yüzden ucuz iş değil: bir taksit silinir. Kural yine aynı: açma, sallama, sorma.",
           "choices": [
             {
-              "t": "Parasını ver (150 ₺)",
-              "if": {
-                "money": 150
-              },
+              "t": "\"Sözüm söz. Kapalı alır, kapalı veririm.\"",
               "effects": {
-                "money": -150,
                 "flags": {
+                  "koliSoz": true,
+                  "sabriSaygi": true
+                }
+              },
+              "then": [
+                "(Elini uzattı.) Bu sıkışmanın makbuzu yok. En ağırı da budur."
+              ]
+            },
+            {
+              "t": "\"Taşırım. Ama söz vermem. Koli kokarsa bırakırım.\"",
+              "effects": {
+                "flags": {
+                  "koliSoz": false,
+                  "sabriInat": true
+                }
+              },
+              "then": [
+                "(Uzun uzun baktı.) Söz vermeyen adam da dürüst adamdır. İşime gelmez ama saygı duyarım."
+              ]
+            }
+          ]
+        },
+        {
+          "who": "",
+          "t": "(Koli küçük ama ağır. Üstündeki makbuzda tarih yok, sadece bir numara var: 2.)",
+          "effects": {
+            "item": "Kapalı koli"
+          }
+        },
+        {
+          "who": "Burak",
+          "t": "(İki numara. Bir numarayı Yusuf taşımıştı.)"
+        }
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Nurtepe'ye tek gitme. Cengo'ya haber ver (Çınaraltı Kahvesi).",
+      "who": "cengo",
+      "speaker": "Cengo",
+      "lines": [
+        "Koltuğunun altındaki ne kardeşim? ...Söyleme. Sabri'nin makbuzunu bu mesafeden tanırım.",
+        {
+          "who": "Burak",
+          "t": "Nurtepe'den geçecek. Sen karışma, benim işim bu."
+        },
+        "Benim getirdiğim motorun borcu için taşıyorsun, bir de \"karışma\" mı diyorsun? Beş sene seni bekledim, beş dakika yalnız bırakmam.",
+        {
+          "t": "Sedat Abi'nin haberi var mı?",
+          "choices": [
+            {
+              "t": "\"Yok. Dönünce ben söylerim, yüzüne.\"",
+              "effects": {
+                "flags": {
+                  "sedatHaber": false,
+                  "cengo": 1
+                }
+              },
+              "then": [
+                "Ağır olacak o konuşma. Yanında dururum."
+              ]
+            },
+            {
+              "t": "\"Ara, haberi olsun. Saklı iş, eksik iştir.\"",
+              "effects": {
+                "flags": {
+                  "sedatHaber": true,
+                  "sedat": 1
+                }
+              },
+              "then": [
+                "(Aradı, kapattı.) Bir tek şey dedi: \"Bir saat.\" Bir saate dönmezsek o geliyor."
+              ]
+            }
+          ]
+        },
+        "Motor altta, yürek üstte. Sen öne düş, arkandayım."
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Cengo'yla Nurtepe'ye sür (Jilet Modifiye'nin önünden geçeceksiniz).",
+      "goto": {
+        "shop": "jilet"
+      },
+      "r": 9,
+      "motos": "ride",
+      "before": [
+        {
+          "action": "stopConvoy"
+        },
+        {
+          "placeNpc": "cengo",
+          "nearShop": "jilet",
+          "side": -3
+        }
+      ],
+      "speaker": "Nurtepeli Genç",
+      "lines": [
+        "(Yolun ortasına bir motor çekildi. Arkanızdan bir tane daha. Sokak iki uçtan kapandı.) Kontağı kapat. İkiniz de.",
+        {
+          "who": "Cengo",
+          "t": "Kapatmazsak ne olur lan?"
+        },
+        {
+          "who": "Gökhan",
+          "t": "(Dükkânın kapısından ağır ağır çıktı.) Biz kapatırız. Sen sus dürümcü, ben arkadaşınla konuşuyorum."
+        },
+        {
+          "who": "Gökhan",
+          "t": "Burak. Sokağımdan selamla geçen olur, kavgayla geçen olur. Kapalı koliyle geçen olmaz. Aç onu."
+        },
+        {
+          "who": "Burak",
+          "t": "(Altı kişi. Cengo'nun nefesi hızlandı. Koli kolunun altında.)",
+          "choices": [
+            {
+              "t": "\"Emanet açılmaz. Senin kapına sığınanı sattın mı ki ben bunu açayım?\"",
+              "effects": {
+                "flags": {
+                  "kaan": 1,
+                  "yolKesme": "emanet"
+                }
+              },
+              "then": [
+                {
+                  "who": "Gökhan",
+                  "t": "(Tespih durdu. Kendi lafını tanıdı.) ...Güzel yerden vurdun. Açma o zaman. Ama geçişin bedeli var."
+                }
+              ]
+            },
+            {
+              "t": "\"Açtırmak istiyorsan al elimden. Altı kişi yeter mi?\"",
+              "effects": {
+                "flags": {
+                  "kaan": -1,
+                  "yolKesme": "sert"
+                }
+              },
+              "then": [
+                {
+                  "who": "Gökhan",
+                  "t": "(Göğsü göğsüne değdi. Kimse kıpırdamadı.) Yeter. Ama ben altı kişiyle bir adam dövmem. Adım çıkar. Başka türlü öğreneceğiz."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "who": "Gökhan",
+          "t": "Yusuf da bu sokakta bu koliyle durdu. Ona yol verdim, bir daha gören olmadı. Aynı hatayı iki kere yapmam."
+        },
+        {
+          "who": "Gökhan",
+          "t": "Arkadaşın burada kalıyor. Çayını içer, kılına dokunan olmaz, sözüm söz. Sen koliyi yerine götür, dön, onu al. Dönmezsen Yusuf gibi kaçtın sayarım."
+        },
+        {
+          "who": "Cengo",
+          "t": "Git kardeşim. Ben bunların çayını da içerim, lafını da yutmam."
+        },
+        {
+          "who": "Gökhan",
+          "t": "Bir dakikan var. Çarşıya bir dakikada varmayan, yolda koliyi açmış demektir."
+        }
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Koliyi Tamer Bey'e yetiştir! (Altın Kuyumcu)",
+      "who": "ferhat",
+      "limit": 60,
+      "late": "koliGec",
+      "speaker": "Tamer Bey",
+      "lines": [
+        "(Kepengi yarıya kadar inik. Sesini alçalttı.) Durma orada, tezgâhın arkasına geç.",
+        {
+          "when": {
+            "flag": "koliGec"
+          },
+          "then": [
+            "Geç kaldın. Gökhan aradı, \"yolda açtı mı\" diye sordu. O kim ki bana soru soruyor?"
+          ],
+          "else": [
+            "Çabuk geldin. Eli titremeyen adamın yolu kısa olur."
+          ]
+        },
+        {
+          "who": "Burak",
+          "t": "Kolin geldi. Al, imzala, gideyim."
+        },
+        "Bugün alamam. Sabahtan beri karşı kaldırımda iki adam vitrine bakıyor. Yüzüğe bakmıyorlar, kapıya bakıyorlar.",
+        {
+          "t": "Koli bu gece sende kalacak. Yarın ben haber salarım. Şu da gecenin kirası.",
+          "choices": [
+            {
+              "t": "Parayı al (200 ₺)",
+              "effects": {
+                "money": 200,
+                "flags": {
+                  "koliKira": true
+                }
+              },
+              "then": [
+                "Parayı alan sorumluluğu da alır. Bunu unutma."
+              ]
+            },
+            {
+              "t": "\"Ben depo değilim. Bir gece tutarım, paran sende kalsın.\"",
+              "effects": {
+                "flags": {
+                  "koliKira": false,
                   "itibar": 1
                 }
               },
               "then": [
-                "Eyvallah. Hüsnü Amca'ya söyle, ilk çayı benim için demlesin."
-              ]
-            },
-            {
-              "t": "\"Deftere yaz abi, kahve açılınca kapatırız.\"",
-              "effects": {
-                "flags": {
-                  "kahveBorc": true
-                }
-              },
-              "then": [
-                "Kahvenin defteri mi? Hah! Kırk yıldır ilk defa. Peki, yazdım."
-              ]
-            },
-            {
-              "t": "\"Sen de bir ucundan tut Şükrü abi. O kahve hepimizin.\"",
-              "then": [
-                {
-                  "when": {
-                    "flag": "itibar",
-                    "atLeast": 1
-                  },
-                  "then": [
-                    "...Doğru söylüyorsun. Babam da orada otururdu. Al, benden olsun.",
-                    {
-                      "effects": {
-                        "flags": {
-                          "cengo": 1
-                        }
-                      }
-                    }
-                  ],
-                  "else": [
-                    "Kolay söylemesi. Neyse, al hadi. Ama bunu unutmam.",
-                    {
-                      "effects": {
-                        "flags": {
-                          "kahveBorc": true
-                        }
-                      }
-                    }
-                  ]
-                }
+                "(Parayı geri çekti.) Bana borçlu kalmak istemiyorsun. Akıllıca. Ama geç kaldın Burak, koli kolunun altında."
               ]
             }
           ]
-        }
+        },
+        "Bir de öğüt, bu bedava: kutuya kulağını dayama. Yusuf dayamıştı."
       ],
       "after": [
         {
-          "effects": {
-            "item": "Çay ve şeker"
+          "setTime": {
+            "hour": 18.5
           }
         },
         "advance"
       ]
     },
     {
-      "d": "Gürsel'de Kemal Usta'dan alet çantasını al.",
-      "who": "kemal",
-      "speaker": "Kemal Usta",
-      "lines": [
-        "Alet çantası mı? Dur, sana bunu vereyim. Babanın çantası bu. Dükkân kapanınca ben sakladım.",
-        "(Çantanın kapağında kazınmış iki harf var: H.D. Hayri Demir.)",
-        {
-          "who": "Barış",
-          "t": "...Bunu bana neden daha önce vermedin?"
-        },
-        "Çünkü o zaman satardın evlat. Şimdi kullanacaksın.",
-        "Bir de şunu bil: O yangın kendiliğinden çıkmadı. Kahvenin elektriğini geçen ay ben elden geçirdim. Kablolar sağlamdı. Külleri kaldırırken gözünü aç."
-      ],
-      "after": [
-        {
-          "effects": {
-            "item": "Babamın alet çantası"
-          }
-        },
-        "advance"
-      ]
-    },
-    {
-      "d": "Çayı ve aletleri Çınaraltı'na götür, kahveyi toparla.",
-      "goto": {
-        "shop": "cinaralti"
-      },
-      "r": 7,
+      "d": "Nurtepe'ye dön, Cengo'yu al (Jilet Modifiye'nin önü).",
+      "who": "cengo",
       "speaker": "Cengo",
       "lines": [
-        "Geldi benim kardeşim! Bak, herkes burada: Yaşar abi süpürgeyi kaptı, Gülsüm Teyze börek getirdi.",
-        "(Öğlene kadar çalıştınız. Yanık tahtalar söküldü, camların yerine naylon gerildi. Hüsnü Amca ilk çayı bardağa doldurdu.)",
-        "Barış... Bi baksana şuna. Arka kapının dibinde, küllerin altından çıktı.",
-        "(Yarısı erimiş bir benzin bidonu. Sapında metal bir etiket: 'Yıldırım Lojistik · 14'.)",
+        "Geldin. Geleceğini biliyordum da, bunlar bilmiyordu. Dört kişi bir saat başımda durdu. Dürümün sırrını sordular. Vermedim.",
         {
-          "who": "Barış",
-          "t": "Yıldırım Lojistik... Kadir'in deposu."
+          "when": {
+            "flag": "sedatHaber"
+          },
+          "then": [
+            "Sedat Abi de köşeye kadar geldi. Seni dönerken gördü, başını salladı, geri yürüdü. Tek kelime etmedi. Etmesine gerek yoktu."
+          ]
         },
         {
-          "t": "Bunu ne yapacağız?",
+          "who": "Gökhan",
+          "t": "Döndün. Yusuf dönmemişti. (Koliye baktı.) Bak hele, koli de dönmüş. Kuyumcu almadı mı?"
+        },
+        {
+          "who": "Burak",
+          "t": "(Herkes sana bakıyor.)",
           "choices": [
             {
-              "t": "\"Kimseye söyleme. Önce nereden doldurulduğunu bulacağım.\"",
+              "t": "\"Almadı. Karşı kaldırımda iki adam varmış, korktu.\"",
               "effects": {
                 "flags": {
-                  "bidonYol": "gizli"
+                  "kaan": 1,
+                  "gokhanBiliyor": true
                 }
               },
               "then": [
-                "Tamam. Ağzımı bıçak açmaz. Ama yalnız gitme oraya."
-              ]
-            },
-            {
-              "t": "\"Herkes görsün. Mahalle bilsin kimin yaktığını.\"",
-              "effects": {
-                "flags": {
-                  "bidonYol": "acik",
-                  "itibar": 1,
-                  "kadirOfke": true
-                }
-              },
-              "then": [
-                "(Bidonu masanın üstüne koydun. Kahvede çıt çıkmadı. Sonra Hüsnü Amca bardağını yavaşça bıraktı.)",
                 {
-                  "who": "Hüsnü Amca",
-                  "t": "Demek öyle. O zaman bunu ispatlayacaksın evlat. Lafla olmaz."
+                  "who": "Gökhan",
+                  "t": "O iki adam benim değil. Senin de değil. Demek kuyumcunun başka derdi var. ...Doğruyu söyledin, bunu bir kenara yazdım."
+                }
+              ]
+            },
+            {
+              "t": "\"O benimle onun arasında. Sözümü tuttum, döndüm.\"",
+              "effects": {
+                "flags": {
+                  "gokhanBiliyor": false
+                }
+              },
+              "then": [
+                {
+                  "who": "Gökhan",
+                  "t": "Tuttun. Lafım yok. Ama o koli bu sokağa üçüncü kez girmez. Girerse sahibini de sorarım, seni de."
                 }
               ]
             }
           ]
+        },
+        {
+          "who": "Gökhan",
+          "t": "Yürüyün. Bugün buradan sağlam çıkıyorsunuz, çünkü söz verdim. Yarına sözüm yok."
+        },
+        {
+          "who": "Cengo",
+          "t": "(Motora binerken fısıldadı.) Haydar'ın adamı da geçti buradan. Bana baktı, tek parmağını kaldırdı, güldü. Yarın kardeşim. Hafta yarın doluyor."
+        }
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Cengo'yla Makbuz Sabri'ye dön, hesabı gör (Emekliler Kahvesi).",
+      "who": "kadir",
+      "motos": "ride",
+      "before": [
+        {
+          "action": "stopConvoy"
+        },
+        {
+          "placeNpc": "cengo",
+          "nearShop": "emekli",
+          "side": -3
+        }
+      ],
+      "speaker": "Makbuz Sabri",
+      "lines": [
+        "Koli hâlâ kolunun altında. Demek kuyumcu korktu. Korkan alıcı, pahalı alıcıdır.",
+        {
+          "who": "Burak",
+          "t": "Ben yolu geçtim. Nurtepe'nin ortasından, kapalı. Taksiti sil."
+        },
+        {
+          "when": {
+            "installmentsPaid": 4
+          },
+          "then": [
+            {
+              "t": "Sana tek taksit kaldı, onu silmem, o sonun taksiti. Ama taşıdın, hakkın var: üç yüz lira. Makbuzsuz.",
+              "effects": {
+                "money": 300
+              }
+            }
+          ],
+          "else": [
+            {
+              "t": "(Koçanı açtı, bir sayfayı yırttı, önünde dörde katladı.) Söz sözdür. Bir taksit silindi. Bugün cebinden değil, yüreğinden ödedin.",
+              "effects": {
+                "installmentOff": true
+              }
+            }
+          ]
+        },
+        {
+          "when": {
+            "flag": "koliSoz"
+          },
+          "then": [
+            "Sözün hâlâ geçerli. Bu gece o koli açılmayacak."
+          ],
+          "else": [
+            "Söz vermemiştin. O yüzden bu gece ben uyumayacağım. Sen de uyuma."
+          ]
+        },
+        {
+          "who": "Cengo",
+          "t": "Hadi kardeşim. Ben eve kadar gelmeyeyim, iki motor dikkat çeker. Kapını bu sefer gerçekten kilitle."
         }
       ],
       "after": [
         {
-          "effects": {
-            "item": [
-              "Çay ve şeker",
-              -1
-            ]
+          "clearNpc": "cengo"
+        },
+        {
+          "setTime": {
+            "hour": 22.5
           }
         },
         {
-          "effects": {
-            "item": "Yanık bidon"
-          }
+          "toast": [
+            "Gece oldu",
+            "Koliyi eve götür"
+          ]
         },
         "advance"
       ]
     },
     {
-      "d": "Bidonun nerede doldurulduğunu öğren: en yakın benzinlikteki pompacıya sor.",
-      "goto": {
-        "nearestShopType": "benzin"
-      },
-      "r": 7,
-      "speaker": "Pompacı",
+      "d": "Koliyi eve götür. Kimseye gösterme.",
+      "enter": "home",
+      "speaker": "Burak",
       "lines": [
+        "(Kapıyı iki kere kilitledin. Koliyi masaya koydun. Ev beş yıldır bu kadar sessiz değildi.)",
+        "(Kolinin altını çevirdin. Bantın ucunda küçücük bir yazı var. Bu yazıyı tanıyorsun. Yusuf'un yazısı.)",
+        "(\"Açma.\" Altında, daha küçük: \"Ben açtım.\")",
         {
-          "who": "Barış",
-          "t": "Abi, geçen gece kahve yangını için sizden tüp almıştık. Bir şey daha soracağım. Bu bidonu tanıyor musun?"
+          "who": "Burak",
+          "t": "(İki numaralı koli... Ama Yusuf'un eli buna da değmiş. Nasıl olur?)"
         },
-        "(Pompacı bidona baktı, sonra etrafına.) ...Yıldırım'ın bidonu. Kamyonlara mazot diye alırlar. O akşam mazot almadılar ama. Benzin aldılar.",
         {
-          "t": "Fişi duruyor. Ama başım derde girsin istemem.",
+          "t": "(Bandın ucu yarım kalkmış. Bir çekişlik işi var.)",
           "choices": [
             {
-              "t": "\"Yaşlı bir adam ölüyordu abi. Siz tüp verdiniz diye kurtuldu.\"",
+              "t": "(Elini bandın ucuna götür.)",
               "effects": {
                 "flags": {
-                  "bidon": true
+                  "koliMerak": true
                 }
               },
               "then": [
-                "...Haklısın. O gece uyuyamadım zaten. Al, fişin aslı. Saat 22.40, plaka da yazıyor."
+                "(Tam çekecektin. Kapı üç kere vuruldu.)"
               ]
             },
             {
-              "t": "Fiş için 300 ₺ uzat.",
-              "if": {
-                "money": 300
-              },
+              "t": "(Koliyi dolaba kaldır, üstüne battaniye ört.)",
               "effects": {
-                "money": -300,
                 "flags": {
-                  "bidon": true
+                  "koliMerak": false
                 }
               },
               "then": [
-                "(Parayı cebine attı.) Benden almadın bunu. Saat 22.40, plaka da üstünde."
-              ]
-            },
-            {
-              "t": "\"Boş ver abi, başını derde sokma.\"",
-              "then": [
-                "Sağ ol. Vallahi sağ ol. Allah o adamın belasını versin ama ben karışmayayım.",
-                "(Elinde yalnızca yanık bir bidon kaldı.)"
+                "(Dolabın kapağını kapattın. Tam o sırada kapı üç kere vuruldu.)"
               ]
             }
           ]
-        }
+        },
+        "(Delikten baktın. Kimse yok. Eşikte bir tespih tanesi duruyor. Nurtepe'nin tespihi değil bu. Daha eski, daha ağır.)"
       ],
       "after": [
-        {
-          "when": {
-            "flag": "bidon"
-          },
-          "then": [
-            {
-              "effects": {
-                "item": "Benzin fişi"
-              }
-            }
-          ]
-        },
-        "advance"
-      ]
-    },
-    {
-      "d": "Bulduklarını Köşe Kafe'de Deniz'e göster (Çeliktepe).",
-      "who": "deniz",
-      "speaker": "Deniz",
-      "lines": [
-        {
-          "when": {
-            "flag": "rusvet"
-          },
-          "then": [
-            "Tuna'dan para aldığını duydum Barış. Yüzüme bakıp anlatmanı beklerdim.",
-            {
-              "who": "Barış",
-              "t": "Anlatacağım. Ama önce şuna bak. Lütfen."
-            },
-            "(Deniz bidonu görünce sustu.)"
-          ],
-          "else": [
-            "Barış! Sabahtan beri kahvede çalışmışsın, üstün başın is. Otur, bir su iç."
-          ]
-        },
-        {
-          "when": {
-            "flag": "bidon"
-          },
-          "then": [
-            "Fiş, saat, plaka... Barış, bu kundaklama. Bunu mecliste kimse görmezden gelemez.",
-            "Fotoğraflarını çekiyorum. Aslı sende kalsın, kopyası bende. Birine bir şey olursa öbürü durur."
-          ],
-          "else": [
-            "Etiket Yıldırım'ın, evet. Ama Ferhat'ın avukatı 'çalınmış bidon' der, geçer.",
-            "Yine de fotoğrafını çekiyorum. Hiç yoktan iyidir."
-          ]
-        },
-        "Bir şey daha var. Kadir tek başına kahve yakmaz. Onu yıllardır bir şey Ferhat'a bağlıyor. Belki de babanın senediyle başladı bu iş.",
-        {
-          "who": "Barış",
-          "t": "Babamın senedi..."
-        },
-        "Annen bir şey biliyor olabilir. Bazen insanlar üzülmeyelim diye susar."
-      ],
-      "after": [
-        {
-          "when": {
-            "flag": "bidon"
-          },
-          "then": [
-            {
-              "effects": {
-                "flags": {
-                  "deniz": 1
-                }
-              }
-            }
-          ]
-        },
         "advance"
       ]
     }

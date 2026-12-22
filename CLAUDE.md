@@ -10,7 +10,8 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 
 ## Projenin durumu (Aralık 2026)
 - Repo: github.com/kartal10-cpu/kagithane-sokaklar (herkese açık). Canlı oyun: https://kartal10-cpu.github.io/kagithane-sokaklar/
-- Oyun baştan sona oynanıyor: 15 bölüm, birkaç farklı son, yan görevler, işler (kurye, taksi), mini oyunlar.
+- Hikâye baştan yazılıyor: 15 bölümün 1–6'sı hazır, 7–15 sırada (plan: `data/story/TASLAK.md`). Yayındaki oyunda hâlâ eski 15 bölüm var; yeni hâli 15 bölüm bitmeden yayınlanmaz.
+- Yan görevler, işler (kurye, garsonluk) ve mini oyunlar çalışıyor.
 - Vite + Three.js. Kod `src/` altında klasörlere bölünmüş; hikâye metinleri `data/story/` altında JSON dosyalarında.
 - İnsanlar kendi yaptığımız çizgi film modelleri, araçlar gerçek modeller, apartmanlar kodla çiziliyor.
 - Kayıt tarayıcıda (`localStorage`) tutuluyor; dosyaya indirilip geri yüklenebiliyor.
@@ -18,6 +19,10 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 ## Alınmış kararlar
 - Oyun web'de kalacak, Three.js ile devam edecek. Motor değişmeyecek.
 - **2. oyun olmayacak** (Kartal, Aralık 2026). Hikâye bu oyunda 15 bölümde bitecek; devam kodu sistemi koddan çıkarıldı. (Eski karar "önce sadece Bölüm 1" yerine artık yeni bölümler tek tek ekleniyor.)
+- **Ana karakter Burak** (Kartal, Aralık 2026): beş yıl sonra hapisten çıkar, evde tek yaşar, annesi ve kardeşi yok. 1. bölüm Kartal'ın kendi senaryosu.
+- **İdare – Nurtepe kavgası (Kartal, Aralık 2026; "savaş" denmez):** Burak'ın evi İdare'de, mahallenin abisi Sedat Abi, Nurtepe çetesinin başı Gökhan. Hamidiye'nin adı İdare, eski İdare'nin adı Telsizler oldu.
+- **Kayıp arkadaşın adı Yusuf; herkes racon keser gibi konuşur; Nurtepeliler geri adım atmaz (Kartal, Aralık 2026).** Cengo, Burak'ı cezaevinden iki CG ile alır, birini hediye eder; motorların 3.000 ₺ borcu Nurtepeli tefeci Haydar'a, süre bir hafta.
+- **Şehirden kalkanlar (Kartal, Aralık 2026):** otobüs, dolmuş, metro, taksi, bisiklet, Gülbahçe, Harmantepe, Şişli, Kuştepe, Beşiktaş, Telsizler (yerinde cezaevi var), sular (dere yeşil park, havuz çiçeklik oldu). Dükkânlar sadece on tür: bakkal, market, berber, kahvehane, çaycı, tamirci (tek: Rıfat Usta), modifiyeci, marketli benzinlik, kıyafetçi, kuyumcu.
 - Şimdilik backend ya da veritabanı yok. İleride bulut kaydı gerekirse Supabase kullanılacak, ama şimdi değil.
 - Her hafta oynanabilir yeni bir sürüm yayınlanacak.
 

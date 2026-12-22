@@ -20,9 +20,6 @@ import {
   playTone,
 } from './audio.js';
 
-// Oyuncu bisiklette mi? (bisiklette radyo çalmaz)
-export const onBicycle = () => ! !(player.car && player.car.spec && player.car.spec.bike);
-
 // ---- radyo istasyonları (üretken müzik) ----
 export const hicazScale = [62, 63, 66, 67, 69, 70, 72, 74, 75, 78, 79, 81];
 export const radioStations = [
@@ -99,13 +96,12 @@ export function desiredMusic() {
   if (isPaused) return 0;
   if (player.inside && player.inside !== 'home') {
     const it = player.inside.int;
-    if (it === 'kafe') {
+    if (it === 'cay') {
       return { st: 1, v: .45 };
     }
     if (it === 'kahve') return { st: 0, v: .4 };
     return 0;
   }
-  if (onBicycle()) return 0; // bisiklette radyo yok
   if (player.car && radioStations[musicState.st].id !== 'off') return { st: musicState.st, v: 1 };
   if (settings.walkMus && radioStations[musicState.st].id !== 'off') return { st: musicState.st, v: .6 };
   return 0;
@@ -143,10 +139,6 @@ export function musicTick() {
 }
 
 export function nextRadioStation() {
-  if (onBicycle()) {
-    toast('Radyo', 'Bisiklette radyo yok');
-    return;
-  }
   if (!player.car && !settings.walkMus) {
     toast('Radyo', 'Araçtayken R ile kanal değiştir');
     return;

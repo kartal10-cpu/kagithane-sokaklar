@@ -110,18 +110,18 @@ export function homeInteract() {
       setTimeout(() => toast('Haber bülteni', randomPick([
             'Kentsel dönüşüm tartışmaları sürüyor.',
             'Yarın hava ' + weatherTypes[weather.next].n.toLowerCase() + ' olacak.',
-            'Gülbahçe halı saha turnuvası başlıyor!',
+            'Emniyetevler halı saha turnuvası başlıyor!',
           ])), 900);
     } else if (k === 'koltuk') {
       toast('Koltuğa gömüldün', 'Biraz dinlendin');
     } else if (k === 'buzdolabi') {
       if (phoneState.sent['fr' + day]) {
-        toast('Buzdolabı boş', 'Yarın annen yine doldurur');
+        toast('Buzdolabı boş', 'Yarın Gülsüm Teyze yine bir şeyler bırakır');
       } else {
         phoneState.sent['fr' + day] = 1;
         needs.hun = Math.min(100, needs.hun + 40);
         needs.su = Math.min(100, needs.su + 40);
-        toast('Annenin dolmaları ve soğuk su!', 'Tokluk +40 · Su +40');
+        toast('Gülsüm Teyze\'nin dolmaları ve soğuk su!', 'Tokluk +40 · Su +40');
       }
     } else if (k === 'kitaplik') {
       if (phoneState.sent['bk' + day]) {
@@ -140,7 +140,7 @@ export function homeInteract() {
         applyTime();
       });
       setTimeout(
-        () => toast(randomPick(['Kazandın!', 'Kıl payı kaybettin.', 'Elif\'e yenildin!']), 'Moral yerinde'),
+        () => toast(randomPick(['Kazandın!', 'Kıl payı kaybettin.', 'Minik Ali\'ye yenildin!']), 'Moral yerinde'),
         900
       );
     }

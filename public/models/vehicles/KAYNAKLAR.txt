@@ -19,14 +19,6 @@ golf.glb     "2016 Volkswagen Golf GTI Clubsport - Pandem" - Ddiaz Design
              DİKKAT: Ticari kullanım yasak. Oyun para karşılığı satılırsa bu model çıkarılmalı.
              Küçültülmüş hâli de aynı lisansla (CC BY-NC-SA 4.0) paylaşılır.
 
-minibus.glb  "Mercedes Sprinter Passenger" - kuwalol93
-             https://sketchfab.com/3d-models/mercedes-sprinter-passenger-d3029b62317c4956bd0a28140ffef83d
-             Lisans: CC BY 4.0
-
-otobus.glb   "Low Poly Mercedes-Benz Citaro 530" - giosassets
-             https://sketchfab.com/3d-models/low-poly-mercedes-benz-citaro-530-881e83d1378c496eb8e42708a4ad3b96
-             Lisans: CC BY 4.0
-
 pcx.glb      "Honda PCX" - DevanirGrau
              https://sketchfab.com/3d-models/honda-pcx-cb4b2c153e204b88bd3848af1157eb47
              Lisans: CC BY 4.0
@@ -35,8 +27,4 @@ cg.glb       "Modifiyeli CG" - mfurkansen05
              https://sketchfab.com/3d-models/modifiyeli-cg-eeb628469c424398865d9e25acc7876e
              Lisans: CC BY 4.0
 
-bisiklet.glb "Classic Bicycle | LowPoly | Game ready" - by__Rx
-             https://sketchfab.com/3d-models/classic-bicycle-lowpoly-game-ready-da6507928c0c4a5c8776008cdb9f747e
-             Lisans: CC BY 4.0
-
-Marka ve model adları (Tofaş, Fiat, Volkswagen, Mercedes-Benz, Honda) sahiplerine aittir.
+Marka ve model adları (Tofaş, Fiat, Volkswagen, Honda) sahiplerine aittir.

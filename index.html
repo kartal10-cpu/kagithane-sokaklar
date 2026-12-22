@@ -8,15 +8,15 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="topL" class="hud"><div id="loc">Harmantepe</div><div id="street"></div></div>
-<div id="topR" class="hud"><div id="money">₺ 200</div><div id="clock">08:00</div><div id="wx"></div><div id="bag"></div><div id="needs"><span>Tokluk</span><i><em id="nHun"></em></i><span>Su</span><i><em id="nSu"></em></i></div></div>
+<div id="topL" class="hud"><div id="loc">Kağıthane</div><div id="street"></div></div>
+<div id="topR" class="hud"><div id="money">₺ 200</div><div id="debt"></div><div id="clock">08:00</div><div id="wx"></div><div id="bag"></div><div id="needs"><span>Tokluk</span><i><em id="nHun"></em></i><span>Su</span><i><em id="nSu"></em></i></div></div>
 <div id="obj" class="hud"><b id="oT">BÖLÜM 1</b><span id="oD"></span><div class="d" id="oX"></div></div>
 <div id="side" class="hud"></div>
 <div id="prompt" class="hud"></div>
 <div id="toast" class="hud"></div>
 <div id="speed" class="hud"></div>
 <canvas id="mini" width="380" height="380"></canvas>
-<div id="big"><canvas id="bigc" width="1000" height="1000"></canvas><div id="bigHint">Haritaya tıkla: işaret koy / kaldır · M veya ESC: kapat</div></div>
+<div id="big"><canvas id="bigc" width="2000" height="2000"></canvas><div id="bigHint">Haritaya tıkla: işaret koy / kaldır · M veya ESC: kapat</div></div>
 <div id="dlg"><div id="dWho"></div><div id="dTxt"></div><div id="dCh"></div><div id="dNext">E / Boşluk / tıkla → devam</div></div>
 <div id="card"><div class="k" id="cK"></div><h2 id="cH"></h2><p id="cP"></p><div><button id="cB">DEVAM</button></div></div>
 <div id="fade"></div>
@@ -29,10 +29,11 @@
 <div id="notif" role="status" aria-live="polite"></div>
 <div id="pause" role="dialog" aria-modal="true" aria-label="Duraklatma menüsü"><div id="ppan"></div></div>
 <div id="phone" aria-label="Telefon"><div id="pScr"><div class="psb"><span id="pTime">08:00</span><i></i><span>5G ▮▮▮</span></div><div id="pBody"></div></div><button id="pHome" aria-label="Ana ekran"></button></div>
+<div id="call" role="dialog" aria-label="Gelen arama"><i id="callAv"></i><b id="callN"></b><span id="callS"></span><button id="callB">Aç <kbd>E</kbd></button></div>
 <div id="credits" role="dialog" aria-modal="true" aria-label="Emeği geçenler"><div id="crPan" tabindex="-1"></div></div>
 <div id="start">
  <h1><span>KAĞITHANE</span>SOKAKLAR</h1>
- <div class="sub">Barış iki yıl sonra mahalleye döndü. Babasının tamirhanesi kapalı, kapıda bir borç senedi, derenin kenarında bir rezidans projesi. Mahalle aynı mahalle mi?</div>
+ <div class="sub">Burak beş yıl sonra hapisten çıktı. Eski dostlar onu bekliyor, eski hesaplar da. Çocukluk arkadaşı Yusuf ise kayıp: arkasında bir borç bırakmış, altında da Burak'ın imzası var.</div>
  <div class="keys"><kbd>W A S D</kbd> yürü / sür · <kbd>Shift</kbd> koş · <kbd>Fare</kbd> bak (tıkla: kilitle) · <kbd>E</kbd> konuş / gir · <kbd>F</kbd> araca bin · <kbd>M</kbd> harita · <kbd>1-4</kbd> seçim</div>
  <div class="row"><button id="bNew">YENİ OYUN</button><button id="bCont" class="alt" style="display:none">DEVAM ET</button></div>
  <div class="row small"><button id="bSaveFile" style="display:none">Kaydı indir</button><button id="bLoadFile" disabled>Dosyadan kayıt yükle</button><button id="bCredits">Emeği geçenler</button><input type="file" id="saveFileInput" accept=".json,application/json" hidden></div>

@@ -1,0 +1,7 @@
+Kağıthane Sokaklar - motor sesleri
+==================================
+Freesound'daki gerçek kayıtlardan kısa parçalar kesildi. Hepsi CC0 (serbest kullanım).
+
+xr125-*.wav      "motorcycle-xr-125-without-muffler-sound-exhaust-1" - DOD_IL     https://freesound.org/s/575651/
+honda125-*.wav   "Jerry Honda 125 slow follow & ride off" - 3bagbrew              https://freesound.org/s/574325/
+renault19-*.wav  "Renault 19 underhood acceleration" - lovretta                  https://freesound.org/s/141240/

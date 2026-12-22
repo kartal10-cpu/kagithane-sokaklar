@@ -30,6 +30,8 @@ export const CROWD = {
   y_dede:         { gender: 'm', tags: ['old', 'mustache'], shirt: LIGHT, jacket: COATS, pants: DARK, hairc: GRAY },
   y_esnaf:        { gender: 'm', tags: ['apron'], shirt: ['#efe9df', '#c9d6e0', '#a8584a', '#6a8a7a'], jacket: ['#2c6fbb', '#7a3b2e', '#3d7a5a'], pants: DARK, hairc: HAIR },
   y_futbolcu:     { gender: 'm', tags: ['player'], shirt: SHIRTS, pants: ['#26282e', '#f0f0ec'], hairc: HAIR },
+  y_esofman:      { gender: 'm', tags: ['crew'], shirt: LIGHT, jacket: SUITS, pants: 'jacket', hairc: HAIR, cap: CAPS },
+  y_esofman2:     { gender: 'm', tags: ['crew'], shirt: LIGHT, jacket: SUITS, pants: 'jacket', hairc: HAIR },
   y_kiz:          { gender: 'f', tags: ['casual', 'young'], shirt: SHIRTS, pants: JEANS, hairc: LADY_HAIR },
   y_uzunsac:      { gender: 'f', tags: ['casual', 'young'], shirt: LIGHT, jacket: SHIRTS, pants: JEANS, hairc: LADY_HAIR },
   y_abla:         { gender: 'f', tags: ['casual', 'apron'], shirt: LIGHT, jacket: LADY_COATS, pants: JEANS, hairc: LADY_HAIR },
@@ -48,7 +50,7 @@ export function pickCrowd(look, available) {
     : look.hairc === '#cccccc' || look.hairc === '#bbbbbb' ? 'old'
     : look.jacket && look.shirt === '#f2f2f0' ? 'office' : look.worker ? 'worker' : look.young ? 'young' : look.mustache ? 'mustache' : null;
   if (tag === 'kid') gender = null;     // çocukların adı hep "Çocuk"
-  const special = ['kid', 'player', 'apron', 'worker'];   // bunlar istenmedikçe çıkmaz
+  const special = ['kid', 'player', 'apron', 'worker', 'crew'];   // bunlar istenmedikçe çıkmaz
   const all = available.filter(n => !gender || CROWD[n].gender === gender);
   let list = all.filter(n => tag ? CROWD[n].tags.includes(tag) : !special.includes(CROWD[n].tags[0]));
   if (look.old && list.some(n => CROWD[n].tags.includes('old'))) list = list.filter(n => CROWD[n].tags.includes('old'));

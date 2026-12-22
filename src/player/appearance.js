@@ -56,12 +56,21 @@ export const clothingCatalog = {
       ['Lacivert', '#1f2a44'],
       ['Haki', '#4a5038'],
     ],
+    [
+      'Şeritli eşofman üstü',
+      300,
+      'track',
+      ['Siyah', '#1d1e24'],
+      ['Lacivert', '#23407a'],
+      ['Kırmızı', '#a02a24'],
+      ['Yeşil', '#1f5a3a'],
+    ],
     ['Kapüşonlu', 350, 'jacket', ['Gri', '#6a6e72'], ['Siyah', '#202020'], ['Yeşil', '#2f5f3f'], ['Mor', '#5a3a6a']],
   ],
   alt: [
     ['Kot pantolon', 350, 'pants', ['Mavi', '#2f4a72'], ['Siyah', '#1e1e22'], ['Açık mavi', '#5a7aa0']],
     ['Kumaş pantolon', 400, 'pants', ['Gri', '#5a5a5a'], ['Bej', '#a89a7a'], ['Siyah', '#202020']],
-    ['Eşofman', 200, 'pants', ['Siyah', '#1a1a1a'], ['Lacivert', '#1f2a44'], ['Gri', '#7a7a7a']],
+    ['Şeritli eşofman', 200, 'legs', ['Siyah', '#1d1e24'], ['Lacivert', '#23407a'], ['Gri', '#7a7a7a']],
   ],
   sapka: [
     ['Kasket', 180, 'cap', ['Gri', '#5a5a5a'], ['Kahve', '#5a4030'], ['Siyah', '#1f1f1f']],
@@ -88,8 +97,12 @@ export function clothMenu() {
                   } else if (it[2] === 'cap') {
                     places.look.cap = c;
                     places.look.capType = 'kasket';
-                  } else if (it[2] === 'jacket') {
+                  } else if (it[2] === 'jacket' || it[2] === 'track') {
                     places.look.jacket = c;
+                    places.look.track = it[2] === 'track';
+                  } else if (it[2] === 'pants' || it[2] === 'legs') {
+                    places.look.pants = c;
+                    places.look.legStripe = it[2] === 'legs';
                   } else {
                     places.look[it[2]] = c;
                   }
@@ -145,6 +158,7 @@ export function barberMenu() {
     {
       t: 'Nasıl keselim?',
       ch: [
+        st('Keko tıraşı', 120, () => places.look.hs = 'keko'),
         st('Kısa kesim', 100, () => places.look.hs = 'short'),
         st('Uzun saç', 150, () => places.look.hs = 'long'),
         st('Kıvırcık', 150, () => places.look.hs = 'curly'),

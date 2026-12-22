@@ -12,16 +12,17 @@ import { createPerson } from '../world/models.js';
 import { makeParkedCar } from '../npc/population.js';
 import { createNameTag, npcDefs, setNpcPosition } from '../npc/npcs.js';
 import { enterOrExitCar } from '../core/input.js';
-import { currentStep } from './story.js';
+import { currentStep, stepTarget } from './story.js';
 
 const WALL_HEIGHT = 5, GATE_HALF = 2.6;
 const CENGO_MOTO = "Cengo'nun CG'si", CG_COLOR = '#b32b25';
+const DISMOUNT = 25; // hedefe bu kadar yakında inilirse yol bitmiş sayılır (m)
 const RIDE_GAP = 7; // Cengo arkadan gelirken bıraktığı mesafe (m)
 // Bunlar kayda yazılmaz, adım yeniden başlayınca yine kurulur.
 let cengoMoto = null; // Cengo'nun duran motoru
 let giftMoto = null; // Burak'a vereceği motor
 let ride = null; // Cengo'nun yolda, üstünde kendisiyle giden motoru
-let arrived = false; // büfeye varıldı: konuşma sürerken yeniden yola çıkmasın
+let arrivedStep = null; // yolu biten adım: konuşma sürerken Cengo yeniden yola çıkmasın
 
 // Adanın içini duvarla çevirir: kapı doğuda (Değirmen Caddesi), dört köşede kule, ortada koğuş binası. Çevresinde
 // kaldırım kalır, yayalar duvara girmez.
@@ -127,11 +128,8 @@ export function prisonTick(dt) {
     cengoMoto = parkMoto(gateSpot(1), CENGO_MOTO, CG_COLOR);
     setNpcPosition('cengo', places.prison.x - .2, places.prison.z - 5);
   }
-  if (mode !== 'ride') {
-    arrived = false;
-    return;
-  }
-  if (arrived) return;
+  if (mode !== 'ride') arrivedStep = null;
+  if (mode !== 'ride' || arrivedStep === st) return;
   if (!ride) {
     // motoru yakında duruyorsa oradan, yoksa oyuncunun yanından yola çıkar
     const near = cengoMoto && Math.hypot(cengoMoto.x - player.x, cengoMoto.z - player.z) < 40;
@@ -141,6 +139,9 @@ export function prisonTick(dt) {
     startRide(spot);
   }
   followPlayer(dt);
+  // oyuncu gideceği yerde motordan indiyse Cengo da yanaşıp iner, konuşmayı ayakta bekler
+  const t = stepTarget();
+  if (st.who && !player.car && ride.v < 1 && t && Math.hypot(t.x - player.x, t.z - player.z) < DISMOUNT) stopConvoy();
 }
 
 // Cengo hediyeyi verir: öndeki CG oyuncunun olur, Cengo kendi motoruna biner.
@@ -201,13 +202,22 @@ export function stopConvoy(spot) {
     player.car.v = 0;
     enterOrExitCar();
   }
-  arrived = true;
+  arrivedStep = currentStep();
   npcs.cengo.m.visible = true;
   if (!ride) return;
   scene.remove(ride.m);
   cengoMoto = parkMoto(spot || findCurbSpot(ride.x, ride.z, true) || ride, CENGO_MOTO, CG_COLOR);
   cengoMoto.keep = false; // oyuncu uzaklaşınca silinebilir
   ride = null;
+  if (!spot) standBesideMoto(cengoMoto);
+}
+
+// Cengo motorunun kaldırım tarafında durur.
+function standBesideMoto(c) {
+  const sides = [1, -1].map(k => ({ x: c.x + Math.cos(c.h) * k * 1.2, z: c.z - Math.sin(c.h) * k * 1.2 }));
+  const onBlock = p => cityBlocks.some(b => p.x > b.x0 && p.x < b.x1 && p.z > b.z0 && p.z < b.z1);
+  const p = sides.find(onBlock) || sides[0];
+  setNpcPosition('cengo', p.x, p.z);
 }
 
 export function arriveAtKiosk() {

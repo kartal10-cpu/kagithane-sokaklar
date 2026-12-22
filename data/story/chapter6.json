@@ -381,11 +381,6 @@
       "before": [
         {
           "action": "stopConvoy"
-        },
-        {
-          "placeNpc": "cengo",
-          "nearShop": "emekli",
-          "side": -3
         }
       ],
       "speaker": "Makbuz Sabri",

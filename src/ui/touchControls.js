@@ -10,6 +10,7 @@ import {
   interact,
   isMapOpen,
   joystick,
+  pedals,
   runToggle,
   setRunToggle,
   toggleMap,
@@ -82,6 +83,11 @@ function moveCamera(e) {
 }
 
 function release(e) {
+  const name = pedalFingers[e.pointerId];
+  if (name) {
+    delete pedalFingers[e.pointerId];
+    pedals[name] = Object.values(pedalFingers).includes(name);
+  }
   if (e.pointerId === joystick.id) releaseJoystick();
   if (cameraFinger && e.pointerId === cameraFinger.id) cameraFinger = null;
 }
@@ -97,6 +103,22 @@ function onPress(id, action) {
     e.preventDefault();
     action();
   });
+}
+
+// Basılı tutulan düğme (GAZ, FREN, KALDIR): parmak nereye kayarsa kaysın, kalkana kadar basılı sayılır.
+const pedalFingers = {};
+function onHold(id, name) {
+  stopGhostClick(byId(id));
+  byId(id).addEventListener('pointerdown', e => {
+    e.preventDefault();
+    pedalFingers[e.pointerId] = name;
+    pedals[name] = true;
+  });
+}
+
+function releasePedals() {
+  for (const id in pedalFingers) delete pedalFingers[id];
+  pedals.gas = pedals.brake = pedals.wheelie = false;
 }
 
 function setLabel(id, text) {
@@ -121,6 +143,7 @@ function updateButtons() {
   const prompt = byId('prompt').style.display === 'none' ? '' : byId('prompt').innerHTML;
   document.body.classList.toggle('uiopen', busy);
   document.body.classList.toggle('driving', driving);
+  document.body.classList.toggle('onmoto', driving && !!player.car.spec.moto);
   byId('tE').classList.toggle('dim', !prompt.includes('<kbd>E') && !pitch.join);
   byId('tF').classList.toggle('dim', !driving && !prompt.includes('<kbd>ARAÇ'));
   setLabel('tF', driving ? 'İN' : 'ARAÇ');
@@ -131,6 +154,7 @@ function updateButtons() {
     if (joystick.id !== null) releaseJoystick();
     cameraFinger = null;
   }
+  if (busy || cutscene.on || !driving) releasePedals();
 }
 
 function adaptTexts() {
@@ -187,6 +211,9 @@ if (isTouch) {
   onPress('tF', enterOrExitCar);
   onPress('tR', () => player.car ? honkHorn() : setRunToggle(!runToggle));
   onPress('tJ', () => player.car ? nextRadioStation() : jump());
+  onHold('tG', 'gas');
+  onHold('tB', 'brake');
+  onHold('tW', 'wheelie');
   onPress('mini', openMap);
   // telefonun dışına dokunmak telefonu kapatır (yatayda "Telefon" düğmesi telefonun altında kalıyor)
   document.addEventListener('pointerdown', e => {

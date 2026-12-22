@@ -120,7 +120,7 @@ body:not(.on) #hudBtns{display:none}
 #bigc{cursor:crosshair}
 @media (max-width:600px){#phone{right:50%;transform:translateX(50%);width:min(316px,94vw)}.hb{padding:6px 10px}}
 #wx{font-size:13px;font-weight:600;opacity:.9}
-#radio{position:fixed;left:50%;bottom:170px;transform:translate(-50%,20px);background:rgba(15,12,9,.85);border:1px solid #6b5940;border-radius:20px;padding:8px 18px;font-size:15px;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap;z-index:5}
+#radio{position:fixed;left:50%;bottom:215px;transform:translate(-50%,20px);background:rgba(15,12,9,.85);border:1px solid #6b5940;border-radius:20px;padding:8px 18px;font-size:15px;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap;z-index:5}
 #radio.on{opacity:1;transform:translate(-50%,0)}#radio b{color:#f2b134}#radio span{opacity:.8}#radio small{display:block;text-align:center;font-size:11px;opacity:.6}
 #speed{display:none!important}
 #carhud{position:fixed;right:216px;bottom:16px;width:196px;background:rgba(15,12,9,.78);border:1px solid #5b4a35;border-radius:12px;padding:8px 12px 9px;display:none;z-index:4;pointer-events:none}
@@ -130,6 +130,17 @@ body.on #carhud.on{display:block}
 .chRow .spd b{font-size:34px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}.chRow .spd small{font-size:12px;opacity:.75;margin-left:4px}
 .chRow .lim{width:40px;height:40px;border-radius:50%;background:#fff;border:5px solid #d62b20;color:#111;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;text-shadow:none}
 .cbar{display:flex;align-items:center;gap:8px;font-size:11px;margin-top:4px}.cbar span{width:38px;opacity:.8}.cbar i{flex:1;height:7px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden;display:block}.cbar em{display:block;height:100%;width:50%;background:#8fdc7a;border-radius:4px}
+.gear{text-align:center;width:34px}.gear b{font-size:20px;font-weight:900;line-height:1;color:#f2b134;display:block}.gear i{display:block;height:5px;margin-top:3px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden}.gear em{display:block;height:100%;width:0;background:#f2b134}
+/* --p: pedala ne kadar basıldığı (aşağıdan yukarı dolar) */
+.ped{--p:0%;--c:#4fbf5f;background:linear-gradient(to top,var(--c) var(--p),rgba(255,255,255,.1) var(--p))}.ped.fren{--c:#e04a3a}
+/* sol alttaki pedallar: solda geniş fren, sağda uzun gaz; basınca aşağı iner ve dolar */
+#pedals{position:fixed;left:26px;bottom:22px;display:none;align-items:flex-end;gap:16px;z-index:4;pointer-events:none}
+body.on #carhud.on+#pedals{display:flex}
+.pedal{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.8px;text-shadow:0 1px 3px #000}
+.pedal .ped{position:relative;display:block;width:78px;height:70px;border:3px solid #b9b4aa;border-radius:10px;background-color:#1d1a17;box-shadow:0 7px 0 #0c0a08,0 10px 16px rgba(0,0,0,.5);transform:translateY(calc(var(--p)*.1))}
+.pedal .ped.gaz{width:54px;height:112px}
+.pedal .ped::after{content:"";position:absolute;inset:9px 8px;border-radius:4px;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.34) 0 4px,transparent 4px 12px)}
+#tB,#tG,#tW{display:none}
 #chK{font-size:10px;opacity:.5;margin-top:3px}body.touch #chK{display:none}#chI{font-size:11px;margin-top:5px;color:#f2b134;min-height:13px}
 #chase{position:fixed;top:58px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#c0392b,#1f4e9a);padding:8px 20px;border-radius:20px;font-weight:800;font-size:15px;display:none;z-index:6;letter-spacing:.4px;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 #chase.on{display:block;animation:chp .5s infinite alternate}@keyframes chp{to{filter:brightness(1.35)}}

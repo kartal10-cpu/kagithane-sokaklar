@@ -229,6 +229,12 @@ export const soundEffects = {
     playNoiseHit(t, .25, .35 * k, 'lowpass', 1800, 1, sfxBus);
     playNoiseHit(t + .02, .4, .12 * k, 'highpass', 4000, 1, sfxBus);
   },
+  wheelDrop() {
+    if (!audioCtx) return;
+    const t = audioNow();
+    playTone('sine', 95, t, .003, .35, .14, sfxBus, 45);
+    playNoiseHit(t, .08, .16, 'bandpass', 1300, 1, sfxBus);
+  },
   blip() {
     if (!audioCtx) return;
     playTone('sine', 660, audioNow(), .003, .035, .05, sfxBus);

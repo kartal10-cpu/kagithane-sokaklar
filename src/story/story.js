@@ -19,7 +19,6 @@ import chapter6Data from '../../data/story/chapter6.json';
 import {
   currentJob,
   soundEffects,
-  giveYusufMotor,
   arriveAtKiosk,
   giveCg,
   playChapterCutscene,
@@ -38,7 +37,6 @@ export let chapters = [];
 // Hikâye JSON dosyalarının ({"action": "isim"}) ile çağırdığı, kod gerektiren olaylar ve hedefler.
 const storyActions = {
   advance: () => advanceStory(),
-  giveYusufMotor: () => giveYusufMotor(),
   // Takipte araç bulunsun diye Cengo arabasını Jilet Modifiye'nin önüne bırakır
   gokhanCar: () => spawnStoryCar('jilet', "Cengo'nun Doğan'ı"),
   spawnTamerCar: () => spawnTamerCar(),

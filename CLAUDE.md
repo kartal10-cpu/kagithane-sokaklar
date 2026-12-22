@@ -19,9 +19,9 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 ## Alınmış kararlar
 - Oyun web'de kalacak, Three.js ile devam edecek. Motor değişmeyecek.
 - **2. oyun olmayacak** (Kartal, Aralık 2026). Hikâye bu oyunda 15 bölümde bitecek; devam kodu sistemi koddan çıkarıldı. (Eski karar "önce sadece Bölüm 1" yerine artık yeni bölümler tek tek ekleniyor.)
-- **Ana karakter Burak** (Kartal, Aralık 2026): beş yıl sonra hapisten çıkar, evde tek yaşar, annesi ve kardeşi yok. 1. bölüm Kartal'ın kendi senaryosu.
+- **Ana karakter Burak** (Kartal, Aralık 2026): beş yıl sonra hapisten çıkar, evde tek yaşar, annesi ve kardeşi yok. Görünüşü hırt: keko tıraşı, Cengo gibi şeritli eşofman takımı. 1. bölüm Kartal'ın kendi senaryosu.
 - **İdare – Nurtepe kavgası (Kartal, Aralık 2026; "savaş" denmez):** Burak'ın evi İdare'de, mahallenin abisi Sedat Abi, Nurtepe çetesinin başı Gökhan. Hamidiye'nin adı İdare, eski İdare'nin adı Telsizler oldu.
-- **Kayıp arkadaşın adı Yusuf; herkes racon keser gibi konuşur; Nurtepeliler geri adım atmaz (Kartal, Aralık 2026).** Cengo, Burak'ı cezaevinden iki CG ile alır, birini hediye eder; motorların 3.000 ₺ borcu Nurtepeli tefeci Haydar'a, süre bir hafta.
+- **Kayıp arkadaşın adı Yusuf; herkes racon keser gibi konuşur; Nurtepeliler geri adım atmaz (Kartal, Aralık 2026).** Cengo, Burak'ı cezaevinden iki CG ile alır, birini hediye eder; hediye CG'nin 2.000 ₺ borcu Nurtepeli tefeci Haydar'a, süre bir hafta (Cengo'nun kendi CG'si borçsuz). Yusuf'un motoru Burak'a verilmez, Rıfat Usta'da kalır. Nurtepe'de ve İdare'de köşe başını tutan eşofmanlı gençler var.
 - **Şehirden kalkanlar (Kartal, Aralık 2026):** otobüs, dolmuş, metro, taksi, bisiklet, Gülbahçe, Harmantepe, Şişli, Kuştepe, Beşiktaş, Telsizler (yerinde cezaevi var), sular (dere yeşil park, havuz çiçeklik oldu). Dükkânlar sadece on tür: bakkal, market, berber, kahvehane, çaycı, tamirci (tek: Rıfat Usta), modifiyeci, marketli benzinlik, kıyafetçi, kuyumcu.
 - Şimdilik backend ya da veritabanı yok. İleride bulut kaydı gerekirse Supabase kullanılacak, ama şimdi değil.
 - Her hafta oynanabilir yeni bir sürüm yayınlanacak.

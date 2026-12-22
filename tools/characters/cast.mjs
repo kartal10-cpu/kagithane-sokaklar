@@ -2,8 +2,9 @@
 // split: true → kıyafet ve saç ayrı parçalar olur, oyunda renkleri değişebilir (Barış'ın giyim mağazası için).
 const fat = { belly: [17.5, 18, 15.5], hips: [17, 11, 13.5] };
 export const CAST = {
-  baris: { split: true, sleeve: 'short', untucked: true, hair: ['quiff', 'bob', 'curly', 'sides'], cap: true, beanie: true, beard: true, mustache: 'mid', jacket: { type: 'open', collar: true, long: 8 }, stubble: .3, sneaker: true, leg: .9, smile: 1.2,
-    colors: { iris: '#5a3a20', shoe: '#c9c9c4', sole: '#f0f0ec' } },
+  baris: { split: true, sleeve: 'short', untucked: true, hair: ['keko', 'fade', 'quiff', 'bob', 'curly', 'sides'], cap: true, beanie: true, beard: true, mustache: 'mid', jacket: { type: 'open', collar: true, long: 8 },
+    track: { type: 'zip', stripes: true, long: 8, zipTo: .72 }, legStripe: true, necklace: true, browCut: true, stubble: .6, sneaker: true, leg: .9, smile: .7, lid: 1.8, brow: [7.2, 8.9, 7, 1.4],
+    colors: { iris: '#5a3a20', shoe: '#c0392b', sole: '#f0f0ec' } },
   husnu: { bags: true, ...fat, sleeve: 'roll', collar: true, vest: true, cap: true, hair: 'sides', mustache: 'big', stubble: .3, smile: .6, colors: { shirt: '#dfe3e6', vest: '#6b4a36', pants: '#4a4d57', hair: '#c9c7c2', brow: '#a9a6a0', mustache: '#d6d3cd', cap: '#4b4a4d', stubble: '#a58a7c' } },
   cengo: { sleeve: 'long', hair: 'messy', jacket: { type: 'zip', stripes: true }, legStripe: true, sneaker: true, stubble: .5, smile: 1.8, brow: [8, 9, 7, 1.35], chest: [17.5, 16, 12], colors: { shirt: '#1f1f1f', jacket: '#23407a', pants: '#23407a', hair: '#1d1611', shoe: '#c0392b', sole: '#f0f0ec', skin: '#cf9468' } },
   sukru: { bags: true, ...fat, sleeve: 'roll', collar: true, bib: 'apron', hair: 'sides', mustache: 'big', stubble: .4, smile: 1.4, jaw: 12.4, cheek: 5.2, colors: { shirt: '#efe9df', bib: '#2c6fbb', pants: '#4a4540', hair: '#5a4a3a', skin: '#dda680' } },

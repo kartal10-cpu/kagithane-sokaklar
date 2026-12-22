@@ -5,7 +5,7 @@
       "items": [
         { "name": "Fikir, tasarım ve yapım", "by": "Kartal" },
         { "name": "Kodlama yardımı", "by": "Claude (Anthropic)" },
-        { "name": "Müzik ve sesler", "by": "Oyunun içinde kodla üretiliyor" },
+        { "name": "Müzik ve diğer sesler", "by": "Oyunun içinde kodla üretiliyor" },
         { "name": "Hikâye kişileri ve sokaktaki insanlar", "by": "Bu oyun için kodla üretildi" }
       ]
     },
@@ -26,6 +26,15 @@
         { "name": "Polis arabası (Car Kit)", "by": "Kenney", "license": "CC0", "url": "https://www.kenney.nl" },
         { "name": "İnsan hareketleri, iskelet ve yedek karakterler", "by": "Mixamo (Adobe)", "url": "https://www.mixamo.com" },
         { "name": "Asfalt ve kaldırım dokuları", "by": "Poly Haven", "license": "CC0", "url": "https://polyhaven.com" }
+      ]
+    },
+    {
+      "title": "MOTOR SESLERİ (FREESOUND)",
+      "note": "Gerçek motor kayıtlarından kısa parçalar kesildi.",
+      "items": [
+        { "name": "XR 125 (CG'de)", "by": "DOD_IL", "license": "CC0", "url": "https://freesound.org/s/575651/" },
+        { "name": "Honda 125 (PCX'te)", "by": "3bagbrew", "license": "CC0", "url": "https://freesound.org/s/574325/" },
+        { "name": "Renault 19 (otomobillerde)", "by": "lovretta", "license": "CC0", "url": "https://freesound.org/s/141240/" }
       ]
     },
     {

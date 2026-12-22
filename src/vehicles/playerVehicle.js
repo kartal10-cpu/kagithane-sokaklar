@@ -29,6 +29,16 @@ import { weather } from '../world/weather.js';
 import { msToKmh, vehicleSpecs, vehicleSpecsByName, applySeatPose } from './vehicleModels.js';
 import { resetRigPose, setRideVehicle } from '../world/peopleAssets.js';
 import { vehicleHalfSize, pushOutOfVehicleBox } from './vehicleBox.js';
+import {
+  gearLabel,
+  pedalSpeed,
+  placeOnRoad,
+  resetDrivetrain,
+  updateBrakeLamps,
+  updateGears,
+  updatePedals,
+  updateWheelie,
+} from './drivetrain.js';
 import { signals, buildSignals, setSignalTime, signalState, signalTime, updateSignalLamps } from './trafficLights.js';
 import { speedCameras, buildSpeedCameras } from './speedCameras.js';
 import {
@@ -96,13 +106,10 @@ export function driveCar(dt, ix, iz) {
   const grip = 1 - .22 * weather.wet - .38 * weather.acc;
   const maxV = sp.max * skillMultiplier('drive', .035) * (1 - .42 * Math.min(1, c.dmg)) * (dry ? .07 : 1);
   const v0 = c.v;
-  if (iz > 0 && !dead) {
-    c.v += (c.v < 0 ? 20 : sp.acc * (dry ? .3 : 1)) * dt;
-  } else if (iz < 0 && !dead) {
-    c.v -= (c.v > 0 ? 20 * (.55 + .45 * grip) : 6) * dt;
-  } else {
-    c.v *= Math.pow(.55 + .2 * (1 - grip), dt);
-  }
+  const push = dead ? 0 : Math.max(-1, Math.min(1, iz));
+  updatePedals(c, dt, push);
+  c.v = pedalSpeed(c, dt, push, sp, { grip, dry, max: maxV });
+  updateWheelie(c, dt, push);
   if ((dead || dry) && iz && !c.warned) {
     c.warned = true;
     toast(
@@ -115,7 +122,8 @@ export function driveCar(dt, ix, iz) {
   // Gerçekçi dönüş: direksiyon (c.steer, radyan) yavaş yavaş kırılır ve bırakınca toplanır. Araç kendi ortasında
   // fırıl fırıl dönmez; dönüş hızı = hız ÷ dingil mesafesi × tan(direksiyon). Yani durunca dönmez, yavaşken dar,
   // hızlıyken geniş döner (hızlanınca direksiyon daha az kırılır).
-  const steerBase = (sp.moto ? .35 : .6 * (sp.turn / 2)) * skillMultiplier('drive', .03), steerFade = sp.moto ? 12 : 14;
+  const steerBase = (sp.moto ? .35 : .6 * (sp.turn / 2)) * skillMultiplier('drive', .03) *
+    (c.wheelie > .1 ? .45 : 1), steerFade = sp.moto ? 12 : 14;
   const steerTarget = -ix * steerBase / (1 + (c.v / steerFade) ** 2);
   c.steer = c.steer || 0;
   const steerRate = (ix && Math.sign(steerTarget) === Math.sign(c.steer) ? 2.2 : 3.5) * dt;
@@ -212,15 +220,15 @@ export function driveCar(dt, ix, iz) {
   if (c.fuel <= 0 && !c.dryT) {
     c.dryT = 1;
   }
-  c.m.position.set(c.x, 0, c.z);
+  updateGears(c, dt, maxV);
+  updateBrakeLamps(c, c.braking > .05);
   const lean = sp.moto ? -ix * Math.min(1, Math.abs(c.v) / 10) * .4 : Math.max(-.05, Math.min(.05, -ix * c.v * .004));
-  c.m.rotation.set(0, c.h, lean, 'YXZ');
+  placeOnRoad(c.m, c, lean);
   player.x = c.x;
   player.z = c.z;
   if (sp.moto) {
     const st = c.m.userData.seat, bk = st ? -st[1] : .25, sy = st && player.m.userData.rig ? st[0] - .7 : .3;
-    player.m.position.set(c.x - Math.sin(c.h) * bk, sy, c.z - Math.cos(c.h) * bk);
-    player.m.rotation.set(0, c.h, lean, 'YXZ');
+    placeOnRoad(player.m, c, lean, sy, bk);
     applySeatPose(player.m);
     setRideVehicle(player.m, c.m);
   }
@@ -353,10 +361,12 @@ export function onEnterCar(c) {
   }
   if (nightFactor() > .5 || weather.fog > .5) toggleLights(true);
   byId('carhud').classList.add('on');
+  byId('chK').textContent = (c.spec.moto ? 'Boşluk ön kaldır · ' : '') + 'L far · H korna · Z/X sinyal · R radyo';
 }
 
 export function onExitCar(c) {
   if (c.lights) toggleLights(false);
+  resetDrivetrain(c);
   if (c.blinkM) {
     c.blink = null;
     for (const b of c.blinkM) b.material.emissiveIntensity = 0;
@@ -534,6 +544,11 @@ export function updateCarHud() {
   byId('chF').style.background = c.fuel < .15 ? '#e74c3c' : '#8fdc7a';
   byId('chD').style.width = Math.round(c.dmg * 100) + '%';
   byId('chN').textContent = c.name;
+  byId('chV').textContent = gearLabel(c);
+  byId('chR').style.width = Math.round((c.rpm || 0) * 100) + '%';
+  for (const [pedal, ids] of [[c.gas, ['chG', 'tG']], [c.brake, ['chB', 'tB']]]) {
+    for (const id of ids) byId(id).style.setProperty('--p', Math.round((pedal || 0) * 100) + '%');
+  }
   byId('chI').textContent = (c.lights ? '◉ Far ' : '') +
     (c.blink === 'L' ? '◀ ' : c.blink === 'R' ? '▶ ' : '') +
     (phoneState.fines > 0 ? 'Ceza: ₺' + phoneState.fines.toLocaleString('tr-TR') : '');

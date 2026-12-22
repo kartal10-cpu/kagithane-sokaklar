@@ -9,21 +9,21 @@
   ],
   "steps": [
     {
-      "d": "Derya seninle konuşmak istiyor (Derya'nın Çay Ocağı).",
+      "d": "Derya seni çağırıyor (Derya'nın Çay Ocağı).",
       "who": "deniz",
       "speaker": "Derya",
       "lines": [
-        "Geldin. Otur, çay koydum. Bu çay sohbet çayı değil, uyarı çayı.",
-        "Sabri'nin kapalı kolisini en son Yusuf taşıdı. Buradan geçti, bardağını yarım bıraktı. O bardağı hâlâ kaldırmadım.",
+        "Otur, çay koydum. Seni uyaracağım.",
+        "O koliyi en son Yusuf taşıdı. Sonra yok oldu.",
         {
           "who": "Burak",
-          "t": "Kolinin içinde ne var?"
+          "t": "İçinde ne var?"
         },
         {
-          "t": "Bilen konuşmuyor, konuşan bilmiyor. Ben sana yolu söylerim, yürüyecek olan sensin. Ne yapacaksın?",
+          "t": "Bilmiyorum. Taşıyacak mısın?",
           "choices": [
             {
-              "t": "\"Taşıyacağım. Yusuf'un yolundan gidersem Yusuf'a varırım.\"",
+              "t": "\"Taşıyacağım. Yusuf'u böyle bulurum.\"",
               "effects": {
                 "flags": {
                   "deniz": 1,
@@ -31,23 +31,23 @@
                 }
               },
               "then": [
-                "(Bardağına bir şeker attı.) Yusuf'tan akıllıca bir laf. Yusuf kadar da tehlikeli."
+                "Akıllıca. Ama tehlikeli."
               ]
             },
             {
-              "t": "\"Taşıyacağım. Haydar kapıda, taksit kapıda.\"",
+              "t": "\"Taşıyacağım. Para lazım.\"",
               "effects": {
                 "flags": {
                   "koliNiyet": "para"
                 }
               },
               "then": [
-                "Borç adamı yola sokar, ama yolu seçtirmez. Gözünü açık tut."
+                "Gözünü açık tut o zaman."
               ]
             }
           ]
         },
-        "Bir şey olursa buraya gel. Bu ocağın arka kapısı var. Herkese söylemem."
+        "Sıkışırsan buraya gel. Arka kapı var."
       ],
       "after": [
         "advance"
@@ -58,17 +58,17 @@
       "who": "kadir",
       "speaker": "Makbuz Sabri",
       "lines": [
-        "Vaktinde geldin. Koli burada. Üstünde makbuz, altında benim sözüm var.",
-        "Teslim yeri Altın Kuyumcu. Yol Nurtepe'den geçiyor. Öbür yolda soran çok olur.",
+        "Koli burada Burak Bey.",
+        "Altın Kuyumcu'ya gidecek. Nurtepe'nin içinden.",
         {
           "who": "Burak",
-          "t": "Nurtepe'den İdareli geçmez. Bunu sen de biliyorsun."
+          "t": "Nurtepe'den beni geçirmezler."
         },
         {
-          "t": "Biliyorum. O yüzden ucuz iş değil: bir taksit silinir. Kural yine aynı: açma, sallama, sorma.",
+          "t": "O yüzden bir taksit siliyorum. Açma, sorma.",
           "choices": [
             {
-              "t": "\"Sözüm söz. Kapalı alır, kapalı veririm.\"",
+              "t": "\"Söz. Açmam.\"",
               "effects": {
                 "flags": {
                   "koliSoz": true,
@@ -76,11 +76,11 @@
                 }
               },
               "then": [
-                "(Elini uzattı.) Bu sıkışmanın makbuzu yok. En ağırı da budur."
+                "(Elini uzattı.) Tamamdır."
               ]
             },
             {
-              "t": "\"Taşırım. Ama söz vermem. Koli kokarsa bırakırım.\"",
+              "t": "\"Taşırım ama söz vermem.\"",
               "effects": {
                 "flags": {
                   "koliSoz": false,
@@ -88,21 +88,21 @@
                 }
               },
               "then": [
-                "(Uzun uzun baktı.) Söz vermeyen adam da dürüst adamdır. İşime gelmez ama saygı duyarım."
+                "(Uzun uzun baktı.) Dürüstsün. İşime gelmez."
               ]
             }
           ]
         },
         {
           "who": "",
-          "t": "(Koli küçük ama ağır. Üstündeki makbuzda tarih yok, sadece bir numara var: 2.)",
+          "t": "(Küçük ama ağır. Üstünde bir numara var: 2.)",
           "effects": {
             "item": "Kapalı koli"
           }
         },
         {
           "who": "Burak",
-          "t": "(İki numara. Bir numarayı Yusuf taşımıştı.)"
+          "t": "(Birinciyi Yusuf taşımıştı.)"
         }
       ],
       "after": [
@@ -110,21 +110,21 @@
       ]
     },
     {
-      "d": "Nurtepe'ye tek gitme. Cengo'ya haber ver (Çınaraltı Kahvesi).",
+      "d": "Cengo'ya haber ver (Çınaraltı Kahvesi).",
       "who": "cengo",
       "speaker": "Cengo",
       "lines": [
-        "Koltuğunun altındaki ne kardeşim? ...Söyleme. Sabri'nin makbuzunu bu mesafeden tanırım.",
+        "O ne lan koltuğunun altında? ...Sabri'nin, değil mi?",
         {
           "who": "Burak",
-          "t": "Nurtepe'den geçecek. Sen karışma, benim işim bu."
+          "t": "Nurtepe'den geçecek. Sen karışma."
         },
-        "Benim getirdiğim motorun borcu için taşıyorsun, bir de \"karışma\" mı diyorsun? Beş sene seni bekledim, beş dakika yalnız bırakmam.",
+        "Yok ya? Tek mi gideceksin? Geliyorum.",
         {
-          "t": "Sedat Abi'nin haberi var mı?",
+          "t": "Sedat Abi biliyor mu?",
           "choices": [
             {
-              "t": "\"Yok. Dönünce ben söylerim, yüzüne.\"",
+              "t": "\"Yok. Dönünce söylerim.\"",
               "effects": {
                 "flags": {
                   "sedatHaber": false,
@@ -132,11 +132,11 @@
                 }
               },
               "then": [
-                "Ağır olacak o konuşma. Yanında dururum."
+                "Kızacak. Yanında dururum iki gözüm."
               ]
             },
             {
-              "t": "\"Ara, haberi olsun. Saklı iş, eksik iştir.\"",
+              "t": "\"Ara, haberi olsun.\"",
               "effects": {
                 "flags": {
                   "sedatHaber": true,
@@ -144,19 +144,19 @@
                 }
               },
               "then": [
-                "(Aradı, kapattı.) Bir tek şey dedi: \"Bir saat.\" Bir saate dönmezsek o geliyor."
+                "(Aradı, kapattı.) \"Bir saate dönmezseniz geliyorum\" dedi."
               ]
             }
           ]
         },
-        "Motor altta, yürek üstte. Sen öne düş, arkandayım."
+        "Hadi, sen öne düş."
       ],
       "after": [
         "advance"
       ]
     },
     {
-      "d": "Cengo'yla Nurtepe'ye sür (Jilet Modifiye'nin önünden geçeceksiniz).",
+      "d": "Cengo'yla Nurtepe'den geç (Jilet Modifiye'nin önü).",
       "goto": {
         "shop": "jilet"
       },
@@ -174,25 +174,25 @@
       ],
       "speaker": "Nurtepeli Genç",
       "lines": [
-        "(Yolun ortasına bir motor çekildi. Arkanızdan bir tane daha. Sokak iki uçtan kapandı.) Kontağı kapat. İkiniz de.",
+        "(Motorlar sokağı iki uçtan kapattı.) Kontağı kapat birader.",
         {
           "who": "Cengo",
           "t": "Kapatmazsak ne olur lan?"
         },
         {
           "who": "Gökhan",
-          "t": "(Dükkânın kapısından ağır ağır çıktı.) Biz kapatırız. Sen sus dürümcü, ben arkadaşınla konuşuyorum."
+          "t": "Sen sus dürümcü."
         },
         {
           "who": "Gökhan",
-          "t": "Burak. Sokağımdan selamla geçen olur, kavgayla geçen olur. Kapalı koliyle geçen olmaz. Aç onu."
+          "t": "Aç o koliyi koçum."
         },
         {
           "who": "Burak",
-          "t": "(Altı kişi. Cengo'nun nefesi hızlandı. Koli kolunun altında.)",
+          "t": "(Altı kişiler. Koli kolunun altında.)",
           "choices": [
             {
-              "t": "\"Emanet açılmaz. Senin kapına sığınanı sattın mı ki ben bunu açayım?\"",
+              "t": "\"Emanet açılmaz. Sen açar mıydın?\"",
               "effects": {
                 "flags": {
                   "kaan": 1,
@@ -202,12 +202,12 @@
               "then": [
                 {
                   "who": "Gökhan",
-                  "t": "(Tespih durdu. Kendi lafını tanıdı.) ...Güzel yerden vurdun. Açma o zaman. Ama geçişin bedeli var."
+                  "t": "...Açmazdım. Açma o zaman. Ama bedeli var."
                 }
               ]
             },
             {
-              "t": "\"Açtırmak istiyorsan al elimden. Altı kişi yeter mi?\"",
+              "t": "\"Al elimden. Altı kişi yeter mi?\"",
               "effects": {
                 "flags": {
                   "kaan": -1,
@@ -217,7 +217,7 @@
               "then": [
                 {
                   "who": "Gökhan",
-                  "t": "(Göğsü göğsüne değdi. Kimse kıpırdamadı.) Yeter. Ama ben altı kişiyle bir adam dövmem. Adım çıkar. Başka türlü öğreneceğiz."
+                  "t": "(Göğüs göğüse geldiniz.) Altı kişiyle adam dövmem ben. Başka yolu var."
                 }
               ]
             }
@@ -225,19 +225,19 @@
         },
         {
           "who": "Gökhan",
-          "t": "Yusuf da bu sokakta bu koliyle durdu. Ona yol verdim, bir daha gören olmadı. Aynı hatayı iki kere yapmam."
+          "t": "Yusuf'u da buradan geçirdim, bir daha gören olmadı."
         },
         {
           "who": "Gökhan",
-          "t": "Arkadaşın burada kalıyor. Çayını içer, kılına dokunan olmaz, sözüm söz. Sen koliyi yerine götür, dön, onu al. Dönmezsen Yusuf gibi kaçtın sayarım."
+          "t": "Cengo burada kalıyor. Koliyi bırak, gel, al. Kılına dokunmam."
         },
         {
           "who": "Cengo",
-          "t": "Git kardeşim. Ben bunların çayını da içerim, lafını da yutmam."
+          "t": "Git iki gözüm. Çaylarını içerim, keyfime bakarım."
         },
         {
           "who": "Gökhan",
-          "t": "Bir dakikan var. Çarşıya bir dakikada varmayan, yolda koliyi açmış demektir."
+          "t": "Bir dakikan var koçum. Bas!"
         }
       ],
       "after": [
@@ -251,25 +251,25 @@
       "late": "koliGec",
       "speaker": "Tamer Bey",
       "lines": [
-        "(Kepengi yarıya kadar inik. Sesini alçalttı.) Durma orada, tezgâhın arkasına geç.",
+        "(Kepenk yarı inik.) Arkaya geç, çabuk.",
         {
           "when": {
             "flag": "koliGec"
           },
           "then": [
-            "Geç kaldın. Gökhan aradı, \"yolda açtı mı\" diye sordu. O kim ki bana soru soruyor?"
+            "Geç kaldın. Gökhan bile aradı."
           ],
           "else": [
-            "Çabuk geldin. Eli titremeyen adamın yolu kısa olur."
+            "Çabuk geldin. Güzel."
           ]
         },
         {
           "who": "Burak",
-          "t": "Kolin geldi. Al, imzala, gideyim."
+          "t": "Al kolini, gideyim."
         },
-        "Bugün alamam. Sabahtan beri karşı kaldırımda iki adam vitrine bakıyor. Yüzüğe bakmıyorlar, kapıya bakıyorlar.",
+        "Bugün alamam. Karşıda iki adam kapımı gözlüyor.",
         {
-          "t": "Koli bu gece sende kalacak. Yarın ben haber salarım. Şu da gecenin kirası.",
+          "t": "Bu gece sende kalsın. Al, gecenin kirası.",
           "choices": [
             {
               "t": "Parayı al (200 ₺)",
@@ -280,11 +280,11 @@
                 }
               },
               "then": [
-                "Parayı alan sorumluluğu da alır. Bunu unutma."
+                "Kaybedersen yakarım."
               ]
             },
             {
-              "t": "\"Ben depo değilim. Bir gece tutarım, paran sende kalsın.\"",
+              "t": "\"Paran kalsın. Bir gece tutarım.\"",
               "effects": {
                 "flags": {
                   "koliKira": false,
@@ -292,12 +292,12 @@
                 }
               },
               "then": [
-                "(Parayı geri çekti.) Bana borçlu kalmak istemiyorsun. Akıllıca. Ama geç kaldın Burak, koli kolunun altında."
+                "(Parayı geri çekti.) Sen bilirsin."
               ]
             }
           ]
         },
-        "Bir de öğüt, bu bedava: kutuya kulağını dayama. Yusuf dayamıştı."
+        "Kulağını dayama sakın. Yusuf dayamıştı."
       ],
       "after": [
         {
@@ -313,25 +313,25 @@
       "who": "cengo",
       "speaker": "Cengo",
       "lines": [
-        "Geldin. Geleceğini biliyordum da, bunlar bilmiyordu. Dört kişi bir saat başımda durdu. Dürümün sırrını sordular. Vermedim.",
+        "Geldin lan! Dürümün sırrını sordular, vermedim.",
         {
           "when": {
             "flag": "sedatHaber"
           },
           "then": [
-            "Sedat Abi de köşeye kadar geldi. Seni dönerken gördü, başını salladı, geri yürüdü. Tek kelime etmedi. Etmesine gerek yoktu."
+            "Sedat Abi köşeye kadar geldi. Seni görünce döndü."
           ]
         },
         {
           "who": "Gökhan",
-          "t": "Döndün. Yusuf dönmemişti. (Koliye baktı.) Bak hele, koli de dönmüş. Kuyumcu almadı mı?"
+          "t": "Döndün koçum. Koli de dönmüş. Almadı mı?"
         },
         {
           "who": "Burak",
           "t": "(Herkes sana bakıyor.)",
           "choices": [
             {
-              "t": "\"Almadı. Karşı kaldırımda iki adam varmış, korktu.\"",
+              "t": "\"Almadı. Kapısında iki adam varmış.\"",
               "effects": {
                 "flags": {
                   "kaan": 1,
@@ -341,12 +341,12 @@
               "then": [
                 {
                   "who": "Gökhan",
-                  "t": "O iki adam benim değil. Senin de değil. Demek kuyumcunun başka derdi var. ...Doğruyu söyledin, bunu bir kenara yazdım."
+                  "t": "Benim adamlarım değil. ...Doğru söyledin, yazdım."
                 }
               ]
             },
             {
-              "t": "\"O benimle onun arasında. Sözümü tuttum, döndüm.\"",
+              "t": "\"Orası bizim aramızda.\"",
               "effects": {
                 "flags": {
                   "gokhanBiliyor": false
@@ -355,7 +355,7 @@
               "then": [
                 {
                   "who": "Gökhan",
-                  "t": "Tuttun. Lafım yok. Ama o koli bu sokağa üçüncü kez girmez. Girerse sahibini de sorarım, seni de."
+                  "t": "İyi. Ama o koli bir daha bu sokağa girmez."
                 }
               ]
             }
@@ -363,11 +363,11 @@
         },
         {
           "who": "Gökhan",
-          "t": "Yürüyün. Bugün buradan sağlam çıkıyorsunuz, çünkü söz verdim. Yarına sözüm yok."
+          "t": "Yürüyün. Bugünlük söz verdim. Yarına yok."
         },
         {
           "who": "Cengo",
-          "t": "(Motora binerken fısıldadı.) Haydar'ın adamı da geçti buradan. Bana baktı, tek parmağını kaldırdı, güldü. Yarın kardeşim. Hafta yarın doluyor."
+          "t": "(Fısıldadı.) Haydar'ın adamı geçti. Süre yarın doluyor iki gözüm."
         }
       ],
       "after": [
@@ -375,7 +375,7 @@
       ]
     },
     {
-      "d": "Cengo'yla Makbuz Sabri'ye dön, hesabı gör (Emekliler Kahvesi).",
+      "d": "Cengo'yla Makbuz Sabri'ye dön (Emekliler Kahvesi).",
       "who": "kadir",
       "motos": "ride",
       "before": [
@@ -385,10 +385,10 @@
       ],
       "speaker": "Makbuz Sabri",
       "lines": [
-        "Koli hâlâ kolunun altında. Demek kuyumcu korktu. Korkan alıcı, pahalı alıcıdır.",
+        "Koli hâlâ sende. Kuyumcu korktu demek.",
         {
           "who": "Burak",
-          "t": "Ben yolu geçtim. Nurtepe'nin ortasından, kapalı. Taksiti sil."
+          "t": "Ben yolumu geçtim. Taksiti sil."
         },
         {
           "when": {
@@ -396,7 +396,7 @@
           },
           "then": [
             {
-              "t": "Sana tek taksit kaldı, onu silmem, o sonun taksiti. Ama taşıdın, hakkın var: üç yüz lira. Makbuzsuz.",
+              "t": "Son taksit silinmez. Al, üç yüz lira.",
               "effects": {
                 "money": 300
               }
@@ -404,7 +404,7 @@
           ],
           "else": [
             {
-              "t": "(Koçanı açtı, bir sayfayı yırttı, önünde dörde katladı.) Söz sözdür. Bir taksit silindi. Bugün cebinden değil, yüreğinden ödedin.",
+              "t": "(Bir sayfa yırttı.) Bir taksit silindi.",
               "effects": {
                 "installmentOff": true
               }
@@ -416,15 +416,15 @@
             "flag": "koliSoz"
           },
           "then": [
-            "Sözün hâlâ geçerli. Bu gece o koli açılmayacak."
+            "O koli bu gece açılmayacak. Söz verdin."
           ],
           "else": [
-            "Söz vermemiştin. O yüzden bu gece ben uyumayacağım. Sen de uyuma."
+            "Söz vermedin. Bu gece uyumam ben."
           ]
         },
         {
           "who": "Cengo",
-          "t": "Hadi kardeşim. Ben eve kadar gelmeyeyim, iki motor dikkat çeker. Kapını bu sefer gerçekten kilitle."
+          "t": "Hadi iki gözüm, ben kaçtım. Kapını kilitle."
         }
       ],
       "after": [
@@ -450,41 +450,41 @@
       "enter": "home",
       "speaker": "Burak",
       "lines": [
-        "(Kapıyı iki kere kilitledin. Koliyi masaya koydun. Ev beş yıldır bu kadar sessiz değildi.)",
-        "(Kolinin altını çevirdin. Bantın ucunda küçücük bir yazı var. Bu yazıyı tanıyorsun. Yusuf'un yazısı.)",
-        "(\"Açma.\" Altında, daha küçük: \"Ben açtım.\")",
+        "(Kapıyı iki kere kilitledin.)",
+        "(Kolinin altında bir yazı var. Yusuf'un yazısı!)",
+        "(\"Açma.\" Altında, küçücük: \"Ben açtım.\")",
         {
           "who": "Burak",
-          "t": "(İki numaralı koli... Ama Yusuf'un eli buna da değmiş. Nasıl olur?)"
+          "t": "(İyi de bu iki numaralı koli. Nasıl olur?)"
         },
         {
-          "t": "(Bandın ucu yarım kalkmış. Bir çekişlik işi var.)",
+          "t": "(Bandın ucu kalkmış.)",
           "choices": [
             {
-              "t": "(Elini bandın ucuna götür.)",
+              "t": "(Bandı çek.)",
               "effects": {
                 "flags": {
                   "koliMerak": true
                 }
               },
               "then": [
-                "(Tam çekecektin. Kapı üç kere vuruldu.)"
+                "(Tam çekecektin, kapı üç kere vuruldu.)"
               ]
             },
             {
-              "t": "(Koliyi dolaba kaldır, üstüne battaniye ört.)",
+              "t": "(Koliyi dolaba kaldır.)",
               "effects": {
                 "flags": {
                   "koliMerak": false
                 }
               },
               "then": [
-                "(Dolabın kapağını kapattın. Tam o sırada kapı üç kere vuruldu.)"
+                "(Tam kapattın, kapı üç kere vuruldu.)"
               ]
             }
           ]
         },
-        "(Delikten baktın. Kimse yok. Eşikte bir tespih tanesi duruyor. Nurtepe'nin tespihi değil bu. Daha eski, daha ağır.)"
+        "(Kimse yok. Eşikte bir tespih tanesi. Haydar!)"
       ],
       "after": [
         "advance"

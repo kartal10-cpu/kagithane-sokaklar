@@ -26,12 +26,12 @@ export const sideQuest = { active: null, done: new Set() };
 export const sideQuestDefs = {
   cengo: {
     t: "Cengo'nun çay ocağı",
-    intro: "Kardeşim bir hayalim var: Çınaraltı'nın yanına küçük bir ocak açacağım, dürümün yanına çay. Semaver lazım. Sanayi Çay Ocağı'nda ikinci el bir tane varmış. Alıp getirir misin? Parasını veririm, söz!",
+    intro: "İki gözüm, çay ocağı açıyorum! Sanayi Çay Ocağı'nda semaver varmış, kapıp gelir misin? Parası benden.",
     steps: [
       { d: "Sanayi Çay Ocağı'ndan semaveri al (₺ 300)", shop: 'sanayicay', buy: 300, item: 'Semaver' },
       { d: "Semaveri Cengo'ya götür", talk: 'cengo' },
     ],
-    done: "Kardeşim bu semaver efsane! Çay ocağı yarından itibaren açık. Senin çayın bedava, ömür boyu! Al paranı da.",
+    done: "Efsane bu lan! Sana ömür boyu çay bedava. Al paranı.",
     reward: () => {
       sideQuestFlags.cengoOcak = true;
       addMoney(300);
@@ -41,9 +41,9 @@ export const sideQuestDefs = {
   },
   deniz: {
     t: 'Park temizliği',
-    intro: "Burak, Değirmen Caddesi'nin yanındaki park çöp doldu. Belediye gelmiyor, biz temizleyelim mi? Parktaki 6 çöp torbasını topla, ben de gönüllüleri çağırayım.",
+    intro: "Park çöp doldu Burak. Altı torba var, toplar mısın?",
     steps: [{ d: 'Parktaki çöp torbalarını topla', collect: 6 }, { d: "Derya'ya dön", talk: 'deniz' }],
-    done: "Harikasın! Parka bak, nefes aldı sanki. Mahalle bunu konuşacak, söz veriyorum.",
+    done: "Eline sağlık! Park nefes aldı.",
     reward: () => {
       addRelationship('deniz', 15);
       storyFlags.itibar++;
@@ -51,12 +51,12 @@ export const sideQuestDefs = {
   },
   husnu: {
     t: 'Eski fotoğraflar',
-    intro: "Evlat, gençliğimizden bir fotoğraf albümü vardı, Moda Giyim'deki Nuri'ye emanet etmiştim. İçinde baban da var. Gidip alır mısın? Dizlerim tutmuyor.",
+    intro: "Yeğenim, Moda Giyim'de bir albümüm var. İçinde baban da var. Alıp gelir misin?",
     steps: [
       { d: "Moda Giyim'den albümü al (çarşı)", shop: 'modagiyim', item: 'Fotoğraf albümü' },
       { d: "Albümü Hakan Abi'ye götür", talk: 'husnu' },
     ],
-    done: "İşte bu… Bak bu baban, bıyıklı olan. Arkadaki de benim, gençken. Bu fotoğrafı sen al evlat, babanın yüzü hep evinde olsun.",
+    done: "Bak, bıyıklı olan baban. Al, bu sende kalsın yeğenim.",
     reward: () => {
       addRelationship('husnu', 15);
       places.furn.add('tablo');
@@ -65,9 +65,9 @@ export const sideQuestDefs = {
   },
   ali: {
     t: 'Kayıp kedi',
-    intro: "Abiii, Sarman kayboldu! Sarı, kuyruğu kalın. En son Sanayi tarafında görmüşler. Bulursan sana resmimi veririm!",
+    intro: "Abiii, Sarman kayboldu! Sarı kedi. Sanayi'de görmüşler!",
     steps: [{ d: "Sarman'ı Sanayi'de bul, Ali'ye getir", cat: true }],
-    done: "SARMAAAN! Abi sen bir kahramansın! Al bu resmi ben yaptım. Bu sensin, süper kahraman Burak!",
+    done: "SARMAAAN! Al abi, resmini yaptım. Süper Burak!",
     reward: () => {
       addRelationship('ali', 20);
       addItem("Ali'nin resmi");
@@ -75,12 +75,12 @@ export const sideQuestDefs = {
   },
   kemal: {
     t: 'Usta işi',
-    intro: "Evlat, Sarıyer'de bir müşterinin şanzımanı dağıldı. Jilet Modifiye'den dişliyi al, arabayı da getir. Temiz iş olsun.",
+    intro: "Aslanım, Jilet'ten dişliyi al, Sarıyer'deki arabayı da çek getir.",
     steps: [
       { d: "Jilet Modifiye'den şanzıman dişlisini al (₺ 400)", shop: 'jilet', buy: 400, item: 'Şanzıman dişlisi' },
       { d: "Müşteri arabasını Rıfat Usta'ya getir", tow: true },
     ],
-    done: "Eline sağlık evlat. Al bu da senin payın. Elin yatkın, dilin de az. İyi çırak olur senden.",
+    done: "Eline sağlık aslanım. Al payını.",
     reward: () => {
       addRelationship('kemal', 15);
       addSkillXp('usta', 100);
@@ -256,7 +256,7 @@ export function sideQuestInteract() {
   addItem(s.item);
   say({ modagiyim: 'Tezgâhtar Nuri', sanayicay: 'Çaycı' }[s.shop] || 'Modifiyeci', [
     s.shop === 'modagiyim'
-      ? 'Hakan Abi\'nin albümü mü? Al evladım, sararmış ama sağlam. Babanı çok severdim.'
+      ? 'Hakan Abi\'nin albümü mü? Al yeğenim.'
       : 'Al bakalım, sağlam mal, garantisi bende.',
   ], () => nextSideQuestStep());
   return true;

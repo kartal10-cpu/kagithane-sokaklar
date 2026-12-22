@@ -96,10 +96,10 @@ export function policeDialog() {
         random() < .45 + .07 * skillLevel('ikna')
       ) {
         addSkillXp('ikna', 30);
-        return ['Seni tanıyorum, Gülsüm Teyze\'nin kolisini taşıyan çocuksun. Bu seferlik uyarı. Bir daha görmeyeyim.'];
+        return ['Bu seferlik uyarı. Bir daha görmeyeyim.'];
       }
       phoneState.fines += C_.fine;
-      return ['Özür kabul ama kural kural. Ceza sistemine işlendi, belediyeden ya da bana ödersin.'];
+      return ['Özür kabul, ceza yine var.'];
     },
   });
   ch.push({

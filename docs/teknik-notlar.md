@@ -25,6 +25,8 @@ Oyunun parçalarının nasıl çalıştığını ve nelere dikkat edileceğini a
 - Müşteri arabaları Sarıyer'de çıkar (`sariyerLots`). Görev arabası koymadan önce `clearParkingSpot` (`npc/population.js`) çağrılır. Araba teslim edilince oyuncu iner (`lockCustomerCar`); araba kayıtta tutulmaz, yüklemede yeniden konur.
 - **Gelen arama:** konuşma satırına `{ "call": "cengo" }` yazılır (`src/ui/callScreen.js`). Çalarken konuşma kutusu gizlenir, E ya da Aç düğmesi `nextLine` çağırır; ekran konuşma bitince kapanır.
 
+- **Serbest gezme:** `storyState.free` (kayıtta `free`). Bölüm bitince kendiliğinden açılır, yeni bölüm kendi başına başlamaz. J tuşu ya da telefonda Görevler → `toggleStory` (`story.js`). Serbestken `currentStep()` boş döner: işaret, ok, hikâye mesajı çıkmaz, taksit günü işlemez (`debtTick`, `freeDay`). `motos`, `follow`, `match`, `limit` adımları yarıda bırakılamaz (`busyStep`).
+
 ## Taksitli borç
 - `src/systems/debt.js`: Yusuf'un 5.000 ₺ borcu 5 taksit (`INSTALLMENTS`), günde bir. 2. bölümde başlar (`debtActive`), `odedi` işaretiyle biter. **Son taksit 15. bölüme kadar alınmaz** (`waitingForFinale`), o sırada gün işlemez. Hikâye gün atlatınca (`setTime.addDays`) son ödeme günü de kayar (`shiftDueDay`). Durum `storyFlags.taksit` içinde kaydedilir.
 - Taksit kaçınca 100 ₺ ceza gelir ve en pahalı araca el konur (`seizeVehicle`; içinde oturulan araca dokunmaz), ödeyince Emekliler Kahvesi'nin önüne geri gelir. Alacaklının kimliği `CREDITOR`; adı `npcs.js` ve `phone.js` içinden gelir.

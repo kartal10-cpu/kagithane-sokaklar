@@ -27,11 +27,11 @@ const CREWS = {
       ? ['Gökhan Abi tanıyor bunu. Geçsin.', 'Selamın alındı İdareli. Yürü.', 'Gözümüz üstünde, haberin olsun.']
       : ['Dur bakalım İdareli.', 'Burası Nurtepe, adımına dikkat.', 'Yolunu mu şaşırdın bilader?'],
     lines: [
-      ['Bu köşe Gökhan Abi\'nin. Biz sadece bekleriz. Beklemek de iştir.'],
-      ['İdareli misin? Yüzünden belli. Bizde yüz okunur, kitap okunmaz.'],
-      ['Biz kimsenin sokağına gitmeyiz. Gelen olursa da geri adım atmayız.'],
-      ['Kavga aramıyoruz. Kavga bizi adresimizde buluyor.'],
-      ['Sokağa giren selam verir. Vermeyene yolu biz gösteririz.'],
+      ['Bu köşe Gökhan Abi\'nin birader.'],
+      ['İdareli misin lan sen?'],
+      ['Kaybol, canın yanmasın.'],
+      ['Hayırdır birader, bir şey mi var?'],
+      ['Selam vermeden geçilmez buradan.'],
     ],
   },
   'İdare': {
@@ -40,11 +40,11 @@ const CREWS = {
     caps: ['#1b2433', '#e8e4da'],
     shouts: () => ['Selamünaleyküm Burak Abi!', 'Köşe bizde abi, rahat ol.', 'Abi bir emrin var mı?'],
     lines: [
-      ['Abi köşeyi tutuyoruz. Köşe de bizi tutuyor, akşama kadar kalkamıyoruz.'],
-      ['Sedat Abi "göz kulak olun" dedi. Göz benim, kulak bu arkadaş.'],
-      ['Nurtepeli buradan geçecekse önce selamı geçer, sonra kendi.'],
-      ['Beş sene yattın, kimseyi satmadın abi. Bu köşede adın saygıyla anılır.'],
-      ['Eşofman rahat oluyor abi. Racon ağır, bari kıyafet hafif olsun.'],
+      ['Köşe bizde abi, sen takıl.'],
+      ['Göz benim, kulak bu arkadaş abi.'],
+      ['Nurtepeli buradan geçemez abi.'],
+      ['Adamsın abi, valla.'],
+      ['Tıraş yakmış abi!'],
     ],
   },
 };

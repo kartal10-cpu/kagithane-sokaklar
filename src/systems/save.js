@@ -247,6 +247,7 @@ export function saveSnapshot() {
     v: SAVE_VERSION,
     ch: storyState.ch,
     st: storyState.st,
+    free: storyState.free,
     f: storyState.f,
     done: storyState.done,
     sig: storyState.sig,
@@ -308,6 +309,7 @@ export function loadGame(d) {
   d = migrateSave(d);
   storyState.ch = resumeChapter(d.ch, d.ending);
   storyState.st = d.st;
+  storyState.free = !!d.free;
   Object.assign(storyState.f, d.f || {});
   storyState.done = d.done || {};
   storyState.sig = d.sig || {};
@@ -409,7 +411,7 @@ export function loadGame(d) {
   updateBadge();
   updateObjective();
   // Bölümün ilk adımında kalmış kayıt: bölüm kartı yeniden açılır ki bölüm başında olması gerekenler (saat, karakter yerleri) olsun
-  if (storyState.st === 0 && storyState.ch < chapters.length) {
+  if (storyState.st === 0 && !storyState.free && storyState.ch < chapters.length) {
     setTimeout(() => chapterCard(storyState.ch), 800);
   }
 }

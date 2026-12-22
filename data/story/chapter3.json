@@ -13,26 +13,26 @@
       "who": "cengo",
       "speaker": "Cengo",
       "lines": [
-        "Kardeşim, dün seni gördüm. Elinde tepsi, sırtında ter. Çalışan adama bakılmaz, saygı duyulur. Ben ikisini de yaptım.",
-        "Şimdi beni dinle. Yusuf'un motoru Şanzıman Rıfat'ta yatıyormuş. O motor onun canıydı. Adam canını bırakıp gidiyorsa ya çok korkmuştur, ya bize bir şey bırakmıştır.",
+        "İki gözüm, dün seni tepsiyle gördüm. Yakışmış.",
+        "Bak şimdi: Yusuf'un motoru Rıfat Usta'daymış. O motoru kimseye bırakmazdı.",
         {
-          "t": "Haydar da dün adam yolladı, \"süre işliyor\" dedi. Yusuf'u bulmak artık ikimizin derdi. Var mısın?",
+          "t": "Haydar da adam yollamış, \"süre işliyor\" diyor. Yusuf'u bulalım. Var mısın?",
           "choices": [
             {
-              "t": "\"Yusuf'un borcu bende. İzini de ben sürerim.\"",
+              "t": "\"Varım. Bulacağız onu.\"",
               "effects": {
                 "flags": {
                   "cengo": 1
                 }
               },
               "then": [
-                "İşte bu. Borcu taşıyan, borçluyu da bulur."
+                "İşte bu be!"
               ]
             },
             {
               "t": "\"Motor bize ne anlatacak ki?\"",
               "then": [
-                "Motor yalan söylemez kardeşim. İnsan söyler, motor söylemez."
+                "Bakmadan bilemezsin."
               ]
             }
           ]
@@ -43,14 +43,14 @@
       ]
     },
     {
-      "d": "Sanayiye git, Şanzıman Rıfat ile konuş (Rıfat Usta Oto).",
+      "d": "Sanayiye git, Şanzıman Rıfat ile konuş.",
       "who": "kemal",
       "speaker": "Şanzıman Rıfat",
       "lines": [
-        "Hoş geldin. Elini uzatma, yağlıyım. Uzattın. Eyvallah. Eli kirlenmekten korkmayanın yüzü temiz olur.",
-        "Yusuf'un motoru şu köşede. Getirdi, \"usta, buna kimseyi bindirme\" dedi. Kapıdan döndü, \"Burak gelirse selenin altına baksın\" dedi. İki hafta kimseye söylemedim. Geldin, söylüyorum.",
-        "Yalnız zincir kopmuş, seleye dolanmış, açılmıyor. Bujisi de bitik. Parçayı getir, hem açayım hem yapayım. İşçilik almam. Sahibi dönünce motorunu sağlam bulsun.",
-        "Parça Jilet Modifiye'de. Nurtepe'de. Oraya giren İdareli önce arkasını sağlama alır. Dik yürü, kimseye çarpma, kimseden de kaçma."
+        "Hoş geldin aslanım. Elim yağlı, sıkma. ...Sıktın.",
+        "Yusuf motoru bıraktı, \"Burak gelirse selenin altına baksın\" dedi.",
+        "Ama zincir dolanmış, sele açılmıyor. Zincirle buji getir, işçilik benden.",
+        "Parça Jilet Modifiye'de. Nurtepe'de yani. Dikkat et aslanım."
       ],
       "after": [
         "advance"
@@ -64,9 +64,9 @@
       "r": 5,
       "speaker": "Modifiyeci",
       "lines": [
-        "İdareliye satış yapmam aslında. Gökhan kapıdan bakıyor, bir şey demedi. Demek bu seferlik satarım. Ne lazım, buji ile zincir mi?",
+        "İdareliye mal satmam aslında. Ne lazım?",
         {
-          "t": "İkisi yüz elli lira. Pazarlık yok. Nurtepe'de fiyatı satan söyler.",
+          "t": "İkisi yüz elli. Pazarlık yok birader.",
           "choices": [
             {
               "t": "Parasını öde (150 ₺)",
@@ -81,7 +81,7 @@
                 ]
               },
               "then": [
-                "(Parayı ışığa tuttu.) Sağlam. Al parçanı. Çıkarken sağa bakma, çocuklar gergin."
+                "Tamam. Çıkarken sağa sola bakma, çocuklar gergin."
               ]
             },
             {
@@ -96,7 +96,7 @@
                 }
               },
               "then": [
-                "Yusuf'un hesabına ha? (Defteri çevirdi.) Altına senin adını yazdım. Nurtepe'nin defteri Sabri'ninkine benzemez. Bizde makbuz yok, hafıza var."
+                "Senin adını yazdım. Unutmam."
               ]
             }
           ]
@@ -124,19 +124,19 @@
             "flag": "jiletVeresiye"
           },
           "then": [
-            "Modifiyeci aradı. Nurtepe'ye borç yazdırmışsın. Yürek mi bu, akılsızlık mı, sonra konuşuruz."
+            "Nurtepe'ye borç mu yazdırdın lan? Yürek var sende."
           ],
           "else": [
-            "Peşin vermişsin. Doğru. Düşmana borç bırakılmaz, selam bırakılır."
+            "Peşin vermişsin. Aferin aslanım."
           ]
         },
-        "(Yarım saat çekiç sesi. Bir küfür. Bir türkü. Bir küfür daha.)",
-        "Tamamdır. Motor sağlam, ama burada kalıyor. Sahibi gelmeden kontağı çevrilmez. Emanet saklanır, gezdirilmez.",
+        "(Biraz çekiç. Bol küfür.)",
+        "Tamamdır. Ama motor burada kalıyor. Sahibi gelsin, alsın.",
         {
           "who": "Burak",
-          "t": "Binmeye gelmedim usta. Yusuf'u bulmaya geldim."
+          "t": "Motora gelmedim usta. Yusuf'u arıyorum."
         },
-        "Güzel laf. Al o zaman, selenin altından bu çıktı. (Yağlı bir kâğıt. Tek satır: \"Ortabayır. Top oynadığımız duvar. Gevşek taş.\")"
+        "O zaman al. Selenin altından çıktı. (\"Ortabayır. Top oynadığımız duvar. Gevşek taş.\")"
       ],
       "after": [
         "advance"
@@ -150,26 +150,26 @@
       "r": 6,
       "speaker": "Burak",
       "lines": [
-        "(Çocukken top oynadığınız duvar. Alttaki taşlardan biri oynuyor. Arkasında paslı bir şeker kutusu var.)",
-        "(Kutuda katlanmış bir kâğıt. Yusuf'un yazısı: \"S. bana 3 verdi, 5 yazdırdı. T. biliyor. Defter gece masada.\")",
+        "(Taşlardan biri oynuyor. Arkasında paslı bir kutu var.)",
+        "(Yusuf'un yazısı: \"S. bana 3 verdi, 5 yazdırdı. T. biliyor. Defter gece masada.\")",
         {
-          "t": "(Üç bin mi, beş bin mi? Peki T. kim?)",
+          "t": "(S. Sabri. Peki T. kim?)",
           "choices": [
             {
-              "t": "(Kâğıdı cebine koy, Hakan Abi'ye göster.)",
+              "t": "(Kâğıdı cebine koy.)",
               "then": [
-                "(Bu kâğıt Sabri'nin makbuzlarından daha değerli olabilir.)"
+                "(Bunu Hakan Abi'ye göstermeli.)"
               ]
             },
             {
-              "t": "(Önce fotoğrafını çek, sonra göster.)",
+              "t": "(Önce fotoğrafını çek.)",
               "effects": {
                 "flags": {
                   "notFoto": true
                 }
               },
               "then": [
-                "(İçeride bir şey öğrendiysen, o da şu: kâğıt kaybolur, yedeği kalır.)"
+                "(Yedek iyidir.)"
               ]
             }
           ]
@@ -195,10 +195,10 @@
       "who": "husnu",
       "speaker": "Hakan Abi",
       "lines": [
-        "(Gözlüğünü taktı, okudu. Kapıya baktı, bir daha okudu.) Bu Yusuf'un yazısı. Kaçan adam uzun yazmaz, doğru yazar.",
-        "Sabri'nin bir kara defteri var. Makbuz yalan söyler, o defter söylemez derler. Gören olmadı. Gördüm diyen de bir daha konuşmadı.",
+        "(Gözlüğünü taktı, okudu.) Bu Yusuf'un yazısı yeğenim.",
+        "Sabri'nin bir kara defteri var derler. Doğrusu orada yazıyor.",
         {
-          "t": "Bu kâğıt adamı yakar da, kurtarır da. Ne yapacaksın?",
+          "t": "Ne yapacaksın?",
           "choices": [
             {
               "t": "\"Şimdilik kimseye söylemem.\"",
@@ -208,7 +208,7 @@
                 }
               },
               "then": [
-                "Doğrusu bu. Koz masaya erken konmaz. Demini almamış çay da dökülmez."
+                "Doğrusu bu."
               ]
             },
             {
@@ -219,13 +219,13 @@
                 }
               },
               "then": [
-                "Koy. O da alsın, sobaya atsın, sen de elin boş kal. Yürek lazım ama yanında akıl da lazım. Otur, çayını iç.",
-                "(Haklı. Kâğıdı geri cebine koydun.)"
+                "Alır, sobaya atar. Otur, çayını iç.",
+                "(Haklı.)"
               ]
             }
           ]
         },
-        "Taksitlerini öde, yüzüne gülümse. Yusuf'u bulursak defterin de günü gelir."
+        "Taksitini öde, yüzüne gül. O defterin de günü gelir."
       ],
       "after": [
         "advance"

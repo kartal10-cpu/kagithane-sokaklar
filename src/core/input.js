@@ -6,7 +6,7 @@ import { obstacleAt, pushOutOfObstacles } from '../world/collision.js';
 import { vehicleHalfSize, pushOutOfVehicleBox } from '../vehicles/vehicleBox.js';
 import { npcs, player, parkedCars, pedestrians, cameraPitch, cameraYaw, setCameraPitch, setCameraYaw } from './state.js';
 import { storyFlags, choose, dialogue, nextLine, toast } from '../ui/dialogue.js';
-import { currentStep } from '../story/story.js';
+import { currentStep, toggleStory } from '../story/story.js';
 import { enterShop, interactInside } from '../world/interiors.js';
 import { currentSideQuestStep, cutscene, miniGame, isPointerLocked, phoneState, settings, animalInteract, debtTalk, findLostCat, toggleBlinker, carInteract, drawBigMap, endCutscene, eventInteract, honkHorn, jobInteract, jump, lockLostTime, lockedHint, miniGameKey, onEnterCar, onExitCar, isPaused, pedTalk, togglePhone, nextRadioStation, relationshipTalk, setPause, sitToggle, snack, toggleLights, fineInteract, tryLockPointer, isUiOpen, unlockPointer, wave } from '../game.js';
 
@@ -86,6 +86,7 @@ addEventListener('keydown', e => {
   if (k === 'c') sitToggle();
   if (k === 'g') wave();
   if (k === 'y') snack();
+  if (k === 'j' && !e.repeat) toggleStory();
 });
 addEventListener('keyup', e => { keysDown[e.key.toLowerCase()] = false; });
 canvas.addEventListener('mousedown', e => {
@@ -262,42 +263,42 @@ export function chatWithNpc(n) {
   n.m.rotation.y = Math.atan2(player.x - n.x, player.z - n.z);
   if (debtTalk(n)) return;
   const L = {
-    gardiyan: ["Bu kapıya dönüp bakma Burak. Çıkan adam önüne bakar."],
+    gardiyan: ["Hadi Burak, bir daha görmeyeyim seni."],
     bilo: [
-      "Bıyık nasıl? Biraz yaklaş, görürsün. Bıyık kıl değil, duruştur.",
-      "Sen yokken okeye dördüncü almadık. Yeri dolmaz dedik, üç kişi oynadık.",
+      "Bıyık nasıl moruk? Yaklaş, görünüyor.",
+      "Okeye dördüncü lazım moruk.",
     ],
     ali: [
-      "Abi sokak bende, rahat ol. Yalnız akşam ezanında eve girmem lazım.",
-      "Derya abla bana matematik çalıştırıyo. Karşılıksız iş olmaz, ben de ona mahalleyi anlatıyom.",
+      "Abi sokak bende. Ama ezanda eve giriyorum.",
+      "Abi bir tur attırsana motorla!",
     ],
     husnu: [
-      "Otur bir çay iç. Acele edenin çayı da soğur, lafı da.",
-      "Demli mi olsun, açık mı? Açık çay içenle ağır konu konuşulmaz.",
+      "Otur yeğenim, bir çay iç.",
+      "Demli mi olsun, açık mı?",
     ],
     cengo: [
-      storyFlags.cengo >= 2 ? "Kardeşim benim! Sen öne düş, ben arkandayım." : "Söyle kardeşim. Derdin varsa ortağım, yoksa çay içelim.",
-      "Yusuf'un altı dürüm borcu var. Dürümü sildim, gelsin yeter.",
+      storyFlags.cengo >= 2 ? "İki gözüm benim!" : "Naber lan iki gözüm?",
+      "Yusuf'un altı dürüm borcu var. Gelsin de vermesin.",
     ],
-    sukru: ["Yaşar'ın kızı nişanlanmış... Neyse, laf taşıyan adam olmaz. Damat da kısaymış.", "Veresiye defteri kalındır, ama adamına göre açılır."],
-    yasar: ["Gel otur, saçın uzamış. Kavanoza bakma, emanete göz değmez."],
-    kemal: ["İş isteyene iş var. İçeri gir, elini kirlet, paranı al.", "Şanzıman bozulursa ses verir. İnsan bozulursa susar. Ona dikkat et."],
+    sukru: ["Yaşar'ın kızı nişanlanmış. Benden duymadın yeğenim.", "Veresiye yok yeğenim, hiç sorma."],
+    yasar: ["Gel ciğerim, yanları bir alalım."],
+    kemal: ["İş lazımsa gir içeri aslanım.", "O motorun sesi ne öyle aslanım?"],
     deniz: [
-      storyFlags.deniz >= 1 ? "Gel, senin çayın hazır. Sözünü tutanın bardağı ayrıdır." : "Selam Burak. Tepsi emanet, sözün de öyle.",
-      "Bu mahallede sırlar çaydan önce demlenir.",
+      storyFlags.deniz >= 1 ? "Gel, çayın hazır." : "Selam Burak.",
+      "Dilini tut, çayını iç.",
     ],
     sedat: [
-      storyFlags.sedat >= 1 ? "Gel Burak. Benim masamda sana sıra yok." : "Derdin varsa otur. Derdin yoksa da otur, Nurtepe izliyor.",
-      "Nurtepe bu sabah sessiz. Sessiz köpekten korkulur.",
+      storyFlags.sedat >= 1 ? "Gel yeğenim, otur." : "Otur yeğenim. Dert mi var?",
+      "Nurtepe sessiz. Sevmedim bunu.",
     ],
     tuna: [
       storyFlags.kaan > 0
-        ? "Selam. Dost değiliz, ama yüzüme bakarak konuşuyorsun. Onu saydım."
-        : "Ne bakıyorsun İdareli? Buradan geçiş var, duruş yok. Yürü.",
+        ? "Selam koçum. Dost değiliz, ona göre."
+        : "Ne bakıyorsun lan? Yürü.",
     ],
-    kadir: ["Hoş geldin. Borcu olmayanın selamı da başka oluyor."],
-    ferhat: ["Vitrine bakmak serbest. Dokunan bedelini öder."],
-    gulsum: ["Evladım, yemek yedin mi? Tabağı boş getirme. Komşunun tabağı boş dönmez."],
+    kadir: ["Buyur Burak Bey."],
+    ferhat: ["Bak, ama dokunma."],
+    gulsum: ["Yemek yedin mi kuzum?"],
   }[n.id] ||
     ["Merhaba."];
   const t = randomPick(L);

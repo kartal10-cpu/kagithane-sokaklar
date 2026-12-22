@@ -39,10 +39,10 @@ export function eventInteract() {
     storyFlags.itibar++;
     say(
       'Damadın babası',
-      ['Allah razı olsun evladım! Lale Apartmanı\'ndan Burak, değil mi? Pilavdan almadan gitme, gücenirim.']
+      ['Allah razı olsun kuzum! Pilav almadan gitme.']
     );
     setTimeout(
-      () => sendMsg('gulsum', 'Evladım düğünde takı takmışsın, bütün apartmana anlattım. Aferin sana, gözlerim doldu.'),
+      () => sendMsg('gulsum', 'Düğünde takı takmışsın kuzum, herkese anlattım!'),
       4000
     );
     return true;
@@ -91,7 +91,7 @@ export function pedTalk(p) {
   if (bay && (p.name === 'Amca' || p.name === 'Teyze') && !(phoneState.sent['harc' + dayIndex()] >= 3)) {
     phoneState.sent['harc' + dayIndex()] = (phoneState.sent['harc' + dayIndex()] || 0) + 1;
     say(p.name, [
-      'Bayramın mübarek olsun evladım! El öptün, al bakalım harçlığın. Çocuk sayılırsın daha!',
+      'Bayramın mübarek olsun kuzum! Al harçlığın.',
       { t: '', fn: () => addMoney(20) },
     ]);
     return;

@@ -13,14 +13,14 @@
       "who": "cengo",
       "speaker": "Cengo",
       "lines": [
-        "Kadroyu kurdum: sen, ben, Şükrü'nün yeğeni, bir de beşinci adam. Beşinci adamı daha bulmadım. Ama gelecek, hissediyorum. Mahalle adamı yarı yolda bırakmaz.",
+        "Kadro tamam iki gözüm. Yani neredeyse.",
         {
-          "t": "Kaleci lazım. Gökhan'ın şutunun önünde durmak için el yetmez, yürek lazım.",
+          "t": "Kaleci lazım. Gökhan sert vuruyor.",
           "choices": [
             {
               "t": "\"Berber Yaşar. Eli hızlı.\"",
               "then": [
-                "Adam günde kırk kişinin boğazına ustura dayıyor. Toptan mı korkacak? Git, adamlığına seslen."
+                "Aynen. Git ikna et."
               ]
             },
             {
@@ -31,7 +31,7 @@
                 }
               },
               "then": [
-                "Teklif ettim. \"Maç başı yüz lira, peşin\" dedi. Kadının raconu bizden sağlam. Sen Yaşar'a git."
+                "Sordum, yüz lira istedi. Sen Yaşar'a git."
               ]
             }
           ]
@@ -46,9 +46,9 @@
       "who": "yasar",
       "speaker": "Berber Yaşar",
       "lines": [
-        "Kale mi? Ben 1994'te bir penaltı kurtardım. Kendi takımımın penaltısıydı. Ama kaleye geçen adam dosta düşmana bakmaz, kurtarır.",
+        "Kale mi? 1994'te penaltı kurtardım ben. Kendi takımımın penaltısıydı.",
         {
-          "t": "Bir şartım var: önce saçını keseceğim. Nurtepe'nin karşısına bu saçla çıkılmaz. Önce duruş, sonra top.",
+          "t": "Bir şartım var ciğerim: önce şu tıraşını tazeleyeyim.",
           "choices": [
             {
               "t": "Tıraş ol (100 ₺)",
@@ -62,23 +62,23 @@
                 }
               },
               "then": [
-                "(On dakika makas, otuz dakika laf.) İşte! Şimdi aynaya bak. Bu adam maç kaybetmez, kaybederse de yakışır."
+                "İşte bu! Yakıyorsun ciğerim."
               ]
             },
             {
-              "t": "\"Maçı alalım, sonra ne istersen kes.\"",
+              "t": "\"Maçı alalım, sonra kesersin.\"",
               "effects": {
                 "flags": {
                   "yasarKeyif": false
                 }
               },
               "then": [
-                "Söz mü? Yaşar'a verilen söz usturanın ağzında durur. Tamam, varım."
+                "Söz mü? Tamam, varım."
               ]
             }
           ]
         },
-        "Hakan Abi'ye uğra, taktik versin. Güvercin uçurmuş adamdır. Havadakini de yerdekini de okur."
+        "Hakan Abi'ye uğra, taktik versin."
       ],
       "after": [
         "advance"
@@ -89,23 +89,23 @@
       "who": "husnu",
       "speaker": "Hakan Abi",
       "lines": [
-        "Taktik mi? Top ayağa gelir, akıl başa. Sıra karışınca gol yersin.",
+        "Taktik mi? Topu ayağına al, kafanı kaldır.",
         {
-          "t": "Rakip Gökhan. Sert girer, geri basmaz. Karşısında geri basan maçı orada kaybeder. Ne yapacaksınız?",
+          "t": "Gökhan sert girer. Ne yapacaksınız yeğenim?",
           "choices": [
             {
-              "t": "\"Üstlerine gideriz. Sürekli şut.\"",
+              "t": "\"Sürekli şut.\"",
               "effects": {
                 "flags": {
                   "taktik": "hucum"
                 }
               },
               "then": [
-                "İyi. Kapıyı çalmayan içeri giremez."
+                "İyi. Vurmayan atamaz."
               ]
             },
             {
-              "t": "\"Temiz oynarız, kavga çıkmasın.\"",
+              "t": "\"Temiz oynarız.\"",
               "effects": {
                 "flags": {
                   "taktik": "temiz",
@@ -113,12 +113,12 @@
                 }
               },
               "then": [
-                "Aferin. Maç bir akşam sürer, komşuluk ömür boyu. Güçlü adam faul yapmaz, faulü yer, kalkar."
+                "Aferin. Maç biter, komşuluk kalır."
               ]
             }
           ]
         },
-        "Hadi git. Bu termosu da al. Devre arasında karşı tarafa da bir bardak ver. İçmezler. Ama verdiğini herkes görür.",
+        "Şu termosu da al. Onlara da çay ver, görsünler.",
         {
           "effects": {
             "item": [
@@ -167,7 +167,7 @@
             "is": "kazandi"
           },
           "then": [
-            "Kazandınız. (Elini uzattı, senin elini kıracak gibi sıktı.) Söz sözdür: bir hafta susarız, çaylar bizden. Sekizinci gün yine konuşuruz."
+            "(Elini kıracak gibi sıktı.) Kazandınız. Bir hafta susarız. Bir hafta."
           ],
           "else": [
             {
@@ -176,10 +176,10 @@
                 "is": "berabere"
               },
               "then": [
-                "Berabere. Yenilmedik, yenemedik. Bu iş burada bitmedi, bunu böyle bil. Bir dahakine top olmaz."
+                "Berabere. Bu iş bitmedi koçum."
               ],
               "else": [
-                "Gömdük sizi! Söz sözdür: bir hafta sesiniz çıkmayacak, çaylar da sizden. Cengo'ya söyle, tabelasına bu akşamki yüzünü koysun."
+                "Gömdük sizi lan! Çaylar sizden!"
               ]
             }
           ]
@@ -189,14 +189,14 @@
             "flag": "dogruSoyledi"
           },
           "then": [
-            "Cengo konuştu. Tabelaları Tamer topluyormuş, benim spoiler da ondaymış. O kuyumcuyla ayrıca konuşacağım. Konuşurken ayakta kalırsa."
+            "Tabelaları Tamer topluyormuş. Onunla ayrıca konuşacağım."
           ],
           "else": [
-            "Tabelayı kimin aldığını biliyorsun, söylemiyorsun. Gözlük takıyorum lan, kör değilim. Susan adam bir gün iki tarafa da hesap verir."
+            "Tabelayı kim aldı, biliyorsun. Söylemiyorsun. Kör değilim lan."
           ]
         },
         {
-          "t": "Gel kenara. Bir kere söylerim, duyan olursa seni bilirim. Yusuf o gece bana geldi. Bıyığı yarımdı, elinde kapalı bir koli vardı. Kapıma sığınanı düşmanım da olsa satmam.",
+          "t": "Gel kenara. Yusuf o gece bana geldi. Elinde kapalı bir koli vardı.",
           "choices": [
             {
               "t": "\"Koli kimindi?\"",
@@ -206,11 +206,11 @@
                 }
               },
               "then": [
-                "Üstünde makbuz yapışıktı. Sabri'nin makbuzu. Ama teslim yeri kuyumcuydu."
+                "Sabri'nin. Kuyumcuya gidiyordu."
               ]
             },
             {
-              "t": "\"Neden bana şimdi söylüyorsun?\"",
+              "t": "\"Neden şimdi söylüyorsun?\"",
               "effects": {
                 "flags": {
                   "koliIz": true,
@@ -218,12 +218,12 @@
                 }
               },
               "then": [
-                "Sahada geri basmadın, ondan. Şımarma. O koli Sabri'nindi, kuyumcuya gidecekti."
+                "Sahada geri basmadın, ondan. Koli Sabri'nindi, kuyumcuya gidiyordu."
               ]
             }
           ]
         },
-        "Açmadı koliyi. Eli titriyordu. Bir de şunu bil: Haydar sizin süreyi parmağıyla sayıyor. O benim adamım değil, kimsenin adamı değil. Ona ben karışmam."
+        "Bir de Haydar günlerini sayıyor. Ona ben bile karışmam."
       ],
       "after": [
         {
@@ -237,10 +237,10 @@
       "who": "kadir",
       "speaker": "Makbuz Sabri",
       "lines": [
-        "Otur. Maçı duydum. Top oynayan adamın dizinde yara olur, borçlu adamın uykusunda.",
-        "Taksitle yürüyen yavaş yürür. Haydar da arkanda koşuyor, onu da biliyorum. Sana kestirme bir yol buldum: bir koli var. Kapalı. Götürürsün, bir taksit düşerim.",
+        "Otur Burak Bey. Maçı duydum.",
+        "Kapalı bir koli var. Götürürsün, bir taksit silerim.",
         {
-          "t": "Tek kural: içine bakılmaz. Emanete bakan, emanetin altında kalır.",
+          "t": "Tek kural: içine bakmak yok.",
           "choices": [
             {
               "t": "\"Yusuf'a da böyle mi demiştin?\"",
@@ -250,7 +250,7 @@
                 }
               },
               "then": [
-                "(İlk defa kalemi durdu.) ...Kim söyledi sana onu? Neyse. Bazı isimler bu masada anılmaz. Koli yarın burada olur."
+                "(Kalemi durdu.) ...O isim burada anılmaz. Koli yarın hazır."
               ]
             },
             {
@@ -261,12 +261,12 @@
                 }
               },
               "then": [
-                "Düşün. Akıllı adam düşünür. Çok düşünen de bir gün Yusuf olur. Yarına kadar vaktin var."
+                "Düşün. Yarına kadar."
               ]
             }
           ]
         },
-        "(Masanın altında kalın, siyah bir defter var. Baktığını gördü, ayağıyla geri itti.)"
+        "(Masanın altında siyah bir defter var. Ayağıyla geri itti.)"
       ],
       "after": [
         "advance"

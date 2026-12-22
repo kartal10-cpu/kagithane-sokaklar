@@ -7,6 +7,7 @@ export const bag = {};
 export const storyState = {
   ch: 0,
   st: 0,
+  free: false, // true: oyuncu serbest geziyor, hikâye bekliyor (story.js: toggleStory)
   f: {
     itibar: 0,
     cengo: 0,

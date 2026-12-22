@@ -1,32 +1,32 @@
 [
   {
     "t": "BEŞ YIL SONRA",
-    "p": "Cezaevinin kapısı bugün Burak için açılıyor. Yanında bir çanta, cebinde iki yüz lira var. Kapının önünde ise iki motosikletle bekleyen bir dost.",
+    "p": "Burak beş yıl sonra dışarıda. Cebinde iki yüz lira, kapıda bir dost.",
     "key": "donus"
   },
   {
     "t": "İLK TAKSİT",
-    "p": "Gece gelen mesajın sahibi Emekliler Kahvesi'nde. Masasında bir çay, bir makbuz koçanı ve üstünde Burak'ın imzası olan bir kâğıt var.",
+    "p": "Mesajı atan, Emekliler Kahvesi'nde bekliyor. Elinde Burak'ın imzası var.",
     "key": "taksit"
   },
   {
     "t": "EMANET MOTOR",
-    "p": "Yusuf kaybolurken arkasında üç şey bıraktı: bir borç, bir kefil ve Şanzıman Rıfat'ın dükkânında yatan hurda bir motosiklet.",
+    "p": "Yusuf kayıp. Motoru Rıfat Usta'da yatıyor.",
     "key": "motor"
   },
   {
     "t": "İDARE – NURTEPE",
-    "p": "İdare ile Nurtepe arasında yıllardır süren bir kavga var. Kimse geri adım atmıyor. Bu sabah bir adım daha atıldı: Cengo'nun dürüm tabelası çalındı.",
+    "p": "Cengo'nun tabelası çalındı. Herkes Nurtepe'yi suçluyor.",
     "key": "yaka"
   },
   {
     "t": "HALI SAHA MESELESİ",
-    "p": "Sedat Abi kavgayı bir akşamlığına durdurdu: İdare ile Nurtepe meseleyi halı sahada çözecek. Kaybeden bir hafta susacak, çayları da ısmarlayacak.",
+    "p": "Kavga yok, maç var. Kaybeden bir hafta susacak.",
     "key": "mac"
   },
   {
     "t": "KAPALI KOLİ",
-    "p": "Sabri'nin masasında kapalı bir koli duruyor. Bir taksit silecek kadar değerli, Yusuf'u kaçıracak kadar ağır. Teslim yolu Nurtepe'nin ortasından geçiyor.",
+    "p": "Sabri'nin kapalı bir kolisi var. Yol Nurtepe'den geçiyor.",
     "key": "koli"
   }
 ]

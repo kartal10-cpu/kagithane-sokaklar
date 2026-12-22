@@ -13,31 +13,31 @@
       "who": "cengo",
       "speaker": "Cengo",
       "lines": [
-        "TABELAM YOK! Sabah geldim, dürüm arabası burada, tabela yok! Üstünde benim yüzüm vardı! Bir adamın yüzü çalınır mı lan?",
-        "Nurtepe yaptı. Gökhan'ın işi bu. Yıllardır kapıma kadar geldiler, bu sefer yüzüme dokundular.",
+        "TABELAM YOK! Üstünde yüzüm vardı lan!",
+        "Bu Gökhan'ın işi. Kesin.",
         {
-          "t": "Bu yerde kalmaz kardeşim. Yerde kalırsa yarın hepimizi çiğnerler.",
+          "t": "Yerde kalmaz bu iki gözüm.",
           "choices": [
             {
               "t": "\"Bu kavga nereden başladı?\"",
               "then": [
-                "Bir tavla zarı diyen var, bir kuzen diyen var. Sebebi unutuldu, inadı kaldı. İnat sebepten ağırdır."
+                "Tavla zarından diyorlar. Kimse hatırlamıyor ki."
               ]
             },
             {
-              "t": "\"Önce konuşayım. Haklıysak kavga kaçmıyor.\"",
+              "t": "\"Önce bir konuşayım.\"",
               "effects": {
                 "flags": {
                   "cengo": 1
                 }
               },
               "then": [
-                "Senin lafın üstüne laf koymam. Ama bıçakları da biledim. Dürüm için. Şimdilik."
+                "Sen bilirsin. Ama ben bıçakları biledim. Dürüm için."
               ]
             }
           ]
         },
-        "Gökhan, Jilet Modifiye'de durur. Ama önce Sedat Abi'ye git. Onun haberi olmadan Nurtepe'ye girilmez. Girilirse çıkılmaz."
+        "Önce Sedat Abi'ye git. Ondan habersiz Nurtepe'ye girilmez."
       ],
       "after": [
         "advance"
@@ -48,10 +48,9 @@
       "who": "sedat",
       "speaker": "Sedat Abi",
       "lines": [
-        "Gel Burak, sana sıra yok. Tabela işini duydum. Cengo öyle bağırdı ki ben duymasam ayıp olurdu.",
-        "Geçen hafta bizim iki çocuğu köşede çevirdiler. Biz de onların üç motorunu kaldırıma dizdik, lastiksiz. Şimdi tabela. Herkes son sözü kendi söylemek istiyor.",
+        "Gel yeğenim. Tabelayı duydum. Cengo'yu bütün mahalle duydu.",
         {
-          "t": "Karşımda beş sene susmasını bilmiş adam var. Sen söyle, ne yapalım?",
+          "t": "Sen söyle, ne yapalım?",
           "choices": [
             {
               "t": "\"Adamları topla abi, gidelim.\"",
@@ -62,7 +61,7 @@
                 }
               },
               "then": [
-                "Yüreğin var. Ama yanlış kapıyı kıran, doğru dayağı yer. Önce kimin aldığını öğren, sonra kapıyı beraber kırarız."
+                "Yavaş yeğenim. Önce kimin aldığını öğren."
               ]
             },
             {
@@ -74,12 +73,12 @@
                 }
               },
               "then": [
-                "Hah. Yumruk herkeste var, bekletmek herkeste yok."
+                "Hah. Akıllı adam."
               ]
             }
           ]
         },
-        "Nurtepe'ye tek git, Gökhan'la yüz yüze konuş. Kalabalık giren kavga arar, tek giren adam arar. Bir saate dönmezsen ben gelirim. Ben gelirsem konuşmaya gelmem."
+        "Git Gökhan'la konuş. Bir saate dönmezsen ben gelirim."
       ],
       "after": [
         "advance"
@@ -90,36 +89,36 @@
       "who": "tuna",
       "speaker": "Gökhan",
       "lines": [
-        "(Dört kişi arkana geçti, yolu kapattı.) Sana ikincisinde hatır yok demiştim. Yine geldin. Ya çok yüreklisin ya çok yanlış adamsın. Sedat mı yolladı?",
-        "Tabela mı? Ben bir şeyi alacaksam sahibinin gözüne baka baka alırım. Gece karanlığında tabela sökmek bana yakışmaz. Bana hırsız diyen, o lafı burada yutar.",
+        "(Dört kişi arkanı kapattı.) Yine geldin koçum. Canına mı susadın?",
+        "Tabela mı? Ben alacaksam gözüne baka baka alırım lan.",
         {
-          "t": "Hem benim kapımdan da spoiler söktüler lan! Nurtepe'de, benim kapımdan! Ben de sabahtan beri İdare'ye inmek için adam topluyordum. On beş kişi hazır.",
+          "t": "Benim de spoileri söktüler! On beş adam topladım, İdare'ye iniyordum.",
           "choices": [
             {
-              "t": "\"İkimizi de biri oynatıyor. Birlikte bulalım.\"",
+              "t": "\"İkimizi de biri oynatıyor.\"",
               "effects": {
                 "flags": {
                   "kaan": 1
                 }
               },
               "then": [
-                "(Gözlüğünü indirdi, elini kaldırdı. Arkandaki dört kişi yolu açtı.) ...Bir gece veriyorum. Yarın sabah isim gelmezse İdare'ye inerim. Dost olduk sanma."
+                "...Bir gece veriyorum. Yarın isim gelmezse inerim. Dost olduk sanma."
               ]
             },
             {
-              "t": "\"On beş kişi toplamışsın. Tek adam geldim ben.\"",
+              "t": "\"On beş kişi mi? Ben tek geldim.\"",
               "effects": {
                 "flags": {
                   "kaan": -1
                 }
               },
               "then": [
-                "(Sokak sustu. Göğüs göğüse geldiniz, ikiniz de çekilmediniz.) ...Tek geldin, tek gideceksin. Bunu saydım. Ama bir gecen var, fazlası yok."
+                "(Göğüs göğüse geldiniz. Kimse çekilmedi.) ...Bir gecen var. Fazlası yok."
               ]
             }
           ]
         },
-        "Her gece siyah bir araba geçiyor buradan. Farları kapalı. Sabahına bir şey eksiliyor. Yüreğin yetiyorsa bu gece gel, kendin gör."
+        "Geceleri siyah bir araba geçiyor. Farları kapalı. Yüreğin varsa gel, gör."
       ],
       "after": [
         {
@@ -140,7 +139,7 @@
       ]
     },
     {
-      "d": "Gece oldu. Jilet Modifiye'nin önünde nöbet tut.",
+      "d": "Gece oldu. Jilet Modifiye'nin önünde bekle.",
       "goto": {
         "shop": "jilet"
       },
@@ -152,9 +151,9 @@
       ],
       "speaker": "Burak",
       "lines": [
-        "(Siyah bir araba, farları kapalı. Bagajından Cengo'nun gülen yüzü sarkıyor. Tabeladaki.)",
+        "(Siyah bir araba. Bagajından Cengo'nun yüzü sarkıyor. Tabela!)",
         {
-          "t": "(Araba hareket etti. Cengo'nun dürüm malzemesi taşıdığı eski Doğan köşede duruyor, anahtarı üstünde.)",
+          "t": "(Araba kalktı. Cengo'nun eski Doğan'ı köşede, anahtarı üstünde.)",
           "choices": [
             {
               "t": "(Atla, peşine düş.)",
@@ -164,7 +163,7 @@
                 }
               },
               "then": [
-                "(Çok yaklaşma, çok da uzaklaşma!)"
+                "(Çok yaklaşma!)"
               ]
             },
             {
@@ -175,7 +174,7 @@
                 }
               },
               "then": [
-                "(Plakayı eline yazdın. 34 TMR 01. Saklanan adam plakasına adını yazmaz. Bu adam saklanmıyor.)"
+                "(34 TMR 01. Eline yazdın.)"
               ]
             }
           ]
@@ -217,7 +216,7 @@
             "flag": "arabaIzlendi"
           },
           "then": [
-            "(Dükkânın arkasında tabela, spoiler ve üç saksı duruyor.) Demek beni takip ettin. Arkamdan gelen çok olur, buraya kadar varan az olur."
+            "(Arkada tabela, spoiler, üç saksı.) Demek beni takip ettin."
           ],
           "else": [
             {
@@ -225,17 +224,17 @@
                 "flag": "takip"
               },
               "then": [
-                "Yolda biri peşime takıldı, sonra kayboldu. Sendin. Kaybolmak ayıp değil, yine de kapımı bulman takdir ister."
+                "Peşime takılan sendin demek. Kaybettin ama buldun."
               ],
               "else": [
-                "Plakamı eline yazmışsın. Kâğıda yazan unutur, eline yazan peşini bırakmaz. Seni sevdim."
+                "Plakamı eline yazmışsın. Sevdim seni."
               ]
             }
           ]
         },
-        "Ben eski tabela toplarım. İdare'den alırım, Nurtepe'den bilirler. Nurtepe'den alırım, İdare'den bilirler. Ben kimseye yalan söylemedim, kimse bana sormadı.",
+        "İdare'den alırım, Nurtepe'den bilirler. Tersi de olur.",
         {
-          "t": "İki horoz dövüşürken kümesin kapısına kimse bakmaz. Al tabelanı. Bu konuşma aramızda kalırsa şu zarf da senin.",
+          "t": "Al tabelanı. Aramızda kalsın. Zarf da senin.",
           "choices": [
             {
               "t": "Zarfı al (400 ₺)",
@@ -246,11 +245,11 @@
                 }
               },
               "then": [
-                "Susmanın da bir fiyatı var. Sen ucuza gitmedin."
+                "Anlaştık."
               ]
             },
             {
-              "t": "\"Benim susmam satılık değil. Tabela yeter.\"",
+              "t": "\"Susmam satılık değil.\"",
               "effects": {
                 "flags": {
                   "zarf": false,
@@ -258,7 +257,7 @@
                 }
               },
               "then": [
-                "(Zarfı yavaşça çekti.) Satılık olmayan adam pahalıya patlar. Bana değil, kendine."
+                "(Zarfı geri çekti.) Pişman olursun."
               ]
             }
           ]
@@ -289,12 +288,12 @@
             ]
           }
         },
-        "TABELAM! Yüzüm! Bir köşesi çizilmiş. Olsun, çiziksiz yüz çocukta olur.",
+        "TABELAM! Yüzüm! Biraz çizilmiş, olsun.",
         {
-          "t": "İsim ver kardeşim. Gökhan mı? Bir isim ver, gerisi bende.",
+          "t": "Kim aldı iki gözüm? Söyle.",
           "choices": [
             {
-              "t": "\"Tamer Bey aldı. İdare ile Nurtepe'yi birbirine düşürüyor.\"",
+              "t": "\"Tamer Bey. Bizi birbirimize düşürüyor.\"",
               "effects": {
                 "flags": {
                   "dogruSoyledi": true,
@@ -302,23 +301,23 @@
                 }
               },
               "then": [
-                "Kuyumcu mu? O adam benden dürüm aldı, acısını az istedi. Acıdan kaçan adamdan hayır gelmez, o gün anlamalıydım."
+                "Kuyumcu mu? Dürümü acısız istemişti. Anlamalıydım!"
               ]
             },
             {
-              "t": "\"Boş ver kimin aldığını, geri geldi işte.\"",
+              "t": "\"Boş ver, geri geldi işte.\"",
               "effects": {
                 "flags": {
                   "dogruSoyledi": false
                 }
               },
               "then": [
-                "Bir şey saklıyorsun. Kardeş kardeşe sormaz, kardeş söyler. Bekliyorum."
+                "Bir şey saklıyorsun. Neyse."
               ]
             }
           ]
         },
-        "Yalnız geç kaldın. Ben Nurtepe'ye haber saldım: yarın akşam, yüz yüze. Onlar da on beş kişiyle \"geliriz\" demiş. Sedat Abi araya girdi: \"Yumruk yok, top var. Kaybeden susacak.\" Halı saha. Bir kalecimiz bile yok."
+        "Yalnız ben Nurtepe'yi çağırdım. Sedat Abi \"kavga yok, maç var\" dedi. Kalecimiz bile yok!"
       ],
       "after": [
         "advance"

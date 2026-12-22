@@ -380,7 +380,7 @@ export function talkKeeper() {
 export function keeperChat(T_) {
   const base = [
     'Bu mahallede esnaflık zor iş, ama komşuluk var.', 'Kira, fatura... Allah kerim.',
-    'Yusuf mı? En son bıyığının yarısıyla görülmüş. Hangi yarısı, onda anlaşamıyoruz.',
+    'Yusuf mu? Yarım bıyıkla kaçmış diyorlar.',
     'Hakan Abi\'nin çayını içmeyen bu mahalleyi tanımaz.',
     'Makbuz Sabri\'ye selam verme, onu da borca yazar.', 'Gençler hep halı sahada. Müşteri de orada, para burada değil.', 'Akşamları millet meydana iner, dükkân boşalır.',
   ];

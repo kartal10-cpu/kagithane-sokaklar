@@ -47,6 +47,7 @@ export function dueText() {
   if (waitingForFinale()) return 'en son alınacak';
   const t = debtState(), days = t.due - dayIndex();
   if (t.late) return 'gecikti';
+  if (storyState.free) return 'acelesi yok';
   return days <= 0 ? 'bugün son gün' : days === 1 ? 'yarına kadar' : days + ' gün';
 }
 
@@ -115,7 +116,7 @@ function returnVehicle() {
     { x: s.x + s.nx * 6, z: s.z + s.nz * 6, h: 0 };
   parkHalfOnCurb(addOwned({ ...v, x: sp.x, z: sp.z, h: sp.h }), sp);
   t.seized = null;
-  sendMsg(CREDITOR, `${v.name} kahvenin önünde, anahtarı üstünde. Söz tutulunca mal da sahibine döner.`);
+  sendMsg(CREDITOR, `${v.name} kahvenin önünde, anahtarı üstünde. Bir daha geciktirme.`);
 }
 
 // ---------- saniyede bir ----------
@@ -130,11 +131,19 @@ export function debtTick() {
     return;
   }
   const t = debtState(), day = dayIndex();
+  // Serbest gezerken taksit günü işlemez: geçen her gün son ödeme gününü de ileri iter.
+  if (t.freeDay != null) t.due += day - t.freeDay;
+  if (storyState.free) {
+    t.freeDay = day;
+    updateDebtText();
+    return;
+  }
+  delete t.freeDay;
   if (day === t.due && hourOfDay() >= 9 && t.warned !== day) {
     t.warned = day;
     sendMsg(CREDITOR, randomPick([
-        `Günaydın. Bugün taksit günü: ${lira(nextInstallment())}. Söz verenin yüzü öğlene kadar görünür.`,
-        `${lira(nextInstallment())}. Bugün. Kahvedeyim. Ben kimseyi aramam, bekletirsen aratırım.`,
+        `Taksit günü Burak Bey. ${lira(nextInstallment())}.`,
+        `${lira(nextInstallment())}. Bugün. Kahvedeyim.`,
       ]));
   }
   if (day > t.due && !t.late) {
@@ -145,10 +154,10 @@ export function debtTick() {
     sendMsg(
       CREDITOR,
       c
-        ? `${c.name} artık benim kapımda. ${lira(nextInstallment())} getir, al git. Söz tutulmayınca mal konuşur.`
+        ? `${c.name} artık benim kapımda. ${lira(nextInstallment())} getir, al git.`
         : player.car && player.car.owned
-          ? `Üstünde oturduğun için almadım, adam indirmek bana yakışmaz. Taksit gecikti, üstüne ${lira(LATE_FEE)} koydum.`
-        : `Taksit gecikti, üstüne ${lira(LATE_FEE)} koydum. Alacak malın yok, geriye sözün kalıyor. Onu da harcama.`
+          ? `Üstündeydin, indirmedim. Taksit gecikti, ${lira(LATE_FEE)} ekledim.`
+        : `Taksit gecikti, ${lira(LATE_FEE)} ekledim. Bir daha olmasın.`
     );
     saveGame();
   }
@@ -160,9 +169,12 @@ export function updateDebtText() {
   const on = debtActive();
   e.style.display = on ? 'inline-block' : 'none';
   if (!on) return;
-  const text = `Taksit ${debtState().paid + 1}/${INSTALLMENTS.length}: ${lira(nextInstallment())} · ${dueText()}`;
+  const count = `Taksit ${debtState().paid + 1}/${INSTALLMENTS.length}`;
+  // serbestken acelesi yok: sadece sayı yazar
+  const text = storyState.free ? count : `${count}: ${lira(nextInstallment())} · ${dueText()}`;
   if (e.textContent !== text) e.textContent = text;
-  e.classList.toggle('late', !waitingForFinale() && (debtState().late || debtState().due <= dayIndex()));
+  const dueToday = !storyState.free && debtState().due <= dayIndex();
+  e.classList.toggle('late', !waitingForFinale() && (debtState().late || dueToday));
 }
 
 // ---------- alacaklıyla konuşma ----------
@@ -171,8 +183,8 @@ export function debtTalk(n) {
   if (n.id !== CREDITOR || !debtActive()) return false;
   if (waitingForFinale()) {
     say(npcs[CREDITOR].name, [randomPick([
-        'Son taksit en sonda ödenir. Hesabı kapatmanın da bir günü var.',
-        'Bir taksit kaldı. Onu ben çağırınca getireceksin. Acele etme, kaçmıyor.',
+        'Son taksitin günü var. Bekle.',
+        'Bir taksit kaldı. Çağırınca getirirsin.',
       ])]);
     return true;
   }
@@ -183,11 +195,11 @@ export function debtTalk(n) {
       if: () => money >= pay,
       go: () => {
         payInstallment();
-        if (storyFlags.odedi) return ['Saydım, tamam. Senet senin. Sözünü tutan adamla hesabı kapatmak şereftir.'];
+        if (storyFlags.odedi) return ['Tamam. Senet senin. Hesap kapandı.'];
         return [randomPick([
-            'Tamam. Bugün başın dik çıkarsın bu kapıdan. Yarın yine beklerim.',
-            'Eksiksiz. Lafı çok adam gördüm, parasını getireni az.',
-            'Makbuzun burada. Al, alnını karışlatma kimseye.',
+            'Tamam Burak Bey.',
+            'Eksiksiz. Aferin.',
+            'Al makbuzun.',
           ])];
       },
     },
@@ -198,7 +210,7 @@ export function debtTalk(n) {
       if: () => money >= left,
       go: () => {
         payWholeDebt();
-        return ['Hepsi mi? ...Nereden geldiğini sormam, nereye gittiği belli. Al senedini.'];
+        return ['Hepsi mi? ...Nereden bulduğunu sormam. Al senedini.'];
       },
     });
   }
@@ -210,7 +222,7 @@ export function debtTalk(n) {
         t.due++;
         updateDebtText();
         saveGame();
-        return ['Bir gün. Bir kere. İkincisini isteyen adamın yüzü eskir.'];
+        return ['Bir gün. Bir kere.'];
       },
     });
   }
@@ -218,8 +230,8 @@ export function debtTalk(n) {
   const line = t.seized
     ? `${t.seized.name} kapımda duruyor. Paramı getirdin mi?`
     : t.late
-      ? 'Geciktin. Borç gecikir, söz gecikmez. Anlat bakalım.'
-    : randomPick(['Getirdin mi, yoksa yüzünü mü gösterdin?', 'Burak Bey. Lafla mı geldin, parayla mı?']);
+      ? 'Geciktin Burak Bey.'
+    : randomPick(['Getirdin mi parayı?', 'Buyur Burak Bey.']);
   say(npcs[CREDITOR].name, [{ t: line, ch }]);
   return true;
 }

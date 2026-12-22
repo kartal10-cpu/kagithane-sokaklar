@@ -1,6 +1,6 @@
 // Ana hikaye: bölümler, adımlar, hedefler ve araba takibi.
 import { byId } from '../core/utils.js';
-import { scene } from '../core/renderer.js';
+import { isTouch, scene } from '../core/renderer.js';
 import { roadNodes, neighborhoodAt } from '../world/layout.js';
 import { buildingLots, places, shops } from '../world/cityBuild.js';
 import { createCarMesh } from '../world/models.js';
@@ -102,14 +102,18 @@ export function resumeChapter(ch, ending) {
   return ending ? chapters.length : Math.min(ch, chapters.length);
 }
 
+let doneCardPending = false; // bölüm bitti, "tamamlandı" kartı birazdan açılacak
+
 export function advanceStory() {
   const ch = chapters[storyState.ch];
   storyState.st++;
   if (storyState.st >= ch.steps.length) {
     storyState.ch++;
     storyState.st = 0;
-    const done = storyState.ch - 1, next = storyState.ch;
-    setTimeout(() => chapterDoneCard(done, () => { if (next < chapters.length) chapterCard(next); }), 600);
+    storyState.free = true; // yeni bölüm kendiliğinden başlamaz, oyuncu isteyince başlar
+    const done = storyState.ch - 1;
+    doneCardPending = true;
+    setTimeout(() => chapterDoneCard(done), 600);
     saveGame();
     updateObjective();
     return;
@@ -120,22 +124,20 @@ export function advanceStory() {
   saveGame();
 }
 
-// Bir bölüm bitince gösterilen ara ekran: "Bölüm 1 tamamlandı". DEVAM ile sıradaki bölümün kartı açılır.
-function chapterDoneCard(i, onContinue) {
+// Bir bölüm bitince gösterilen ara ekran: "Bölüm 1 tamamlandı". Sonra oyuncu serbest kalır.
+function chapterDoneCard(i) {
+  doneCardPending = false;
   const c = chapters[i];
   soundEffects.sting();
   byId('cK').textContent = c.k + ' TAMAMLANDI';
   byId('cH').textContent = c.t;
-  byId('cP').textContent = 'İlerlemen kaydedildi. Cebinde ' + money + ' ₺ var. ' + (
-    i + 1 < chapters.length
-      ? 'Hikâye devam ediyor…'
-      : 'Hikâyenin devamı yakında geliyor. O zamana kadar mahalle senin: iş yap, taksit öde, dost edin.'
+  byId('cP').textContent = 'Cebinde ' + money + ' ₺ var. Mahalle senin, takıl kafana göre. ' + (
+    i + 1 < chapters.length ? 'Hikâyeye devam: ' + storyKeyHint() + '.' : 'Yeni bölümler yakında.'
   );
   byId('card').style.display = 'flex';
   unlockPointer();
   byId('cB').onclick = () => {
     byId('card').style.display = 'none';
-    onContinue();
   };
 }
 
@@ -155,7 +157,37 @@ export function chapterCard(i) {
   };
 }
 
+// ---------- serbest gezme ----------
+// Oyuncu istediği an hikâyeyi bırakır, istediği an kaldığı yerden sürdürür. Serbestken currentStep() boş döner:
+// işaret, ok, görev konuşması çıkmaz; taksit günü de işlemez (debt.js).
+const storyKeyHint = () => isTouch ? 'telefonda Görevler' : 'J tuşu ya da telefonda Görevler';
+
+// Yarım bırakılamayan adımlar: Cengo'yla sürüş, araba takibi, maç, süreli görev.
+function busyStep() {
+  const st = currentStep();
+  return !!st && !!(st.motos || st.follow || st.match || st.limit);
+}
+
+export function toggleStory() {
+  if (doneCardPending) return;
+  if (!chapters[storyState.ch]) {
+    toast('Yeni bölümler yakında', 'Şimdilik mahalle senin');
+    return;
+  }
+  if (!storyState.free && busyStep()) {
+    toast('Önce şu işi bitir', 'Sonra serbestsin');
+    return;
+  }
+  storyState.free = !storyState.free;
+  updateObjective();
+  if (storyState.free) toast('Serbestsin', 'Hikâyeye dönmek için: ' + storyKeyHint());
+  else if (storyState.st === 0) chapterCard(storyState.ch);
+  else toast('Hikâyeye döndün', currentStep().d);
+  saveGame();
+}
+
 export function currentStep() {
+  if (storyState.free) return undefined;
   const c = chapters[storyState.ch];
   return c && c.steps[storyState.st];
 }
@@ -164,7 +196,13 @@ export function updateObjective() {
   const c = chapters[storyState.ch];
   if (!c) {
     byId('oT').textContent = 'DEVAMI YAKINDA';
-    byId('oD').textContent = 'Yeni bölümler yazılıyor. Bu arada iş yap, taksitlerini öde, mahallede gez.';
+    byId('oD').textContent = 'Takıl kafana göre.';
+    byId('oX').textContent = '';
+    return;
+  }
+  if (storyState.free) {
+    byId('oT').textContent = 'SERBEST';
+    byId('oD').textContent = 'Hikâye: ' + (isTouch ? 'telefon › Görevler' : 'J');
     byId('oX').textContent = '';
     return;
   }

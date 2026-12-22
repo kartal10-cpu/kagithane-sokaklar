@@ -14,6 +14,10 @@ yazıyı değiştir, kaydet. `npm run dev` açıksa oyun kendiliğinden yenileni
 
 **Kişilerin iç adları eskiden kaldı** (`who` ve `placeNpc` bunları kullanır): husnu = Hakan Abi, cengo = Cengo, kemal = Şanzıman Rıfat, deniz = Derya, tuna = Gökhan, kadir = Makbuz Sabri, ferhat = Tamer Bey, riza = Kayıp Yusuf. Şükrü, Yaşar, Ali, Gülsüm, Bilo ve Sedat aynı. `speaker` ise ekrandaki addır.
 
+## Konuşma dili (Kartal, Aralık 2026)
+- **Kısa yaz.** Bir satır tek laf: en çok 90 harf, çoğu 50'nin altında. Süs lafı, öğüt, ikinci cümle gerekmiyorsa sil.
+- Sokak ağzı, herkesin hitabı ayrı: Cengo "iki gözüm", Sedat Abi, Hakan Abi ve Şükrü "yeğenim", Gökhan "koçum / lan", Rıfat Usta "aslanım", Yaşar "ciğerim", Bilo "moruk", Gülsüm "kuzum", Nurtepeli gençler "birader", Sabri "Burak Bey".
+
 ## JSON'da dikkat edilecekler
 - Yazılar **çift tırnak** `"…"` içinde olur. Yazının içinde çift tırnak lazımsa önüne ters eğik çizgi koy: `\"`.
 - Liste öğeleri arasında virgül olur, **son öğeden sonra virgül olmaz**.

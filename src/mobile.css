@@ -33,6 +33,8 @@ body.touch #money { font-size: 20px; }
 body.touch #clock { font-size: 13px; }
 body.touch #wx { font-size: 12px; }
 body.touch #debt { font-size: 11.5px; padding: 2px 6px; }
+/* yatay telefonda taksit yazısı "Telefon" düğmesinin altına girmesin */
+@media (orientation: landscape) { body.touch #debt { margin-top: 15px; } }
 body.touch #bag { font-size: 11px; max-width: 150px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-left: auto; }
 body.touch #obj, body.touch #side { max-width: min(250px, 40vw); padding: 6px 10px; }
 body.touch #obj span { font-size: 13px; line-height: 1.3; display: block; }

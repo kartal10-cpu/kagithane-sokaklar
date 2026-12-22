@@ -53,16 +53,16 @@ export function randomEdgeNear(x, z, rmin, rmax, flt) {
 
 export const pedestrianLines = [
   ["Abi saat kaç? ...Eyvallah."],
-  ["Bu mahallede herkes herkesi tanır. Sen Yusuf'un kefili değil misin? İçeriden çıkmışsın, geçmiş olsun. Zayıflamışsın."],
-  ["Kira yine artmış. Ev sahibi arada bir de selam söylüyor."],
-  ["Yusuf'u arıyorlar. Adam dün bana selam verdi. Yok yok, geçen aydı o."],
+  ["Sen Burak değil misin? Geçmiş olsun, zayıflamışsın."],
+  ["Kira yine arttı ya."],
+  ["Yusuf'u gördüm dün! Yok lan, geçen aydı."],
   ["Kafa yapma bilader, maç var bu akşam."],
   ["Evladım, iyi günler. Kendine dikkat et."],
-  ["Çınaraltı'nda çay hâlâ beş lira. Başka yerde bulamazsın."],
-  ["Makbuz Sabri'den simit almıştım, simidi taksite bağladı."],
-  ["Ortabayır'da balık tutan çocuklar var hâlâ, inanır mısın?"],
-  ["Bu gece meydanda konser varmış, sen de gel."],
-  ["Usta yarın gel dedi, üç gündür yarın olmadı. Bu mahallede her şey gecikir zaten."],
+  ["Çınaraltı'nda çay hâlâ beş lira."],
+  ["Sabri simidi bile taksite bağladı."],
+  ["Naber iki gözüm?"],
+  ["Akşam konser varmış, gelsene."],
+  ["Usta yarın dedi, üç gün oldu."],
 ];
 
 export function updatePopulation() {

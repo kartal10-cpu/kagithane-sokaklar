@@ -4,6 +4,7 @@
 export * from './core/utils.js';
 export * from './core/errors.js';
 export * from './core/renderer.js';
+export * from './core/touchText.js';
 export * from './core/distanceCulling.js';
 export * from './core/skyEnvironment.js';
 export * from './world/textures.js';
@@ -94,5 +95,6 @@ export * from './core/lateHooks.js';
 export * from './story/stepExtras.js';
 export * from './story/prison.js';
 export * from './core/pointerLock.js';
+export * from './ui/touchControls.js';
 export * from './ui/credits.js';
 export * from './systems/saveFile.js';

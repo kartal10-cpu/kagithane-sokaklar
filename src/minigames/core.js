@@ -1,5 +1,6 @@
 // Mini oyun penceresi: açma, kapama, düğmeler, fare/dokunma.
 import { byId } from '../core/utils.js';
+import { keyText } from '../core/touchText.js';
 import { clearKeys } from '../ui/pause.js';
 import { tryLockPointer, unlockPointer } from '../game.js';
 
@@ -50,11 +51,13 @@ export function setMiniGameButtons(L) {
   }
 }
 
-export const setMiniGameMessage = t => byId('mgMsg').textContent = t;
+export const setMiniGameMessage = t => byId('mgMsg').textContent = keyText(t);
 
 export function miniGamePointer(e) {
-  const r = miniGameCanvas.getBoundingClientRect();
-  return [(e.clientX - r.left) / r.width * miniGame.W, (e.clientY - r.top) / r.height * miniGame.H];
+  // Resim kutuya sığdırılırken yanlarda boşluk kalabilir (object-fit: contain); boşluğu hesaptan çıkar.
+  const r = miniGameCanvas.getBoundingClientRect(), k = Math.min(r.width / miniGame.W, r.height / miniGame.H);
+  const left = r.left + (r.width - miniGame.W * k) / 2, top = r.top + (r.height - miniGame.H * k) / 2;
+  return [(e.clientX - left) / k, (e.clientY - top) / k];
 }
 
 miniGameCanvas.addEventListener('pointerdown', e => {

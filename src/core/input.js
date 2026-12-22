@@ -118,115 +118,9 @@ addEventListener('mousemove', e => {
   lastMouseX = e.clientX;
   lastMouseY = e.clientY;
 });
-export let joystick = { x: 0, y: 0, id: null }, cameraTouch = null, runToggle = false;
-if (isTouch) {
-  document.body.classList.add('touch');
-  byId('touch').style.display = 'block';
-  const J = byId('joy'), K = byId('knob');
-  J.addEventListener(
-    'touchstart',
-    e => {
-      joystick.id = e.changedTouches[0].identifier;
-      e.preventDefault();
-    },
-    { passive: false }
-  );
-  addEventListener(
-    'touchmove',
-    e => {
-      for (const t of e.changedTouches) {
-        if (t.identifier === joystick.id) {
-          const r = J.getBoundingClientRect();
-          let x = (t.clientX - r.left - 65) / 50, y = (t.clientY - r.top - 65) / 50;
-          const l = Math.hypot(x, y);
-          if (l > 1) {
-            x /= l;
-            y /= l;
-          }
-          joystick.x = x;
-          joystick.y = y;
-          K.style.left = (40 + x * 40) + 'px';
-          K.style.top = (40 + y * 40) + 'px';
-        } else if (cameraTouch && t.identifier === cameraTouch.id) {
-          setCameraYaw(cameraYaw - ((t.clientX - cameraTouch.x) * .008 * settings.sens));
-          setCameraPitch(
-            Math.max(
-              .05,
-              Math.min(1.1, cameraPitch + (t.clientY - cameraTouch.y) * .005 * settings.sens * (settings.invY ? -1 : 1))
-            )
-          );
-          cameraTouch.x = t.clientX;
-          cameraTouch.y = t.clientY;
-        }
-      }
-      e.preventDefault();
-    },
-    { passive: false }
-  );
-  addEventListener('touchend', e => {
-    for (const t of e.changedTouches) {
-      if (t.identifier === joystick.id) {
-        joystick = { x: 0, y: 0, id: null };
-        K.style.left = '40px';
-        K.style.top = '40px';
-      }
-      if (cameraTouch && t.identifier === cameraTouch.id) cameraTouch = null;
-    }
-  });
-  canvas.addEventListener(
-    'touchstart',
-    e => {
-      const t = e.changedTouches[0];
-      if (t.clientX > innerWidth * .4) cameraTouch = { id: t.identifier, x: t.clientX, y: t.clientY };
-    },
-    { passive: true }
-  );
-  byId('tE').addEventListener(
-    'touchstart',
-    e => {
-      e.preventDefault();
-      if (dialogue.open) {
-        if (!dialogue.cur.ch) nextLine();
-      } else {
-        interact();
-      }
-    },
-    { passive: false }
-  );
-  byId('tF').addEventListener(
-    'touchstart',
-    e => {
-      e.preventDefault();
-      enterOrExitCar();
-    },
-    { passive: false }
-  );
-  byId('tR').addEventListener(
-    'touchstart',
-    e => {
-      e.preventDefault();
-      runToggle = !runToggle;
-      byId('tR').style.background = runToggle ? 'rgba(242,177,52,.88)' : 'rgba(255,255,255,.3)';
-    },
-    { passive: false }
-  );
-  byId('tM').addEventListener(
-    'touchstart',
-    e => {
-      e.preventDefault();
-      toggleMap();
-    },
-    { passive: false }
-  );
-  byId('tJ').addEventListener(
-    'touchstart',
-    e => {
-      e.preventDefault();
-      jump();
-    },
-    { passive: false }
-  );
-}
+// Dokunmatik ekrandaki yürüme kolu ve KOŞ düğmesi (src/ui/touchControls.js doldurur)
+export const joystick = { x: 0, y: 0, id: null };
+export let runToggle = false;
 export let isMapOpen = false;
 
 export function toggleMap() {
@@ -454,4 +348,5 @@ export function enterOrExitCar() {
 
 // Başka dosyalardan değiştirilebilmesi için (import edilen değişkene doğrudan atama yapılamaz):
 export function setIsDragging(value) { return (isDragging = value); }
+export function setRunToggle(value) { return (runToggle = value); }
 export function setGameStarted(value) { return (gameStarted = value); }

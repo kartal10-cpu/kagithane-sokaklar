@@ -2,7 +2,7 @@
 
 Oyunun parçalarının nasıl çalıştığını ve nelere dikkat edileceğini anlatır. Claude bir parçaya dokunmadan önce buradaki ilgili başlığı okur. Bir parça değişince notu da güncellenir; eskiyen cümle silinir.
 
-İçindekiler: [Kod düzeni](#kod-düzeni) · [Hikâye](#hikâye) · [Taksitli borç](#taksitli-borç) · [Kayıt](#kayıt) · [Şehir ve harita](#şehir-ve-harita) · [Binalar, ağaçlar, eşyalar](#binalar-ağaçlar-eşyalar) · [İnsanlar](#insanlar) · [Araçlar ve trafik](#araçlar-ve-trafik) · [Performans](#performans) · [Işık ve görüntü](#işık-ve-görüntü) · [Oynanış](#oynanış) · [Test](#test)
+İçindekiler: [Kod düzeni](#kod-düzeni) · [Hikâye](#hikâye) · [Taksitli borç](#taksitli-borç) · [Kayıt](#kayıt) · [Şehir ve harita](#şehir-ve-harita) · [Binalar, ağaçlar, eşyalar](#binalar-ağaçlar-eşyalar) · [İnsanlar](#insanlar) · [Araçlar ve trafik](#araçlar-ve-trafik) · [Performans](#performans) · [Işık ve görüntü](#işık-ve-görüntü) · [Oynanış](#oynanış) · [Telefon ve tablet](#telefon-ve-tablet) · [Test](#test)
 
 ## Kod düzeni
 - Kod `src/` altında: core, world, world/events, player, vehicles, npc, story, systems, ui, minigames. CSS: `src/style.css`. Giriş: `src/main.js` (Three.js ve WebGL var mı bakar, sorun yoksa `src/boot.js`'i yükler).
@@ -100,6 +100,15 @@ Oyunun parçalarının nasıl çalıştığını ve nelere dikkat edileceğini a
 - **E tuşu (`findNearbyNpc`, `core/input.js`):** önce yan görevdeki kayıp kedi (`findLostCat`), sonra görevdeki kişi, sonra kapı ile kişiden hangisi yakınsa. Konuşmada 9 ve 0 tuşları 9. ve 10. seçenek; menüler 10 seçeneği geçmesin.
 - İlk oyun haftası fatura gelmez (`systems/bank.js`). Yağmur ve gök gürültüsü sesleri yarıya indirildi.
 - **Emeği geçenler:** liste `data/credits.json`, ekran `src/ui/credits.js`.
+
+## Telefon ve tablet
+- Dokunmatik kod `src/ui/touchControls.js`, yerleşim `src/mobile.css` (hepsi `body.touch` altında, bilgisayarı etkilemez). `isTouch` sadece ana girdisi parmak olan cihazda açıktır; dokunmatik ekranlı dizüstü fareyle oynar.
+- Ekranın sol %42'si yürüme kolu (parmağın bastığı yere gelir), sağı kamera. Parmaklar `pointerId` ile ayrılır; `pointercancel` kolu bırakır.
+- Sağ alttaki düğmeler: E, ARAÇ / İN, KOŞ (araçta KORNA), ZIPLA (araçta RADYO). Küçük harita sağ üstte, dokununca büyük harita açılır ve kaydırılır. Konuşma, telefon, menü açıkken düğmeler gizlenir (`body.uiopen`).
+- Tuş adı geçen yazılar `keyText` ile çevrilir (`src/core/touchText.js`). Yeni yazıya "F ile", "tıkla" yazılırsa orada karşılığı olsun.
+- Yeni düğme `onPress` ile bağlanır: parmak kalkınca oluşan sahte tıklama açılan konuşmanın satırını atlatmasın.
+- Oyun başlarken tam ekran ve yan çevirme istenir (`enterMobileFullscreen`); iPhone desteklemez. Telefon sesi parmak kalkınca açar, `initAudio` her dokunuşta yeniden dener.
+- Yerleşim değişince 740×360, 667×331, 375×660 ve 360×560 ölçülerinde çakışma var mı bakılır.
 
 ## Test
 - Kartal oyunu normal Chrome'da `localhost:5173` adresinde dener. Claude uygulamasının içindeki tarayıcı paneli fare kilidine (pointer lock) izin vermez; bu oyunun hatası değil.

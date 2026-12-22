@@ -1,6 +1,7 @@
 // Giriş noktası: önce tarayıcı oyunu çalıştırabilir mi diye bakar (3D desteği),
 // sorun yoksa oyunu (boot.js) yükler; sorun varsa ekranda anlaşılır bir mesaj gösterir.
 import './style.css';
+import './mobile.css';
 import * as THREE from 'three';
 import { hasWebGL, showFatalError } from './core/errors.js';
 

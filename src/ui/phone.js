@@ -1,5 +1,6 @@
 // Oyun içi telefon: rehber, mesajlar, bildirimler, aramalar ve uygulama ekranları.
 import { byId, randomPick } from '../core/utils.js';
+import { isTouch } from '../core/renderer.js';
 import { places } from '../world/cityBuild.js';
 import { bag, npcs, player, storyState, clockMinutes, money } from '../core/state.js';
 import { storyFlags, dialogue, say, toast } from './dialogue.js';
@@ -116,7 +117,7 @@ export function nextNotification() {
   s.textContent = n[1].length > 90 ? n[1].slice(0, 88) + '…' : n[1];
   tx.append(b, s);
   const h = document.createElement('small');
-  h.textContent = 'T: oku';
+  h.textContent = isTouch ? '' : 'T: oku';
   e.append(av, tx, h);
   e.classList.add('on');
   soundEffects.ping();

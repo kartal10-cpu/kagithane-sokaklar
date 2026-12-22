@@ -58,7 +58,7 @@ const MODELS = {
 const templates = {};
 const paintCache = {};
 let ready = false;
-export function realVehiclesReady() { return ready; }
+
 export function hasRealVehicle(name) { return !!templates[name]; }
 export function realVehicleNames() { return Object.keys(templates); }
 

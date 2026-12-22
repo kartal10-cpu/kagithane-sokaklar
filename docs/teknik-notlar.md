@@ -9,6 +9,7 @@ Oyunun parçalarının nasıl çalıştığını ve nelere dikkat edileceğini a
 - **Yüklenme sırası:** `src/game.js` bütün parçaları belli bir sırayla yükler (`export * from ...`). Bir dosya kendinden ÖNCE yüklenenlerden doğrudan, SONRA yüklenenlerden `game.js` üzerinden import eder; yoksa "Cannot access 'X' before initialization" hatası çıkar. Yeni dosyayı `game.js`'te doğru yere yaz.
 - Başka dosyadan değiştirilen değişkenler için "setter" fonksiyonları var (ör. `setMoney`, `setClockMinutes`, `setRenderPhone`); import edilen değişkene doğrudan atama yapılamaz. Kodun "AŞAMA A–F" katmanlarındaki "üzerine yazma" düzeni (ör. `renderPhone`, `jobPrompt`) bu setter'larla çalışır.
 - Kısa isimler İngilizce, anlaşılır isimlerle değiştirildi (ekrandaki Türkçe yazılar aynen kaldı). İsim değiştirme elle "bul-değiştir" ile yapılmaz; kapsamı (scope) bilen bir araçla yapılır.
+- **Yazım düzeni:** her satırda tek iş, 2 boşluk girinti, satır en çok 120 karakter (uzun HTML yazıları hariç). Aralık 2026 temizliğinde sıkışık 73 dosya böyle açıldı ve kullanılmayan kod silindi. Yeni kodu da böyle yaz; tek satıra sıkıştırma.
 - `window.__g` test/hata ayıklama kapısıdır; anahtar adları (ör. `P`, `S`) bilerek eski haliyle bırakıldı.
 - Hatalar: yakalanan hata `reportError('nerede', e)` ile konsola yazılır; açılışı durduran hata `showFatalError` ile ekranda gösterilir (`src/core/errors.js`).
 
@@ -85,7 +86,7 @@ Oyunun parçalarının nasıl çalıştığını ve nelere dikkat edileceğini a
 
 ## Oynanış
 - **İhtiyaçlar:** Tokluk (`needs.hun`) ve Su (`needs.su`); enerji kalktı. `edibleItems` değerleri [tokluk, su]. Tokluk ~30 dk'da, su ~25 dk'da biter; su 8'in altındaysa koşulamaz. Uyumak sadece zamanı ilerletir.
-- **E tuşu (`findNearbyNpc`, `core/input.js`):** önce görevdeki kişi, sonra kapı ile kişiden hangisi yakınsa. Konuşmada 9 ve 0 tuşları 9. ve 10. seçenek; menüler 10 seçeneği geçmesin.
+- **E tuşu (`findNearbyNpc`, `core/input.js`):** önce yan görevdeki kayıp kedi (`findLostCat`), sonra görevdeki kişi, sonra kapı ile kişiden hangisi yakınsa. Konuşmada 9 ve 0 tuşları 9. ve 10. seçenek; menüler 10 seçeneği geçmesin.
 - İlk oyun haftası fatura gelmez (`systems/bank.js`). Yağmur, dere ve gök gürültüsü sesleri yarıya indirildi.
 - **Emeği geçenler:** liste `data/credits.json`, ekran `src/ui/credits.js`.
 

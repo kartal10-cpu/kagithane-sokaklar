@@ -1,6 +1,5 @@
 // Hikâyedeki kişilerin çizgi film tarzı modelleri (public/models/toon/). Modelleri tools/characters/ üretir.
 // İskeletleri diğer insan modelleriyle aynıdır; yürüme, oturma gibi hareketleri peopleAssets.js oynatır.
-import * as THREE from 'three';
 import { linearColor } from '../core/utils.js';
 
 export const TOON_NAMES = ['baris', 'husnu', 'cengo', 'sukru', 'yasar', 'kemal', 'deniz', 'tuna', 'kadir', 'ferhat', 'gulsum', 'nermin', 'elif', 'riza', 'ali'];

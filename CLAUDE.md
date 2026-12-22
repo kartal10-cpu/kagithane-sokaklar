@@ -26,7 +26,7 @@ Kartal'ın sırası (22 Aralık 2026):
 1. [ ] Bir hafta oyna, başkalarına oynat, çıkan hataları düzelt (diğer adımlarla birlikte sürüyor)
 2. [x] Emeği geçenler ekranı ve kaydı dosyaya indirme
 3. [x] CLAUDE.md temizliği
-4. [ ] Kod temizliği
+4. [x] Kod temizliği
 5. [ ] Kendi alan adımız (domain); satın almayı Kartal yapar
 
 **Kartal isteyince araya girer:** çizgi film tarzı binalar, itch.io'ya yükleme için yol gösterme.
@@ -58,6 +58,7 @@ Ayrıntılar `docs/teknik-notlar.md` dosyasında. **Bir parçaya dokunmadan önc
 - **Konumlar** ilk şehrin ölçüsünde yazılır ve `cityX` / `cityZ` ile çevrilir.
 - **Kaydın biçimi değişirse** `SAVE_VERSION` artar ve `saveMigrations`'a çeviren adım eklenir.
 - **Yakalanan hata** `reportError('nerede', e)` ile yazılır.
+- **Yazım düzeni:** her satırda tek iş, 2 boşluk girinti, satır en çok 120 karakter.
 - **Yeni model, doku ya da ses** eklenince adı, yapanı ve lisansı `data/credits.json`'a da yazılır.
 
 ## Fikir parkı

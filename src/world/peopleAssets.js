@@ -411,6 +411,6 @@ export function tickPeopleRigs(dt, px, pz) {
   }
 }
 
-export function liveRigCount() { return liveRigs.size; }
+
 export function peopleModelTemplates() { return Object.keys(templates).filter(k => !templates[k].toon); }
 export function toonModelNames() { return Object.keys(templates).filter(k => templates[k].toon); }

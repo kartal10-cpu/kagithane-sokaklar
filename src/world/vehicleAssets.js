@@ -13,7 +13,6 @@ const MODEL_LIST = {
   taxi:      { file: 'taxi.glb',             paint: null },
   police:    { file: 'police.glb',           paint: null },
   van:       { file: 'van.glb',              paint: [15, 1] },
-  pickup:    { file: 'truck.glb',            paint: [7, 1] },
 };
 
 const templates = {};      // isim → yüklenmiş model (kopyalanarak kullanılır)

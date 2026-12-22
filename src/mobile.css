@@ -67,6 +67,19 @@ body.touch #touch { display: block; }
 /* konuşma, telefon, harita ya da menü açıkken düğmeler araya girmesin */
 body.uiopen #touch, body.uiopen #prompt { visibility: hidden; }
 
+/* araçta: E yerine GAZ ve FREN pedalı; yapılacak iş varsa yazısına dokunulur. Küçük düğmeler pedalların üstünde. */
+body.touch.driving #tE { display: none; }
+body.touch.driving #tB, body.touch.driving #tG, body.touch.onmoto #tW { display: flex; }
+#tG, #tB { border-radius: 14px; border: 2px solid rgba(255, 255, 255, .5); color: #fff; font-size: 16px; background-color: rgba(20, 16, 12, .6); }
+#tG { right: calc(16px + var(--r)); bottom: calc(14px + var(--b)); width: 72px; height: 96px; }
+#tB { right: calc(98px + var(--r)); bottom: calc(14px + var(--b)); width: 72px; height: 76px; }
+#tW { right: calc(180px + var(--r)); bottom: calc(14px + var(--b)); width: 60px; height: 60px; background: rgba(242, 177, 52, .92); color: #1a140c; }
+body.touch.driving #tF { right: calc(16px + var(--r)); bottom: calc(118px + var(--b)); width: 54px; height: 54px; font-size: 12px; }
+body.touch.driving #tR { right: calc(76px + var(--r)); bottom: calc(118px + var(--b)); width: 54px; height: 54px; font-size: 11px; }
+body.touch.driving #tJ { right: calc(136px + var(--r)); bottom: calc(118px + var(--b)); width: 54px; height: 54px; font-size: 11px; }
+#tW { font-size: 11px; }
+body.touch #carhud.on + #pedals { display: none; } /* ekrandaki pedalların kendisi doluyor */
+
 body.touch #chN, body.touch #chI:empty { display: none; }
 
 /* ---------- yatay telefon ---------- */
@@ -94,6 +107,9 @@ body.touch #chN, body.touch #chI:empty { display: none; }
   body.touch #tR { bottom: calc(40px + var(--b)); }
   body.touch #tJ { bottom: calc(112px + var(--b)); }
   body.touch #prompt { bottom: calc(214px + var(--b)); }
+  body.touch.driving #tG, body.touch.driving #tB { bottom: calc(36px + var(--b)); }
+  body.touch.driving #tF, body.touch.driving #tR, body.touch.driving #tJ { bottom: calc(142px + var(--b)); }
+  body.touch.driving #tW { right: calc(16px + var(--r)); bottom: calc(204px + var(--b)); }
   body.touch #carhud { right: auto; left: calc(12px + var(--l)); bottom: calc(256px + var(--b)); width: 170px; padding: 6px 12px; }
   body.touch #mgBox::after { content: 'Telefonu yan çevirirsen masa büyür.'; font-size: 13px; opacity: .7; text-align: center; }
   body.touch #radio { bottom: calc(400px + var(--b)); }

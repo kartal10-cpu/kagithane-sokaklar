@@ -19,14 +19,14 @@
           "t": "Haydar da dün adam yolladı, \"süre işliyor\" dedi. Yusuf'u bulmak artık ikimizin derdi. Var mısın?",
           "choices": [
             {
-              "t": "\"Yusuf'un borcu bende, motoru da bende olsun.\"",
+              "t": "\"Yusuf'un borcu bende. İzini de ben sürerim.\"",
               "effects": {
                 "flags": {
                   "cengo": 1
                 }
               },
               "then": [
-                "İşte bu. Emanete sahip çıkan, sahibini de bulur."
+                "İşte bu. Borcu taşıyan, borçluyu da bulur."
               ]
             },
             {
@@ -48,8 +48,8 @@
       "speaker": "Şanzıman Rıfat",
       "lines": [
         "Hoş geldin. Elini uzatma, yağlıyım. Uzattın. Eyvallah. Eli kirlenmekten korkmayanın yüzü temiz olur.",
-        "Yusuf'un motoru şu köşede. Getirdi, \"usta, bunu benden başkasına verme\" dedi. Sonra döndü, \"Burak gelirse ver\" dedi. İki hafta kimseye söylemedim. Geldin, söylüyorum.",
-        "Zinciri kopuk, bujisi bitik. Parçayı getir, yaparım. İşçilik almam. Ben Yusuf'a kızgınım, motora değil.",
+        "Yusuf'un motoru şu köşede. Getirdi, \"usta, buna kimseyi bindirme\" dedi. Kapıdan döndü, \"Burak gelirse selenin altına baksın\" dedi. İki hafta kimseye söylemedim. Geldin, söylüyorum.",
+        "Yalnız zincir kopmuş, seleye dolanmış, açılmıyor. Bujisi de bitik. Parçayı getir, hem açayım hem yapayım. İşçilik almam. Sahibi dönünce motorunu sağlam bulsun.",
         "Parça Jilet Modifiye'de. Nurtepe'de. Oraya giren İdareli önce arkasını sağlama alır. Dik yürü, kimseye çarpma, kimseden de kaçma."
       ],
       "after": [
@@ -85,7 +85,7 @@
               ]
             },
             {
-              "t": "\"Yusuf'un motoruna, Yusuf'un hesabına yaz.\"",
+              "t": "\"Yusuf'un hesabına yaz.\"",
               "effects": {
                 "item": [
                   "Buji ve zincir",
@@ -131,33 +131,27 @@
           ]
         },
         "(Yarım saat çekiç sesi. Bir küfür. Bir türkü. Bir küfür daha.)",
-        "Tamamdır. Fren sağlam, far sağlam. Bu motor artık seni taşır. Sen de onun sahibini.",
-        "Bir tur at, Ortabayır'a kadar git gel. Yusuf hep o yolu yapardı. Yol hatırlar."
+        "Tamamdır. Motor sağlam, ama burada kalıyor. Sahibi gelmeden kontağı çevrilmez. Emanet saklanır, gezdirilmez.",
+        {
+          "who": "Burak",
+          "t": "Binmeye gelmedim usta. Yusuf'u bulmaya geldim."
+        },
+        "Güzel laf. Al o zaman, selenin altından bu çıktı. (Yağlı bir kâğıt. Tek satır: \"Ortabayır. Top oynadığımız duvar. Gevşek taş.\")"
       ],
       "after": [
-        {
-          "action": "giveYusufMotor"
-        },
-        {
-          "toast": [
-            "Yusuf'un motoru sende",
-            "Dükkânın önünde duruyor · F ile bin"
-          ]
-        },
         "advance"
       ]
     },
     {
-      "d": "Yusuf'un motosikletine bin, Ortabayır'a sür.",
+      "d": "Ortabayır'a git, Yusuf'un yazdığı duvarı bul.",
       "goto": {
         "place": "start"
       },
-      "r": 16,
-      "needCar": "Yusuf'un motosikleti",
+      "r": 6,
       "speaker": "Burak",
       "lines": [
-        "(Motor öksürdü, hapşırdı, sonra düzeldi. Durunca selenin altından bir şey düştü.)",
-        "(Katlanmış bir kâğıt. Yusuf'un yazısı: \"S. bana 3 verdi, 5 yazdırdı. T. biliyor. Defter gece masada.\")",
+        "(Çocukken top oynadığınız duvar. Alttaki taşlardan biri oynuyor. Arkasında paslı bir şeker kutusu var.)",
+        "(Kutuda katlanmış bir kâğıt. Yusuf'un yazısı: \"S. bana 3 verdi, 5 yazdırdı. T. biliyor. Defter gece masada.\")",
         {
           "t": "(Üç bin mi, beş bin mi? Peki T. kim?)",
           "choices": [

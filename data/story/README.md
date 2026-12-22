@@ -32,8 +32,8 @@ yazıyı değiştir, kaydet. `npm run dev` açıksa oyun kendiliğinden yenileni
 - `d`: ekranda görünen görev yazısı.
 - Adımın nasıl başlayacağı: `"who": "sukru"` (bu karakterle konuş), `"enter": "home"` (bu yere gir) ya da `"goto"` (bir noktaya git; `"r"` o noktaya ne kadar yaklaşınca başlayacağı).
 - `goto` hedefleri: `{ "shop": "jilet" }` (dükkân), `{ "place": "start" }` (özel yer), `{ "nearestShopType": "benzin" }` (en yakın o türden dükkân). Hareket eden hedefler (takip edilen araba, halı saha) kodda isimle tanımlı: `"tgt": "van"`.
-- Oyunun kendi tanıdığı diğer alanlar olduğu gibi kalır: `follow` (araba takibi), `needCar` (araçla gelmek şart: `"any"` herhangi bir araç, `"Yusuf'un motosikleti"` sadece o araç).
-- `motos`: `"ride"` Cengo kendi motoruyla oyuncunun peşinden gelir (`before` içine `{ "action": "stopConvoy" }` ve Cengo için `placeNpc` yaz); `"gate"` sadece 1. bölümde, Cengo iki CG ile kapıda bekler.
+- Oyunun kendi tanıdığı diğer alanlar olduğu gibi kalır: `follow` (araba takibi), `needCar` (araçla gelmek şart: `"any"` herhangi bir araç, aracın adı, ör. `"CG 125"`, sadece o araç).
+- `motos`: `"ride"` Cengo kendi motoruyla oyuncunun peşinden gelir (`before` içine `{ "action": "stopConvoy" }` yaz; Cengo motorunun yanında durur, sonra bir yerde `clearNpc` ile yerine gönder); `"gate"` sadece 1. bölümde, Cengo iki CG ile kapıda bekler.
 - `"limit": 110, "late": "gecKaldin"`: süreli görev. 110 saniyede bitmezse `gecKaldin` işareti açılır, görev yine devam eder.
 - `"resume": -1`: kayıt bu adımdayken yüklenirse 1 adım geriden başlar (araba takibi gibi yarım kalamayan adımlar için).
 - `"match": true`: halı saha maçı oynanır, sonuç `mac` işaretine yazılır (`kazandi` / `berabere` / `kaybetti`). `"pitchOn": true`: saha o adımda her saat açık.

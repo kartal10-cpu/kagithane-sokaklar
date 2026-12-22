@@ -4,18 +4,18 @@ Burak beş yıl sonra hapisten çıkar (Yusuf'un "emanet" diye verdiği araba ç
 Burak evde tek yaşar; anne ve kardeş yok (Kartal'ın isteği). Ona komşusu Gülsüm Teyze göz kulak olur.
 **İdare – Nurtepe kavgası (Kartal'ın isteği, Aralık 2026; "savaş" denmez, "kavga" denir; sebebi küçük olaylar değil, iki mahallenin eski kavgası):** Burak'ın evi İdare'de. İdare'nin ve mahallenin abisi **Sedat Abi**. Nurtepe çetesinin başında Gökhan var: hırt, tehditkâr, lafını esirgemez ama sözünün eri. İdare'ye rahatça giremez; onunla Nurtepe'de ya da ortak yerde karşılaşılır. Yeri Jilet Modifiye. Kavganın sebebini kimse hatırlamıyor; Tamer Bey iki tarafı bilerek kızıştırıyor, çünkü onlar kavga ederken kimse ona bakmıyor.
 **Konuşma tarzı (Kartal'ın isteği, Aralık 2026):** herkes racon keser gibi konuşur: kısa, ağır, özlü sözlü. Espri de bu ağırlığın içinden çıkar. Nurtepeliler korkmaz, geri adım atmaz; her karşılaşmada gerilim olur.
-**Tefeci Haydar (Kartal'ın isteği):** Cengo, Burak'ı kapıdan iki CG ile alır, birini hediye eder. Akşam parkta gerçeği söyler: motorları Nurtepeli tefeci Haydar'dan almıştır. İkisi 3.000 ₺, bir hafta süre. Ödenmezse Haydar gelir. Haydar kimsenin adamı değildir, Gökhan bile ona karışmaz. 2–5. bölümlerde adı geçer, **süre 7. bölümde dolar**: Haydar ilk kez orada görünür, para istenir.
+**Tefeci Haydar (Kartal'ın isteği):** Cengo, Burak'ı kapıdan iki CG ile alır, birini hediye eder. Akşam parkta gerçeği söyler: hediye CG'nin parasını Nurtepeli tefeci Haydar'dan almıştır. 2.000 ₺, bir hafta süre (Cengo'nun kendi CG'sinin borcu yok). Ödenmezse Haydar gelir. Haydar kimsenin adamı değildir, Gökhan bile ona karışmaz. 2–5. bölümlerde adı geçer, **süre 7. bölümde dolar**: Haydar ilk kez orada görünür, para istenir.
 Arka plandaki gerçek: Sabri 3.000 verip 5.000 yazdırdı. Yusuf, Sabri'nin kapalı kolisini Tamer Bey'e götürürken korkup kaçtı.
 
 | # | Başlık | Ne oluyor | Durum |
 |---|---|---|---|
 | 1 | Beş Yıl Sonra | Kartal'ın senaryosu: cezaevi kapısında iki CG ile Cengo, büfe, Bilo, eski ev, Gökhan, parkta Haydar'ın borcu, gece gelen mesaj. Eklenenler: Sedat Abi, Ali'nin Nurtepe'ye kaçan topu, Dere Bakkal, parkta Cengo'yla Yusuf konuşması | yazıldı |
 | 2 | İlk Taksit | Mesajın sahibi Makbuz Sabri, borcu öğrenme, yürüyerek teslimat, yarım bıyık, ilk 600 ₺ | yazıldı |
-| 3 | Emanet Motor | Yusuf'un izi: hurda motoru ve içindeki not | yazıldı |
+| 3 | Emanet Motor | Yusuf'un izi: Rıfat'taki motoru (Burak'a verilmez, Kartal'ın isteği), selenin altındaki adres, Ortabayır'da duvara saklanmış not | yazıldı |
 | 4 | İdare – Nurtepe | Çalınan dürüm tabelası, Sedat Abi'yle tanışma, siyah arabayı takip | yazıldı |
 | 5 | Halı Saha Meselesi | İdare – Nurtepe maçı, koli teklifi | yazıldı |
 | 6 | Kapalı Koli | Sabri'nin kolisi Nurtepe'den geçiyor; Gökhan yolu kesip Cengo'yu alıkoyuyor; Tamer koliyi almıyor, koli gece Burak'ta kalıyor. Altında Yusuf'un yazısı: "Açma. Ben açtım." Eşikte Haydar'ın tespih tanesi | yazıldı |
-| 7 | Koliye Baktım | Kolinin içi, bakmanın bedeli; koli yüzünden kavga yeniden başlıyor; Haydar'ın süresi doluyor (3.000 ₺) | bekliyor |
+| 7 | Koliye Baktım | Kolinin içi, bakmanın bedeli; koli yüzünden kavga yeniden başlıyor; Haydar'ın süresi doluyor (2.000 ₺) | bekliyor |
 | 8 | Taraf Seç | Sedat Abi'nin yanı mı, Sabri'nin parası mı | bekliyor |
 | 9 | Düğün Konvoyu | İdareli damat, Nurtepeli gelin: konvoy iki çetenin ortasından geçiyor | bekliyor |
 | 10 | Yusuf'u Gördüler | Yusuf Nurtepe'de görülmüş; Gökhan'la gizli anlaşma | bekliyor |

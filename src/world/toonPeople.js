@@ -14,16 +14,29 @@ function tint(mesh, color) {
   if (!materials[key]) { materials[key] = mesh.material.clone(); materials[key].color = linearColor(color); }
   mesh.material = materials[key];
 }
+// Sıfıra vurulmuş yanlar: saç rengi ile ten rengi karışık görünür.
+const FADE_SKIN = '#c08a68';
+function mixHex(a, b, t) {
+  const part = i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t);
+  return '#' + [1, 3, 5].map(i => part(i).toString(16).padStart(2, '0')).join('');
+}
+
+// look.track: ceket şeritli eşofman üstüdür. look.legStripe: pantolon şeritli eşofmandır.
 export function dressToon(model, look) {
   const hair = look.hairc || '#2a1c12';
-  const style = look.cap ? 'sides' : { long: 'long', curly: 'curly', bald: null }[look.hs || 'short'];
+  const style = look.cap && look.hs !== 'keko' ? 'sides' : { keko: 'keko', long: 'long', curly: 'curly', bald: null }[look.hs || 'short'];
   const wanted = {
     Tops: look.shirt || '#b32b25',
     Bottoms: look.pants || '#2f4a72',
-    Jacket: look.jacket,
+    Jacket: !look.track && look.jacket,
+    Jacket_track: look.track && look.jacket,
+    Jacket_stripes: look.track && look.jacket && '#f7f3ea',
+    Bottoms_stripes: look.legStripe && '#f7f3ea',
     Brows: hair,
     Beard: look.beard && hair,
     Mustache: look.mustache && hair,
+    Hair_keko: style === 'keko' && !look.cap && hair,
+    Hair_fade: style === 'keko' && mixHex(hair, FADE_SKIN, .58),
     Hair_quiff: style === undefined && hair,
     Hair_bob: style === 'long' && hair,
     Hair_curly: style === 'curly' && hair,

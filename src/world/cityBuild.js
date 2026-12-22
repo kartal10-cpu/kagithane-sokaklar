@@ -553,7 +553,7 @@ export function placeBusinesses() {
     best.shop = S;
     shops.push(S);
   }
-  // Mahallenin girişi (Ortabayır, güneydeki ana yol): Minik Ali burada durur, 3. bölümde motorla buraya gelinir
+  // Mahallenin girişi (Ortabayır, güneydeki ana yol): Minik Ali burada durur, 3. bölümde Yusuf'un notu burada bulunur
   places.start = { x: stripX + 26, z: cityBounds.z1 - mainRoadWidth / 2 - 1.5 };
 }
 

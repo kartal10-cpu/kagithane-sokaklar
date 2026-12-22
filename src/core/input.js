@@ -120,6 +120,8 @@ addEventListener('mousemove', e => {
 });
 // Dokunmatik ekrandaki yürüme kolu ve KOŞ düğmesi (src/ui/touchControls.js doldurur)
 export const joystick = { x: 0, y: 0, id: null };
+// Telefonda araç sürerken ekrandaki GAZ, FREN ve KALDIR düğmeleri (touchControls.js doldurur)
+export const pedals = { gas: false, brake: false, wheelie: false };
 export let runToggle = false;
 export let isMapOpen = false;
 

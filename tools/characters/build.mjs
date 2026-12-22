@@ -101,7 +101,7 @@ async function build(name, spec, out) {
   const mouth = p => chain(p, mouthPts, .3);
   const [b0, b1, b2, bt] = o.brow;
   const browPts = line([[2.1, b0, bt * .85], [5.8, b1, bt], [10, b2, bt * .5]], bt * .2);
-  const brows = p => chain(sideX(p), browPts, 1);
+  const brows = p => Math.max(chain(sideX(p), browPts, 1), o.browCut ? .55 - Math.abs(p[0] - 7.6 - (p[1] - H[1] - b1) * .3) : -99); // browCut: kaşta jilet çiziği
   const lashPts = [-1, -.5, 0, .5, 1, 1.35].map((a, i) => { const r = eyeR + .55, x = Math.sin(a * .82) * r, y = o.lid + .1 - x * (o.lidTilt ?? .1); return [eye[0] + x, eye[1] + y, eye[2] + Math.sqrt(Math.max(0, r * r - x * x - y * y)) + .15, i === 5 ? .2 : .42]; });
   lashPts[5][0] += 1.1; lashPts[5][1] += .7;
   const lashes = p => chain(sideX(p), lashPts, .2);
@@ -139,6 +139,26 @@ async function build(name, spec, out) {
       let d = smax(shell - strands(p) * .4, z - 3.2 + smooth(-4, 3, y) * -1.5, .8);
       d = smax(d, -7.5 + smooth(0, 5, z) - y, .8);
       return smax(smax(d, earCut, .6), y - 12, .5);
+    }
+    if (kind === 'fade') {                                // sıfıra vurulmuş yanlar ve ense, bir yanda iki jilet çiziği
+      let d = smax(skull(p) - .45, z - 4.4 + smooth(-4, 3, y) * -1.2, .5);
+      d = smax(d, -8 + smooth(-7, 0, z) * 5 - y, .6);
+      d = smax(smax(d, -ellipsoid(q, h(15.5, -.8, -1), [3.4, 4.6, 3.2]), .4), y - 12, .4);
+      if (p[0] > 0) for (const c of [4.6, 2.4]) d = Math.max(d, Math.min(.55 - Math.abs(y - c - z * .22), 9 + z));
+      return d;
+    }
+    if (kind === 'keko') {                                // üstü dolgun, kenarı keskin, önü düz perçem
+      const edge = mix(7.2, 10.8, smooth(3, 10, z)) + smooth(-6, -13, z) * -1.5;
+      let d = shell + .5 - 1.3 * smooth(6, 13, y) - strands(p) * 1.2;
+      for (const a of [-9.6, -5.8, -1.9, 2, 5.9, 9.7]) {   // jöleli tutamlar: önde kısa perçem, üstte dik
+        const w = Math.sin(a * 2.3), low = 11.6 + w * .9, front = a * a * .055;
+        d = smin(d, chain(p, [h(a * .85, 16.4, 4, 2), h(a, 16.6 + w * .5, 10.6 - front * .6, 1.9), h(a + .9, low, 14.6 - front, .5)], .6), .5);
+        for (const [z0, up] of [[4, 21.2], [-2, 20.6], [-8, 18.4]]) {
+          const y0 = 15.6 - a * a * .035 - (z0 < -5 ? 1.6 : 0), b = a + (z0 ? 1 : 0) * Math.sin(z0) * .9;
+          d = smin(d, rod(p, h(b, y0, z0), h(b * 1.06 + .6, up - a * a * .05 + w * .5, z0 + 2.6), 2.5, .4), .6);
+        }
+      }
+      return smax(d, edge - y, .5);
     }
     const long = kind === 'long' || kind === 'bob', male = !long && kind !== 'pony';
     const line = !male ? 13.4 - Math.pow(Math.abs(p[0] - 4), 1.3) * (long ? .33 : .26) : (o.hairline ?? 12.4) - x * x * .02;
@@ -221,21 +241,25 @@ async function build(name, spec, out) {
     return smax(d, hy - 5.5 + Math.abs(p[0]) * .12 * (p[2] > 0 ? 1 : 0) - p[1], .8);
   };
   // ceket: 'suit' (klapalı), 'zip' (fermuarlı), 'open' (önü açık)
-  const J = o.jacket, jBottom = hy - (J?.long ?? 9), jButton = hy + top * (J?.type === 'zip' ? .95 : .34);
-  const jacketOpen = p => {
-    const y = p[1];
+  // track: parçalı modelde (Burak) ceketin yanında bir de fermuarlı eşofman üstü olur (Jacket_track).
+  const J = o.jacket, T = o.track || J, sleeveExtra = o.split ? 1.7 : 1.2;
+  const bottomOf = j => hy - (j?.long ?? 9), buttonOf = j => hy + top * (j?.type === 'zip' ? j.zipTo ?? .95 : .34);
+  const jButton = buttonOf(J);
+  const jacketOpen = (p, J = o.jacket) => {
+    const y = p[1], jButton = buttonOf(J);
     if (J.type === 'open') return 4.6 + smooth(hy + 10, hy - 10, y) * 1.5 + smooth(jButton, B.Neck[1], y) * 1.5;
     if (J.type === 'zip') return Math.max(-3, (y - jButton) * .5);
     return y > jButton ? (y - jButton) * .3 : (jButton - y) * .12 - .4;
   };
-  const jacket = p => {
-    const [sl] = sleeves(p, 1.9, o.split ? 1.7 : 1.2);
+  const jacketOf = J => p => {
+    const [sl] = sleeves(p, 1.9, sleeveExtra);
     let d = smin(smin(torso(p), waist(p) - .7, 5) - (o.split ? 1.8 : 1.4), sl, 4);
     if (J.hood) d = smin(d, ellipsoid(p, add(B.Neck, 0, 0, -8), [11, 6, 6.5]), 4);
     if (J.type === 'zip' || J.collar) { const n = add(B.Neck, 0, 1.6, 0); d = smin(d, Math.hypot(Math.max(Math.abs(Math.hypot(p[0], p[2] - n[2]) - o.neck - 2.4) - .4, 0), Math.max(Math.abs(p[1] - n[1] + (p[2] - n[2]) * .3) - 2, 0)) - .9, 1.5); }
-    d = smax(d, -smax(Math.abs(p[0]) - jacketOpen(p), -2 - p[2], 1), 1.2);
-    return smax(d, jBottom - p[1], .8);
+    d = smax(d, -smax(Math.abs(p[0]) - jacketOpen(p, J), -2 - p[2], 1), 1.2);
+    return smax(d, bottomOf(J) - p[1], .8);
   };
+  const jacket = jacketOf(J), trackTop = o.track ? jacketOf(o.track) : jacket;
   const bib = p => {                                     // önlük ve tulum
     const ov = o.bib === 'overall', y = p[1], x = Math.abs(p[0]);
     let d = smin(torso(p), waist(p) - .2, 5) - (ov ? 1 : 1.5);
@@ -304,14 +328,19 @@ async function build(name, spec, out) {
       trims.push(['bib', [0, .25, .5, .75, 1].map(t => { const x = mix(x0, x1, t), y = mix(yt - 3, B.Neck[1] - 1.5, t); return [x, y, at(x, y) - .5 * back, 1.35]; })]);
     }
   }
-  if (J?.stripes) for (const dz of [-1.7, 1.7]) {
-    const a = B.LeftArm, f = B.LeftForeArm, w = B.LeftHand, u = (q, r) => [q[0], q[1] + Math.sqrt((r + 1.2) ** 2 - dz * dz) - .25, q[2] + dz, .75];
+  if (T?.stripes) for (const dz of [-1.7, 1.7]) {
+    const a = B.LeftArm, f = B.LeftForeArm, w = B.LeftHand, u = (q, r) => [q[0], q[1] + Math.sqrt((r + sleeveExtra) ** 2 - dz * dz) - .25, q[2] + dz, .75];
     trims.push(['white', [u(add(a, 1, 0, 0), 6.4 * A), u(f, 5.7 * A), u(lerp3(f, w, .86), 5.1 * A)]]);
-    if (o.legStripe) { const g = (q, r) => [q[0] + Math.sqrt(r * r - dz * dz) - .25, q[1], q[2] + dz, .75]; trims.push(['white', [g(add(B.LeftUpLeg, 0, -14, 0), 8.6 * R), g(B.LeftLeg, 7.4 * R), g(add(B.LeftFoot, 0, 1, 0), 7 * R)]]); }
+    if (o.legStripe) { const g = (q, r) => [q[0] + Math.sqrt(r * r - dz * dz) - .25, q[1], q[2] + dz, .75]; trims.push([o.split ? 'legs' : 'white', [g(add(B.LeftUpLeg, 0, -14, 0), 8.6 * R), g(B.LeftLeg, 7.4 * R), g(add(B.LeftFoot, 0, 1, 0), 7 * R)]]); }
   }
-  if (J?.type === 'zip') { const pts = []; for (let i = 0; i <= 8; i++) { const y = mix(jBottom + 1, jButton - 1, i / 8); pts.push([0, y, front(jacket, 0, y) - .25, .65]); } trims.push(['zip', pts]); }
-  C.zip ||= C.white;
-  const trimPart = c => { const L = trims.filter(t => t[0] === c); return L.length && { region: c === 'bib' ? 4 : 0, f: p => { const q = sideX(p); let d = 1e9; for (const t of L) d = Math.min(d, chain(q, t[1], .3)); return d; }, box: [[-Math.abs(B.LeftHand[0]), 5, -26], [Math.abs(B.LeftHand[0]), B.Neck[1] + 6, 30]], step: .7, bones: p => p[1] < hy - 10 ? ['Hips', S(p) + 'UpLeg', S(p) + 'Leg'] : c === 'white' ? upperBones(p) : spine, color: () => C[c] }; };
+  if (T?.type === 'zip') {
+    const pts = [], y0 = bottomOf(T) + 1, y1 = buttonOf(T) - 1;
+    for (let i = 0; i <= 8; i++) { const y = mix(y0, y1, i / 8); pts.push([0, y, front(trackTop, 0, y) - .25, .65]); }
+    trims.push(['zip', pts]);
+  }
+  C.zip ||= C.white; C.legs = C.white;
+  const trimSlot = { white: 'Jacket_stripes', zip: 'Jacket_stripes', legs: 'Bottoms_stripes' };
+  const trimPart = c => { const L = trims.filter(t => t[0] === c); return L.length && { slot: trimSlot[c], opt: !!o.split, region: c === 'bib' ? 4 : 0, f: p => { const q = sideX(p); let d = 1e9; for (const t of L) d = Math.min(d, chain(q, t[1], .3)); return d; }, box: [[-Math.abs(B.LeftHand[0]), 5, -26], [Math.abs(B.LeftHand[0]), B.Neck[1] + 6, 30]], step: .7, bones: p => p[1] < hy - 10 ? ['Hips', S(p) + 'UpLeg', S(p) + 'Leg'] : c === 'white' ? upperBones(p) : spine, color: () => C[c] }; };
 
   // ---------- parçaları birleştir ----------
   const headOnly = ['Head'], spine = ['Hips', 'Spine', 'Spine1', 'Spine2', 'LeftShoulder', 'RightShoulder'];
@@ -347,12 +376,13 @@ async function build(name, spec, out) {
       if (J.type === 'suit' && p[2] > 2 && p[1] > jButton && x < w + 3.4 && p[1] < B.Neck[1]) return mul(C.jacket, .68);
       return C.jacket;
     } },
+    o.track && { f: trackTop, slot: 'Jacket_track', opt: true, box: upperBox, step: 1.3, bones: upperBones, color: () => C.jacket },
     o.bib && { f: bib, box: [[-26, hy - 18, -24], [26, B.Neck[1], 30]], step: 1.2, bones: p => o.bib === 'overall' || p[1] > hy - 4 ? spine : ['Hips'], color: p => {
       const y = p[1] - hy - top * .62, pocket = p[2] > 4 && Math.abs(p[0]) < 5 && Math.abs(y) < 4 && (Math.abs(p[0]) > 4.1 || Math.abs(y) > 3.1);
       return mul(C.bib, pocket ? .7 : 1);
     } },
     buttonAt.length && { f: buttons, box: [[-2, hy - 1, 0], [4, B.Neck[1], 32]], step: .45, bones: () => spine, color: () => C.button },
-    trimPart('bib'), trimPart('white'), trimPart('zip'),
+    trimPart('bib'), trimPart('white'), trimPart('zip'), trimPart('legs'),
     o.tie && { f: tie, box: [[-4, hy, 0], [4, B.Neck[1] + 3, 30]], step: .6, bones: () => spine, color: p => mul(C.tie, Math.sin((p[0] + p[1]) * 1.4) > .6 ? 1.6 : 1) },
     o.necklace && { f: necklace, box: [[-12, hy + 10, 0], [12, B.Neck[1] + 3, 28]], step: .5, bones: () => ['Spine2'], color: () => C.gold },
     { f: pants, slot: 'Bottoms', box: [[-28, 3, -22], [28, hy + 14, 26]], step: 1.6, bones: p => ['Hips', S(p) + 'UpLeg', S(p) + 'Leg'], color: () => C.pants },
@@ -365,7 +395,7 @@ async function build(name, spec, out) {
     o.mustache && { f: mustache, slot: 'Mustache', opt: true, box: HB, step: .6, bones: () => headOnly, color: () => C.mustache },
     o.beard && { f: beard, slot: 'Beard', opt: true, box: HB, step: .8, bones: () => headOnly, color: () => C.beard || C.hair },
     o.scarf && { f: scarf, box: [[-26, H[1] - 48, -26], [26, H[1] + 25, 28]], step: 1, bones: p => p[1] > B.Head[1] + 3 ? headOnly : ['Head', 'Neck', 'Spine2'], color: p => { const a = Math.sin(p[0] * .75 + 1) * Math.sin(p[1] * .75) * Math.sin(p[2] * .75 + 2); return lerp3(C.scarf, C.scarf2, smooth(.3, .62, a) * .8); } },
-    ...[].concat(o.hair || []).map(k => ({ f: makeHair(k, o.vol), slot: 'Hair_' + k, opt: true, box: [h(-26, -40, -30).slice(0, 3), h(26, 26, 26).slice(0, 3)], step: .95, bones: () => headOnly, color: p => mul(C.hair, .9 + .22 * smooth(0, 1, Math.sin(p[0] * 1.1 + p[2] * .5))) })),
+    ...[].concat(o.hair || []).map(k => ({ f: makeHair(k, o.vol), slot: 'Hair_' + k, opt: true, box: [h(-26, -40, -30).slice(0, 3), h(26, 26, 26).slice(0, 3)], step: k === 'fade' ? .6 : .95, bones: () => headOnly, color: p => mul(C.hair, .9 + .22 * smooth(0, 1, Math.sin(p[0] * 1.1 + p[2] * .5))) })),
     o.cap && { f: cap, slot: 'Cap_kasket', opt: true, box: HB, step: .9, bones: () => headOnly, color: () => C.cap },
     o.beanie && { f: beanie, slot: 'Cap_bere', opt: true, box: HB, step: .9, bones: () => headOnly, color: () => C.cap },
   ].filter(Boolean);

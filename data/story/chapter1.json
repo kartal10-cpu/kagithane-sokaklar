@@ -157,15 +157,12 @@
         }
       ],
       "after": [
-        {
-          "clearNpc": "cengo"
-        },
         "advance"
       ],
       "motos": "ride"
     },
     {
-      "d": "Çınaraltı Kahvesi'ne git, Bilo ile konuş.",
+      "d": "Cengo'yla Çınaraltı Kahvesi'ne sür, Bilo ile konuş.",
       "who": "bilo",
       "speaker": "Bilo",
       "lines": [
@@ -222,6 +219,12 @@
       ],
       "after": [
         "advance"
+      ],
+      "motos": "ride",
+      "before": [
+        {
+          "action": "stopConvoy"
+        }
       ]
     },
     {
@@ -320,6 +323,9 @@
         "(Biraz hava almak iyi gelecek. Aşağıda bir çocuk bağırıyor: \"Topum!\")"
       ],
       "after": [
+        {
+          "clearNpc": "cengo"
+        },
         {
           "placeNpc": "ali",
           "at": "homeStreet"
@@ -472,7 +478,7 @@
           ]
         },
         "Sen içerideyken burada düzen değişti. İdareli bu sokağa giremez. Bugün ilk günün, çocuğun hatırı var, yürü git. İkincisinde hatır yok.",
-        "Bir de şu: Haydar'ın kapısından dün iki CG çıktı, İdare'ye gitti. Biri seninmiş. O koltukta rahat oturma koçum. Haydar'ın malı ısıtmaz, yakar.",
+        "Bir de şu: Haydar'ın kapısından dün kırmızı bir CG çıktı, İdare'ye gitti. Seninmiş. O koltukta rahat oturma koçum. Haydar'ın malı ısıtmaz, yakar.",
         "Sedat'a da söyle: biz buradayız. Selam değil bu, haber.",
         {
           "who": "Burak",
@@ -646,7 +652,7 @@
           "who": "Burak",
           "t": "Sende bir laf daha var. Gökhan bana Haydar dedi. Çıkar ağzındaki baklayı."
         },
-        "...O CG'ler hediye kardeşim, orası doğru. Ama parası benim değil. Nurtepeli Haydar'dan aldım. Tefeci Haydar. İkisi üç bin lira.",
+        "...O CG hediye kardeşim, orası doğru. Benimki yıllardır benim. Seninkinin parasını Nurtepeli Haydar'dan aldım. Tefeci Haydar. İki bin lira.",
         {
           "who": "Burak",
           "t": "Nurtepeli tefeciden motor mu aldın lan?"
@@ -654,11 +660,11 @@
         "Kardeşim beş sene sonra o kapıdan çıkacak, ben karşısına eli boş mu dikilecektim? Bir hafta süre verdi. Tespihini masaya koydu, dedi ki:",
         {
           "who": "Cengo",
-          "t": "\"Bir hafta. Yedinci gün para gelmezse ben gelirim. Önce motorları alırım, sonra o motorlara binecek bacakları.\" Sesini bile yükseltmedi. Bağırsa korkmazdım."
+          "t": "\"Bir hafta. Yedinci gün para gelmezse ben gelirim. Önce o motoru alırım, sonra o motora binecek bacakları.\" Sesini bile yükseltmedi. Bağırsa korkmazdım."
         },
         {
           "who": "Burak",
-          "t": "(Üç bin lira. Bir hafta. Cebinde {money} lira var.)",
+          "t": "(İki bin lira. Bir hafta. Cebinde {money} lira var.)",
           "choices": [
             {
               "t": "\"Motora beraber bindik, borcu beraber öderiz.\"",

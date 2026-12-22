@@ -9,6 +9,7 @@ import { formatTime, isPaused } from '../ui/pause.js';
 import { phoneApps, phoneState, phoneElement, phoneHeader, renderPhone, setRenderPhone } from '../ui/phone.js';
 import { randomRange } from '../core/periodic.js';
 import { audioCtx, ambienceFilter, soundEffects, ambientSounds } from './audio.js';
+import { silenceVehicle, vehicleSoundTick } from '../vehicles/vehicleSound.js';
 import { musicState, radioStations, radioStation, setRadioStation, showRadioName } from './radio.js';
 import {
   weather,
@@ -103,25 +104,8 @@ export function ambientSoundTick(dt, nk) {
     }
     setLastPlayerCar(player.car);
   }
-  const E = ambientSounds.eng;
   if (player.car) {
     const v = Math.abs(player.car.v);
-    const gear = Math.min(4, Math.floor(v / 6.5));
-    const rpm = (v - gear * 6.5) / 6.5;
-    const thr = (
-      keysDown['w'] ||
-        keysDown['arrowup'] ||
-        keysDown['s'] ||
-        keysDown['arrowdown'] ||
-        (isTouch && Math.abs(joystick.y) > .2)
-    )
-      ? 1
-      : 0;
-    const f = 38 + rpm * 48 + gear * 9 + thr * 6;
-    E.e1.frequency.setTargetAtTime(f, t, .06);
-    E.e2.frequency.setTargetAtTime(f * .5, t, .06);
-    E.ef.frequency.setTargetAtTime(300 + rpm * 600 + thr * 500, t, .08);
-    E.eg.gain.setTargetAtTime((.045 + thr * .04) * (isPaused ? 0 : 1), t, .08);
     const turn = (
       keysDown['a'] ||
         keysDown['d'] ||
@@ -129,12 +113,11 @@ export function ambientSoundTick(dt, nk) {
         keysDown['arrowright'] ||
         (isTouch && Math.abs(joystick.x) > .6)
     );
-    ambientSounds.skid.gain.setTargetAtTime(turn && v > 13 ? Math.min(.08, (v - 13) * .01) : 0, t, .05);
+    vehicleSoundTick(player.car, turn, isPaused);
     if (prevSpeed > 5 && v < prevSpeed * .45) soundEffects.crash(Math.min(1, prevSpeed / 18));
     setPrevSpeed(v);
   } else {
-    E.eg.gain.setTargetAtTime(0, t, .1);
-    ambientSounds.skid.gain.setTargetAtTime(0, t, .05);
+    silenceVehicle();
     setPrevSpeed(0);
   }
   if (player.inside !== lastInsideState) {

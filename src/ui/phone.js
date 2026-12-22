@@ -141,7 +141,7 @@ export const storyMessages = {
   ],
   'taksit.7': () => [['gulsum', "Koli için sağ ol evladım. Nohutu ıslattım, yarın sana da bir tabak var."]],
   'motor.0': () => [['cengo', "Uyan kardeşim. Yusuf'un motorunu buldum. Çınaraltı'na gel, telefonda konuşulmaz."]],
-  'motor.5': () => [['kemal', "Motor gidiyor mu? Gidiyorsa hakkını ver. Emanet motor, hor kullanılmaz."]],
+  'motor.5': () => [['kemal', "Motorun üstünü örttüm, köşede bekliyor. Sen sahibini bul, gerisi bende."]],
   'yaka.0': () => [['cengo', "TABELAM ÇALINDI!!! YÜZÜM ÇALINDI!!!"]],
   'yaka.5': () => [['tuna', "Cengo'nun hurdası hâlâ kapımın önünde lan. Akşama kadar çekilmezse Nurtepe'nin malı olur."]],
   'mac.0': () => [['yasar', "Maç varmış, bana son söylenmiş. Alınmadım. Ama yazdım bir kenara."]],
@@ -359,7 +359,7 @@ export function renderPhone() {
           )
       );
     }
-    if (storyFlags.haydarBorc) dec.push("Cengo'nun tefeci Haydar'a 3.000 ₺ CG borcu var, bir hafta süre verdi");
+    if (storyFlags.haydarBorc) dec.push("Cengo'nun tefeci Haydar'a 2.000 ₺ borcu var: sana hediye ettiği CG'nin parası, süre bir hafta");
     if (storyFlags.sabriInat) dec.push("Makbuz Sabri'ye kafa tuttun");
     if (storyFlags.tamerSoz) dec.push("Tamer Bey'e haber vereceğine söz verdin");
     if (storyFlags.yarimBiyik) dec.push("Yusuf'un yarım bıyığının yerini biliyorsun");

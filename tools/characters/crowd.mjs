@@ -16,6 +16,9 @@ export const CROWD = {
   y_dede: { bags: true, sleeve: 'long', collar: true, vest: true, glasses: true, hair: 'sides', beard: true, beardThick: .9, smile: 1, belly: [15.6, 18, 13], colors: { glasses: '#5a4a3a', shoe: '#2e2622', skin: '#dba988' } },
   y_esnaf: { bags: true, belly: [16.4, 18, 14], hips: [16.4, 11, 12.8], sleeve: 'roll', collar: true, bib: 'apron', hair: 'short', mustache: 'big', stubble: .4, smile: 1.4, colors: { skin: '#d39a72' } },
   y_futbolcu: { sleeve: 'short', untucked: true, hair: 'short', shorts: true, ...sneaker, smile: .9, stubble: .3, chest: [16.6, 16, 11.4], colors: { sock: '#e8e6e0', shoe: '#1c1c1c', sole: '#e0e0da' } },
+  // mahalleyi tutan gençler: çizgili eşofman takımı, zincir (src/npc/streetCrew.js)
+  y_esofman: { sleeve: 'long', untucked: true, jacket: { type: 'zip', stripes: true, long: 7 }, necklace: true, cap: true, hair: 'sides', ...sneaker, stubble: .8, smile: -.3, lid: 1.8, brow: [6.6, 8.6, 7, 1.4], chest: [18, 16, 12], armR: 1.06, colors: { ...white, skin: '#cf9870' } },
+  y_esofman2: { sleeve: 'long', untucked: true, jacket: { type: 'zip', stripes: true, long: 7 }, necklace: true, hair: 'slick', beard: true, beardThick: .6, ...sneaker, stubble: .6, smile: -.4, jaw: 12.4, lid: 1.7, brow: [6.4, 8.6, 7.2, 1.5], chest: [19, 16, 12.8], belly: [15.4, 18, 12.6], armR: 1.12, colors: { ...white, skin: '#d9a07a' } },
   // --- kadınlar ---
   y_kiz: { body: 'f', sleeve: 'short', untucked: true, hair: 'pony', ...sneaker, smile: 1.7, eye: 5, colors: { ...white, iris: '#4a7a8a' } },
   y_uzunsac: { body: 'f', sleeve: 'long', jacket: { type: 'open', long: 5 }, hair: 'long', vol: 1.6, ...sneaker, smile: 1.5, colors: { ...white, skin: '#c99068', lip: '#a8443e' } },

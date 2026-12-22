@@ -11,12 +11,12 @@ import { setRigMode, attachToBone, setRideVehicle } from '../world/peopleAssets.
 
 // ================= AŞAMA C: araç çeşitleri, trafik ışıkları, yakıt/hasar/tamir, polis =================
 export const vehicleSpecs = {
-  sedan: { n: 'Araba', max: 38.9, acc: 9.5, rev: 7, turn: 2, L: 5, rad: .95, fuel: 1, cam: 10.5, camH: 2.3 },
-  panelvan: { n: 'Panelvan', max: 36.1, acc: 7, rev: 6, turn: 1.7, L: 4.8, rad: 1.05, fuel: 1.3, cam: 11.5, camH: 2.8 },
+  sedan: { n: 'Araba', max: 27.8, acc: 8, rev: 7, turn: 2, L: 5, rad: .95, fuel: 1, cam: 10.5, camH: 2.3 },
+  panelvan: { n: 'Panelvan', max: 23.6, acc: 6, rev: 6, turn: 1.7, L: 4.8, rad: 1.05, fuel: 1.3, cam: 11.5, camH: 2.8 },
   moto: {
     n: 'Motosiklet',
-    max: 30.6,
-    acc: 12,
+    max: 25,
+    acc: 9,
     rev: 3,
     turn: 2.7,
     L: 2.2,
@@ -29,8 +29,8 @@ export const vehicleSpecs = {
   police: { n: 'Polis', max: 27, L: 4.4, rad: .95 },
 };
 // Aynı türde olup farklı giden araçlar (adına göre). max: tepe hızı m/sn (km/s ÷ 3,6), acc: hızlanma.
-// Tür hızları: Şahin 140, Doblo 130, PCX 110.
-export const vehicleSpecsByName = { 'CG 125': { max: 27.8, acc: 11 }, 'VW Golf 7': { max: 50, acc: 13 } };
+// Tür hızları (km/sa): Şahin 100, Doblo 85, PCX 90; adıyla: CG 80, Golf 120. Şehir ~360 m olduğu için düşük tutulur.
+export const vehicleSpecsByName = { 'CG 125': { max: 22.2, acc: 8.5 }, 'VW Golf 7': { max: 33.3, acc: 10.5 } };
 export const msToKmh = 3.6;
 
 // ---------- araç modelleri ----------

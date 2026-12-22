@@ -42,7 +42,7 @@ import {
 // ---------------- save / load ----------------
 // Kayıt sürümü. Kaydın biçimini değiştirdiğinde (bir alanın adı ya da anlamı değişirse) bu sayıyı
 // bir artır ve aşağıdaki saveMigrations listesine eski kaydı yeni biçime çeviren bir adım ekle.
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 15;
 // saveMigrations[n]: sürüm n olan kaydı sürüm n+1'e çevirir.
 // Sürüm numarası olmayan kayıtlar (bu sistemden önceki kayıtlar) sürüm 0 sayılır.
 const saveMigrations = [
@@ -202,6 +202,25 @@ const saveMigrations = [
     if (!veh.some(v => v.name === 'CG 125')) {
       veh.push({ type: 'moto', name: 'CG 125', col: '#b32b25', fuel: .8, dmg: 0, x: null, z: null });
     }
+    return data;
+  },
+  // 13 → 14: Yusuf'un motoru artık Burak'a verilmiyor, Rıfat Usta'da kalıyor. Eldeki motor geri alınır, değeri (600 ₺) ödenir.
+  data => {
+    const isYusufs = v => !!v && v.name === "Yusuf'un motosikleti", debt = data.f && data.f.taksit;
+    const seized = !!debt && isYusufs(debt.seized);
+    if (seized) debt.seized = null;
+    if (seized || (data.veh || []).some(isYusufs)) data.money += 600;
+    data.veh = (data.veh || []).filter(v => !isYusufs(v));
+    return data;
+  },
+  // 14 → 15: Burak'ın ilk kıyafeti ve saçı değişti (eşofman takımı, keko tıraşı). Mağazadan alınmış kıyafete dokunulmaz.
+  data => {
+    const look = data.ex && data.ex.look;
+    if (!look) return data;
+    if (look.shirt === '#2b3a4a') look.shirt = '#f2f0ea';
+    if (look.jacket === '#3a2e24') Object.assign(look, { jacket: '#1d1e24', track: true });
+    if (look.pants === '#24303e') Object.assign(look, { pants: '#1d1e24', legStripe: true });
+    if (!look.hs || look.hs === 'short') look.hs = 'keko';
     return data;
   },
 ];

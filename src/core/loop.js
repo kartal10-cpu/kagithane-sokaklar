@@ -20,6 +20,7 @@ import { interiorScene, updateInside } from '../world/interiors.js';
 import { edgePosition, makeParkedCar, randomEdgeNear, updatePopulation } from '../npc/population.js';
 import {
   joystick,
+  pedals,
   keysDown,
   isMapOpen,
   findNearbyCar,
@@ -87,6 +88,8 @@ export function updateWorld(dt) {
     ix += joystick.x;
     iz -= joystick.y;
   }
+  if (player.car && pedals.gas) iz = 1;
+  if (player.car && pedals.brake) iz = -1;
   if (
     dialogue.open ||
     isMapOpen ||

@@ -234,16 +234,6 @@ export function spawnParkedNear() {
   if (moto) c.m.position.y = .16;
 }
 
-// Bölüm 3: Yusuf'un motosikleti Rıfat Usta'nın önünde oyuncuya verilir
-export function giveYusufMotor() {
-  const s = findShop('rifat');
-  const sp = findCurbSpot(s.x + s.nx * 5, s.z + s.nz * 5, true) || { x: s.x + s.nx * 6, z: s.z + s.nz * 6, h: 0 };
-  const c = addOwned({
-    type: 'moto', name: 'Yusuf\'un motosikleti', col: '#8a3a2a', fuel: .8, dmg: 0, price: 600, x: sp.x, z: sp.z, h: sp.h,
-  });
-  parkHalfOnCurb(c, sp);
-}
-
 export function spawnStoryCar(shopId, name) {
   const s = findShop(shopId);
   const sp = findCurbSpot(s.x + s.nx * 5, s.z + s.nz * 5) || { x: s.x + s.nx * 6, z: s.z + s.nz * 6, h: 0 };

@@ -39,10 +39,10 @@ export function eventInteract() {
     storyFlags.itibar++;
     say(
       'Damadın babası',
-      ['Allah razı olsun evladım! Hayri Usta\'nın oğlu, değil mi? Baban da düğünlere hep ilk gelirdi.']
+      ['Allah razı olsun evladım! Lale Apartmanı\'ndan Burak, değil mi? Pilavdan almadan gitme, gücenirim.']
     );
     setTimeout(
-      () => sendMsg('anne', 'Oğlum düğünde takı takmışsın, Gülsüm Teyze anlattı. Aferin sana, gözlerim doldu.'),
+      () => sendMsg('gulsum', 'Evladım düğünde takı takmışsın, bütün apartmana anlattım. Aferin sana, gözlerim doldu.'),
       4000
     );
     return true;

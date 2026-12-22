@@ -122,10 +122,12 @@ export function buildTrees(scene, trees, materials, random, randomRange, randomP
   }
   const which = new Array(n);
   trees.forEach(([x, z, s, where], i) => {
-    // eski koddaki zar çağrıları aynı sırayla: dönüş, sonra iki öbek için (x, z, renk)
-    const rotation = random() * 6;
-    const colors = [];
-    for (let k = 0; k < 2; k++) { randomRange(-0.5, 0.5); randomRange(-0.5, 0.5); colors.push(randomPick(['#4f7a32', '#5d8a3a', '#46702e', '#6b8f3e', '#3f6a2e'])); }
+    // eski koddaki zar çağrıları aynı sırayla: dönüş, sonra iki öbek için (x, z, renk).
+    // Yeşil şeritteki ağaçlar sonradan eklendi, şehrin zarını kullanmaz.
+    const strip = where === 'strip';
+    const rotation = strip ? z : random() * 6;
+    const colors = strip ? ['#5d8a3a'] : [];
+    for (let k = 0; k < 2 && !strip; k++) { randomRange(-0.5, 0.5); randomRange(-0.5, 0.5); colors.push(randomPick(['#4f7a32', '#5d8a3a', '#46702e', '#6b8f3e', '#3f6a2e'])); }
     const k = pickSpecies(x, z, where), sp = species[k];
     which[i] = k;
     tmpObj.position.set(x, 0.16, z); tmpObj.rotation.set(0, rotation, 0); tmpObj.scale.set(s, s, s); tmpObj.updateMatrix();
@@ -272,26 +274,24 @@ export function buildStreetFurniture(scene, edges, avoid) {
   for (const [x, z] of avoid) mark(x, z);
 
   const spots = { bin: [], bollard: [], hydrant: [], elecBox: [], dur: [], park: [] };
-  for (const [ax, az, bx, bz, f, kind] of edges) {
+  for (const [ax, az, bx, bz, f] of edges) {
     const len = Math.hypot(bx - ax, bz - az);
     if (len < 24) continue;
     const nx = f === 'w' ? 1 : f === 'e' ? -1 : 0, nz = f === 'n' ? 1 : f === 's' ? -1 : 0;
     const face = Math.atan2(-nx, -nz); // yola bakan yön
     const at = (s, d) => [ax + (bx - ax) * s / len + nx * d, az + (bz - az) * s / len + nz * d];
     const rng = makeRng(Math.round(ax * 10) * 19349663 ^ Math.round(az * 10) * 83492791 ^ (f.charCodeAt(0) * 7919));
-    const busy = kind !== 'ware' && kind !== 'house';
     const put = (type, s, d, r) => { const [x, z] = at(s, d); if (!free(x, z, r)) return false; mark(x, z); spots[type].push([x, z, face]); return true; };
 
-    // köşelerde babalar (kalabalık semtlerde)
-    if (busy && rng() < 0.55) for (const from of [3.5, len - 3.5]) for (let k = 0; k < 4; k++) put('bollard', from === 3.5 ? from + k * 1.5 : from - k * 1.5, 0.35, 0.6);
+    // köşelerde babalar 
+    if (rng() < 0.55) for (const from of [3.5, len - 3.5]) for (let k = 0; k < 4; k++) put('bollard', from === 3.5 ? from + k * 1.5 : from - k * 1.5, 0.35, 0.6);
     // köşe tabelası
     if (rng() < 0.45) put(rng() < 0.45 ? 'dur' : 'park', 10, 0.45, 1.2);
     // çöp kutuları
-    if (busy) for (let s = 14 + rng() * 10; s < len - 12; s += 38 + rng() * 20) put('bin', s, 0.6, 1.5);
-    else if (rng() < 0.4) put('bin', len / 2, 0.6, 1.5);
+    for (let s = 14 + rng() * 10; s < len - 12; s += 38 + rng() * 20) put('bin', s, 0.6, 1.5);
     if (rng() < 0.28) put('hydrant', 18 + rng() * (len - 36), 0.45, 1.5);
     if (rng() < 0.22) put('elecBox', 16 + rng() * (len - 32), 0.7, 2);
-    if (busy && rng() < 0.15) put('park', len / 2 + 6, 0.45, 1.2);
+    if (rng() < 0.15) put('park', len / 2 + 6, 0.45, 1.2);
   }
 
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.25 });

@@ -20,12 +20,10 @@ export const speedLimitAt = (x, z) => {
   const r = streetAt(x, z);
   return r && r.main ? 70 : 50;
 };
-// Bisiklette trafik cezası yok, polis de peşine düşmez.
-export const onBike = () => ! !(player.car && player.car.spec && player.car.spec.bike);
 // Trafik kuralları kapalı (Kartal'ın isteği, Aralık 2026): hız, kırmızı ışık, yaya ve radar cezası yok,
 // polis kovalamaz. Geri açmak için true yap.
 export const trafficRules = false;
-export const noTrafficRules = () => !trafficRules || onBike();
+export const noTrafficRules = () => !trafficRules;
 
 export function reportViolation(kind, info) {
   if (noTrafficRules()) return;
@@ -98,7 +96,7 @@ export function policeDialog() {
         random() < .45 + .07 * skillLevel('ikna')
       ) {
         addSkillXp('ikna', 30);
-        return ['Seni tanıyorum, Hayri Usta\'nın oğlusun. Bu seferlik uyarı. Bir daha görmeyeyim.'];
+        return ['Seni tanıyorum, Gülsüm Teyze\'nin kolisini taşıyan çocuksun. Bu seferlik uyarı. Bir daha görmeyeyim.'];
       }
       phoneState.fines += C_.fine;
       return ['Özür kabul ama kural kural. Ceza sistemine işlendi, belediyeden ya da bana ödersin.'];

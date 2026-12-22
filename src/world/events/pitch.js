@@ -24,10 +24,10 @@ scene.add(pitch.light);
 export function hideTreesIn(x0, x1, z0, z1) { hideTreesInArea(trees, x0, x1, z0, z1); }
 
 export function buildPitch() {
-  if (pitch.built || !places.park) return;
+  if (pitch.built || !places.pitch) return;
   pitch.built = true;
-  const cx = places.park.x, cz = places.park.z + 32, W = 44, D = 26;
-  /* göletin güneyinde (park dar) */ pitch.cx = cx;
+  const cx = places.pitch.x, cz = places.pitch.z, W = 44, D = 26;
+  pitch.cx = cx;
   pitch.cz = cz;
   pitch.W = W;
   pitch.D = D;
@@ -190,8 +190,8 @@ export function playCheer() {
 }
 
 export function pitchTick(dt) {
-  if (!places.park) return;
-  const d = Math.hypot(places.park.x - player.x, places.park.z + 32 - player.z);
+  if (!places.pitch) return;
+  const d = Math.hypot(places.pitch.x - player.x, places.pitch.z - player.z);
   if (!pitch.built && d < 300) buildPitch();
   if (!pitch.built) return;
   const on = isPitchOpen() && (weather.rain < .6 || isStoryPitch());

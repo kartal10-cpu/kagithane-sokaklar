@@ -13,7 +13,6 @@ import { saveGame } from '../systems/save.js';
 import { formatTime } from '../ui/pause.js';
 import {
   phoneApps,
-  storyMessages,
   phoneState,
   phoneElement,
   phoneHeader,
@@ -25,8 +24,7 @@ import {
 import { setWaypoint } from '../ui/gps.js';
 import { randomRange } from '../core/periodic.js';
 import { vehicleNames } from './vehicleModels.js';
-import { busStops } from './transit.js';
-import { market, wedding } from '../game.js';
+import { currentStep, market, wedding } from '../game.js';
 
 // ================= AŞAMA C+: araç sahipliği, galeri, düzenli park =================
 export const ownedVehicles = [];
@@ -42,7 +40,6 @@ export const vehicleCatalog = [
   { type: 'moto', name: 'Honda PCX 125', price: 1800 },
   { type: 'sedan', name: 'Tofaş Şahin', price: 4000 },
   { type: 'panelvan', name: 'Fiat Doblo', price: 6500 },
-  { type: 'taxi', name: 'Taksi', price: 9000 },
   { type: 'sedan', name: 'VW Golf 7', price: 12000 },
 ];
 export const paintColors = [
@@ -71,14 +68,13 @@ export function findCurbSpot(x, z, moto) {
   if (!best || bd > 60) return null;
   const r = best.e.r;
   const side = Math.sign((r.v ? x : z) - r.c) || 1;
-  const off = moto ? r.w / 2 + 1.3 : r.main ? r.w / 2 - 1.1 : r.w / 2 + .15;
+  const off = moto ? r.w / 2 + 1.3 : r.w / 2 + .15;
   let along = best.along;
   for (let k = 0; k < 8; k++) {
     const px = r.v ? r.c + side * off : along, pz = r.v ? along : r.c + side * off;
-    let free = !parkedCars.some(c => Math.hypot(c.x - px, c.z - pz) < 5.5) &&
-      !busStops.some(s => Math.hypot(s.x - px, s.z - pz) < 9);
+    let free = !parkedCars.some(c => Math.hypot(c.x - px, c.z - pz) < 5.5);
     if (free) {
-      return { x: px, z: pz, h: r.v ? 0 : Math.PI / 2, half: !r.main && !moto, side, v: r.v, road: r };
+      return { x: px, z: pz, h: r.v ? 0 : Math.PI / 2, half: !moto, side, v: r.v, road: r };
     }
     along += (k % 2 ? -1 : 1) * 6 * (k + 1);
   }
@@ -110,7 +106,7 @@ export function addOwned(v) {
 }
 
 export function buyVehicle(item, col) {
-  const g = findShop('galeri');
+  const g = findShop('jilet');
   addMoney(-item.price);
   const sp = findCurbSpot(g.x + g.nx * 5, g.z + g.nz * 5, item.type === 'moto') ||
     { x: g.x + g.nx * 6, z: g.z + g.nz * 6, h: 0 };
@@ -120,7 +116,7 @@ export function buyVehicle(item, col) {
   saveGame();
   sendMsg('cengo', randomPick([
       "Kanka hayırlı olsun! İlk tur benimle, söz mü?",
-      "Araba mı aldın? Vay vay vay, Hayri Usta görse gururlanırdı.",
+      "Araba mı aldın? Vay vay vay! Arka koltuk benim, ayran tutucusu var mı?",
       "Hayırlı olsun! Bak yavaş sür, radarlar her yerde.",
     ]));
 }
@@ -130,10 +126,6 @@ export function dealerMenu() {
         t: `${it.name} · ₺ ${it.price.toLocaleString('tr-TR')}`,
         if: () => money >= it.price,
         go: () => {
-          if (it.type === 'taxi') {
-            buyVehicle(it, '#f2c200');
-            return ['Taksi senin! Tepe lambası, taksimetre dahil. Kapının önünde, rotan haritada.'];
-          }
           return [{ t: 'Rengi ne olsun?', ch: paintColors.slice(0, 6).map(([n, h]) => ({
                 t: n,
                 go: () => {
@@ -150,7 +142,9 @@ export function dealerMenu() {
 }
 
 export function sellMenu() {
-  const L = ownedVehicles.filter(c => c !== player.car).slice(0, 7);
+  // görevin istediği araç satılmaz, yoksa hikâye takılır
+  const needed = (currentStep() || {}).needCar;
+  const L = ownedVehicles.filter(c => c !== player.car && c.name !== needed).slice(0, 7);
   return [{ t: 'Hangisini satıyorsun? Yarı fiyatına alırım, hasarı varsa düşerim.', ch: L.map(c => {
         const pr = Math.round(c.price * .5 * (1 - .6 * c.dmg) / 50) * 50;
         return {
@@ -167,6 +161,40 @@ export function sellMenu() {
       }).concat([{ t: 'Vazgeç', go: () => [] }]) }];
 }
 
+// ---------- boya ----------
+const PAINT_PRICE = 300;
+// CG'nin boyanacak kaportası yok; içinde oturulan araç da boyanmaz
+export const isPaintable = c => c !== player.car && !/CG 125|Yusuf/.test(c.name);
+
+function repaint(c, col) {
+  scene.remove(c.m);
+  parkedCars.splice(parkedCars.indexOf(c), 1);
+  ownedVehicles.splice(ownedVehicles.indexOf(c), 1);
+  addOwned({ type: c.type, name: c.name, col, fuel: c.fuel, dmg: c.dmg, price: c.price, x: c.x, z: c.z, h: c.h });
+  saveGame();
+}
+
+export function paintMenu() {
+  return [{
+    t: `Boya ₺ ${PAINT_PRICE}. Hangisini boyayalım?`,
+    ch: ownedVehicles.filter(isPaintable).slice(0, 6).map(c => ({
+      t: c.name,
+      if: () => money >= PAINT_PRICE,
+      go: () => [{
+        t: 'Rengi ne olsun?',
+        ch: paintColors.map(([n, col]) => ({
+          t: n,
+          go: () => {
+            addMoney(-PAINT_PRICE);
+            repaint(c, col);
+            return ['Çırak gitti, olduğu yerde boyadı. Biraz da asfaltı boyadı, onu sayma.'];
+          },
+        })),
+      }],
+    })).concat([{ t: 'Vazgeç', go: () => [] }]),
+  }];
+}
+
 export let lockedHintTime = 0;
 
 export function lockedHint() {
@@ -174,7 +202,7 @@ export function lockedHint() {
   const c = parkedCars.find(c => c.ambient && Math.hypot(c.x - player.x, c.z - player.z) < 3.8);
   if (c && performance.now() - lockedHintTime > 2500) {
     lockedHintTime = performance.now();
-    toast('Bu araç senin değil', 'Kent Oto Galeri\'den (Hürriyet) araç satın alabilirsin');
+    toast('Bu araç senin değil', 'Jilet Modifiye\'den (Nurtepe) araç satın alabilirsin');
   }
 }
 
@@ -185,13 +213,12 @@ export function spawnParkedNear() {
   const s = randomRange(14, e.len - 14);
   const side = random() < .5 ? 1 : -1;
   const r = random();
-  const type = r < .6 ? 'sedan' : r < .68 ? 'taxi' : r < .85 ? 'panelvan' : 'moto';
+  const type = r < .68 ? 'sedan' : r < .85 ? 'panelvan' : 'moto';
   const moto = type === 'moto';
-  const off = moto ? e.r.w / 2 + 1.3 : e.r.main ? e.r.w / 2 - 1.1 : e.r.w / 2 + .15;
+  const off = moto ? e.r.w / 2 + 1.3 : e.r.w / 2 + .15;
   const p = edgePosition(e, s, 1, side * off);
   if (obstacleAt(p.x, p.z, 1.1)) return;
   if (parkedCars.some(c => Math.hypot(c.x - p.x, c.z - p.z) < 6)) return;
-  if (busStops.some(o => Math.hypot(o.x - p.x, o.z - p.z) < 14)) return;
   /* kişilerin ve dükkân kapılarının önünü kapatmasın */ if (
     [...shops, ...Object.values(npcs)].some(o => Math.hypot(o.x - p.x, o.z - p.z) < 4.5)
   ) return;
@@ -200,11 +227,21 @@ export function spawnParkedNear() {
     (moto ? Math.PI / 2 * (side > 0 ? 1 : -1) * .85 : 0);
   const c = makeParkedCar(p.x, p.z, h, { type, name: randomPick(vehicleNames[type]) });
   c.ambient = true;
-  if (!moto && !e.r.main) {
+  if (!moto) {
     c.m.position.y = .09;
     c.m.rotation.set(0, h, -side * .05 * (e.r.v ? 1 : -1), 'YXZ');
   }
   if (moto) c.m.position.y = .16;
+}
+
+// Bölüm 3: Yusuf'un motosikleti Rıfat Usta'nın önünde oyuncuya verilir
+export function giveYusufMotor() {
+  const s = findShop('rifat');
+  const sp = findCurbSpot(s.x + s.nx * 5, s.z + s.nz * 5, true) || { x: s.x + s.nx * 6, z: s.z + s.nz * 6, h: 0 };
+  const c = addOwned({
+    type: 'moto', name: 'Yusuf\'un motosikleti', col: '#8a3a2a', fuel: .8, dmg: 0, price: 600, x: sp.x, z: sp.z, h: sp.h,
+  });
+  parkHalfOnCurb(c, sp);
 }
 
 export function spawnStoryCar(shopId, name) {
@@ -273,15 +310,15 @@ setRenderPhone(function () {
       phoneElement(
         'div',
         '',
-        'Hürriyet\'teki Kent Oto Galeri\'den scooter, motosiklet, araba, panelvan ya da taksi alabilirsin. En ucuzu ₺ 1.200.'
+        'Nurtepe\'deki Jilet Modifiye\'den scooter, motosiklet, araba ya da panelvan alabilirsin. En ucuzu ₺ 1.200.'
       )
     );
-    const b = phoneElement('button', 'pbtn', 'Galeriyi işaretle');
+    const b = phoneElement('button', 'pbtn', 'Modifiyeciyi işaretle');
     b.onclick = () => {
-      const g = findShop('galeri');
+      const g = findShop('jilet');
       setWaypoint({ x: g.x, z: g.z });
       togglePhone(false);
-      toast('Galeri işaretlendi', 'Mor rotayı takip et');
+      toast('Jilet Modifiye işaretlendi', 'Mor rotayı takip et');
     };
     d.append(b);
     B.append(d);
@@ -335,9 +372,3 @@ setRenderPhone(function () {
     B.append(d);
   }
 });
-storyMessages['1.6'] = () => [
-  [
-    'cengo',
-    "Kanka her yere yürüyor musun hâlâ? Hürriyet'teki Kent Oto Galeri'de scooter 1.200 lira. Biraz biriktir, al bi tane. Otobüs, metro da var tabii.",
-  ],
-];

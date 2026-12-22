@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { byId } from '../core/utils.js';
 import { camera, scene, skyDome } from '../core/renderer.js';
-import { riverX, cityScale, cityX, cityZ } from '../world/layout.js';
+import { cityX, cityZ } from '../world/layout.js';
 import { places } from '../world/cityBuild.js';
 import { obstacleAt } from '../world/collision.js';
 import { npcs, player } from '../core/state.js';
@@ -74,153 +74,47 @@ export const shopCameraShot = (id, dist, h, side, text, dur) => {
   };
 };
 export const chapterCutscenes = {
-  0: () => [
+  donus: () => [
     {
       from: () => [cityX(-120), 210, cityZ(720)],
       to: () => [cityX(160), 140, cityZ(420)],
       look: () => [cityX(0), 0, cityZ(0)],
       look2: () => [cityX(0), 0, cityZ(100)],
       dur: 6,
-      text: 'Kağıthane. Bir İstanbul mahallesi: dere, çarşı, sanayi… ve bitmeyen dertler.',
+      text: 'Kağıthane. Bir İstanbul mahallesi: kahve, çarşı, sanayi… ve bitmeyen dertler.',
     },
     {
-      from: () => [riverX + cityScale(140), 70, cityZ(760)],
-      to: () => [riverX + cityScale(70), 26, cityZ(780)],
-      look: () => [riverX, 0, cityZ(640)],
+      from: () => [places.prison.x + 34, 16, places.prison.z + 26],
+      to: () => [places.prison.x + 16, 6, places.prison.z + 12],
+      look: () => [places.prison.x - 3, 3, places.prison.z],
       dur: 4.5,
-      text: 'Harmantepe. Barış iki yıl sonra eve dönüyor.',
+      text: 'Şehrin kenarında bir kapı. Beş yıldır hep içeriden bakıyordu.',
     },
     {
-      from: () => [player.x + 26, 12, player.z + 26],
-      to: () => [player.x + 6, 3.2, player.z + 6],
+      from: () => [player.x + 9, 3.4, player.z + 7],
+      to: () => [player.x + 4.5, 2.2, player.z + 3],
       look: () => [player.x, 1.6, player.z],
       dur: 4,
-      text: '"Mahalle aynı mahalle mi?"',
+      text: 'Burak bugün çıktı.',
     },
   ],
-  1: () => [
-    shopCameraShot(
-      'demir',
-      22,
-      9,
-      1,
-      'Gürsel. Babasının tamirhanesi Demir Oto. Kepenk paslanmış, kapıda Kadir\'in kâğıdı.',
-      6
-    ),
-  ],
-  2: () => [
+  taksit: () => [shopCameraShot('derya', 18, 6, 1, 'Çarşı. Derya\'nın Çay Ocağı\'nda su kaynıyor, sabır da.', 5)],
+  motor: () => [shopCameraShot('rifat', 22, 9, 1, 'Sanayi. Köşede bir motosiklet yatıyor. Emekli olmuş gibi.', 5.5)],
+  yaka: () => [shopCameraShot('jilet', 22, 8, -1, 'Nurtepe. Gökhan\'ın çetesinin karargâhı. Gürültü var, tabela yok.', 5.5)],
+  koli: () => [shopCameraShot('emekli', 20, 7, 1, 'Emekliler Kahvesi. Masada bir çay, bir makbuz, bir koli. Çay soğuyor.', 5)],
+  mac: () => [
     {
-      from: () => [places.plaza.x - 90, 40, places.plaza.z + 120],
-      to: () => [places.plaza.x - 20, 14, places.plaza.z + 60],
-      look: () => [places.plaza.x, 6, places.plaza.z],
-      dur: 5,
-      text: 'Merkez Meydanı. Ferhat İnşaat\'ın afişleri her köşede: "Dere Rezidans · Geleceğe yatırım."',
-    },
-    shopCameraShot('kose', 12, 4, -1, 'Köşe Kafe. Deniz bir dilekçe başlatmak üzere.', 4),
-  ],
-  3: () => [shopCameraShot('depo', 30, 12, 1, 'Yıldırım Lojistik. Sarı Kadir\'in deposu. Saat işliyor.', 5.5)],
-  4: () => [
-    shopCameraShot('cinaralti', 40, 18, 1, 'Gece yarısı. Ortabayır\'dan duman yükseliyor.', 4.5),
-    shopCameraShot('cinaralti', 10, 3, -1, 'Çınaraltı Kahvesi yanıyor!', 3.5),
-  ],
-  kul: () => [
-    shopCameraShot('cinaralti', 26, 10, -1, 'Ertesi sabah. Ortabayır is kokuyor.', 4.5),
-    shopCameraShot('cinaralti', 10, 3, 1, 'Ama Çınaraltı\'nın önünde bir çaydanlık kaynıyor.', 4),
-  ],
-  sir: () => [
-    {
-      from: () => [
-        places.home.fx + places.home.nx * 24 - places.home.nz * 12,
-        11,
-        places.home.fz + places.home.nz * 24 + places.home.nx * 12,
-      ],
-      to: () => [
-        places.home.fx + places.home.nx * 13 - places.home.nz * 3,
-        4,
-        places.home.fz + places.home.nz * 13 + places.home.nx * 3,
-      ],
-      look: () => [places.home.fx, 4, places.home.fz],
+      from: () => [places.pitch.x + 48, 26, places.pitch.z + 40],
+      to: () => [places.pitch.x + 26, 11, places.pitch.z + 24],
+      look: () => [places.pitch.x, 1, places.pitch.z],
       dur: 5.5,
-      text: 'Çağlayan, Lale Apartmanı. Dolabın üstünde aylardır duran bir kutu var.',
-    },
-  ],
-  mac: () => [shopCameraShot('cinaralti', 22, 7, 1, 'Çınaraltı\'nın önü yine sıkışık. Bu sefer dumandan değil.', 4.5)],
-  kepenk: () => [shopCameraShot('demir', 20, 7, -1, 'Gürsel. İki yıldır inmeyen toz, bugün süpürülecek.', 5)],
-  elif: () => [shopCameraShot('kirtasiye', 18, 6, 1, 'Akşamüstü. Elif öğleden beri eve dönmedi.', 4.5)],
-  dost: () => [
-    shopCameraShot(
-      'balikci',
-      20,
-      6,
-      -1,
-      'Harmantepe. Düşmanınla aynı masaya oturmak cesaret ister. Kalkmak daha çok.',
-      5.5
-    ),
-  ],
-  santiye: () => [
-    {
-      from: () => [118, 24, -178],
-      to: () => [104, 9, -190],
-      look: () => [93, 1, -211],
-      dur: 5.5,
-      text: 'Yahya Kemal. Haritada boş görünen bir arsa. Boş değil.',
-    },
-  ],
-  hesap: () => [
-    shopCameraShot('depo', 26, 9, -1, 'Sanayi. Sarı Kadir\'in kapısında bu sefer kendi eşyaları duruyor.', 5),
-  ],
-  gece: () => [
-    {
-      from: () => [places.plaza.x + 70, 34, places.plaza.z + 95],
-      to: () => [places.plaza.x + 24, 12, places.plaza.z + 58],
-      look: () => [places.plaza.x, 6, places.plaza.z],
-      dur: 5.5,
-      text: 'Yarın bu salonda herkesin gözü önünde konuşacaksın. Bu gece kimse uyumayacak.',
-    },
-  ],
-  meclis: () => [
-    {
-      from: () => [places.belediye.x + 60, 30, places.belediye.z + 90],
-      to: () => [places.belediye.x + 8, 5, places.belediye.z + 22],
-      look: () => [places.belediye.x, 7, places.belediye.z - 6],
-      dur: 6,
-      text: 'Kağıthane Belediyesi. Bugün mahallenin kaderi oylanacak.',
-    },
-  ],
-};
-export const endingCutscenes = {
-  zafer: () => [
-    shopCameraShot('demir', 14, 4, 1, "Demir Oto'nun kepengi yeniden açıldı. Tabelayı Kemal Usta astı.", 6),
-    shopCameraShot('cinaralti', 12, 4, -1, 'Çınaraltı\'nda çaylar yine demleniyor.', 5),
-  ],
-  yarim: () => [
-    {
-      from: () => [riverX + 40, 18, cityZ(300)],
-      to: () => [riverX + 14, 6, cityZ(420)],
-      look: () => [riverX, 0, cityZ(520)],
-      dur: 6,
-      text: 'Dere akmaya devam ediyor. Mücadele de.',
-    },
-  ],
-  kurtulus: () => [shopCameraShot('cinaralti', 14, 4, 1, 'Geç gelen doğru da doğrudur. Mahalle affetmeyi bilir.', 6)],
-  yalniz: () => [
-    {
-      from: () => [riverX + 30, 10, cityZ(600)],
-      to: () => [riverX + 12, 3, cityZ(520)],
-      look: () => [riverX, 0, cityZ(460)],
-      dur: 7,
-      text: 'Su akar, yatağını bulur. Barış ise yalnız.',
+      text: 'Emniyetevler. Bu akşam burada tarih yazılacak. Ya da birinin beli tutulacak.',
     },
   ],
 };
 
 export function playChapterCutscene(i) {
   const f = chapterCutscenes[chapterKey(i)];
-  if (f) playCutscene(f());
-}
-
-export function playEndingCutscene(t) {
-  const f = endingCutscenes[t];
   if (f) playCutscene(f());
 }
 
@@ -246,7 +140,7 @@ export function dialogCamera(dt) {
   }
   if (n) {
     dialogCamState.n = n;
-  } else if (nm === 'Barış' && dialogCamState.n) {
+  } else if (nm === 'Burak' && dialogCamState.n) {
     n = dialogCamState.n;
   } else {
     return;
@@ -258,7 +152,7 @@ export function dialogCamera(dt) {
   vx /= l;
   vz /= l;
   const px = -vz, pz = vx;
-  const spk = nm === 'Barış';
+  const spk = nm === 'Burak';
   const A = spk
     ? [n.x + vx * 2.4 + px * 1.3, n.z + vz * 2.4 + pz * 1.3]
     : [player.x - vx * 2.4 + px * 1.3, player.z - vz * 2.4 + pz * 1.3],

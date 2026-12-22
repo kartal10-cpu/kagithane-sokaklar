@@ -77,7 +77,7 @@ export function eatItem(name) {
 export function snack() {
   const it = Object.keys(bag).filter(k => edibleItems[k] && bag[k] > 0);
   if (!it.length) {
-    toast('Çantada yiyecek ya da içecek yok', 'Fırından, marketten ya da pazardan al');
+    toast('Çantada yiyecek ya da içecek yok', 'Bakkaldan, marketten ya da pazardan al');
     return;
   }
   const want = needs.hun < needs.su ? 'h' : 'e';

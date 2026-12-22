@@ -1,122 +1,326 @@
 {
+  "onStart": [
+    {
+      "setTime": {
+        "hour": 10,
+        "addDays": 1
+      }
+    }
+  ],
   "steps": [
     {
-      "d": "Kemal Usta ile konuş: Kadir meselesi.",
-      "who": "kemal",
-      "speaker": "Kemal Usta",
+      "d": "Cengo ile konuş (Çınaraltı Kahvesi).",
+      "who": "cengo",
+      "speaker": "Cengo",
       "lines": [
-        "Süre doluyor evlat. Kaç paran var?",
-        "(Cebinde {money} lira var.)",
-        "Bir şey daha var. Baban o senedi imzalamış olamaz. O gün hastanedeydi, ben yanındaydım. Senet sahte olabilir.",
+        "TABELAM YOK! Sabah geldim, dürüm arabası burada, tabela yok! Üstünde benim yüzüm vardı! Bir adamın yüzü çalınır mı lan?",
+        "Nurtepe yaptı. Gökhan'ın işi bu. Yıllardır kapıma kadar geldiler, bu sefer yüzüme dokundular.",
         {
-          "t": "Ne yapacaksın?",
+          "t": "Bu yerde kalmaz kardeşim. Yerde kalırsa yarın hepimizi çiğnerler.",
           "choices": [
             {
-              "t": "Parayı öderim, bu iş kapansın. (5.000 ₺ lazım)",
-              "effects": { "flags": { "yol": "ode" } },
-              "then": ["Peki. Parayı denkleştir, Kadir'e götür. Eksikse iş var: dükkânlardan teslimat alabilirsin, bende de tamir işi hep var."]
+              "t": "\"Bu kavga nereden başladı?\"",
+              "then": [
+                "Bir tavla zarı diyen var, bir kuzen diyen var. Sebebi unutuldu, inadı kaldı. İnat sebepten ağırdır."
+              ]
             },
             {
-              "t": "Kanıt bulalım. Kadir'in deposuna gece girerim.",
-              "effects": { "flags": { "yol": "kanit" } },
+              "t": "\"Önce konuşayım. Haklıysak kavga kaçmıyor.\"",
+              "effects": {
+                "flags": {
+                  "cengo": 1
+                }
+              },
               "then": [
-                "Deli misin sen? ...Babası gibi. Peki. Gece git, Yıldırım Lojistik Deposu, Sanayi'nin dibinde. Masasında bir defter tutar, herkesin senedi orada.",
-                "Kimseye zarar verme, yakalanma. Gördüğünü al, çık."
+                "Senin lafın üstüne laf koymam. Ama bıçakları da biledim. Dürüm için. Şimdilik."
               ]
             }
           ]
-        }
+        },
+        "Gökhan, Jilet Modifiye'de durur. Ama önce Sedat Abi'ye git. Onun haberi olmadan Nurtepe'ye girilmez. Girilirse çıkılmaz."
       ],
       "after": [
-        { "when": { "flag": "yol", "is": "kanit" }, "then": [{ "skipSteps": 1 }] },
         "advance"
       ]
     },
     {
-      "d": "5.000 ₺ biriktir ve Sarı Kadir'e götür (Sanayi, depo önü).",
-      "who": "kadir",
-      "guard": {
-        "if": { "money": 5000 },
-        "lines": ["Beş bin dedim, {money} değil. Para tamamlanınca gel. Saat işliyor."]
-      },
-      "speaker": "Sarı Kadir",
+      "d": "Sedat Abi ile konuş (Çınaraltı Kahvesi).",
+      "who": "sedat",
+      "speaker": "Sedat Abi",
       "lines": [
-        "Bak sen. Tam beş bin. Babanın oğlu çıktın.",
+        "Gel Burak, sana sıra yok. Tabela işini duydum. Cengo öyle bağırdı ki ben duymasam ayıp olurdu.",
+        "Geçen hafta bizim iki çocuğu köşede çevirdiler. Biz de onların üç motorunu kaldırıma dizdik, lastiksiz. Şimdi tabela. Herkes son sözü kendi söylemek istiyor.",
         {
-          "t": "(Kadir senedi uzattı.)",
+          "t": "Karşımda beş sene susmasını bilmiş adam var. Sen söyle, ne yapalım?",
           "choices": [
             {
-              "t": "Parayı ver, senedi al.",
-              "effects": { "money": -5000, "flags": { "odedi": true } },
+              "t": "\"Adamları topla abi, gidelim.\"",
+              "effects": {
+                "flags": {
+                  "sedat": 1,
+                  "sedatYol": "kavga"
+                }
+              },
               "then": [
-                "Bitti. Dükkân senin. Ama bu mahallede işler daha bitmedi delikanlı. Ferhat Bey seni sordu.",
-                "(Senet artık sende. Ama Kadir'in son sözü kulağında kaldı: Ferhat Bey...)"
+                "Yüreğin var. Ama yanlış kapıyı kıran, doğru dayağı yer. Önce kimin aldığını öğren, sonra kapıyı beraber kırarız."
+              ]
+            },
+            {
+              "t": "\"Önce kimin aldığını öğreneyim.\"",
+              "effects": {
+                "flags": {
+                  "itibar": 1,
+                  "sedatYol": "akil"
+                }
+              },
+              "then": [
+                "Hah. Yumruk herkeste var, bekletmek herkeste yok."
+              ]
+            }
+          ]
+        },
+        "Nurtepe'ye tek git, Gökhan'la yüz yüze konuş. Kalabalık giren kavga arar, tek giren adam arar. Bir saate dönmezsen ben gelirim. Ben gelirsem konuşmaya gelmem."
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Gökhan ile konuş (Nurtepe, Jilet Modifiye).",
+      "who": "tuna",
+      "speaker": "Gökhan",
+      "lines": [
+        "(Dört kişi arkana geçti, yolu kapattı.) Sana ikincisinde hatır yok demiştim. Yine geldin. Ya çok yüreklisin ya çok yanlış adamsın. Sedat mı yolladı?",
+        "Tabela mı? Ben bir şeyi alacaksam sahibinin gözüne baka baka alırım. Gece karanlığında tabela sökmek bana yakışmaz. Bana hırsız diyen, o lafı burada yutar.",
+        {
+          "t": "Hem benim kapımdan da spoiler söktüler lan! Nurtepe'de, benim kapımdan! Ben de sabahtan beri İdare'ye inmek için adam topluyordum. On beş kişi hazır.",
+          "choices": [
+            {
+              "t": "\"İkimizi de biri oynatıyor. Birlikte bulalım.\"",
+              "effects": {
+                "flags": {
+                  "kaan": 1
+                }
+              },
+              "then": [
+                "(Gözlüğünü indirdi, elini kaldırdı. Arkandaki dört kişi yolu açtı.) ...Bir gece veriyorum. Yarın sabah isim gelmezse İdare'ye inerim. Dost olduk sanma."
+              ]
+            },
+            {
+              "t": "\"On beş kişi toplamışsın. Tek adam geldim ben.\"",
+              "effects": {
+                "flags": {
+                  "kaan": -1
+                }
+              },
+              "then": [
+                "(Sokak sustu. Göğüs göğüse geldiniz, ikiniz de çekilmediniz.) ...Tek geldin, tek gideceksin. Bunu saydım. Ama bir gecen var, fazlası yok."
+              ]
+            }
+          ]
+        },
+        "Her gece siyah bir araba geçiyor buradan. Farları kapalı. Sabahına bir şey eksiliyor. Yüreğin yetiyorsa bu gece gel, kendin gör."
+      ],
+      "after": [
+        {
+          "setTime": {
+            "hour": 21.5
+          }
+        },
+        {
+          "toast": [
+            "Hava karardı",
+            "Jilet Modifiye'nin önünde bekle"
+          ]
+        },
+        {
+          "action": "gokhanCar"
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Gece oldu. Jilet Modifiye'nin önünde nöbet tut.",
+      "goto": {
+        "shop": "jilet"
+      },
+      "r": 12,
+      "before": [
+        {
+          "action": "spawnTamerCar"
+        }
+      ],
+      "speaker": "Burak",
+      "lines": [
+        "(Siyah bir araba, farları kapalı. Bagajından Cengo'nun gülen yüzü sarkıyor. Tabeladaki.)",
+        {
+          "t": "(Araba hareket etti. Cengo'nun dürüm malzemesi taşıdığı eski Doğan köşede duruyor, anahtarı üstünde.)",
+          "choices": [
+            {
+              "t": "(Atla, peşine düş.)",
+              "effects": {
+                "flags": {
+                  "takip": true
+                }
+              },
+              "then": [
+                "(Çok yaklaşma, çok da uzaklaşma!)"
+              ]
+            },
+            {
+              "t": "(Plakasını al, sabahı bekle.)",
+              "effects": {
+                "flags": {
+                  "takip": false
+                }
+              },
+              "then": [
+                "(Plakayı eline yazdın. 34 TMR 01. Saklanan adam plakasına adını yazmaz. Bu adam saklanmıyor.)"
               ]
             }
           ]
         }
       ],
       "after": [
-        { "when": { "flag": "odedi" }, "then": [{ "skipSteps": 2 }, "advance"] }
+        {
+          "when": {
+            "flag": "takip"
+          },
+          "then": [
+            "advance"
+          ],
+          "else": [
+            {
+              "action": "removeVan"
+            },
+            {
+              "skipSteps": 1
+            },
+            "advance"
+          ]
+        }
       ]
     },
     {
-      "d": "Gece Yıldırım Lojistik Deposu'na gir (Sanayi). Gece olmasını bekle ya da evde uyu.",
-      "enter": "depo",
-      "night": true,
-      "speaker": "Barış",
-      "lines": [
-        "(Depo karanlık. Yağ, lastik, karton kokusu. Masanın üstünde bir lamba yanıyor.)",
-        "(E ile masadaki defteri incele.)"
-      ],
-      "after": ["advance"]
+      "d": "Siyah arabayı takip et! Çok uzaklaşma.",
+      "follow": true,
+      "resume": -1,
+      "tgt": "van"
     },
     {
-      "d": "Depoda Kadir'in masasındaki defteri bul (iç mekânda masaya git, E).",
-      "desk": true,
-      "in": "depo",
-      "speaker": "Barış",
+      "d": "Tamer Bey'e tabelayı sor (Altın Kuyumcu).",
+      "who": "ferhat",
+      "speaker": "Tamer Bey",
       "lines": [
-        "(Defterde mahallenin yarısının adı var. Senetler, faiz hesapları...)",
-        "(Babanın senedinin fotokopisi. İmza tarihi: babanın hastanede olduğu hafta. Altında bir not: 'F.B. talimatı – dere hattı'.)",
-        "(F.B. ... Ferhat Bey. Kadir, Ferhat'ın tetikçisi.)",
         {
-          "t": "(Dışarıda ayak sesleri!)",
-          "choices": [
+          "when": {
+            "flag": "arabaIzlendi"
+          },
+          "then": [
+            "(Dükkânın arkasında tabela, spoiler ve üç saksı duruyor.) Demek beni takip ettin. Arkamdan gelen çok olur, buraya kadar varan az olur."
+          ],
+          "else": [
             {
-              "t": "Defterin sayfalarının fotoğrafını çek, arka kapıdan çık.",
-              "effects": { "flags": { "kanit": true } },
-              "then": ["(Telefonla fotoğrafladın. Arka kapı... dışarıdasın. Kalbin göğsünden çıkacak.)"]
-            },
-            {
-              "t": "Defteri komple al, koş!",
-              "effects": { "flags": { "kanit": true, "kadirOfke": true } },
-              "then": ["(Defteri kaptın, kapıdan fırladın. Arkanda bir ses: \"Hey! Kim var orda!\")"]
+              "when": {
+                "flag": "takip"
+              },
+              "then": [
+                "Yolda biri peşime takıldı, sonra kayboldu. Sendin. Kaybolmak ayıp değil, yine de kapımı bulman takdir ister."
+              ],
+              "else": [
+                "Plakamı eline yazmışsın. Kâğıda yazan unutur, eline yazan peşini bırakmaz. Seni sevdim."
+              ]
             }
           ]
+        },
+        "Ben eski tabela toplarım. İdare'den alırım, Nurtepe'den bilirler. Nurtepe'den alırım, İdare'den bilirler. Ben kimseye yalan söylemedim, kimse bana sormadı.",
+        {
+          "t": "İki horoz dövüşürken kümesin kapısına kimse bakmaz. Al tabelanı. Bu konuşma aramızda kalırsa şu zarf da senin.",
+          "choices": [
+            {
+              "t": "Zarfı al (400 ₺)",
+              "effects": {
+                "money": 400,
+                "flags": {
+                  "zarf": true
+                }
+              },
+              "then": [
+                "Susmanın da bir fiyatı var. Sen ucuza gitmedin."
+              ]
+            },
+            {
+              "t": "\"Benim susmam satılık değil. Tabela yeter.\"",
+              "effects": {
+                "flags": {
+                  "zarf": false,
+                  "itibar": 1
+                }
+              },
+              "then": [
+                "(Zarfı yavaşça çekti.) Satılık olmayan adam pahalıya patlar. Bana değil, kendine."
+              ]
+            }
+          ]
+        },
+        {
+          "effects": {
+            "item": [
+              "Dürüm tabelası",
+              1
+            ]
+          }
         }
       ],
       "after": [
-        "advance",
-        { "action": "exitShop" }
+        "advance"
       ]
     },
     {
-      "d": "Kemal Usta'ya dön, ne bulduğunu anlat.",
-      "who": "kemal",
-      "speaker": "Kemal Usta",
+      "d": "Tabelayı Cengo'ya götür.",
+      "who": "cengo",
+      "speaker": "Cengo",
       "lines": [
         {
-          "when": { "flag": "kanit" },
-          "then": ["Bu... bu her şeyi değiştirir. Senet sahte, arkasında da Ferhat var. Meclis toplantısında bunu herkes duymalı."],
-          "else": ["Borcu kapattın ha? Helal olsun. Ama Kadir'in 'Ferhat Bey' demesi boşuna değil."]
+          "effects": {
+            "item": [
+              "Dürüm tabelası",
+              -1
+            ]
+          }
         },
-        "Dükkânın anahtarı. Al. Hayri'nin dükkânı artık senin.",
-        "Bu gece dinlen evlat. Yarın... yarın Ortabayır'da bir şey olacak gibi içim sıkılıyor."
+        "TABELAM! Yüzüm! Bir köşesi çizilmiş. Olsun, çiziksiz yüz çocukta olur.",
+        {
+          "t": "İsim ver kardeşim. Gökhan mı? Bir isim ver, gerisi bende.",
+          "choices": [
+            {
+              "t": "\"Tamer Bey aldı. İdare ile Nurtepe'yi birbirine düşürüyor.\"",
+              "effects": {
+                "flags": {
+                  "dogruSoyledi": true,
+                  "cengo": 1
+                }
+              },
+              "then": [
+                "Kuyumcu mu? O adam benden dürüm aldı, acısını az istedi. Acıdan kaçan adamdan hayır gelmez, o gün anlamalıydım."
+              ]
+            },
+            {
+              "t": "\"Boş ver kimin aldığını, geri geldi işte.\"",
+              "effects": {
+                "flags": {
+                  "dogruSoyledi": false
+                }
+              },
+              "then": [
+                "Bir şey saklıyorsun. Kardeş kardeşe sormaz, kardeş söyler. Bekliyorum."
+              ]
+            }
+          ]
+        },
+        "Yalnız geç kaldın. Ben Nurtepe'ye haber saldım: yarın akşam, yüz yüze. Onlar da on beş kişiyle \"geliriz\" demiş. Sedat Abi araya girdi: \"Yumruk yok, top var. Kaybeden susacak.\" Halı saha. Bir kalecimiz bile yok."
       ],
       "after": [
-        { "effects": { "item": "Demir Oto anahtarı" } },
-        { "setTime": { "hour": 22 } },
         "advance"
       ]
     }

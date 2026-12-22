@@ -109,7 +109,9 @@ async function build(name, spec, out) {
     const q = sideX(p), x = q[0] - eye[0], y = q[1] - eye[1] + .2, z = q[2] - eye[2] - eyeR - 1.3 + x * .12;
     const ring = Math.hypot(Math.hypot(x, y * 1.12) - 4.9, z) - .42;
     const bridge = rod(q, h(0, 2, 17.6), h(1, 2, 17.2), .4);
-    return Math.min(ring, bridge, rod(q, [eye[0] + 4.7, eye[1] + .6, eye[2] + eyeR + .7], h(15.4, 1.8, -1), .42));
+    // glasses: 'dark' → güneş gözlüğü, camlar dolu
+    const lens = o.glasses === 'dark' ? Math.max(Math.hypot(x, y * 1.12) - 4.9, Math.abs(z) - .45) : 99;
+    return Math.min(ring, lens, bridge, rod(q, [eye[0] + 4.7, eye[1] + .6, eye[2] + eyeR + .7], h(15.4, 1.8, -1), .42));
   };
   const z = surfZ(face0, 0, -7.6), z2 = surfZ(face0, 4, -8.6);
   const mustache = p => {

@@ -1,5 +1,5 @@
-// Gerçek araç modelleri (Sketchfab, CC BY / CC BY-NC-SA): Tofaş, Doblo, Golf, Sprinter minibüs,
-// Citaro otobüs, Honda PCX, CG motosiklet, bisiklet. Dosyalar public/models/vehicles/ altında,
+// Gerçek araç modelleri (Sketchfab, CC BY / CC BY-NC-SA): Tofaş, Doblo, Golf,
+// Honda PCX, CG motosiklet. Dosyalar public/models/vehicles/ altında,
 // küçültülmüş hâlleri (gltf-transform). Yapanların adları: public/models/vehicles/KAYNAKLAR.txt.
 //
 // Her model açılışta bir kez yüklenir ve hazırlanır: yönü çevrilir (ön taraf +z), gerçek boyuna
@@ -42,17 +42,8 @@ const MODELS = {
     file: 'golf.glb', length: 4.26,
     byMat: { CarPaint: 'paint', CarPaint_2: 'paint', Light_glass: 'head', Red_glass: 'tail' },
   },
-  minibus: {
-    file: 'minibus.glb', length: 5.93,
-    byMat: { material: 'paint' },
-  },
-  otobus: {
-    file: 'otobus.glb', length: 12,
-    byMat: { 'Material.005': 'paint', 'Material.004': 'glass', Material: 'black', 'Material.001': 'trim', 'Material.003': 'head', 'Material.002': 'tail', 'Material.006': 'tire', 'Material.007': 'drop' },
-  },
   pcx: { file: 'pcx.glb', length: 1.92, rotY: -Math.PI / 2, byMat: { Body: 'paint' }, seat: [0.76, -0.12], grip: [0.97, 0.22, 0.27, 0.1] },
   cg: { file: 'cg.glb', length: 1.95, rotY: Math.PI, seat: [0.78, -0.1], grip: [0.9, 0.38, 0.28, 0.35] },
-  bisiklet: { file: 'bisiklet.glb', length: 1.75, seat: [0.86, -0.22], grip: [1.04, 0.1, 0.21, 0.25] },
 };
 
 const templates = {};
@@ -264,7 +255,7 @@ function paintMaterial(base, color) {
 
 // Bir aracı hazır kalıptan kurar. color: boya rengi; lights: [far, stop] malzemeleri (gece yanar).
 // Dönen grup: taban y=0, ön +z. userData: L (boy), W (en), top (yükseklik), seat ([oturma yüksekliği, ileri-geri]),
-// grips (motor/bisiklette gidon tutma noktaları: [sol, sağ], her biri [x, y, z]; sürücünün solu +x),
+// grips (motorda gidon tutma noktaları: [sol, sağ], her biri [x, y, z]; sürücünün solu +x),
 // rideLean (sürücünün gövdesi kaç radyan öne eğilsin). MODELS'teki grip: [yükseklik, ileri, yarı genişlik, eğilme];
 // değerler modelin gidon uçlarından ölçüldü (ön yarıda en geniş noktalar, aynalar hariç).
 export function buildRealVehicle(name, { color = null, lights = null, shadow = true } = {}) {

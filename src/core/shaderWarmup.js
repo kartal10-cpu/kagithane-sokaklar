@@ -10,7 +10,7 @@ import { realVehicleNames, buildRealVehicle } from '../world/realVehicles.js';
 import { createPersonModel, peopleModelTemplates, toonModelNames } from '../world/peopleAssets.js';
 import { createVehicleMesh, interiorScene } from '../game.js';
 
-const VEHICLE_TYPES = ['sedan', 'taxi', 'panelvan', 'moto', 'bisiklet', 'dolmus', 'police'];
+const VEHICLE_TYPES = ['sedan', 'panelvan', 'moto', 'police'];
 const COLORS = { top: '#7a3a3a', pants: '#2a3550', hairc: '#2a1a10' };
 
 export function warmUpShaders() {

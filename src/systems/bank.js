@@ -1,6 +1,5 @@
 // Banka, faturalar ve emlak; haftalık hesap.
 import { seededRange } from '../core/utils.js';
-import { storyState } from '../core/state.js';
 import { contacts, nameToId, sendMsg } from '../ui/phone.js';
 import { weather } from '../world/weather.js';
 import { dayIndex, dayOfWeek, hourOfDay } from './calendar.js';
@@ -32,8 +31,7 @@ export function weeklyTick() {
   ].map(([n, v]) => ({ n, v: Math.round(v / 5) * 5, due: dayIndex() + 3, paid: false }));
   bank.bills.push(...bl);
   msg.push('Yeni faturalar: ₺ ' + bl.reduce((a, b) => a + b.v, 0).toLocaleString('tr-TR') + ' (son ödeme 3 gün)');
-  const inc = bank.props.reduce((a, id) => a + (propertyListings.find(p => p.id === id) || { inc: 0 }).inc, 0) +
-    (['zafer', 'yarim', 'kurtulus'].includes(storyState.ending) ? 700 : 0);
+  const inc = bank.props.reduce((a, id) => a + (propertyListings.find(p => p.id === id) || { inc: 0 }).inc, 0);
   if (inc) {
     bank.acct += inc;
     msg.push('Kira ve işletme geliri: +₺ ' + inc.toLocaleString('tr-TR'));
@@ -57,7 +55,7 @@ export function billsTick() {
     if (!b.paid && !b.late && dayIndex() > b.due) {
       b.late = true;
       b.v = Math.round(b.v * 1.1);
-      sendMsg('anne', `Oğlum ${b.n.toLowerCase()} faturası gecikmiş, kapıya ihtar geldi. Bankadan öder misin?`);
+      sendMsg('gulsum', `Evladım kapına ihtar yapıştırmışlar: ${b.n.toLowerCase()} faturan gecikmiş. Bankadan öde de rahat et.`);
     }
   }
 }

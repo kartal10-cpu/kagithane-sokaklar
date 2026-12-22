@@ -290,7 +290,7 @@ export function seatedPeopleTick() {
           v: 0,
           t: random() * 6,
           lines: randomPick([
-            ["Biz de konuşuyorduk, Ferhat İnşaat yine ölçü almaya gelmiş."],
+            ["Biz de konuşuyorduk, Yusuf'un bıyığının yarısı bulunmuş diyorlar."],
             ["Akşam yemeğine gelin bize, dolma yaptım."],
             ["Bu mahallede herkes birbirini tanır evladım."],
           ]),

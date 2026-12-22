@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { linearColor, randomPick } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
-import { places, signTexture } from './cityBuild.js';
+import { places } from './cityBuild.js';
 import { carModelsReady, buildCarModel } from './vehicleAssets.js';
 import { hasRealVehicle, buildRealVehicle } from './realVehicles.js';
 import { createPersonModel, driveRigWalk } from './peopleAssets.js';
@@ -187,7 +187,7 @@ export const carColors = [
   '#c8c8c8',
 ];
 // Araba: önce Kenney modelini dener (vehicleAssets.js), yüklenmemişse aşağıdaki kutu arabayı çizer.
-// o.col: renk, o.taxi / o.van / o.police: araç türü
+// o.col: renk, o.van / o.police: araç türü
 export const carLightMaterials = () => {
   places.hlm = places.hlm ||
     new THREE.MeshStandardMaterial({ color: 0xfff6dd, emissive: 0xfff1c8, emissiveIntensity: .3 });
@@ -202,29 +202,19 @@ function colorHash(c) {
   return h;
 }
 
-// Gerçek modeller (realVehicles.js): sedan → Tofaş ya da Golf, taksi → sarı Doblo (İstanbul taksisi), panelvan → Doblo. Polis Kenney'de kaldı.
+// Gerçek modeller (realVehicles.js): sedan → Tofaş ya da Golf, panelvan → Doblo. Polis Kenney'de kaldı.
 function createRealCar(o, col) {
   if (o.police) return null;
   const nm = o.name || '';
-  const name = (o.van || o.taxi)
+  const name = o.van
     ? 'doblo'
     : /golf/i.test(nm)
       ? 'golf'
     : /tofa|şahin|doğan|kartal/i.test(nm)
       ? 'sahin'
     : (colorHash(col) % 2 ? 'golf' : 'sahin');
-  const g = buildRealVehicle(name, { color: o.taxi ? '#f2c200' : col, lights: carLightMaterials() });
+  const g = buildRealVehicle(name, { color: col, lights: carLightMaterials() });
   if (!g) return null;
-  if (o.taxi) {
-    const [t] = signTexture('TAKSİ', '#111');
-    const sign = new THREE.Mesh(
-      new THREE.BoxGeometry(.75, .24, .3),
-      [0, 0, new THREE.MeshStandardMaterial({ color: 0x111111 }), 0, 0, 0].map(m =>
-        m || new THREE.MeshStandardMaterial({ map: t, color: 0xffe680, emissive: 0x332200 }))
-    );
-    sign.position.set(0, g.userData.top - .08, name === 'doblo' ? .5 : -.2);
-    g.add(sign);
-  }
   scene.add(g);
   return g;
 }
@@ -236,8 +226,6 @@ function createModelCar(o) {
   if (real) return real;
   const name = o.police
     ? 'police'
-    : o.taxi
-      ? 'taxi'
     : o.van
       ? 'van'
     : (colorHash(col) % 3 === 0 ? 'hatchback' : 'sedan');
@@ -288,11 +276,6 @@ export function createCarMesh(o) {
     const w = new THREE.Mesh(new THREE.BoxGeometry(Wd + .01, .5, L * .25), glassM);
     w.position.set(0, 1.6, L * .36);
     g.add(w);
-  }
-  if (o.taxi) {
-    const t = new THREE.Mesh(new THREE.BoxGeometry(.7, .2, .3), new THREE.MeshBasicMaterial({ color: 0xffd200 }));
-    t.position.set(0, 1.7, -.1);
-    g.add(t);
   }
   const bump = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: .6 });
   for (const z of [L / 2, -L / 2]) {

@@ -3,7 +3,7 @@
 // Bu dosya başka hiçbir oyun dosyasına bağlı değil, her yerden import edilebilir.
 
 // Varsayılan ölçüler (model yüklenemediyse ya da ölçüsü yazılmadıysa): [en, boy] metre
-const DEFAULT_SIZE = { moto: [0.8, 2.2], bisiklet: [0.6, 2], bus: [2.6, 13.8], dolmus: [2.3, 6.8], police: [1.9, 4.4] };
+const DEFAULT_SIZE = { moto: [0.8, 2.2], police: [1.9, 4.4] };
 
 // Aracın yarı eni ve yarı boyu. mesh: aracın 3B nesnesi, type: araç türü.
 // Modelin eni aynaları da içerdiği için %90'ı alınır.

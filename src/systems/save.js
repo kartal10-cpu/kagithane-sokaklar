@@ -8,8 +8,6 @@ import {
   chapters,
   currentStep,
   resumeChapter,
-  spawnCustomerCar,
-  startFire,
   updateObjective,
 } from '../story/story.js';
 import {
@@ -44,7 +42,7 @@ import {
 // ---------------- save / load ----------------
 // Kayıt sürümü. Kaydın biçimini değiştirdiğinde (bir alanın adı ya da anlamı değişirse) bu sayıyı
 // bir artır ve aşağıdaki saveMigrations listesine eski kaydı yeni biçime çeviren bir adım ekle.
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 13;
 // saveMigrations[n]: sürüm n olan kaydı sürüm n+1'e çevirir.
 // Sürüm numarası olmayan kayıtlar (bu sistemden önceki kayıtlar) sürüm 0 sayılır.
 const saveMigrations = [
@@ -68,6 +66,141 @@ const saveMigrations = [
         v.type = 'sedan';
         v.name = 'Tofaş Şahin';
       }
+    }
+    return data;
+  },
+  // 3 → 4: bisiklet oyundan kalktı, eldeki bisiklet silinir.
+  data => {
+    if (data.veh) data.veh = data.veh.filter(v => v.type !== 'bisiklet');
+    return data;
+  },
+  // 4 → 5: taksi oyundan kalktı, eldeki taksinin parası (9.000 ₺) geri verilir.
+  data => {
+    const taxis = (data.veh || []).filter(v => v.type === 'taxi').length;
+    if (taxis) {
+      data.veh = data.veh.filter(v => v.type !== 'taxi');
+      data.money += taxis * 9000;
+    }
+    if (data.ex && data.ex.earn) delete data.ex.earn.taxi;
+    return data;
+  },
+  // 5 → 6: şehir yeniden küçüldü ve hikâye baştan yazıldı. Para, araçlar, eşyalar, beceriler ve dostluklar kalır;
+  // hikâye 1. bölümden, oyuncu ve araçları evin önünden başlar.
+  data => {
+    const seized = data.f && data.f.taksit && data.f.taksit.seized; // el konmuş araç geri verilir
+    if (seized) (data.veh = data.veh || []).push(seized);
+    data.x = data.z = null;
+    for (const v of data.veh || []) v.x = v.z = null;
+    data.ch = data.st = 0;
+    data.f = { itibar: Math.max(0, (data.f && data.f.itibar) || 0) };
+    data.done = {};
+    data.sig = {};
+    data.ending = null;
+    data.npcPos = {};
+    data.wp = null;
+    data.clock = Math.ceil((data.clock || 0) / 1440) * 1440 + 480; // ertesi sabah 08:00
+    for (const item of ['İmza dosyası', 'Belge çantası', 'Yangın tüpü', 'Şanzıman dişlisi', 'Semaver', 'Fotoğraf albümü']) {
+      if (data.bag) delete data.bag[item];
+    }
+    if (data.ex && data.ex.sq) data.ex.sq.a = null;
+    if (data.ph) {
+      data.ph.msgs = [];
+      data.ph.sent = {};
+      data.ph.met = { cengo: true, gulsum: true };
+    }
+    return data;
+  },
+  // 6 → 7: anne ve kız kardeş hikâyeden çıktı; kayıttaki mesajları, dostluk puanları ve yan görevi silinir.
+  data => {
+    const gone = ['anne', 'elif'], ex = data.ex || {}, ph = data.ph || {};
+    if (ph.msgs) ph.msgs = ph.msgs.filter(m => !gone.includes(m.from));
+    for (const id of gone) {
+      for (const box of [ph.met, ex.rel, data.npcPos, data.f]) if (box) delete box[id];
+    }
+    if (ex.sq) {
+      ex.sq.done = (ex.sq.done || []).filter(id => id !== 'elif');
+      if (ex.sq.a && ex.sq.a.id === 'elif') ex.sq.a = null;
+    }
+    return data;
+  },
+  // 7 → 8: 1. bölüm baştan yazıldı, isimler değişti. 1. bölümdeki kayıt cezaevi kapısından başlar;
+  // 2. bölümün başına Sabri'yle tanışma eklendiği için oradaki kayıt bir adım ileri kayar.
+  data => {
+    const ph = data.ph || {};
+    ph.msgs = [];
+    if (data.ch === 0) {
+      data.st = 0;
+      data.x = data.z = null;
+      data.npcPos = {};
+    } else if (data.ch === 1) {
+      data.st++;
+      if (ph.sent) ph.sent['taksit.0'] = ph.sent['taksit.1'] = true;
+    }
+    return data;
+  },
+  // 8 → 9: alttaki dört semt ve Telsizler kalktı, şehir 55 m aşağı kaydı. Oyuncu ve araçları evin (hikâyenin başındaysa
+  // cezaevinin) önünden başlar; hikâyenin bir yere koyduğu kişiler şehirle birlikte kayar.
+  data => {
+    data.x = data.z = null;
+    data.wp = null;
+    for (const v of data.veh || []) v.x = v.z = null;
+    if (data.ch === 0) {
+      data.st = 0;
+      data.npcPos = {};
+    }
+    for (const id in data.npcPos || {}) data.npcPos[id].z += 55;
+    return data;
+  },
+  // 9 → 10: yollar daraldı, binalar yeniden dizildi. Oyuncu ve araçları evin önünden başlar.
+  data => {
+    data.x = data.z = null;
+    data.wp = null;
+    for (const v of data.veh || []) v.x = v.z = null;
+    return data;
+  },
+  // 10 → 11: ev ve Çınaraltı İdare'ye, Jilet Modifiye Nurtepe'ye taşındı; 4. bölüme Sedat Abi adımı eklendi.
+  data => {
+    data.x = data.z = null;
+    data.wp = null;
+    for (const v of data.veh || []) v.x = v.z = null;
+    if (data.ch === 3 && data.st >= 1) data.st++;
+    return data;
+  },
+  // 11 → 12: 1. bölüme altı adım eklendi (Sedat Abi, Ali'nin topu, bakkal, park), adımların sırası kaydı.
+  data => {
+    if (data.ch === 0) {
+      data.st = { 5: 6, 6: 9, 7: 13 }[data.st] || data.st;
+      if (data.npcPos) delete data.npcPos.tuna; // artık evin önünde değil, Nurtepe'de
+    }
+    return data;
+  },
+  // 12 → 13: Okan'ın adı Yusuf oldu; Cengo artık iki CG ile kapıda bekliyor (bekleme adımı kalktı) ve birini Burak'a veriyor.
+  data => {
+    const rename = s => s.replace(/Okan'ın/g, "Yusuf'un").replace(/Okan'ı/g, "Yusuf'u").replace(/Okan/g, 'Yusuf');
+    const veh = data.veh = data.veh || [], seized = data.f && data.f.taksit && data.f.taksit.seized;
+    for (const v of seized ? [...veh, seized] : veh) v.name = rename(v.name);
+    for (const m of data.ph && data.ph.msgs || []) m.t = rename(m.t);
+    for (const item of Object.keys(data.bag || {})) {
+      if (rename(item) === item) continue;
+      data.bag[rename(item)] = data.bag[item];
+      delete data.bag[item];
+    }
+    const sent = data.ph && data.ph.sent;
+    if (sent) {
+      if (sent['donus.6']) sent['donus.5'] = true;
+      if (sent['donus.12']) sent['donus.11'] = true;
+    }
+    const atGate = data.ch === 0 && data.st <= 3;
+    if (atGate) {
+      if (data.st > 0) data.st = 1;
+      data.x = data.z = null;
+      data.npcPos = {};
+      return data;
+    }
+    if (data.ch > 0 || data.st >= 13) data.f = { ...data.f, haydarBorc: true };
+    if (data.ch === 0) data.st--;
+    if (!veh.some(v => v.name === 'CG 125')) {
+      veh.push({ type: 'moto', name: 'CG 125', col: '#b32b25', fuel: .8, dmg: 0, x: null, z: null });
     }
     return data;
   },
@@ -119,7 +252,7 @@ export function saveSnapshot() {
     wx: { cur: weather.cur, acc: weather.acc, wet: weather.wet, next: weather.next, t: weather.tLeft },
     radio: radioStation,
     npcPos: npcOverrides,
-    /* hikâye için yeri değişmiş karakterler (ör. Köşe Kafe önündeki Tuna) */ ex: {
+    /* npcPos: hikâye için yeri değişmiş karakterler (ör. sahadaki Gökhan) */ ex: {
       rel: relationships,
       sq: { done: [...sideQuest.done], a: sideQuest.active },
       fsq: sideQuestFlags,
@@ -162,8 +295,10 @@ export function loadGame(d) {
   storyState.ending = d.ending || null;
   setMoney(d.money);
   if (d.x == null) {
-    player.x = places.home.x;
-    player.z = places.home.z;
+    // hikâyenin en başındaki kayıt cezaevi kapısından, diğerleri evin önünden başlar
+    const spot = storyState.ch === 0 && storyState.st <= 1 ? places.prison : places.home;
+    player.x = spot.x;
+    player.z = spot.z;
   } else {
     player.x = d.x;
     player.z = d.z;
@@ -174,26 +309,12 @@ export function loadGame(d) {
   updateBagText();
   addMoney(0);
   const st = currentStep(); // reset transient steps
-  /* müşteri arabası kayıtta tutulmaz: araba yeniden konur, "arabaya bin" adımından devam edilir */ if (
-    st &&
-    (st.car === 'cust' || st.needCar === 'cust')
-  ) {
-    storyState.st = chapters[storyState.ch].steps.findIndex(s => s.car === 'cust');
-    spawnCustomerCar();
-  } else if (st && st.resume) {
-    storyState.st += st.resume;
-  }
-  /* takip adımı yüklenince bir adım geriden başlar */ if (st && st.desk) {
-    storyState.st = chapters[storyState.ch].steps.findIndex(s => s.enter === 'depo');
-  }
-  if (storyState.ch === 4 && (storyState.st < 3 || (st && st.needCar === 'any'))) startFire();
-  /* söndürdükten sonra yüklenirse kahve yeniden yanmasın */ if (storyState.ch === 4 && st && st.needCar === 'any') {
-    storyState.st = 0;
-  }
+  // Takip gibi yarım kalamayan adım, yüklenince geriden başlar ("resume": -1)
+  if (st && st.resume) storyState.st += st.resume;
   if (d.veh) {
     d.veh.forEach(v => {
       if (v.x == null) {
-        const sp = findCurbSpot(places.home.x, places.home.z, v.type === 'moto' || v.type === 'bisiklet');
+        const sp = findCurbSpot(places.home.x, places.home.z, v.type === 'moto');
         if (!sp) return;
         Object.assign(v, { x: sp.x, z: sp.z, h: sp.h });
       }
@@ -269,7 +390,7 @@ export function loadGame(d) {
   updateBadge();
   updateObjective();
   // Bölümün ilk adımında kalmış kayıt: bölüm kartı yeniden açılır ki bölüm başında olması gerekenler (saat, karakter yerleri) olsun
-  if (storyState.ch >= 5 && storyState.st === 0 && !storyState.ending) {
+  if (storyState.st === 0 && storyState.ch < chapters.length) {
     setTimeout(() => chapterCard(storyState.ch), 800);
   }
 }

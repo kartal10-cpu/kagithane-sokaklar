@@ -2,7 +2,16 @@
 import { byId } from '../core/utils.js';
 import { isTouch } from '../core/renderer.js';
 import { bag, storyState, money, setMoney } from '../core/state.js';
-import { phoneState, soundEffects, markMet, gameStarted, tryLockPointer, unlockPointer } from '../game.js';
+import {
+  closeCallScreen,
+  gameStarted,
+  markMet,
+  phoneState,
+  soundEffects,
+  tryLockPointer,
+  unlockPointer,
+  updateCallScreen,
+} from '../game.js';
 
 // ---------------- dialogue ----------------
 export const dialogue = { open: false, q: [], cur: null, end: null };
@@ -31,6 +40,7 @@ export function nextLine() {
   dialogue.cur = L;
   const speaker = L.w === '' ? '' : (L.w || L.who);
   if (speaker) markMet(speaker);
+  updateCallScreen(L);
   soundEffects.blip();
   byId('dWho').textContent = speaker;
   byId('dTxt').textContent = L.t;
@@ -73,6 +83,7 @@ export function choose(i) {
 export function closeDialogue() {
   dialogue.open = false;
   byId('dlg').style.display = 'none';
+  closeCallScreen();
   tryLockPointer();
   const e = dialogue.end;
   dialogue.end = null;
@@ -134,4 +145,4 @@ export function fadeThen(text, fn) {
 }
 
 export const storyFlags = storyState.f;
-export const messageLine = (w, t) => ({ w, t }); // speaker override
+ // speaker override

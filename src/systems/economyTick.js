@@ -2,15 +2,15 @@
 import { escapeHtml } from '../core/utils.js';
 import { player } from '../core/state.js';
 import { toast } from '../ui/dialogue.js';
-import { findShop } from '../npc/npcs.js';
 import { keysDown, runToggle, gameStarted } from '../core/input.js';
 import { isPaused } from '../ui/pause.js';
 import { careerState, skills } from '../player/stats.js';
 import { skillNames, skillLevel } from '../player/skills.js';
 import { needTick } from '../player/needs.js';
 import { poseTick } from '../player/poses.js';
-import { courierDeliver, courierTick, isNearCourierTarget, taxiTick } from './careers.js';
+import { courierDeliver, courierTick, isNearCourierTarget } from './careers.js';
 import { billsTick, weeklyTick } from './bank.js';
+import { debtTick } from './debt.js';
 
 // ---------- istemler ----------
 export function jobPrompt() {
@@ -45,12 +45,12 @@ export function economyTick(dt) {
   lastPlayerZ = player.z;
   needTick(dt);
   poseTick(dt);
-  taxiTick(dt);
   economyTimer -= dt;
   if (economyTimer <= 0) {
     economyTimer = 1;
     weeklyTick();
     billsTick();
+    debtTick();
     if (careerState.kurye && !careerState.kjob) courierTick();
   }
 }
@@ -68,13 +68,6 @@ export function checkSkillLevelUp() {
     }
     lastSkillLevels[k] = l;
   }
-}
-
-export function setupExtraShopInteriors() {
-  const a = findShop('ayakkabi');
-  if (a && a.lot) a.int = 'giyim';
-  const n = findShop('nalbur');
-  if (n && n.lot) n.int = 'mobilya';
 }
 
 // Başka dosyalardan değiştirilebilmesi için (import edilen değişkene doğrudan atama yapılamaz):

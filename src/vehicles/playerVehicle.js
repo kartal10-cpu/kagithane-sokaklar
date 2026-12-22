@@ -17,7 +17,7 @@ import {
   setCameraYaw,
   setClockMinutes,
 } from '../core/state.js';
-import { addMoney, dialogue, fadeThen, say, toast } from '../ui/dialogue.js';
+import { addMoney, fadeThen, say, toast } from '../ui/dialogue.js';
 import { nightFactor } from '../npc/population.js';
 import { gameStarted } from '../core/input.js';
 import { mapScale } from '../ui/minimap.js';
@@ -30,21 +30,7 @@ import { msToKmh, vehicleSpecs, vehicleSpecsByName, applySeatPose } from './vehi
 import { resetRigPose, setRideVehicle } from '../world/peopleAssets.js';
 import { vehicleHalfSize, pushOutOfVehicleBox } from './vehicleBox.js';
 import { signals, buildSignals, setSignalTime, signalState, signalTime, updateSignalLamps } from './trafficLights.js';
-import {
-  buses,
-  metroStations,
-  speedCameras,
-  busStops,
-  waitingAtStop,
-  buildTransit,
-  busArrivalTime,
-  findNearbyMetro,
-  findNearbyStop,
-  rideBus,
-  rideMetro,
-  setWaitingAtStop,
-  updateBuses,
-} from './transit.js';
+import { speedCameras, buildSpeedCameras } from './speedCameras.js';
 import {
   chase,
   speedLimitAt,
@@ -145,13 +131,11 @@ export function driveCar(dt, ix, iz) {
     ax += qx - px;
     az += qz - pz;
   }
-  // Bisiklette kaza yok: duvardan sadece kayarak itilir; arabalar, otobüs ve yayalar hızını etkilemez.
-  const bikeRide = ! !sp.bike;
   let impact = 0;
   if (hit > .01) {
     nx += ax / 2;
     nz += az / 2;
-    if (hit > .12 && !bikeRide) {
+    if (hit > .12) {
       impact = Math.abs(v0);
       c.v *= -.25;
     }
@@ -196,21 +180,18 @@ export function driveCar(dt, ix, iz) {
       }
     }
   };
-  if (!bikeRide) {
-    for (const a of aiCars) {
-      hitBox(a.m.position.x, a.m.position.z, a.m.rotation.y, a.box || (a.box = vehicleHalfSize(a.m, a.type)), a);
-    }
-    for (const o of parkedCars) {
-      if (o !== c) hitBox(o.x, o.z, o.h, o.box || (o.box = vehicleHalfSize(o.m, o.type)));
-    }
-    for (const b of buses) hitBox(b.x, b.z, b.h, b.box || (b.box = vehicleHalfSize(b.m, 'bus')));
+  for (const a of aiCars) {
+    hitBox(a.m.position.x, a.m.position.z, a.m.rotation.y, a.box || (a.box = vehicleHalfSize(a.m, a.type)), a);
+  }
+  for (const o of parkedCars) {
+    if (o !== c) hitBox(o.x, o.z, o.h, o.box || (o.box = vehicleHalfSize(o.m, o.type)));
   }
   if (vehicleDamage && impact > 4.5) {
     c.dmg = Math.min(1, c.dmg + (impact - 3.5) / 38);
     if (c.dmg >= 1) toast('Araç hurdaya döndü', 'Motor çalışmıyor, tamir lazım');
   }
   // yaya çarpması
-  if (Math.abs(c.v) > 3 && !bikeRide) {
+  if (Math.abs(c.v) > 3) {
     for (const a of pedestrians) {
       if (a.knock > 0 || a.m.position.y > 1) continue;
       if (Math.hypot(a.m.position.x - nx, a.m.position.z - nz) < sp.rad + .9) {
@@ -476,7 +457,8 @@ export function carInteract() {
   }
 }
 
-export function transportPrompt() {
+// Belediye veznesi: ödenmemiş trafik cezaları
+export function finePrompt() {
   if (
     places.belediye &&
     phoneState.fines > 0 &&
@@ -484,21 +466,10 @@ export function transportPrompt() {
   ) {
     return `<kbd>E</kbd>Trafik cezalarını öde (₺ ${phoneState.fines.toLocaleString('tr-TR')})`;
   }
-  const m = findNearbyMetro();
-  if (m) return `<kbd>E</kbd>Metro · ${escapeHtml(m.name)}`;
-  const s = findNearbyStop();
-  if (s) {
-    if (waitingAtStop && waitingAtStop.stop === s) {
-      const b = buses.find(b => b.atStop === s);
-      return b ? `<kbd>E</kbd>Hat ${b.L.id} otobüsüne bin` : 'Otobüs bekleniyor…';
-    }
-    const eta = Math.min(...s.lines.map(L => busArrivalTime(s, L)));
-    return `<kbd>E</kbd>Otobüs bekle · Hat ${s.lines.map(L=>L.id).join(', ')} · ~${Math.max(1,Math.round(eta))} dk`;
-  }
   return '';
 }
 
-export function transportInteract() {
+export function fineInteract() {
   if (
     places.belediye &&
     phoneState.fines > 0 &&
@@ -528,81 +499,12 @@ export function transportInteract() {
     );
     return true;
   }
-  const m = findNearbyMetro();
-  if (m) {
-    rideMetro(m);
-    return true;
-  }
-  const s = findNearbyStop();
-  if (s) {
-    const b = buses.find(b => b.atStop === s);
-    if (b) {
-      rideBus(b, s);
-      return true;
-    }
-    setWaitingAtStop({ stop: s });
-    toast('Otobüs bekleniyor', 'Hat ' + s.lines.map(L => L.id).join(' / '));
-    return true;
-  }
   return false;
 }
 
-export function transitTick(dt) {
-  if (waitingAtStop) {
-    if (
-      player.car ||
-      player.inside ||
-      Math.hypot(player.x - waitingAtStop.stop.x, player.z - waitingAtStop.stop.z) > 12
-    ) {
-      setWaitingAtStop(null);
-    } else {
-      const b = buses.find(b => b.atStop === waitingAtStop.stop);
-      if (b && !dialogue.open && !waitingAtStop.offered) {
-        waitingAtStop.offered = true;
-        b.dwell = Math.max(b.dwell, 6);
-        rideBus(b, waitingAtStop.stop);
-      }
-      if (!b) waitingAtStop.offered = false;
-    }
-  }
-}
-
 // harita simgeleri
-export function drawStaticMapIcons(x) {
-  const ic = (px, pz, col, t, r) => {
-    x.fillStyle = col;
-    x.beginPath();
-    x.arc(px, pz, r || 9, 0, 7);
-    x.fill();
-    x.strokeStyle = '#000';
-    x.lineWidth = 2;
-    x.stroke();
-    x.fillStyle = '#fff';
-    x.font = 'bold 12px sans-serif';
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    x.fillText(t, px, pz + 1);
-  };
-  for (const s of busStops) ic(s.x, s.z, '#1f6fb2', 'B', 8);
-  for (const m of metroStations) ic(m.x, m.z, '#c0392b', 'M', 10);
-  for (const s of shops) {
-    if (s.type === 'benzin') ic(s.fx, s.fz, '#e67e22', '⛽', 9);
-    if (s.type === 'tamir') ic(s.fx, s.fz, '#34495e', 'T', 8);
-  }
-}
-
-export function drawBusesMini(ctx, W, z) {
-  for (const b of buses) {
-    const dx = (b.x - player.x) * mapScale * z, dz = (b.z - player.z) * mapScale * z;
-    const a = /* harita sabit, kuzey yukarıda */ 0, c = Math.cos(a), s = Math.sin(a);
-    const rx = c * dx - s * dz, rz = s * dx + c * dz;
-    if (Math.hypot(rx, rz) > W / 2 - 10) continue;
-    ctx.fillStyle = b.L.col;
-    ctx.fillRect(W / 2 + rx - 6, W / 2 + rz - 6, 12, 12);
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(W / 2 + rx - 6, W / 2 + rz - 6, 12, 12);
-  }
+// Peşindeki polis: küçük haritada yanıp sönen nokta
+export function drawChaseMini(ctx, W, z) {
   if (chase) {
     const m = chase.cop.m;
     const dx = (m.position.x - player.x) * mapScale * z, dz = (m.position.z - player.z) * mapScale * z;
@@ -628,7 +530,6 @@ export function updateCarHud() {
   byId('chS').textContent = kmh;
   byId('chS').style.color = kmh > lim + 5 ? '#ff6b5a' : '';
   byId('chL').textContent = lim;
-  byId('chF').parentElement.parentElement.style.display = c.spec && c.spec.bike ? 'none' : '';
   byId('chF').style.width = Math.round(c.fuel * 100) + '%';
   byId('chF').style.background = c.fuel < .15 ? '#e74c3c' : '#8fdc7a';
   byId('chD').style.width = Math.round(c.dmg * 100) + '%';
@@ -644,9 +545,7 @@ export function vehiclesTick(dt) {
   if (!gameStarted || isPaused) return;
   setSignalTime(signalTime + (dt));
   updateSignalLamps();
-  updateBuses(dt);
   updateChase(dt);
-  transitTick(dt);
   for (let i = smokePuffs.length - 1; i >= 0; i--) {
     const s = smokePuffs[i];
     s.t += dt;
@@ -698,4 +597,4 @@ setRenderPhone(function () {
   }
 });
 buildSignals();
-buildTransit();
+buildSpeedCameras();

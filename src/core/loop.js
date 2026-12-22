@@ -10,19 +10,10 @@ import { animateWalk } from '../world/models.js';
 import { tickPeopleRigs } from '../world/peopleAssets.js';
 import { tickVehicleShadows } from '../world/realVehicles.js';
 import { vehicleHalfSize, pushOutOfVehicleBox } from '../vehicles/vehicleBox.js';
-import {
-  npcs,
-  player,
-  parkedCars,
-  storyState,
-  cameraPitch,
-  cameraYaw,
-  clockMinutes,
-  setClockMinutes,
-} from './state.js';
+import { npcs, player, parkedCars, cameraPitch, cameraYaw, clockMinutes, setClockMinutes } from './state.js';
 import { addMoney, dialogue, toast } from '../ui/dialogue.js';
 import { findShop } from '../npc/npcs.js';
-import { finishChase, fire, currentStep, stepTarget } from '../story/story.js';
+import { finishChase, currentStep, stepTarget } from '../story/story.js';
 import { currentJob, updateSideJobText } from '../systems/jobs.js';
 import { interiorScene, updateInside } from '../world/interiors.js';
 import { edgePosition, makeParkedCar, randomEdgeNear, updatePopulation } from '../npc/population.js';
@@ -68,7 +59,7 @@ import {
   addSkillXp,
   updateAiCars,
   updatePedestrians,
-  transportPrompt,
+  finePrompt,
   weatherTick,
 } from '../game.js';
 
@@ -158,7 +149,8 @@ export function updateWorld(dt) {
       animateWalk(player.m, 0, 0);
       if (isPointerLocked() && !player.seat) player.h = cameraYaw;
     }
-    const onWalk = cityBlocks.some(b => player.x > b.x0 && player.x < b.x1 && player.z > b.z0 && player.z < b.z1);
+    const onSlab = b => player.x > b.x0 && player.x < b.x1 && player.z > b.z0 && player.z < b.z1;
+    const onWalk = cityBlocks.some(onSlab) || places.parkStrips.some(onSlab);
     player.m.position.set(player.x, onWalk ? .16 : 0, player.z);
     player.m.rotation.y += angleDiff(player.m.rotation.y, player.h) * Math.min(1, dt * 12);
   }
@@ -194,21 +186,20 @@ export function updateWorld(dt) {
   const st = currentStep();
   if (st && (st.goto) && !dialogue.open) {
     const t = st.goto();
-    const okCar = !st.needCar || (st.needCar === 'any' ? ! !player.car : player.car && player.car.story === st.needCar);
+    // needCar: "any" → herhangi bir araç; araç adı → o araç
+    const okCar = !st.needCar || !!player.car && (st.needCar === 'any' || st.needCar === player.car.name);
     if (t && Math.hypot(player.x - t.x, player.z - t.z) < st.r && okCar) {
       if (st.needCar && player.car) {
         player.car.v = 0;
       }
       st.act();
     } else if (t && Math.hypot(player.x - t.x, player.z - t.z) < st.r && !okCar) {
-      showPrompt(
-        st.needCar === 'cust' ? '<kbd>!</kbd>Müşteri arabasıyla gelmelisin' : '<kbd>!</kbd>Bir arabayla gelmelisin'
-      );
+      showPrompt('<kbd>!</kbd>' + (st.needCar === 'any' ? 'Buraya araçla gelmelisin' : 'Lazım olan araç: ' + st.needCar));
     }
   }
   if (st && st.follow && places.van) updateVanChase(dt);
   if (places.repairJob && player.car === places.repairJob) {
-    const k = findShop('kemal');
+    const k = findShop('rifat');
     if (Math.hypot(player.x - k.x, player.z - k.z) < 14 && Math.abs(player.car.v) < 2) {
       enterOrExitCar();
       const c = places.repairJob;
@@ -219,18 +210,8 @@ export function updateWorld(dt) {
       addMoney(rp);
       careerState.earn.tamir += rp;
       addSkillXp('usta', 50);
-      toast('Tamir işi tamam', 'Kemal Usta ödedi');
+      toast('Tamir işi tamam', 'Rıfat Usta ödedi');
     }
-  }
-  if (fire) {
-    for (const f of fire.flames) {
-      f.scale.y = 1 + Math.sin(Tm * 12 + f.position.x * 3) * .3;
-    }
-    for (const p of fire.smoke) {
-      p.position.y += p.userData.v * dt;
-      if (p.position.y > 30) p.position.y = 4;
-    }
-    fire.light.intensity = 2.5 + Math.sin(Tm * 20) * .8;
   }
   // prompt
   let pr = '';
@@ -246,7 +227,7 @@ export function updateWorld(dt) {
       } else if (n) {
         pr = '<kbd>E</kbd>Konuş: ' +
           escapeHtml(n.name) +
-          (st && (st.who === n.id || (st.multi && st.multi.includes(n.id) && !storyState.sig[n.id])) ? ' ★' : '');
+          (st && st.who === n.id ? ' ★' : '');
       } else if (s) {
         pr = '<kbd>E</kbd>Gir: ' + escapeHtml(s === 'home' ? 'Evin (Lale Apt.)' : s.name + ' · ' + hoursText(s));
       } else if (eventPrompt()) {
@@ -256,7 +237,7 @@ export function updateWorld(dt) {
       } else if (c) {
         pr = '<kbd>F</kbd>Bin: ' + escapeHtml(c.name);
       }
-      if (!pr) pr = eventPrompt() || transportPrompt() || animalPrompt();
+      if (!pr) pr = eventPrompt() || finePrompt() || animalPrompt();
     }
   }
   if (!(st && st.goto && byId('prompt').innerHTML.includes('!') && !pr)) showPrompt(pr);

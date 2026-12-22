@@ -1,16 +1,14 @@
 // Oyuncunun görünüşü: modeli yenileme, kıyafet mağazası ve berber.
 import { randomPick } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
-import { businessList, businessTypes } from '../world/businesses.js';
 import { places } from '../world/cityBuild.js';
 import { createPerson } from '../world/models.js';
 import { player, money } from '../core/state.js';
 import { addMoney } from '../ui/dialogue.js';
-import { shopItems, shopKeepers, roomSizes } from '../world/interiors.js';
 import { saveGame } from '../systems/save.js';
 
 // ---------- oyuncu modelini yenile ----------
-// Barış hazır modelle çizilir (yüklenemezse kutu insan). Kıyafet ve saç rengi places.look'tan boyanır.
+// Burak hazır modelle çizilir (yüklenemezse kutu insan). Kıyafet ve saç rengi places.look'tan boyanır.
 export const playerLook = () => ({ ...places.look, model: true, template: 'remy', toon: 'baris', gender: 'm' });
 
 export function rebuildPlayer() {
@@ -27,20 +25,6 @@ export function rebuildPlayer() {
 }
 
 // ---------- kıyafet mağazası ve berber ----------
-businessTypes.giyim = { lab: 'Giyim', col: '#8e44ad', int: 'giyim' };
-businessTypes.mobilya = { lab: 'Mobilya', col: '#7a5a3a', int: 'mobilya' };
-{
-  const a = businessList.find(b => b[0] === 'ayakkabi');
-  if (a) a[1] = 'Moda Giyim';
-  const n = businessList.find(b => b[0] === 'nalbur');
-  if (n) n[1] = 'Ev Dünyası Mobilya';
-}
-roomSizes.giyim = [12, 9, '#f4f1ec', '#cfc6b8'];
-roomSizes.mobilya = [14, 10, '#efe9df', '#b89a7a'];
-shopKeepers.giyim = ['Tezgâhtar', 'Hoş geldiniz! Yeni sezon geldi, bakınabilirsiniz.'];
-shopKeepers.mobilya = ['Mağaza sorumlusu', 'Hoş geldiniz! Evinizi güzelleştirelim mi?'];
-shopItems.giyim = [];
-shopItems.mobilya = [];
 export const clothingCatalog = {
   ust: [
     [

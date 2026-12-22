@@ -8,7 +8,7 @@ import { toast } from './dialogue.js';
 import { stepTarget } from '../story/story.js';
 import { currentJob } from '../systems/jobs.js';
 import { mapScale, drawBigMap } from './minimap.js';
-import { CITY_HALF } from '../world/layout.js';
+import { mapView } from './mapDrawing.js';
 import { objectiveBeam } from '../core/loop.js';
 
 // ---------- GPS / işaret ----------
@@ -170,10 +170,10 @@ scene.add(waypointBeam);
 waypointBeam.visible = false;
 byId('bigc').addEventListener('click', e => {
   e.stopPropagation();
-  const r = byId('bigc').getBoundingClientRect();
-  const x = (e.clientX - r.left) / r.width * (CITY_HALF + 50) * 2 - (CITY_HALF + 50),
-    z = (e.clientY - r.top) / r.height * (CITY_HALF + 50) * 2 - (CITY_HALF + 50);
-  if (waypoint && Math.hypot(waypoint.x - x, waypoint.z - z) < 40) {
+  const r = byId('bigc').getBoundingClientRect(), view = mapView();
+  const x = view.x0 + (e.clientX - r.left) / r.width * view.size,
+    z = view.z0 + (e.clientY - r.top) / r.height * view.size;
+  if (waypoint && Math.hypot(waypoint.x - x, waypoint.z - z) < 15) {
     setWaypoint(null);
     toast('İşaret kaldırıldı', '');
   } else if (isInsideCity(x, z)) {

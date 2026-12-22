@@ -1,6 +1,6 @@
 // İlişkiler: karakterlerle yakınlık puanı, hediyeler.
 import { randomPick } from '../core/utils.js';
-import { bag, storyState } from '../core/state.js';
+import { bag } from '../core/state.js';
 import { storyFlags, addItem, say, toast } from '../ui/dialogue.js';
 import { contacts, phoneState } from '../ui/phone.js';
 import { dayIndex } from '../systems/calendar.js';
@@ -10,11 +10,11 @@ import { sideQuest, sideQuestDefs, startSideQuest, sideQuestTalk, startGame } fr
 
 // ---------- İLİŞKİLER ----------
 export const relationships = {
-  anne: 40,
-  elif: 40,
   ali: 15,
   husnu: 15,
   cengo: 20,
+  bilo: 15,
+  sedat: 5,
   sukru: 10,
   yasar: 10,
   kemal: 15,
@@ -26,12 +26,7 @@ export const relationshipBonus = id => (
   {
     cengo: (storyFlags.cengo || 0) * 8,
     deniz: (storyFlags.deniz || 0) * 8,
-    elif: (storyFlags.elif || 0) * 8,
-    husnu: storyFlags.hastane ? 15 : 0,
-    sukru: storyState.sig && storyState.sig.sukru ? 5 : 0,
-    yasar: storyState.sig && storyState.sig.yasar ? 5 : 0,
-    gulsum: storyState.sig && storyState.sig.gulsum ? 8 : 0,
-    kemal: storyState.sig && storyState.sig.kemal ? 5 : 0,
+    sedat: (storyFlags.sedat || 0) * 8,
   }[id] ||
     0
 ) +
@@ -54,17 +49,16 @@ export function addRelationship(id, v) {
 
 export const giftLikes = {
   cengo: ['Çikolata', 'Dürüm', 'Pide'],
-  deniz: ['Çiçek buketi', 'Latte', 'Limonata'],
-  husnu: ['Türk kahvesi', 'Simit', 'Çay'],
+  deniz: ['Çiçek buketi', 'Limonata'],
+  husnu: ['Türk kahvesi', 'Simit', 'Poğaça'],
+  sedat: ['Türk kahvesi', 'Kolonya'],
   kemal: ['Çay', 'Simit', 'Poğaça'],
   sukru: ['Çikolata', 'Kolonya'],
   yasar: ['Kolonya', 'Türk kahvesi'],
   gulsum: ['Çiçek buketi', 'Kolonya', 'Beyaz peynir'],
   ali: ['Çikolata', 'Bayram şekeri', 'Simit'],
-  elif: ['Çikolata', 'Çiçek buketi'],
-  anne: ['Çiçek buketi', 'Kolonya'],
 };
-export const isGiftable = n => ! !(edibleItems[n] || ['Çiçek buketi', 'Kolonya', 'Hediyelik'].includes(n));
+export const isGiftable = n => ! !(edibleItems[n] || ['Çiçek buketi', 'Kolonya', 'Nazar boncuğu'].includes(n));
 
 export function relationshipTalk(n, line) {
   const id = n.id, day = dayIndex();
@@ -100,7 +94,7 @@ export function relationshipTalk(n, line) {
       {
         t: 'Tavla atalım mı Amca?',
         go: () => {
-          startGame('tavla', 'Hüsnü Amca', id);
+          startGame('tavla', 'Hakan Abi', id);
           return [];
         },
       },

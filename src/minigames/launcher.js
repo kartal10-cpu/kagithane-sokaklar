@@ -1,7 +1,7 @@
 // Mini oyunları başlatan menü.
 import { randomPick } from '../core/utils.js';
 import { money } from '../core/state.js';
-import { addItem, addMoney, toast } from '../ui/dialogue.js';
+import { addMoney, toast } from '../ui/dialogue.js';
 import { saveGame } from '../systems/save.js';
 import { phoneState } from '../ui/phone.js';
 import { addSkillXp } from '../player/skills.js';
@@ -45,7 +45,7 @@ export function startGame(k, opp, relId) {
           saveGame();
         },
       };
-      if (k === 'okey') o.opps = ['Hüsnü Amca', 'Cengo', 'Emekli Rıfat'];
+      if (k === 'okey') o.opps = ['Hakan Abi', 'Cengo', 'Emekli Nazmi'];
       openMiniGame(g, o, W, H);
     },
     150
@@ -58,7 +58,7 @@ export function miniGameKeeperChoices(T_, Sh, ch) {
       {
         t: 'Tavla oyna',
         go: () => {
-          startGame('tavla', randomPick(['Emekli Rıfat', 'Ocakçı Hamdi', 'Muhtar Necati']));
+          startGame('tavla', randomPick(['Emekli Nazmi', 'Ocakçı Hamdi', 'Muhtar Necati']));
           return [];
         },
       },
@@ -71,7 +71,7 @@ export function miniGameKeeperChoices(T_, Sh, ch) {
       }
     );
   }
-  if (Sh.id === 'kose' || Sh.id === 'dem') {
+  if (Sh.id === 'emekli') {
     ch.unshift({
       t: 'Langırt oyna',
       go: () => {
@@ -80,23 +80,12 @@ export function miniGameKeeperChoices(T_, Sh, ch) {
       },
     });
   }
-  if (Sh.id === 'dem') {
+  if (Sh.id === 'emekli') {
     ch.unshift({
       t: 'Bilardo oyna',
       go: () => {
-        startGame('bilardo', randomPick(['Plazacı Tolga', 'Kuzen Berk']));
+        startGame('bilardo', randomPick(['Minibüsçü Tolga', 'Kuzen Berk']));
         return [];
-      },
-    });
-  }
-  if (Sh.id === 'cicek') {
-    ch.unshift({
-      t: 'Çiçek buketi al (₺ 120)',
-      if: () => money >= 120,
-      go: () => {
-        addMoney(-120);
-        addItem('Çiçek buketi');
-        return ['Mis gibi kokuyor, alan çok sevinecek!'];
       },
     });
   }

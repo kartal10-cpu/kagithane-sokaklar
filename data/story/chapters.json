@@ -1,72 +1,32 @@
 [
   {
-    "t": "DÖNÜŞ",
-    "p": "İki yıl. Askerlik, sonra Ankara'da bir inşaatta işçilik. Barış şimdi otobüsten iniyor; Harmantepe'nin kokusu hâlâ aynı. Ama mahallede bir şeyler değişmiş."
+    "t": "BEŞ YIL SONRA",
+    "p": "Cezaevinin kapısı bugün Burak için açılıyor. Yanında bir çanta, cebinde iki yüz lira var. Kapının önünde ise iki motosikletle bekleyen bir dost.",
+    "key": "donus"
   },
   {
-    "t": "DEMİR OTO",
-    "p": "Babasının tamirhanesinin kepengi paslanmış. Gürsel'de Kemal Usta, eski ortağının oğlunu bekliyor. Borcu ödemenin tek yolu: çalışmak."
+    "t": "İLK TAKSİT",
+    "p": "Gece gelen mesajın sahibi Emekliler Kahvesi'nde. Masasında bir çay, bir makbuz koçanı ve üstünde Burak'ın imzası olan bir kâğıt var.",
+    "key": "taksit"
   },
   {
-    "t": "İMZA",
-    "p": "Ferhat İnşaat, Ortabayır'ı yıkıp yerine 'Dere Rezidans' dikmek istiyor. Çınaraltı Kahvesi, terzi, balıkçı... hepsi listede. Deniz bir dilekçe başlatıyor. Belediye beş imza olmadan dinlemeyecek."
+    "t": "EMANET MOTOR",
+    "p": "Yusuf kaybolurken arkasında üç şey bıraktı: bir borç, bir kefil ve Şanzıman Rıfat'ın dükkânında yatan hurda bir motosiklet.",
+    "key": "motor"
   },
   {
-    "t": "SON GÜN",
-    "p": "Kadir'in verdiği süre doluyor. Senet masada. Ya parayı denkleştireceksin, ya da Kadir'in kendi oyununu ortaya çıkaracaksın."
+    "t": "İDARE – NURTEPE",
+    "p": "İdare ile Nurtepe arasında yıllardır süren bir kavga var. Kimse geri adım atmıyor. Bu sabah bir adım daha atıldı: Cengo'nun dürüm tabelası çalındı.",
+    "key": "yaka"
   },
   {
-    "t": "YANGIN",
-    "p": "Gece yarısına doğru Ortabayır'dan bir duman yükseliyor. Çınaraltı Kahvesi yanıyor."
-  },
-  {
-    "key": "kul",
-    "t": "KÜLLERİN ARASINDA",
-    "p": "Sabah oldu. Ortabayır is kokuyor. Çınaraltı'nın camları kırık, sandalyeleri kömür. Ama kapısında bir çaydanlık kaynıyor: Hüsnü Amca hastaneden kaçıp gelmiş."
-  },
-  {
-    "key": "sir",
-    "t": "BABAMIN SIRRI",
-    "p": "Deniz'in sözü bütün gece aklından çıkmadı: \"Annen bir şey biliyor olabilir.\" Sabah mutfaktan çay kokusu geliyor. Annen her zamankinden sessiz."
-  },
-  {
-    "key": "mac",
     "t": "HALI SAHA MESELESİ",
-    "p": "Çınaraltı'nın önünde iki yabancı araba duruyor. Kahveye giremeyen müşteriler kaldırımda çay içiyor. Cengo'nun çenesi yine kasılmış: bu iş bir maçla çözülecek."
+    "p": "Sedat Abi kavgayı bir akşamlığına durdurdu: İdare ile Nurtepe meseleyi halı sahada çözecek. Kaybeden bir hafta susacak, çayları da ısmarlayacak.",
+    "key": "mac"
   },
   {
-    "key": "kepenk",
-    "t": "KEPENK",
-    "p": "Demir Oto'nun kepengi iki yıldır kapalı. Bu sabah anahtar cebinde, elin paslı kilitte. Bugün Hayri Demir'in tabelası yeniden asılacak."
-  },
-  {
-    "key": "elif",
-    "t": "ELİF",
-    "p": "Kadir'in son sözü kulağından çıkmıyor: \"Kız kardeşine iyi bak.\" Akşamüstü oldu, Elif'in telefonu hâlâ kapalı."
-  },
-  {
-    "key": "dost",
-    "t": "YENİ DOST",
-    "p": "Telefonuna kısa bir mesaj geldi: \"Bir yemek yiyelim. Düşman olmak zorunda değiliz. Ferhat.\" Balıkçıda, dere kenarında, iki kişilik bir masa."
-  },
-  {
-    "key": "santiye",
-    "t": "ŞANTİYE",
-    "p": "Üç gündür yağmur yağmadı ama dere çamurlu akıyor. Yahya Kemal'de brandayla kapatılmış bir arsa var. Geceleri içeriden motor sesi geliyor."
-  },
-  {
-    "key": "hesap",
-    "t": "KADİR'İN HESABI",
-    "p": "Sarı Kadir ilk defa tehdit etmek için değil, konuşmak için haber yolladı. Bir ortaklık çatırdıyor. Çatlaktan ne sızacak?"
-  },
-  {
-    "key": "gece",
-    "t": "SON GECE",
-    "p": "Meclise bir gece kaldı. Bütün deliller tek bir çantada. Mahallede ışıklar erken söndü ama kimse uyumuyor."
-  },
-  {
-    "key": "meclis",
-    "t": "MAHALLE MECLİSİ",
-    "p": "Kağıthane Belediyesi'nin salonu tıklım tıklım. Ferhat Bey ön sırada, takım elbisesiyle. Arkada Hüsnü Amca, sargılı ellerle. Herkes Barış'a bakıyor."
+    "t": "KAPALI KOLİ",
+    "p": "Sabri'nin masasında kapalı bir koli duruyor. Bir taksit silecek kadar değerli, Yusuf'u kaçıracak kadar ağır. Teslim yolu Nurtepe'nin ortasından geçiyor.",
+    "key": "koli"
   }
 ]

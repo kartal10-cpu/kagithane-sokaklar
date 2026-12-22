@@ -43,8 +43,8 @@ export function liveCityTick(dt) {
 }
 
 export function initLiveCity() {
-  market.e = pickEdge(cityX(325), cityZ(310), 70);
-  wedding.e = pickEdge(cityX(325), cityZ(635), 50, [market.e]);
+  market.e = pickEdge(cityX(-50), cityZ(310), 52);
+  wedding.e = pickEdge(cityX(640), cityZ(310), 50, [market.e]);
   shopItems.market.push(['Kedi maması', 20], ['Bayram şekeri', 30]);
   shopItems.bakkal = shopItems.market;
 }

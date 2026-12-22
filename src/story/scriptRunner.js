@@ -4,12 +4,15 @@
 import { money, storyState, clockMinutes, setClockMinutes } from '../core/state.js';
 import { storyFlags, addItem, addMoney, say, toast } from '../ui/dialogue.js';
 import { clearNpcOverride, setNpcPosition, findShop } from '../npc/npcs.js';
+import { cancelInstallment, contacts, debtLeft, installmentsPaid, nextInstallment, payInstallment, shiftDueDay } from '../game.js';
 
 // ---------------- koşullar ----------------
 // { flag: "kanit" }                 → işaret açıksa (true / 0'dan farklı / boş değil)
 // { flag: "yol", is: "kanit" }      → işaret tam olarak bu değerse
 // { flag: "itibar", atLeast: 2 }    → işaret en az bu sayıysa
 // { money: 5000 }                   → en az bu kadar para varsa
+// { installment: true }             → sıradaki taksiti ödeyecek para varsa
+// { installmentsPaid: 1 }           → en az bu kadar taksit ödendiyse
 // { hourBefore: 21 }                → saat 21:00'den önceyse
 // { not: {...} }, { any: [...] }, { all: [...] } → değil / herhangi biri / hepsi
 export function check(cond) {
@@ -17,6 +20,8 @@ export function check(cond) {
   if (cond.any) return cond.any.some(check);
   if (cond.all) return cond.all.every(check);
   if (cond.money != null && money < cond.money) return false;
+  if (cond.installment && money < nextInstallment()) return false;
+  if (cond.installmentsPaid != null && installmentsPaid() < cond.installmentsPaid) return false;
   if (cond.hourBefore != null && clockMinutes % 1440 >= cond.hourBefore * 60) return false;
   if (cond.flag != null) {
     const v = storyFlags[cond.flag];
@@ -31,11 +36,15 @@ export function check(cond) {
 // Yazıldıkları sırayla uygulanır.
 //   money: 60 / -50              → para ekle / düş
 //   flags: { itibar: 1 }         → sayıysa ekle, değilse (true/false/yazı) olduğu gibi ata
+//   payInstallment: true         → sıradaki taksiti öde (systems/debt.js)
+//   installmentOff: true         → sıradaki taksit parasız silinir
 //   item: "Ekmek"                → çantaya 1 tane ekle
 //   item: ["Yangın tüpü", -2]    → çantaya bu kadar ekle (eksi: çıkar)
 function applyEffects(effects) {
   for (const [key, value] of Object.entries(effects)) {
     if (key === 'money') addMoney(value);
+    else if (key === 'payInstallment') payInstallment();
+    else if (key === 'installmentOff') cancelInstallment();
     else if (key === 'item') { if (Array.isArray(value)) addItem(value[0], value[1]); else addItem(value); }
     else if (key === 'flags') {
       for (const [flag, change] of Object.entries(value)) {
@@ -46,16 +55,19 @@ function applyEffects(effects) {
   }
 }
 
-// Yazının içindeki {money} → oyuncunun o anki parası (ör. 1.650)
+// Yazının içindeki {money} → oyuncunun o anki parası (ör. 1.650), {debt} → kalan borç
 function fillText(text) {
-  return text.replace('{money}', () => money.toLocaleString('tr-TR'));
+  return text
+    .replace('{money}', () => money.toLocaleString('tr-TR'))
+    .replace('{debt}', () => debtLeft().toLocaleString('tr-TR'));
 }
 
 // ---------------- konuşma satırları ----------------
 //   "yazı"                        → konuşmayı başlatan kişi söyler
-//   { who: "Elif", t: "yazı" }    → başka biri söyler ("who": "" → konuşmayı başlatan kişi)
+//   { who: "Derya", t: "yazı" }    → başka biri söyler ("who": "" → konuşmayı başlatan kişi)
 //   { t, effects }                → satır görünürken etkiler uygulanır (t yoksa sessizce uygulanır)
 //   { t, choices: [...] }         → oyuncuya seçenek sunulur
+//   { call: "cengo" }            → bu kişi arar: telefon çalar, oyuncu açınca konuşma sürer
 //   { when, then: [...], else: [...] } → koşula göre farklı satırlar
 function compileLines(lines) {
   const out = [];
@@ -69,6 +81,11 @@ function compileLine(line) {
   if (typeof line === 'string') return fillText(line);
   const out = {};
   if (line.t != null) out.t = fillText(line.t);
+  if (line.call) {
+    out.call = line.call;
+    out.t = '(Telefon çalıyor.)';
+    out.w = contacts[line.call].n;
+  }
   if ('who' in line) out.w = line.who;
   if (line.effects) out.fn = () => applyEffects(line.effects);
   if (line.choices) out.ch = line.choices.map(compileChoice);
@@ -77,7 +94,7 @@ function compileLine(line) {
 
 // Bir seçenek: { t, if?, effects?, then? } — "then" seçildikten sonra söylenecek satırlar.
 function compileChoice(choice) {
-  const out = { t: choice.t };
+  const out = { t: fillText(choice.t) };
   if (choice.if) out.if = () => check(choice.if);
   out.go = () => {
     if (choice.effects) applyEffects(choice.effects);
@@ -108,6 +125,7 @@ export function runCommands(list, actions) {
     else if (item.setTime) {
       const day = Math.floor(clockMinutes / 1440) + (item.setTime.addDays || 0);
       setClockMinutes(day * 1440 + item.setTime.hour * 60);
+      if (item.setTime.addDays) shiftDueDay(item.setTime.addDays);
     } else if (item.clearNpc) clearNpcOverride(item.clearNpc);
     else if (item.placeNpc) {
       const shop = item.at ? { nx: 0, nz: 1, ...actions.targets[item.at]() } : findShop(item.nearShop);
@@ -125,7 +143,7 @@ export function runCommands(list, actions) {
 }
 
 // ---------------- adımın hedefi ----------------
-//   { shop: "parca" }                  → bu dükkânın önü
+//   { shop: "jilet" }                  → bu dükkânın önü
 //   { place: "belediye" }              → haritadaki özel bir yer
 //   { nearestShopType: "benzin" }      → oyuncuya en yakın bu türdeki dükkân
 //   "isim"                             → kodda tanımlı hedef (ör. hareket eden bir araç)

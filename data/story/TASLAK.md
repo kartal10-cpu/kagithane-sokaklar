@@ -1,35 +1,41 @@
 # 15 bölümün planı
 
-1–5 ve final eskiden vardı. Yeni bölümler yangın ile final arasına, tek tek eklenir. Her birinde 5–7 görev ve en az bir önemli seçim olur.
+Burak beş yıl sonra hapisten çıkar (Yusuf'un "emanet" diye verdiği araba çalıntı çıkmıştı; Kartal'ın isteğiyle askerlik yerine hapis). Yusuf bir görüş gününde "formalite" diyerek imza attırmış, Burak okumadan kefil olmuştur; Yusuf kaybolmuş, 5.000 ₺ borç Burak'a kalmıştır.
+Burak evde tek yaşar; anne ve kardeş yok (Kartal'ın isteği). Ona komşusu Gülsüm Teyze göz kulak olur.
+**İdare – Nurtepe kavgası (Kartal'ın isteği, Aralık 2026; "savaş" denmez, "kavga" denir; sebebi küçük olaylar değil, iki mahallenin eski kavgası):** Burak'ın evi İdare'de. İdare'nin ve mahallenin abisi **Sedat Abi**. Nurtepe çetesinin başında Gökhan var: hırt, tehditkâr, lafını esirgemez ama sözünün eri. İdare'ye rahatça giremez; onunla Nurtepe'de ya da ortak yerde karşılaşılır. Yeri Jilet Modifiye. Kavganın sebebini kimse hatırlamıyor; Tamer Bey iki tarafı bilerek kızıştırıyor, çünkü onlar kavga ederken kimse ona bakmıyor.
+**Konuşma tarzı (Kartal'ın isteği, Aralık 2026):** herkes racon keser gibi konuşur: kısa, ağır, özlü sözlü. Espri de bu ağırlığın içinden çıkar. Nurtepeliler korkmaz, geri adım atmaz; her karşılaşmada gerilim olur.
+**Tefeci Haydar (Kartal'ın isteği):** Cengo, Burak'ı kapıdan iki CG ile alır, birini hediye eder. Akşam parkta gerçeği söyler: motorları Nurtepeli tefeci Haydar'dan almıştır. İkisi 3.000 ₺, bir hafta süre. Ödenmezse Haydar gelir. Haydar kimsenin adamı değildir, Gökhan bile ona karışmaz. 2–5. bölümlerde adı geçer, **süre 7. bölümde dolar**: Haydar ilk kez orada görünür, para istenir.
+Arka plandaki gerçek: Sabri 3.000 verip 5.000 yazdırdı. Yusuf, Sabri'nin kapalı kolisini Tamer Bey'e götürürken korkup kaçtı.
 
 | # | Başlık | Ne oluyor | Durum |
 |---|---|---|---|
-| 1 | Dönüş | Mahalleye dönüş, borç, Sarı Kadir | var |
-| 2 | Demir Oto | Kemal Usta, gece minibüs takibi | var |
-| 3 | İmza | Deniz, 5 imza, Tuna'nın teklifi | var |
-| 4 | Son Gün | Kadir'in deposu ve defter | var |
-| 5 | Yangın | Çınaraltı yanıyor, Hüsnü Amca'yı yetiştirme | var |
-| 6 | Küllerin Arasında | Kahveyi toparlama, yanık bidon, benzin fişi (`bidon`) | yazıldı |
-| 7 | Babamın Sırrı | Annenin sakladığı kutu, kopyalanmış imza (`sahteImza`), eski dere haritası, babanın mektubu | yazıldı |
-| 8 | Halı Saha Meselesi | Gülbahçe'de maç, kaleci Rıza'nın ifadesi (`riza`) | yazıldı |
-| 9 | Kepenk | Demir Oto açılıyor, ilk müşteri, zabıta, belediyedeki not (`ruhsatNot`) | yazıldı |
-| 10 | Elif | Ferhat'ın vakfı, süreli yetişme, Elif'in kopya dosyası (`dosya`) | yazıldı |
-| 11 | Yeni Dost | Ferhat'ın teklifi (harita satılabilir), siyah araba takibi | yazıldı |
-| 12 | Şantiye | Yahya Kemal'deki gizli kanal, gece 3 fotoğraf (`santiyeFoto` ya da `santiyePaylas`) | yazıldı |
-| 13 | Kadir'in Hesabı | Kadir'le pazarlık, süreli belge (`kadirBelge`), Kemal Usta'nın itirafı | yazıldı |
-| 14 | Son Gece | Belge çantası kime emanet? Şükrü ve güvenilmeyen Tuna çaldırır (`delilKayip`), minibüs takibi | yazıldı |
-| 15 | Mahalle Meclisi | Final; bütün seçimlerin sonucu | var (final.json) |
+| 1 | Beş Yıl Sonra | Kartal'ın senaryosu: cezaevi kapısında iki CG ile Cengo, büfe, Bilo, eski ev, Gökhan, parkta Haydar'ın borcu, gece gelen mesaj. Eklenenler: Sedat Abi, Ali'nin Nurtepe'ye kaçan topu, Dere Bakkal, parkta Cengo'yla Yusuf konuşması | yazıldı |
+| 2 | İlk Taksit | Mesajın sahibi Makbuz Sabri, borcu öğrenme, yürüyerek teslimat, yarım bıyık, ilk 600 ₺ | yazıldı |
+| 3 | Emanet Motor | Yusuf'un izi: hurda motoru ve içindeki not | yazıldı |
+| 4 | İdare – Nurtepe | Çalınan dürüm tabelası, Sedat Abi'yle tanışma, siyah arabayı takip | yazıldı |
+| 5 | Halı Saha Meselesi | İdare – Nurtepe maçı, koli teklifi | yazıldı |
+| 6 | Kapalı Koli | Sabri'nin kolisi Nurtepe'den geçiyor; Gökhan yolu kesip Cengo'yu alıkoyuyor; Tamer koliyi almıyor, koli gece Burak'ta kalıyor. Altında Yusuf'un yazısı: "Açma. Ben açtım." Eşikte Haydar'ın tespih tanesi | yazıldı |
+| 7 | Koliye Baktım | Kolinin içi, bakmanın bedeli; koli yüzünden kavga yeniden başlıyor; Haydar'ın süresi doluyor (3.000 ₺) | bekliyor |
+| 8 | Taraf Seç | Sedat Abi'nin yanı mı, Sabri'nin parası mı | bekliyor |
+| 9 | Düğün Konvoyu | İdareli damat, Nurtepeli gelin: konvoy iki çetenin ortasından geçiyor | bekliyor |
+| 10 | Yusuf'u Gördüler | Yusuf Nurtepe'de görülmüş; Gökhan'la gizli anlaşma | bekliyor |
+| 11 | Defter | Gece Sabri'nin kara defteri | bekliyor |
+| 12 | Tamer Bey'in Teklifi | Kavgayı büyütmesi için Burak'a büyük para | bekliyor |
+| 13 | Yusuf Konuşuyor | Kaçışın gerçek sebebi | bekliyor |
+| 14 | Büyük Barışma | Sedat Abi ile Gökhan tek sofrada, kavga bitiyor | bekliyor |
+| 15 | Son Taksit | Bütün seçimlerin sonucu; Sedat Abi yerini kime bırakacak | bekliyor |
 
-## Yeni işaretler
-- `bidon`: benzin fişi elde (6. bölüm). Finalde +1 ve ayrı bir satır.
-- `bidonYol`: 'gizli' / 'acik'. `kahveBorc`: Şükrü'nün defterinde kahvenin borcu var. İleriki bölümlerde kullanılacak.
-- `sahteImza`: kırtasiyecinin yazılı ifadesi alındı (7. bölüm). Finalde +1 ve ayrı bir satır.
-- `harita`: babanın eski dere haritası (7. bölümde herkes alır). Finalde satır; Ferhat bunu arıyor, 11., 12. ve 14. bölümlerde kullanılacak.
-- `mektup`: 'kapali' / 'okundu'. `tunaYumusak` / `tunaKirgin`: Tuna'ya nasıl davrandığın; 11. ve 14. bölümlerde kullanılacak.
-- `mac`: maç sonucu. `gecKaldin`, `belgeYandi`: süreli görevlere geç kalındı.
-- `haritaSatildi`: 11. bölümde harita Ferhat'a satıldı (`rusvet` de açılır).
-- `kadirAnlasma`: Kadir'le "yangını konuşmayacağım" diye anlaşıldı; bidon ve Rıza finalde sayılmaz.
-- `delilKayip`: çanta çalındı; `dosya` yoksa kâğıt deliller finalde sayılmaz.
+Sonlar: mahallenin abisi (Sedat Abi yerini Burak'a bırakır), Sabri'nin ortağı, tek başına.
 
-## Final puanı (`councilScore`, `src/story/story.js`)
-Rüşvet almamak 2, Kadir'in defteri 2, şunların her biri 1: Tuna, imzalar, benzin fişi, Rıza, kopya imza, belediye notu, Elif'in dosyası, şantiye fotoğrafı, şantiyeyi paylaşmak, Ferhat'ın talimatı, itibar 4+. **Zafer 8**, itiraf edince **Geç Gelen Doğru 5** puan ister; altı Yarım Zafer. Rüşvet alıp susmak Yalnız.
+## İşaretler (ileriki bölümler kullanacak)
+- `okanSordun`: büfede Yusuf'u sordun. `okanFoto` ('duvar' / 'ters'): Yusuf'la fotoğrafı ne yaptın.
+- `okanKizgin`: parkta Yusuf'a kızgın olduğunu söyledin. `topYol` ('para' / 'sert' / 'penalti'): Ali'nin topunu nasıl aldın.
+- `cgSordun`: CG'nin parasını sordun. `haydarBorc`: Haydar'a borç başladı. `haydarOrtak` (true / false): borcu Cengo'yla üstlendin mi.
+- `sabriSaygi` / `sabriInat`: Sabri'ye nasıl davrandın. `tamerSoz`: Tamer Bey'e haber sözü verdin. `okanSoz`: Yusuf'u bulmayı sordun.
+- `yarimBiyik`: Yusuf'un yarım bıyığı Yaşar'da. `jiletVeresiye`: Jilet Modifiye'ye 150 ₺ borç yazıldı.
+- `okanNot`, `notFoto`, `notGizli`: Yusuf'un notu ("3 verdi, 5 yazdırdı"), fotoğrafı, saklayıp saklamadığın.
+- `takip`, `arabaIzlendi`: siyah araba. `zarf`: Tamer'in 400 ₺'si alındı mı. `dogruSoyledi`: Cengo'ya hırsız söylendi mi.
+- `taktik` ('hucum' / 'temiz'), `yasarKeyif`, `mac`, `koliIz`: 5. bölüm.
+- 6. bölüm: `koliNiyet` ('yusuf' / 'para'), `koliSoz` (Sabri'ye söz), `sedatHaber`, `yolKesme` ('emanet' / 'sert'), `koliGec`, `koliKira` (Tamer'in 200 ₺'si), `gokhanBiliyor`, `koliMerak` (bandı açmaya kalktın). "Kapalı koli" 7. bölüm başında çantada.
+- `sedatYol` ('kavga' / 'akil'): Sedat Abi'ye ilk cevabın.
+- Sayılar: `itibar`, `sedat` (Sedat Abi), `cengo` (Cengo), `deniz` (Derya), `kaan` (Gökhan).

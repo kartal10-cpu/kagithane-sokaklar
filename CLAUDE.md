@@ -10,7 +10,7 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 
 ## Projenin durumu (Aralık 2026)
 - Repo: github.com/kartal10-cpu/kagithane-sokaklar (herkese açık). Canlı oyun: https://kartal10-cpu.github.io/kagithane-sokaklar/
-- Hikâye baştan yazılıyor: 15 bölümün 1–6'sı hazır, 7–15 sırada (plan: `data/story/TASLAK.md`). Yayındaki oyunda hâlâ eski 15 bölüm var; yeni hâli 15 bölüm bitmeden yayınlanmaz.
+- Hikâye baştan yazılıyor: 15 bölümün 1–6'sı hazır, 7–15 sırada (plan: `data/story/TASLAK.md`). İlk 6 bölüm 22 Aralık 2026'da yayınlandı (Kartal istedi), 6. bölümden sonra "DEVAMI YAKINDA" yazar; yeni bölümler hazır oldukça eklenir.
 - Yan görevler, işler (kurye, garsonluk) ve mini oyunlar çalışıyor.
 - Vite + Three.js. Kod `src/` altında klasörlere bölünmüş; hikâye metinleri `data/story/` altında JSON dosyalarında.
 - İnsanlar kendi yaptığımız çizgi film modelleri, araçlar gerçek modeller, apartmanlar kodla çiziliyor.

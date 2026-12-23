@@ -3,7 +3,7 @@ import { byId, randomPick } from '../core/utils.js';
 import { isTouch } from '../core/renderer.js';
 import { places } from '../world/cityBuild.js';
 import { npcs, player, storyState, clockMinutes } from '../core/state.js';
-import { storyFlags, say, toast } from './dialogue.js';
+import { dialogue, storyFlags, say, toast } from './dialogue.js';
 import {
   activeQuest, currentStep, offeredQuests, pauseQuest, quests, questUnlocked, startQuest, stepTarget,
 } from '../story/story.js';
@@ -76,8 +76,9 @@ export function showNotification(from, t) {
   if (!isNotifying) nextNotification();
 }
 
-// Sinematik sahne açıkken bildirim gösterme; kapanınca sıradakini göster
-const screenBusy = () => document.body.classList.contains('cine');
+// Sinematik sahne açıkken bildirim gösterme; kapanınca sıradakini göster.
+// Dokunmatik ekranda konuşma açıkken de beklenir: ekran küçük, seçeneklerin üstüne biniyordu.
+const screenBusy = () => document.body.classList.contains('cine') || isTouch && dialogue.open;
 
 export function nextNotification() {
   if (notificationQueue.length && screenBusy()) {

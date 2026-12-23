@@ -1,17 +1,19 @@
-# 15 bölümün planı
+# Hikâyenin planı
+
+**Bölüm yok (Kartal, 23 Aralık 2026).** Yazılan 1–6. bölümler `isler/` klasöründe 11 ayrı işe bölündü: acilis, ev, top, cekirdek (1), sabri, cay, erzak (2), motor (3), tabela (4), mac (5), koli (6). Aşağıdaki 7–15 artık bölüm değil, ileride eklenebilecek işlerin fikirleri.
 
 Burak beş yıl sonra hapisten çıkar (Yusuf'un "emanet" diye verdiği araba çalıntı çıkmıştı; Kartal'ın isteğiyle askerlik yerine hapis). Yusuf bir görüş gününde "formalite" diyerek imza attırmış, Burak okumadan kefil olmuştur; Yusuf kaybolmuş, 5.000 ₺ borç Burak'a kalmıştır.
 Burak evde tek yaşar; anne ve kardeş yok (Kartal'ın isteği). Ona komşusu Gülsüm Teyze göz kulak olur.
 **İdare – Nurtepe kavgası (Kartal'ın isteği, Aralık 2026; "savaş" denmez, "kavga" denir; sebebi küçük olaylar değil, iki mahallenin eski kavgası):** Burak'ın evi İdare'de. İdare'nin ve mahallenin abisi **Sedat Abi**. Nurtepe çetesinin başında Gökhan var: hırt, tehditkâr, lafını esirgemez ama sözünün eri. İdare'ye rahatça giremez; onunla Nurtepe'de ya da ortak yerde karşılaşılır. Yeri Jilet Modifiye. Kavganın sebebini kimse hatırlamıyor; Tamer Bey iki tarafı bilerek kızıştırıyor, çünkü onlar kavga ederken kimse ona bakmıyor.
 **Konuşma tarzı (Kartal'ın isteği, Aralık 2026):** herkes racon keser gibi konuşur: kısa, ağır, özlü sözlü. Espri de bu ağırlığın içinden çıkar. Nurtepeliler korkmaz, geri adım atmaz; her karşılaşmada gerilim olur.
-**Tefeci Haydar (Kartal'ın isteği):** Cengo, Burak'ı kapıdan iki CG ile alır, birini hediye eder. Akşam parkta gerçeği söyler: hediye CG'nin parasını Nurtepeli tefeci Haydar'dan almıştır. 2.000 ₺, bir hafta süre (Cengo'nun kendi CG'sinin borcu yok). Ödenmezse Haydar gelir. Haydar kimsenin adamı değildir, Gökhan bile ona karışmaz. 2–5. bölümlerde adı geçer, **süre 7. bölümde dolar**: Haydar ilk kez orada görünür, para istenir.
+**Tefeci Haydar (Kartal'ın isteği):** Cengo, Burak'ı kapıdan iki CG ile alır, birini hediye eder. Akşam parkta gerçeği söyler: hediye CG'nin parasını Nurtepeli tefeci Haydar'dan almıştır. 2.000 ₺, süresi yok (Cengo'nun kendi CG'sinin borcu yok). Ödenmezse Haydar gelir. Haydar kimsenin adamı değildir, Gökhan bile ona karışmaz. 2–5. bölümlerde adı geçer, **süre 7. bölümde dolar**: Haydar ilk kez orada görünür, para istenir.
 Arka plandaki gerçek: Sabri 3.000 verip 5.000 yazdırdı. Yusuf, Sabri'nin kapalı kolisini Tamer Bey'e götürürken korkup kaçtı.
 
-| # | Başlık | Ne oluyor | Durum |
+| Eski no | Başlık | Ne oluyor | Durum |
 |---|---|---|---|
 | 1 | Beş Yıl Sonra | Kartal'ın senaryosu: cezaevi kapısında iki CG ile Cengo, büfe, Bilo, eski ev, Gökhan, parkta Haydar'ın borcu, gece gelen mesaj. Eklenenler: Sedat Abi, Ali'nin Nurtepe'ye kaçan topu, Dere Bakkal, parkta Cengo'yla Yusuf konuşması | yazıldı |
 | 2 | İlk Taksit | Mesajın sahibi Makbuz Sabri, borcu öğrenme, yürüyerek teslimat, yarım bıyık, ilk 600 ₺ | yazıldı |
-| 3 | Emanet Motor | Yusuf'un izi: Rıfat'taki motoru (Burak'a verilmez, Kartal'ın isteği), selenin altındaki adres, Ortabayır'da duvara saklanmış not | yazıldı |
+| 3 | Emanet Motor | Yusuf'un izi: Rıfat'taki motoru (Burak'a verilmez, Kartal'ın isteği), selenin altındaki adres, Nurtepe girişinde duvara saklanmış not | yazıldı |
 | 4 | İdare – Nurtepe | Çalınan dürüm tabelası, Sedat Abi'yle tanışma, siyah arabayı takip | yazıldı |
 | 5 | Halı Saha Meselesi | İdare – Nurtepe maçı, koli teklifi | yazıldı |
 | 6 | Kapalı Koli | Sabri'nin kolisi Nurtepe'den geçiyor; Gökhan yolu kesip Cengo'yu alıkoyuyor; Tamer koliyi almıyor, koli gece Burak'ta kalıyor. Altında Yusuf'un yazısı: "Açma. Ben açtım." Eşikte Haydar'ın tespih tanesi | yazıldı |
@@ -27,7 +29,7 @@ Arka plandaki gerçek: Sabri 3.000 verip 5.000 yazdırdı. Yusuf, Sabri'nin kapa
 
 Sonlar: mahallenin abisi (Sedat Abi yerini Burak'a bırakır), Sabri'nin ortağı, tek başına.
 
-## İşaretler (ileriki bölümler kullanacak)
+## İşaretler (ileriki işler kullanacak)
 - `okanSordun`: büfede Yusuf'u sordun. `okanFoto` ('duvar' / 'ters'): Yusuf'la fotoğrafı ne yaptın.
 - `okanKizgin`: parkta Yusuf'a kızgın olduğunu söyledin. `topYol` ('para' / 'sert' / 'penalti'): Ali'nin topunu nasıl aldın.
 - `cgSordun`: CG'nin parasını sordun. `haydarBorc`: Haydar'a borç başladı. `haydarOrtak` (true / false): borcu Cengo'yla üstlendin mi.

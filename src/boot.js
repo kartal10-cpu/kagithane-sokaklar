@@ -17,7 +17,8 @@ import {
   bilardoGame,
   buildings,
   vehicleCatalog,
-  chapters,
+  quests,
+  updateReputationText,
   chase,
   cutscene,
   roadEdges,
@@ -73,7 +74,6 @@ import {
   cameraYaw,
   camera,
   carInteract,
-  chapterCard,
   choose,
   closeMiniGame,
   clothMenu,
@@ -111,7 +111,7 @@ import {
   pedTalk,
   createPerson,
   togglePhone,
-  playChapterCutscene,
+  playOpening,
   playCutscene,
   pushOutOfObstacles,
   nextRadioStation,
@@ -192,11 +192,11 @@ Promise.all([loadCarModels(), loadRealVehicles(), loadPeopleModels()]).then(() =
         ' işletme · ' +
         roads.length +
         ' sokak';
-      if (saved && saved.ch !== undefined) {
+      if (saved && saved.money !== undefined) {
         byId('bCont').style.display = '';
       }
       byId('bNew').disabled = false;
-      showSaveFileButtons(! !(saved && saved.ch !== undefined));
+      showSaveFileButtons(!!(saved && saved.money !== undefined));
       gameLoop();
     } catch (error) {
       showFatalError(
@@ -223,7 +223,9 @@ function begin(cont) {
     } catch (e) {
       reportError('Eski kayıt silinemedi', e);
     }
-    chapterCard(0);
+    storyState.quest = 'acilis';
+    updateReputationText();
+    playOpening();
   }
   [player.x, player.z] = pushOutOfObstacles(player.x, player.z, .45);
   updateObjective();
@@ -256,7 +258,6 @@ window.__g = {
   sqStart: startSideQuest,
   CUT: cutscene,
   playCut: playCutscene,
-  playChapterCut: playChapterCutscene,
   endCut: endCutscene,
   hsInteract: pitchInteract,
   okWin: isOkeyWinningHand,
@@ -336,7 +337,7 @@ window.__g = {
   toggleMap,
   P: player,
   S: storyState,
-  CH: () => chapters,
+  CH: () => quests,
   NPCS: npcs,
   SHOPS: shops,
   PL: places,

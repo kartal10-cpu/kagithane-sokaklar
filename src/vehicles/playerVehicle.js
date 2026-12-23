@@ -23,7 +23,7 @@ import { gameStarted } from '../core/input.js';
 import { mapScale } from '../ui/minimap.js';
 import { applyTime } from '../systems/time.js';
 import { isPaused } from '../ui/pause.js';
-import { phoneState, phoneElement, renderPhone, sendMsg, setRenderPhone } from '../ui/phone.js';
+import { phoneState, sendMsg } from '../ui/phone.js';
 import { soundEffects } from '../systems/audio.js';
 import { weather } from '../world/weather.js';
 import { msToKmh, vehicleSpecs, vehicleSpecsByName, applySeatPose } from './vehicleModels.js';
@@ -50,7 +50,7 @@ import {
   reportViolation,
   noTrafficRules,
 } from './police.js';
-import { jobPrompt, skillMultiplier } from '../game.js';
+import { jobPrompt, ownedVehicles, skillMultiplier } from '../game.js';
 
 // ---------- oyuncu aracı ----------
 export function initVehicle(c, o) {
@@ -216,7 +216,7 @@ export function driveCar(dt, ix, iz) {
   } else {
     c.v *= -.3;
   }
-  c.fuel = Math.max(0, c.fuel - Math.abs(c.v) * dt / 7000 * sp.fuel);
+  c.fuel = Math.max(0, c.fuel - Math.abs(c.v) * dt / 3000 * sp.fuel);
   if (c.fuel <= 0 && !c.dryT) {
     c.dryT = 1;
   }
@@ -380,7 +380,6 @@ export function onExitCar(c) {
 
 // benzinlik ve tamirci
 export function findNearbyGasStation() {
-  if (!player.car) return null;
   for (const s of shops) {
     if (s.type !== 'benzin') continue;
     const l = s.lot;
@@ -388,6 +387,38 @@ export function findNearbyGasStation() {
     if (Math.hypot(player.x - cx, player.z - cz) < 14) return s;
   }
   return null;
+}
+
+// Depo doldurulacak araç: bindiğin, yayaysan benzinlikte duran kendi aracın.
+function vehicleToFuel(station) {
+  if (player.car) return Math.abs(player.car.v) < 1 ? player.car : null;
+  const l = station.lot, cx = (l.x0 + l.x1) / 2, cz = (l.z0 + l.z1) / 2;
+  return ownedVehicles.find(c => Math.hypot(c.x - cx, c.z - cz) < 16 && Math.hypot(c.x - player.x, c.z - player.z) < 6);
+}
+
+export function fuelPrompt() {
+  const g = findNearbyGasStation(), c = g && vehicleToFuel(g);
+  if (!c || c.fuel >= .97) return '';
+  return `<kbd>E</kbd>Benzin koy (₺ ${Math.ceil((1 - c.fuel) * 300)})`;
+}
+
+// Benzin konduysa (ya da para yetmediyse) true döner.
+export function buyFuel() {
+  if (!fuelPrompt()) return false;
+  const g = findNearbyGasStation(), c = vehicleToFuel(g);
+  const cost = Math.ceil((1 - c.fuel) * 300), pay = Math.min(cost, money);
+  if (pay <= 0) {
+    toast('Paran yok', 'Pompacı: "Abi bedavaya olmaz!"');
+    return true;
+  }
+  c.fuel = Math.min(1, c.fuel + pay / 300);
+  c.warned = false;
+  c.dryT = 0;
+  addMoney(-pay);
+  say('Pompacı', [pay < cost
+    ? `${pay} liralık koydum abi, paran o kadar.`
+    : randomPick(['Fulledim abi!', 'Depo full abi.', 'Buyur abi, full.'])]);
+  return true;
 }
 
 export function findNearbyRepairShop() {
@@ -403,8 +434,8 @@ export function carPrompt() {
   const c = player.car;
   if (jobPrompt()) return jobPrompt();
   if (Math.abs(c.v) < 1) {
-    const g = findNearbyGasStation();
-    if (g && c.fuel < .97) return `<kbd>E</kbd>Depoyu doldur (₺ ${Math.ceil((1-c.fuel)*300)})`;
+    if (fuelPrompt()) return fuelPrompt();
+    if (findNearbyGasStation()) return '<kbd>F</kbd>Araçtan in · depo dolu';
     const r = findNearbyRepairShop();
     if (r && c.dmg > .02) return `<kbd>E</kbd>${escapeHtml(r.name)}: tamir (₺ ${Math.ceil(c.dmg*650)})`;
   }
@@ -414,25 +445,7 @@ export function carPrompt() {
 export function carInteract() {
   const c = player.car;
   if (Math.abs(c.v) > 1) return;
-  const g = findNearbyGasStation();
-  if (g && c.fuel < .97) {
-    const cost = Math.ceil((1 - c.fuel) * 300);
-    const pay = Math.min(cost, money);
-    if (pay <= 0) {
-      toast('Paran yok', 'Pompacı: "Abi bedavaya olmaz!"');
-      return;
-    }
-    const add = pay / 300;
-    c.fuel = Math.min(1, c.fuel + add);
-    c.warned = false;
-    addMoney(-pay);
-    say('Pompacı · ' + g.name, [pay < cost ? `${pay} liralık koydum abi, paran o kadar.` : randomPick([
-            'Fulledim abi, camları da sildim. Kolay gelsin!',
-            'Depo full. Yağına suyuna baktım, sorun yok.',
-            'Buyur abi, full. Çay içer misin?',
-          ])]);
-    return;
-  }
+  if (buyFuel()) return;
   const r = findNearbyRepairShop();
   if (r && c.dmg > .02) {
     const cost = Math.ceil(c.dmg * 650);
@@ -581,35 +594,5 @@ export function vehiclesTick(dt) {
   // AI motorlar/polisler: oyuncu yakınındaki trafik kornası
 }
 
-export const renderPhoneBeforeWallet = renderPhone;
-setRenderPhone(function () {
-  renderPhoneBeforeWallet();
-  if (phoneState.view === 'wallet') {
-    const B = byId('pBody');
-    if (phoneState.fines > 0) {
-      const d = phoneElement('div', 'pcard warn');
-      d.append(
-        phoneElement('small', '', 'TRAFİK CEZASI'),
-        phoneElement('div', '', 'Ödenmemiş: ₺ ' + phoneState.fines.toLocaleString('tr-TR')),
-        phoneElement(
-          'small',
-          '',
-          'Belediye veznesinde ya da trafik polisine ödenir' +
-            (phoneState.wanted > clockMinutes ? ' · Devriyeler seni arıyor!' : '')
-        )
-      );
-      B.insertBefore(d, B.children[2] || null);
-    }
-    if (player.car) {
-      const c = player.car;
-      const d = phoneElement('div', 'pcard');
-      d.append(
-        phoneElement('small', '', 'ARAÇ · ' + c.name),
-        phoneElement('div', '', 'Yakıt: %' + Math.round(c.fuel * 100) + ' · Hasar: %' + Math.round(c.dmg * 100))
-      );
-      B.insertBefore(d, B.children[2] || null);
-    }
-  }
-});
 buildSignals();
 buildSpeedCameras();

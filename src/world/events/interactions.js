@@ -1,13 +1,14 @@
 // Etkinliklerde ve yayalarla etkileşim (E tuşu).
 import { randomPick } from '../../core/utils.js';
 import { bag, player, money } from '../../core/state.js';
-import { storyFlags, addItem, addMoney, say, toast } from '../../ui/dialogue.js';
+import { addItem, addMoney, say, toast } from '../../ui/dialogue.js';
 import { phoneState, sendMsg } from '../../ui/phone.js';
 import { dayIndex } from '../../systems/calendar.js';
 import { isBayram } from './calendar.js';
 import { findNearbyStall, stallTalk } from './market.js';
 import { isNearCouple, isNearHalay } from './wedding.js';
 import { simitTalk } from '../../game.js';
+import { addReputation } from '../../game.js';
 
 // ---------- etkinlik ve yaya etkileşimleri ----------
 export function eventPrompt() {
@@ -36,7 +37,7 @@ export function eventInteract() {
     }
     addMoney(-200);
     phoneState.sent[k] = true;
-    storyFlags.itibar++;
+    addReputation(1);
     say(
       'Damadın babası',
       ['Allah razı olsun kuzum! Pilav almadan gitme.']
@@ -52,7 +53,7 @@ export function eventInteract() {
     const k = 'halay' + dayIndex();
     if (!phoneState.sent[k]) {
       phoneState.sent[k] = true;
-      storyFlags.itibar++;
+      addReputation(1);
       toast('Halay başı mendili sallıyor!', 'Mahalle seni sevdi · itibar arttı');
     } else {
       toast('Halaya katıldın', 'Davul zurna coştu');
@@ -74,7 +75,7 @@ export function pedTalk(p) {
           addItem('Bayram şekeri', -1);
           phoneState.stats.candy = (phoneState.stats.candy || 0) + 1;
           if (phoneState.stats.candy === 5) {
-            storyFlags.itibar++;
+            addReputation(1);
             toast('Çocukların gözdesi', 'İtibarın arttı');
           }
           return ['Teşekkürler abiii! Allah razı olsun!'];

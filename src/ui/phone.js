@@ -2,24 +2,14 @@
 import { byId, randomPick } from '../core/utils.js';
 import { isTouch } from '../core/renderer.js';
 import { places } from '../world/cityBuild.js';
-import { bag, npcs, player, storyState, clockMinutes, money } from '../core/state.js';
-import { storyFlags, dialogue, say, toast } from './dialogue.js';
-import { chapterKey, chapters, currentStep, stepTarget, toggleStory } from '../story/story.js';
-import { currentJob } from '../systems/jobs.js';
-import { isMapOpen, toggleMap } from '../core/input.js';
-import { clearKeys, dayNumber, formatTime, setPause, showPause } from './pause.js';
+import { npcs, player, storyState, clockMinutes } from '../core/state.js';
+import { storyFlags, say, toast } from './dialogue.js';
 import {
-  creditorName,
-  debtActive,
-  debtLeft,
-  dueText,
-  nextInstallment,
-  soundEffects,
-  waypoint,
-  setWaypoint,
-  tryLockPointer,
-  unlockPointer,
-} from '../game.js';
+  activeQuest, currentStep, offeredQuests, pauseQuest, quests, questUnlocked, startQuest, stepTarget,
+} from '../story/story.js';
+import { currentJob, dropJob } from '../systems/jobs.js';
+import { clearKeys, dayNumber, formatTime } from './pause.js';
+import { debtLeft, reputation, reputationRank, soundEffects, waypoint, setWaypoint, tryLockPointer, unlockPointer } from '../game.js';
 
 // ---------- telefon ----------
 export const contacts = {
@@ -37,6 +27,7 @@ export const contacts = {
   ferhat: { n: 'Tamer Bey', r: 'Altın Kuyumcu, çarşı', c: '#555' },
   gulsum: { n: 'Gülsüm Teyze', r: 'Komşu, Lale Apartmanı', c: '#7a3a5a' },
   riza: { n: 'Kayıp Yusuf', r: 'Aranıyor', c: '#8a6a2a' },
+  haydar: { n: 'Tefeci Haydar', r: 'Nurtepe, Jilet Modifiye', c: '#3a1f4a' },
   bilinmeyen: { n: 'Bilinmeyen Numara', r: 'Kayıtlı değil', c: '#444' },
 };
 export const nameToId = {};
@@ -85,11 +76,8 @@ export function showNotification(from, t) {
   if (!isNotifying) nextNotification();
 }
 
-// Bölüm kartı ya da sinematik sahne açıkken bildirim gösterme; kapanınca sıradakini göster
-function screenBusy() {
-  const card = byId('card');
-  return (card && card.style.display === 'flex') || document.body.classList.contains('cine');
-}
+// Sinematik sahne açıkken bildirim gösterme; kapanınca sıradakini göster
+const screenBusy = () => document.body.classList.contains('cine');
 
 export function nextNotification() {
   if (notificationQueue.length && screenBusy()) {
@@ -130,35 +118,6 @@ export function nextNotification() {
   );
 }
 
-// hikâyeye bağlı mesajlar
-export const storyMessages = {
-  'donus.5': () => [['gulsum', "Gözümüz aydın kuzum! Masaya dolma koydum."]],
-  'donus.11': () => [['cengo', "Parktayım iki gözüm. Çekirdek aldım, gel."]],
-  'taksit.0': () => [['bilinmeyen', "Emekliler Kahvesi. Çay benden. Gel."]],
-  'taksit.1': () => [
-    ['kadir', "Taksit gününü unutma."],
-    ['cengo', "İki gözüm, Derya'nın Çay Ocağı'nda iş varmış. Koş."],
-  ],
-  'taksit.7': () => [['gulsum', "Sağ ol kuzum. Yarın sana da bir tabak nohut var."]],
-  'motor.0': () => [['cengo', "Uyan lan! Yusuf'un motorunu buldum. Kahveye gel."]],
-  'motor.5': () => [['kemal', "Motor bende güvende aslanım."]],
-  'yaka.0': () => [['cengo', "TABELAM ÇALINDI!!! YÜZÜM ÇALINDI!!!"]],
-  'yaka.5': () => [['tuna', "Cengo'nun hurdası kapımda lan. Çekin şunu."]],
-  'mac.0': () => [['yasar', "Maç varmış, bana en son söylediniz. Alındım ciğerim."]],
-  'mac.5': () => [['kadir', "Emekliler Kahvesi. Hemen."]],
-  'koli.7': () => [['bilinmeyen', "Kolunun altındakini gördük."]],
-  'koli.0': () => [['deniz', "Koliye evet deme. Önce bana uğra."]],
-};
-
-export function phoneStoryHook() {
-  if (dialogue.open || byId('card').style.display === 'flex') return;
-  if (storyState.free) return;
-  const key = chapterKey(storyState.ch) + '.' + storyState.st;
-  if (phoneState.sent[key] || !storyMessages[key]) return;
-  phoneState.sent[key] = true;
-  storyMessages[key]().forEach((m, i) => setTimeout(() => sendMsg(m[0], m[1]), 900 + i * 5200));
-}
-
 // telefonla arama
 export const callLines = {
   ali: ["Abi sokak temiz! İki şüpheli kedi var.", "Abi Yusuf abi aradı! Yok, yanlış numaraymış."],
@@ -177,6 +136,7 @@ export const callLines = {
   tuna: ["Numaramı kim verdi lan sana?"],
   kadir: ["Masadayım. Gel."],
   ferhat: ["Tamer Bey şu an müsait değil. (Sesi Tamer Bey'e çok benziyordu.)"],
+  haydar: ["Paran varsa gel. Yoksa niye arıyorsun?"],
   riza: ["(Aradığınız kişiye ulaşılamıyor.)"],
   gulsum: ["Kuzum, sen misin? Yemek var mı evde?"],
 };
@@ -220,9 +180,6 @@ export const phoneApps = [
   ['tasks', 'Görevler', '#e0a02a', '✓'],
   ['msgs', 'Mesajlar', '#2f9e5a', '✉'],
   ['cont', 'Rehber', '#3b7bd0', '☎'],
-  ['map', 'Harita', '#7a5ad0', '⌖'],
-  ['wallet', 'Cüzdan', '#b0503a', '₺'],
-  ['set', 'Ayarlar', '#5d6670', '⚙'],
 ];
 
 export function phoneElement(tag, cls, txt) {
@@ -275,7 +232,7 @@ export function renderPhone() {
     if (st) {
       const cd = phoneElement('div', 'pcard');
       cd.append(
-        phoneElement('b', '', chapters[storyState.ch].k + ' · ' + chapters[storyState.ch].t),
+        phoneElement('b', '', activeQuest().t),
         phoneElement('div', '', st.d)
       );
       cd.onclick = () => openApp('tasks');
@@ -284,45 +241,39 @@ export function renderPhone() {
     }
   } else if (v === 'tasks') {
     B.append(phoneHeader('Görevler'));
-    const c = chapters[storyState.ch];
-    const st = currentStep();
-    const t = stepTarget();
-    const cd = phoneElement('div', 'pcard hi');
-    cd.append(
-      phoneElement('small', '', c ? c.k + ' · ' + c.t : 'DEVAMI YAKINDA'),
-      phoneElement(
-        'div',
-        '',
-        st ? byId('oD').textContent : c ? 'Serbest geziyorsun. Hikâye seni bekliyor.' : 'Takıl kafana göre.'
-      )
-    );
-    if (t) {
-      cd.append(phoneElement('small', '', Math.round(Math.hypot(t.x - player.x, t.z - player.z)) + ' m uzakta'));
-      const b = phoneElement('button', 'pbtn', waypoint ? 'Hikâye rotasına dön' : 'Rota açık');
-      b.disabled = !waypoint;
-      b.onclick = () => {
-        setWaypoint(null);
-        renderPhone();
-      };
-      cd.append(b);
+    B.append(phoneElement('div', 'pcard', `İtibarın: ${reputation()} · ${reputationRank()}`));
+    const q = activeQuest(), t = q && stepTarget();
+    if (q) {
+      const cd = phoneElement('div', 'pcard hi');
+      cd.append(phoneElement('small', '', q.t), phoneElement('div', '', currentStep().d));
+      if (t) {
+        cd.append(phoneElement('small', '', Math.round(Math.hypot(t.x - player.x, t.z - player.z)) + ' m uzakta'));
+        const b = phoneElement('button', 'pbtn', waypoint ? 'İşin rotasına dön' : 'Rota açık');
+        b.disabled = !waypoint;
+        b.onclick = () => {
+          setWaypoint(null);
+          renderPhone();
+        };
+        cd.append(b);
+      }
+      if (q.giver) {
+        const b = phoneElement('button', 'pbtn alt', 'Şimdilik bırak');
+        b.onclick = () => {
+          if (pauseQuest()) toast('İş bekliyor', 'Buradan ya da sahibinden devam edersin');
+          renderPhone();
+        };
+        cd.append(b);
+      }
+      B.append(cd);
     }
-    if (c) {
-      const b = phoneElement('button', 'pbtn', storyState.free ? 'Hikâyeye devam et' : 'Hikâyeyi bırak, serbest gez');
-      b.onclick = () => {
-        togglePhone(false);
-        toggleStory();
-      };
-      cd.append(b);
-    }
-    B.append(cd);
     if (currentJob) {
       const j = phoneElement('div', 'pcard');
       j.append(
-        phoneElement('small', '', 'YAN İŞ'),
+        phoneElement('small', '', 'DÜKKÂN İŞİ · ' + currentJob.t),
         phoneElement(
           'div',
           '',
-          `${currentJob.item}: ${currentJob.from.name} → ${currentJob.to.name} · ${currentJob.pay} ₺`
+          `${currentJob.to.d} · ${currentJob.pay} ₺`
         )
       );
       const b = phoneElement('button', 'pbtn', 'Rotayı göster');
@@ -330,7 +281,12 @@ export function renderPhone() {
         setWaypoint({ x: currentJob.to.x, z: currentJob.to.z });
         renderPhone();
       };
-      j.append(b);
+      const drop = phoneElement('button', 'pbtn alt', 'İşi bırak');
+      drop.onclick = () => {
+        dropJob();
+        renderPhone();
+      };
+      j.append(b, drop);
       B.append(j);
     }
     if (places.repairJob) {
@@ -347,32 +303,10 @@ export function renderPhone() {
       j.append(b);
       B.append(j);
     }
-    B.append(phoneElement('div', 'psec', 'BÖLÜMLER'));
-    chapters.forEach((ch, i) => {
-      const r = phoneElement('div', 'prow' + (i < storyState.ch ? ' done' : i === storyState.ch ? ' cur' : ' lock'));
-      r.append(
-        phoneElement('span', '', i < storyState.ch ? '✓' : i === storyState.ch ? '▶' : '·'),
-        phoneElement('span', '', i <= storyState.ch ? ch.k + ' · ' + ch.t : ch.k + ' · ???')
-      );
-      B.append(r);
-    });
+    if (!q || q.giver) appendQuestLists(B);
     B.append(phoneElement('div', 'psec', 'KARARLARIN'));
     const dec = [];
-    if (storyFlags.itibar !== 0 || storyState.ch > 0) {
-      dec.push(
-        'Mahallede itibarın: ' +
-          (
-            storyFlags.itibar >= 2
-              ? 'yüksek'
-              : storyFlags.itibar >= 1
-                ? 'iyi'
-              : storyFlags.itibar < 0
-                ? 'düşük'
-              : 'orta'
-          )
-      );
-    }
-    if (storyFlags.haydarBorc) dec.push("Haydar'a 2.000 ₺ borç var (CG'nin parası), süre bir hafta");
+    if (storyFlags.haydarBorc) dec.push(debtLeft('haydar') ? "Haydar'a " + debtLeft('haydar') + ' ₺ borç var (CG\'nin parası)' : "Haydar'ın borcunu kapattın");
     if (storyFlags.sabriInat) dec.push("Makbuz Sabri'ye kafa tuttun");
     if (storyFlags.tamerSoz) dec.push("Tamer Bey'e haber vereceğine söz verdin");
     if (storyFlags.yarimBiyik) dec.push("Yusuf'un yarım bıyığının yerini biliyorsun");
@@ -469,45 +403,39 @@ export function renderPhone() {
     }
     const n = Object.keys(contacts).filter(i => !phoneState.met[i]).length;
     if (n) B.append(phoneElement('div', 'pempty', n + ' kişiyle henüz tanışmadın.'));
-  } else if (v === 'wallet') {
-    B.append(phoneHeader('Cüzdan'));
-    const cd = phoneElement('div', 'pcard hi');
-    cd.append(phoneElement('small', '', 'BAKİYE'), phoneElement('div', 'pbig', '₺ ' + money.toLocaleString('tr-TR')));
-    B.append(cd);
-    const s = phoneElement('div', 'pcard');
-    s.append(
-      phoneElement('div', '', 'Toplam kazanç: ₺ ' + phoneState.stats.earn.toLocaleString('tr-TR')),
-      phoneElement('div', '', 'Toplam harcama: ₺ ' + phoneState.stats.spend.toLocaleString('tr-TR'))
-    );
-    B.append(s);
-    B.append(phoneElement('div', 'psec', 'ÇANTA'));
-    const it = Object.entries(bag).filter(a => a[1] > 0);
-    if (!it.length) B.append(phoneElement('div', 'pempty', 'Çanta boş.'));
-    for (const [k, c] of it) B.append(phoneElement('div', 'prow', '• ' + k + (c > 1 ? ' ×' + c : '')));
-    if (debtActive()) {
-      const d = phoneElement('div', 'pcard warn');
-      d.append(
-        phoneElement('small', '', 'TAKSİTLİ BORÇ'),
-        phoneElement('b', '', 'Sıradaki: ₺ ' + nextInstallment().toLocaleString('tr-TR') + ' · ' + dueText()),
-        phoneElement('div', '', creditorName() + ' · kalan ₺ ' + debtLeft().toLocaleString('tr-TR'))
-      );
-      B.append(d);
+  }
+}
+
+// Görevler ekranındaki listeler: seni bekleyen işler ve bitirdiklerin.
+function appendQuestLists(B) {
+  const waiting = offeredQuests();
+  if (waiting.length) B.append(phoneElement('div', 'psec', 'SENİ BEKLEYEN İŞLER'));
+  for (const q of waiting) {
+    const open = questUnlocked(q), half = storyState.progress[q.id] !== undefined;
+    const c = phoneElement('div', 'pcard');
+    c.append(phoneElement('b', '', q.t), phoneElement('div', '', contacts[q.giver].n + ' · ' + contacts[q.giver].r));
+    c.append(phoneElement('small', '', open ? (half ? 'Yarım kaldı' : 'Yanına git, konuş') : `İtibar ${q.rep} lazım`));
+    if (open) {
+      const b = phoneElement('button', 'pbtn', half ? 'Devam et' : 'Haritada işaretle');
+      b.onclick = () => {
+        if (half) startQuest(q.id);
+        else setWaypoint(npcPosition(q.giver));
+        togglePhone(false);
+      };
+      c.append(b);
     }
+    B.append(c);
+  }
+  const done = Object.values(quests).filter(q => q.giver && storyState.finished[q.id]);
+  if (done.length) B.append(phoneElement('div', 'psec', 'BİTİRDİKLERİN'));
+  for (const q of done) {
+    const r = phoneElement('div', 'prow done');
+    r.append(phoneElement('span', '', '✓'), phoneElement('span', '', q.t));
+    B.append(r);
   }
 }
 
 export function openApp(id) {
-  if (id === 'map') {
-    togglePhone(false);
-    if (!player.inside && !isMapOpen) toggleMap();
-    return;
-  }
-  if (id === 'set') {
-    togglePhone(false);
-    setPause(true);
-    showPause('set');
-    return;
-  }
   phoneState.view = id;
   renderPhone();
 }

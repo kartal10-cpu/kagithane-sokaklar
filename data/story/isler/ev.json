@@ -1,0 +1,125 @@
+{
+  "no": 2,
+  "t": "Sedat Abi'ye selam",
+  "giver": "sedat",
+  "after": [
+    "acilis"
+  ],
+  "gain": 3,
+  "invite": [
+    "sedat",
+    "Çıkmışsın yeğenim. Çınaraltı'ndayım, gel bir göreyim."
+  ],
+  "steps": [
+    {
+      "d": "Sedat Abi'ye selam ver (Çınaraltı'nın önü).",
+      "who": "sedat",
+      "speaker": "Sedat Abi",
+      "lines": [
+        "Gel yeğenim, gel. Beş sene yattın, kimseyi satmadın. Helal olsun.",
+        {
+          "who": "Burak",
+          "t": "Estağfurullah abi."
+        },
+        {
+          "t": "Nurtepe'yle aramız bozuk. Başın sıkışırsa kapım açık.",
+          "choices": [
+            {
+              "t": "\"Ben kavgadan uzak duracağım abi.\"",
+              "effects": {
+                "flags": {
+                  "itibar": 1
+                }
+              },
+              "then": [
+                "Yirmi sene önce ben de öyle demiştim yeğenim."
+              ]
+            },
+            {
+              "t": "\"İşin olursa buradayım abi.\"",
+              "effects": {
+                "flags": {
+                  "sedat": 1
+                }
+              },
+              "then": [
+                "Yazdım bunu."
+              ]
+            }
+          ]
+        },
+        "Hadi git dinlen. Kapını da kilitle, Nurtepe yakın."
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Evine git: İdare, Lale Apartmanı. Kapıda E.",
+      "enter": "home",
+      "speaker": "Burak",
+      "lines": [
+        {
+          "effects": {
+            "item": [
+              "Ev anahtarı",
+              -1
+            ]
+          }
+        },
+        "(Ev bıraktığın gibi. Biraz toz, biraz sessizlik.)",
+        "(Masada dolma ve bir not: \"Isıt da ye kuzum. Gülsüm Teyzen.\")",
+        {
+          "t": "(Eski bir fotoğraf: sen, Yusuf ve o araba. Çalıntı çıktı, beş yılı sen yattın.)",
+          "choices": [
+            {
+              "t": "(Fotoğrafı duvara as.)",
+              "effects": {
+                "flags": {
+                  "okanFoto": "duvar"
+                }
+              },
+              "then": [
+                "(Güzel günlerdi be.)"
+              ]
+            },
+            {
+              "t": "(Fotoğrafı ters çevir.)",
+              "effects": {
+                "flags": {
+                  "okanFoto": "ters"
+                }
+              },
+              "then": [
+                "(Yüzünü görmek istemiyorum.)"
+              ]
+            }
+          ]
+        },
+        {
+          "t": "(Çerçevenin arkasından yüz lira çıktı!)",
+          "effects": {
+            "money": 100
+          }
+        },
+        "(Aşağıda bir çocuk bağırıyor: \"Topum!\")"
+      ],
+      "after": [
+        {
+          "clearNpc": "cengo"
+        },
+        {
+          "placeNpc": "ali",
+          "at": "homeStreet"
+        },
+        "advance"
+      ],
+      "msg": [
+        [
+          "gulsum",
+          "Gözümüz aydın kuzum! Masaya dolma koydum."
+        ]
+      ]
+    }
+  ]
+}

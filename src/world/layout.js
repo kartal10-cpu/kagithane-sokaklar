@@ -82,7 +82,7 @@ export const mainRoadNamesX = [
 export const roads = []; // {v:true/false, c (const coord), a,b (range), w, name, main}
 // Ekranda görünen semt adı: haritadaki 20 karenin her birinin kendi adı var (data/map/neighborhoods.json).
 // districtAt ise karenin TÜRÜNÜ verir (çarşı, sanayi...): bina yüksekliği, dükkân türü ona göre seçilir.
-const cellAt = (x, z) => {
+export const cellAt = (x, z) => {
   let i = 0, j = 0;
   for (let k = 0; k < districtMap[0].length; k++) if (x >= districtEdgesX[k]) i = k;
   for (let k = 0; k < districtMap.length; k++) if (z >= districtEdgesZ[k]) j = k;
@@ -219,3 +219,19 @@ export function generateBlocks() {
 }
 
 generateBlocks();
+
+// Yola düşen noktayı en yakın kaldırıma çeker (kişiler yolda durmasın). Zaten kaldırımdaysa ya da yakında kaldırım
+// yoksa (büfe, yeşil yol) dokunmaz.
+export function ontoSidewalk(x, z) {
+  const INSET = .9, REACH = mainRoadWidth / 2 + 1;
+  let best = null, bestDistance = REACH;
+  for (const b of cityBlocks) {
+    const px = Math.max(b.x0 + INSET, Math.min(b.x1 - INSET, x)), pz = Math.max(b.z0 + INSET, Math.min(b.z1 - INSET, z));
+    const d = Math.hypot(px - x, pz - z);
+    if (d < bestDistance) {
+      best = [px, pz];
+      bestDistance = d;
+    }
+  }
+  return best || [x, z];
+}

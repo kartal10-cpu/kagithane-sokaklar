@@ -18,8 +18,7 @@ export function isUiOpen() {
     phoneState.open ||
     isPaused ||
     isMapOpen ||
-    miniGame.on ||
-    byId('card').style.display === 'flex';
+    miniGame.on;
 }
 
 export function tryLockPointer() {
@@ -63,4 +62,3 @@ export function updateLockHint() {
 }
 
 setInterval(updateLockHint, 400);
-byId('cB').addEventListener('click', () => setTimeout(tryLockPointer, 0));

@@ -3,9 +3,8 @@ import * as THREE from 'three';
 import { scene } from '../core/renderer.js';
 import { makeCanvas, canvasTexture } from './textures.js';
 import { shops, signMaterials, signs, lotFront } from './cityBuild.js';
-import { addMoney, toast } from '../ui/dialogue.js';
+import { toast } from '../ui/dialogue.js';
 import { currentStep } from '../story/story.js';
-import { currentJob, setCurrentJob, updateSideJobText } from '../systems/jobs.js';
 import { dayOfWeek, formatHour, hourOfDay } from '../systems/calendar.js';
 
 // ---------- dükkân saatleri ----------
@@ -43,14 +42,6 @@ export function shopGate(Sh) {
   if (Sh === 'home' || isOpen(Sh)) return true;
   const st = currentStep();
   if (st && (st.enter === Sh.id || st.in === Sh.id)) return true;
-  if (currentJob && currentJob.to === Sh) {
-    const pay = Math.round(currentJob.pay * .85);
-    addMoney(pay);
-    toast('Teslimat kapıya bırakıldı', 'Dükkân kapalıydı · ₺ ' + pay);
-    setCurrentJob(null);
-    updateSideJobText();
-    return false;
-  }
   toast(Sh.name + ' kapalı', hoursText(Sh));
   return false;
 }

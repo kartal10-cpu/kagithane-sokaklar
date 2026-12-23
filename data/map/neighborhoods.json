@@ -1,9 +1,9 @@
 {
-  "_aciklama": "Haritadaki karelerin adları. Üstten alta 4 satır, her satırda soldan sağa 5 isim. Kartal'ın seçtiği isimler (Aralık 2026). Eski Telsizler'in yerinde cezaevi var; Aralık 2026'da Hamidiye İdare, eski İdare Telsizler oldu.",
+  "_aciklama": "Haritadaki karelerin adları. Üstten alta 4 satır, her satırda soldan sağa 5 isim. Kartal'ın seçtiği isimler (Aralık 2026). Aynı adı taşıyan yan yana kareler tek semttir: Telsizler İdare'ye, Ortabayır Nurtepe'ye katıldı.",
   "grid": [
     ["Yeşilce", "Sultan Selim", "Emniyetevler", "Yahya Kemal", "Sanayi"],
     ["Cezaevi", "Şirintepe", "Çeliktepe", "Gültepe", "Hürriyet"],
-    ["Telsizler", "İdare", "Merkez", "Talatpaşa", "Gürsel"],
-    ["Nurtepe", "Ortabayır", "Seyrantepe", "Çağlayan", "Sarıyer"]
+    ["İdare", "İdare", "Merkez", "Talatpaşa", "Gürsel"],
+    ["Nurtepe", "Nurtepe", "Seyrantepe", "Çağlayan", "Sarıyer"]
   ]
 }

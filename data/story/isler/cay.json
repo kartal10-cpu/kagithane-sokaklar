@@ -1,0 +1,201 @@
+{
+  "no": 6,
+  "t": "Derya'nın çayları",
+  "giver": "deniz",
+  "after": [
+    "ev"
+  ],
+  "gain": 3,
+  "pay": 300,
+  "invite": [
+    "cengo",
+    "İki gözüm, Derya'nın Çay Ocağı'nda iş varmış. Koş."
+  ],
+  "steps": [
+    {
+      "d": "Derya'nın Çay Ocağı'na git, iş sor.",
+      "who": "deniz",
+      "speaker": "Derya",
+      "lines": [
+        "Sen Burak'sın. Yusuf'un arkadaşı.",
+        "Bana eli titremeyen biri lazım.",
+        {
+          "t": "Berber Yaşar üç çay istedi. Götürür müsün?",
+          "choices": [
+            {
+              "t": "\"Dökersem para verme.\"",
+              "effects": {
+                "flags": {
+                  "deniz": 1
+                }
+              },
+              "then": [
+                "Sevdim seni."
+              ]
+            },
+            {
+              "t": "\"Kaç para?\"",
+              "then": [
+                "İki teslimat, üç yüz lira."
+              ]
+            }
+          ]
+        },
+        {
+          "effects": {
+            "item": [
+              "Çay tepsisi",
+              1
+            ]
+          }
+        }
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Çayları Berber Yaşar'a götür.",
+      "who": "yasar",
+      "speaker": "Berber Yaşar",
+      "lines": [
+        {
+          "effects": {
+            "item": [
+              "Çay tepsisi",
+              -1
+            ]
+          }
+        },
+        "Hoş geldin canım ciğerim. Bu saçı kim kesti? İçim acıdı.",
+        "Yusuf da buraya gelirdi. Son gün bıyığı yarım kaldı. \"Geliyorlar\" dedi, kaçtı.",
+        {
+          "t": "Yarısı bende. Kavanozda.",
+          "choices": [
+            {
+              "t": "\"Kim geliyormuş?\"",
+              "effects": {
+                "flags": {
+                  "yarimBiyik": true
+                }
+              },
+              "then": [
+                "Demedi. Ama Nurtepe tarafına baktı."
+              ]
+            },
+            {
+              "t": "\"Niye sakladın lan onu?\"",
+              "effects": {
+                "flags": {
+                  "yarimBiyik": true
+                }
+              },
+              "then": [
+                "Müşteri malı atılmaz ciğerim."
+              ]
+            }
+          ]
+        },
+        "Koş, Tamer Bey de çay bekliyor. Soğuk çay içmez o.",
+        {
+          "effects": {
+            "item": [
+              "Çay tepsisi",
+              1
+            ]
+          }
+        }
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Çay soğumadan Altın Kuyumcu'ya, Tamer Bey'e yetiş!",
+      "who": "ferhat",
+      "limit": 100,
+      "late": "cayGec",
+      "speaker": "Tamer Bey",
+      "lines": [
+        {
+          "effects": {
+            "item": [
+              "Çay tepsisi",
+              -1
+            ]
+          }
+        },
+        {
+          "when": {
+            "flag": "cayGec"
+          },
+          "then": [
+            "(Bardağa dokundu.) Ilık bu. Geç kaldın."
+          ],
+          "else": [
+            "(Bir yudum aldı.) Sıcak. Aferin."
+          ]
+        },
+        "Ben de Yusuf'u arıyorum.",
+        {
+          "t": "Bir şey duyarsan önce bana söyle. Unutmam.",
+          "choices": [
+            {
+              "t": "\"Neden arıyorsunuz?\"",
+              "then": [
+                "Onda bir emanetim var."
+              ]
+            },
+            {
+              "t": "\"Olur, söylerim.\"",
+              "effects": {
+                "flags": {
+                  "tamerSoz": true
+                }
+              },
+              "then": [
+                "Akıllı çocuk."
+              ]
+            }
+          ]
+        }
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Derya'ya dön, paranı al.",
+      "who": "deniz",
+      "speaker": "Derya",
+      "lines": [
+        {
+          "when": {
+            "flag": "cayGec"
+          },
+          "then": [
+            {
+              "t": "Tamer aradı, \"ılık\" dedi. Elli lira kestim. Al, iki yüz elli.",
+              "effects": {
+                "money": 250
+              }
+            }
+          ],
+          "else": [
+            {
+              "t": "Bardaklar sağlam. Al, üç yüz lira.",
+              "effects": {
+                "money": 300
+              }
+            }
+          ]
+        },
+        "Tamer'e dikkat et. Kimse yüzük almıyor, o her ay araba değiştiriyor.",
+        "Para lazımsa Bakkal Şükrü'ye uğra, adam arıyor."
+      ],
+      "after": [
+        "advance"
+      ]
+    }
+  ]
+}

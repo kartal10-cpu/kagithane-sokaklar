@@ -9,11 +9,17 @@ import { skillNames, skillLevel } from '../player/skills.js';
 import { needTick } from '../player/needs.js';
 import { poseTick } from '../player/poses.js';
 import { courierDeliver, courierTick, isNearCourierTarget } from './careers.js';
-import { billsTick, weeklyTick } from './bank.js';
+import { weeklyTick } from './bank.js';
 import { debtTick } from './debt.js';
+import { currentJob, isNearJobStop, reachJobStop } from './jobs.js';
+import { inviteTick } from './reputation.js';
+import { workMarksTick } from '../npc/workOffers.js';
+import { tagInteract, tagPrompt, tagTick } from './tagRides.js';
 
 // ---------- istemler ----------
 export function jobPrompt() {
+  if (isNearJobStop()) return '<kbd>E</kbd>' + escapeHtml(currentJob.to.d);
+  if (tagPrompt()) return tagPrompt();
   if (isNearCourierTarget()) {
     return '<kbd>E</kbd>Teslim et: ' + escapeHtml(careerState.kjob.item) + ' → ' + escapeHtml(careerState.kjob.to.name);
   }
@@ -21,6 +27,11 @@ export function jobPrompt() {
 }
 
 export function jobInteract() {
+  if (isNearJobStop()) {
+    reachJobStop();
+    return true;
+  }
+  if (tagInteract()) return true;
   if (isNearCourierTarget()) {
     courierDeliver();
     return true;
@@ -49,8 +60,10 @@ export function economyTick(dt) {
   if (economyTimer <= 0) {
     economyTimer = 1;
     weeklyTick();
-    billsTick();
     debtTick();
+    inviteTick();
+    workMarksTick();
+    tagTick();
     if (careerState.kurye && !careerState.kjob) courierTick();
   }
 }

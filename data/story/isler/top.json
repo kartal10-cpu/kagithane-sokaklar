@@ -1,0 +1,200 @@
+{
+  "no": 3,
+  "t": "Ali'nin topu",
+  "giver": "ali",
+  "after": [
+    "ev"
+  ],
+  "gain": 3,
+  "steps": [
+    {
+      "d": "Sokağa çık, bağıran çocukla konuş.",
+      "who": "ali",
+      "speaker": "Minik Ali",
+      "lines": [
+        "Dur! Sen kimsin?",
+        {
+          "who": "Burak",
+          "t": "Burak ben. Bu sokak benim de sokağım."
+        },
+        "Hapisteki Burak abi mi? Abi sen efsanesin!",
+        {
+          "t": "Abi topum Nurtepe'ye kaçtı. Jilet Modifiye'nin orada. Korkuyorum.",
+          "choices": [
+            {
+              "t": "\"Getiririm koçum.\"",
+              "effects": {
+                "flags": {
+                  "itibar": 1
+                }
+              },
+              "then": [
+                "Söz mü? Erkek sözü?"
+              ]
+            },
+            {
+              "t": "\"Yeni top alsak?\"",
+              "then": [
+                "Olmaz abi! O topta imzam var."
+              ]
+            }
+          ]
+        }
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Nurtepe'den Ali'nin topunu al (Jilet Modifiye'nin önü).",
+      "goto": {
+        "shop": "jilet"
+      },
+      "r": 5,
+      "speaker": "Nurtepeli Genç",
+      "lines": [
+        "Hop birader. Burası Nurtepe. Hayırdır?",
+        {
+          "who": "Burak",
+          "t": "Çocuğun topu burada. Alıp gideceğim."
+        },
+        {
+          "t": "(Topa bastı. İki kişi daha kalktı.) Buraya giren bizim olur.",
+          "choices": [
+            {
+              "t": "\"Al yirmi lira, ver topu.\" (20 ₺)",
+              "if": {
+                "money": 20
+              },
+              "effects": {
+                "money": -20,
+                "flags": {
+                  "topYol": "para"
+                }
+              },
+              "then": [
+                "(Parayı cebine attı.) Bu topun parası. Seninkini Gökhan abi keser."
+              ]
+            },
+            {
+              "t": "\"Beş yıl yattım, bir beş daha yatarım. Ver şunu.\"",
+              "effects": {
+                "flags": {
+                  "topYol": "sert"
+                }
+              },
+              "then": [
+                "(Burun buruna geldiniz. Çekilmedi.) Çocuğun hatırına. Senin olsa vermezdim."
+              ]
+            },
+            {
+              "t": "\"Bir penaltı atayım. Girerse alır giderim.\"",
+              "effects": {
+                "flags": {
+                  "topYol": "penalti",
+                  "kaan": 1
+                }
+              },
+              "then": [
+                "(Tam köşeye gitti.) ...Ayağın sağlammış birader. Sağlam kalsın."
+              ]
+            }
+          ]
+        },
+        {
+          "effects": {
+            "item": "Ali'nin topu"
+          }
+        },
+        "Dur, gitme. Gökhan abi seni istiyor."
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Gökhan'ın yanına git, konuş.",
+      "who": "tuna",
+      "speaker": "Gökhan",
+      "lines": [
+        "Sokağıma giriyorsun, selam yok. İdareli misin lan sen?",
+        {
+          "who": "Burak",
+          "t": "Burak. İdare'den."
+        },
+        "(Tespihini çevirdi.) Vay, Burak. Demek çıktın koçum.",
+        {
+          "who": "Burak",
+          "t": "Çıktım.",
+          "choices": [
+            {
+              "t": "(Gözünün içine bak, konuşma.)",
+              "effects": {
+                "flags": {
+                  "kaan": -1
+                }
+              },
+              "then": [
+                "(O da konuşmadı. İlk gözünü kaçıran olmadı.)"
+              ]
+            },
+            {
+              "t": "\"Bu kavga benim kavgam değil.\"",
+              "effects": {
+                "flags": {
+                  "kaan": 1
+                }
+              },
+              "then": [
+                "İdare'de uyuyorsan senin de kavgan koçum."
+              ]
+            }
+          ]
+        },
+        "İlk günün diye bırakıyorum. İkincisi olmaz.",
+        "Altındaki CG var ya? Haydar'ın parasıyla alındı. Rahat oturma.",
+        "Sedat'a söyle, buradayız.",
+        {
+          "who": "Burak",
+          "t": "(Haydar mı? Cengo hediye demişti...)"
+        }
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Topu Ali'ye götür (evinin önü).",
+      "who": "ali",
+      "speaker": "Minik Ali",
+      "lines": [
+        {
+          "effects": {
+            "item": [
+              "Ali'nin topu",
+              -1
+            ]
+          }
+        },
+        "TOPUM! İmzam da duruyor!",
+        "Üç kişiydiler ama ben on diyeceğim abi.",
+        {
+          "t": "Al, çikolata. Yarısını yedim, kusura bakma.",
+          "effects": {
+            "item": "Çikolata"
+          }
+        },
+        {
+          "who": "Burak",
+          "t": "(Çikolata yarım ama tatlı.)"
+        }
+      ],
+      "after": [
+        {
+          "clearNpc": "ali"
+        },
+        "advance"
+      ]
+    }
+  ]
+}

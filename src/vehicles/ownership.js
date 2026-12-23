@@ -1,26 +1,16 @@
 // Araç sahipliği: galeri, araç alma-satma, park yerleri.
-import { byId, randomPick, random } from '../core/utils.js';
+import { randomPick, random } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
 import { roadEdges } from '../world/layout.js';
 import { shops } from '../world/cityBuild.js';
 import { obstacleAt } from '../world/collision.js';
-import { npcs, player, parkedCars, clockMinutes, money } from '../core/state.js';
+import { npcs, player, parkedCars, money } from '../core/state.js';
 import { addMoney, toast } from '../ui/dialogue.js';
 import { findShop } from '../npc/npcs.js';
 import { edgePosition, makeParkedCar, randomEdgeNear } from '../npc/population.js';
 import { mapScale } from '../ui/minimap.js';
 import { saveGame } from '../systems/save.js';
-import { formatTime } from '../ui/pause.js';
-import {
-  phoneApps,
-  phoneState,
-  phoneElement,
-  phoneHeader,
-  togglePhone,
-  renderPhone,
-  sendMsg,
-  setRenderPhone,
-} from '../ui/phone.js';
+import { sendMsg } from '../ui/phone.js';
 import { setWaypoint } from '../ui/gps.js';
 import { randomRange } from '../core/periodic.js';
 import { vehicleNames } from './vehicleModels.js';
@@ -282,83 +272,3 @@ export function drawOwnedMini(ctx, W, z) {
   }
 }
 
-phoneApps.splice(6, 0, ['cars', 'Araçlarım', '#4a8a3a', '⛍']);
-export const renderPhoneBeforeCars = renderPhone;
-setRenderPhone(function () {
-  if (phoneState.view !== 'cars') {
-    renderPhoneBeforeCars();
-    return;
-  }
-  const B = byId('pBody');
-  B.innerHTML = '';
-  byId('pTime').textContent = formatTime(clockMinutes);
-  B.append(phoneHeader('Araçlarım'));
-  if (!ownedVehicles.length) {
-    const d = phoneElement('div', 'pcard hi');
-    d.append(
-      phoneElement('small', '', 'HENÜZ ARACIN YOK'),
-      phoneElement(
-        'div',
-        '',
-        'Nurtepe\'deki Jilet Modifiye\'den scooter, motosiklet, araba ya da panelvan alabilirsin. En ucuzu ₺ 1.200.'
-      )
-    );
-    const b = phoneElement('button', 'pbtn', 'Modifiyeciyi işaretle');
-    b.onclick = () => {
-      const g = findShop('jilet');
-      setWaypoint({ x: g.x, z: g.z });
-      togglePhone(false);
-      toast('Jilet Modifiye işaretlendi', 'Mor rotayı takip et');
-    };
-    d.append(b);
-    B.append(d);
-    return;
-  }
-  for (const c of ownedVehicles) {
-    const d = phoneElement('div', 'pcard');
-    const dist = Math.round(Math.hypot(c.x - player.x, c.z - player.z));
-    d.append(
-      phoneElement('b', '', c.name),
-      phoneElement(
-        'div',
-        '',
-        (c === player.car ? 'Şu an içindesin' : dist + ' m uzakta') +
-          ' · Yakıt %' +
-          Math.round(c.fuel * 100) +
-          ' · Hasar %' +
-          Math.round(c.dmg * 100)
-      )
-    );
-    const row = phoneElement('div', 'prow');
-    if (c !== player.car) {
-      const b1 = phoneElement('button', 'pbtn', 'İşaretle');
-      b1.onclick = () => {
-        setWaypoint({ x: c.x, z: c.z });
-        togglePhone(false);
-        toast('İşaret kondu', c.name);
-      };
-      const b2 = phoneElement('button', 'pbtn alt', 'Yanıma getir · ₺ 80');
-      b2.disabled = ! !(player.inside || player.car || money < 80 || dist < 25);
-      b2.onclick = () => {
-        const sp = findCurbSpot(player.x, player.z, c.type === 'moto');
-        if (!sp) {
-          toast('Yakında uygun park yeri yok', '');
-          return;
-        }
-        addMoney(-80);
-        c.x = sp.x;
-        c.z = sp.z;
-        c.h = sp.h;
-        c.m.position.set(sp.x, 0, sp.z);
-        c.m.rotation.set(0, sp.h, 0);
-        parkHalfOnCurb(c, sp);
-        saveGame();
-        togglePhone(false);
-        toast('Vale aracını getirdi', c.name);
-      };
-      row.append(b1, b2);
-    }
-    d.append(row);
-    B.append(d);
-  }
-});

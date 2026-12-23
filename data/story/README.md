@@ -6,11 +6,25 @@ yazıyı değiştir, kaydet. `npm run dev` açıksa oyun kendiliğinden yenileni
 
 | Dosya | İçinde ne var |
 |---|---|
-| `chapters.json` | Bölüm kartları, oynanış sırasıyla: `t` (başlık), `p` (açılış yazısı), `key` (kalıcı ad). "BÖLÜM N" yazısı sıradan üretilir |
-| `chapter1.json` … `chapter6.json` | Her bölümün bütün adımları ve konuşmaları |
-| `TASLAK.md` | 15 bölümün planı |
+| `isler/*.json` | Hikâye işleri; her dosya bir iş, adımları ve konuşmalarıyla |
+| `TASLAK.md` | Hikâyenin gidişi ve sıradaki işler |
+| `../jobs.json` | Dükkânların her gün verdiği küçük işler |
 
-**Yeni bölüm eklemek:** dosyayı yaz, kartını `chapters.json`'ın sonuna ekle, `src/story/story.js` içinde import edip `defineStory` listesinin sonuna koy.
+**Yeni iş eklemek:** `isler/` içine yeni bir dosya koy, oyun kendiliğinden bulur. Dosya adı işin kalıcı adıdır, sonradan değiştirme (kayıtta o yazar). En üstüne şunlar yazılır:
+
+| Alan | Anlamı |
+|---|---|
+| `no` | listedeki sırası |
+| `t` | işin adı |
+| `giver` | işi veren kişi (iç adı) |
+| `after` | önce bitmesi gereken işler, ör. `["ev"]` |
+| `rep` | gereken itibar (yazılmazsa herkese açık) |
+| `gain` | bitince kazanılan itibar |
+| `pay` | listede bilgi olarak duran para; parayı adımın içindeki `money` verir |
+| `invite` | iş açılınca gelen mesaj: `["cengo", "yazı"]` |
+| `steps` | adımlar (aşağıda) |
+
+**Günlük iş (`jobs.json`):** `by` (dükkân türü ya da `sedat` / `cengo`), `t` (adı), `ask` (isteyenin lafı), `item` (taşınan eşya), `stops` (uğranacak dükkân türleri, `"home"` ya da `{ "npc": "ali" }`), `base` (taban para, yol uzadıkça artar), `gain` (itibar), `rep` (gereken itibar), `limit` (saniye; geç kalan yarı para alır), `done` (teslimde söylenen).
 
 **Kişilerin iç adları eskiden kaldı** (`who` ve `placeNpc` bunları kullanır): husnu = Hakan Abi, cengo = Cengo, kemal = Şanzıman Rıfat, deniz = Derya, tuna = Gökhan, kadir = Makbuz Sabri, ferhat = Tamer Bey, riza = Kayıp Yusuf. Şükrü, Yaşar, Ali, Gülsüm, Bilo ve Sedat aynı. `speaker` ise ekrandaki addır.
 
@@ -37,12 +51,14 @@ yazıyı değiştir, kaydet. `npm run dev` açıksa oyun kendiliğinden yenileni
 - Adımın nasıl başlayacağı: `"who": "sukru"` (bu karakterle konuş), `"enter": "home"` (bu yere gir) ya da `"goto"` (bir noktaya git; `"r"` o noktaya ne kadar yaklaşınca başlayacağı).
 - `goto` hedefleri: `{ "shop": "jilet" }` (dükkân), `{ "place": "start" }` (özel yer), `{ "nearestShopType": "benzin" }` (en yakın o türden dükkân). Hareket eden hedefler (takip edilen araba, halı saha) kodda isimle tanımlı: `"tgt": "van"`.
 - Oyunun kendi tanıdığı diğer alanlar olduğu gibi kalır: `follow` (araba takibi), `needCar` (araçla gelmek şart: `"any"` herhangi bir araç, aracın adı, ör. `"CG 125"`, sadece o araç).
-- `motos`: `"ride"` Cengo kendi motoruyla oyuncunun peşinden gelir (`before` içine `{ "action": "stopConvoy" }` yaz; Cengo motorunun yanında durur, sonra bir yerde `clearNpc` ile yerine gönder); `"gate"` sadece 1. bölümde, Cengo iki CG ile kapıda bekler.
+- `"fromCar": true`: `goto` adımı oyuncu aracın üstündeyken de başlar (yol kesme). Yazılmazsa önce araçtan inilir.
+- `motos`: `"ride"` Cengo kendi motoruyla oyuncunun peşinden gelir (`before` içine `{ "action": "stopConvoy" }` yaz; Cengo motorunun yanında durur, sonra bir yerde `clearNpc` ile yerine gönder); `"gate"` sadece açılışta, Cengo iki CG ile kapıda bekler.
 - `"limit": 110, "late": "gecKaldin"`: süreli görev. 110 saniyede bitmezse `gecKaldin` işareti açılır, görev yine devam eder.
 - `"resume": -1`: kayıt bu adımdayken yüklenirse 1 adım geriden başlar (araba takibi gibi yarım kalamayan adımlar için).
 - `"match": true`: halı saha maçı oynanır, sonuç `mac` işaretine yazılır (`kazandi` / `berabere` / `kaybetti`). `"pitchOn": true`: saha o adımda her saat açık.
 - `before`: konuşmadan hemen önce yapılacaklar (`after` ile aynı komutlar).
-- `onStart`: adım başlar başlamaz yapılacaklar. Bölüm dosyasının en üstündeki `onStart` ise bölüm başlarken çalışır.
+- `onStart`: adım başlar başlamaz yapılacaklar. **Yarım bırakılan işe dönünce yeniden çalışır**: buraya para ya da eşya yazma.
+- `msg`: adım başlarken telefona gelen mesajlar: `[["cengo", "Neredesin?"]]`. Bir kere gelir.
 - `guard`: koşul tutmazsa başka bir konuşma yapılır, adım ilerlemez. Ör. `{ "if": { "money": 5000 }, "lines": ["Para tamamlanınca gel."] }`
 - `act`: adım tamamen kodda yazılıysa onun adı.
 - `speaker`: konuşmayı başlatan kişinin ekranda görünen adı.
@@ -66,8 +82,8 @@ Yazının içine `{money}` koyarsan oyuncunun o anki parası, `{debt}` koyarsan 
 | Yazış | Anlamı |
 |---|---|
 | `{ "money": 50 }` | en az 50 lira varsa |
-| `{ "installment": true }` | sıradaki taksiti ödeyecek para varsa |
-| `{ "installmentsPaid": 1 }` | en az bu kadar taksit ödendiyse |
+| `{ "debt": 1000 }` | Sabri'ye en az bu kadar borç kaldıysa |
+| `{ "debtTo": "haydar" }` | bu kişiye hâlâ borç varsa |
 | `{ "flag": "okanNot" }` | işaret açıksa |
 | `{ "flag": "yol", "is": "okanNot" }` | işaret tam olarak bu değerse |
 | `{ "flag": "itibar", "atLeast": 2 }` | işaret en az bu sayıysa |
@@ -86,7 +102,7 @@ Yazının içine `{money}` koyarsan oyuncunun o anki parası, `{debt}` koyarsan 
 - `t`: düğmenin yazısı.
 - `if` (isteğe bağlı): seçilebilme koşulu (yukarıdaki koşullardan biri).
 - `effects` (isteğe bağlı): seçince olanlar, yazıldığı sırayla:
-  - `"money": -50` → para ekle/düş; `"payInstallment": true` → sıradaki taksiti öde; `"installmentOff": true` → sıradaki taksit parasız silinir
+  - `"money": -50` → para ekle/düş; `"debtOff": 600` → Sabri'ye olan borçtan bu kadar düşer
   - `"flags": { "itibar": 1 }` → hikâye işareti; sayıysa eklenir, `true`/`false` ise olduğu gibi atanır
   - `"item": "Ekmek"` → çantaya eklenir; `"item": ["Çay tepsisi", -2]` → bu kadar eklenir/çıkarılır
   - `"flags": { "yol": "okanNot" }` → yazı da atanabilir
@@ -98,7 +114,7 @@ Yazının içine `{money}` koyarsan oyuncunun o anki parası, `{debt}` koyarsan 
 | `"advance"` | hikâyede sonraki adıma geç |
 | `{ "skipSteps": 1 }` | sonraki adımı atla (ardından genelde `"advance"`) |
 | `{ "effects": { ... } }` | para, eşya, işaret değiştir |
-| `{ "setTime": { "hour": 21.5, "addDays": 0 } }` | saati ayarla (21.5 = 21:30) |
+| `{ "setTime": { "hour": 21.5 } }` | saati ileri al (21.5 = 21:30); saat hiç geri gitmez, geçmişse ertesi güne kalır |
 | `{ "when": {koşul}, "then": [ ... ], "else": [ ... ] }` | koşula göre farklı komutlar |
 | `{ "clearNpc": "kadir" }` | karakteri normal yerine geri gönder |
 | `{ "placeNpc": "kadir", "nearShop": "cinaralti", "dx": 6, "dz": 4 }` | karakteri bir dükkânın yanına koy (`dx`/`dz` haritaya göre metre) |

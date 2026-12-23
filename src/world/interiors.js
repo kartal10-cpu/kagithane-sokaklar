@@ -9,7 +9,6 @@ import { setRigMode } from './peopleAssets.js';
 import { player, cameraYaw, clockMinutes, money, setCameraYaw, setClockMinutes } from '../core/state.js';
 import { addItem, addMoney, dialogue, fadeThen, say, toast } from '../ui/dialogue.js';
 import { currentStep } from '../story/story.js';
-import { currentJob, offerJob, setCurrentJob, updateSideJobText } from '../systems/jobs.js';
 import {
   needs,
   ownedVehicles,
@@ -31,6 +30,7 @@ import {
   shopGate,
   standUp,
 } from '../game.js';
+import { addDailyCount, dailyCount, shopWorkChoices } from '../game.js';
 
 // ---------------- interiors ----------------
 export const interiorScene = new THREE.Scene();
@@ -306,9 +306,9 @@ export function exitShop() {
 export function talkKeeper() {
   const Sh = currentRoom.sh, T_ = currentRoom.T;
   const [who, hello] = shopKeepers[T_] || ['Esnaf', 'Buyur.'];
-  const ch = [];
+  const ch = [], goods = [];
   for (const [it, pr] of (shopItems[T_] || [])) {
-    ch.push({
+    goods.push({
       t: `${it} al (${pr} ₺)`,
       if: () => money >= pr,
       go: () => {
@@ -329,49 +329,20 @@ export function talkKeeper() {
       t: 'Tamir işi var mı? (araba getir)',
       go: () => {
         if (places.repairJob) return ['Önce elindekini bitir.'];
+        if (dailyCount('cekici')) return ['Bugünlük bu kadar. Yarın sabah uğra.'];
+        addDailyCount('cekici');
         spawnRepairJob();
         return ['Var! Bir müşterinin arabası yolda kalmış. Haritada işaretli, getir buraya.'];
       },
     });
   }
-  if (currentJob && currentJob.to === Sh) {
-    ch.unshift({
-      t: `${currentJob.item} teslim et`,
-      go: () => {
-        addMoney(currentJob.pay);
-        const f = currentJob.from.name;
-        setCurrentJob(null);
-        updateSideJobText();
-        return [`${f} mi yolladı? Sağ ol kardeşim.`];
-      },
-    });
-  } else if (!currentJob) {
-    ch.push({
-      t: 'Teslimat işi var mı?',
-      go: () => {
-        const j = offerJob(Sh);
-        if (!j) return ['Şu an yok.'];
-        return [
-          {
-            t: `${j.to.name} için bir ${j.item} var, ${Math.round(j.d)} metre. ${j.pay} ₺ veririm.`,
-            ch: [
-              {
-                t: 'Tamam, götürürüm.',
-                go: () => {
-                  setCurrentJob(j);
-                  updateSideJobText();
-                  return ['Eyvallah.'];
-                },
-              },
-              { t: 'Şimdi olmaz.', go: () => ['Peki.'] },
-            ],
-          },
-        ];
-      },
-    });
-  }
   extraKeeperChoices(T_, Sh, ch);
   miniGameKeeperChoices(T_, Sh, ch);
+  ch.unshift(...shopWorkChoices(Sh));
+  // klavyede 10 seçenek tuşu var: sığmazsa satılanlar ayrı listeye girer
+  if (ch.length + goods.length > 8 && goods.length > 1) {
+    ch.push({ t: 'Bir şey al', go: () => [{ t: 'Ne vereyim?', ch: [...goods, { t: 'Vazgeç', go: () => [] }] }] });
+  } else ch.push(...goods);
   ch.push({ t: 'Sohbet et', go: () => [keeperChat(T_)] });
   ch.push({ t: 'Görüşürüz', go: () => [] });
   say(who + ' · ' + Sh.name, [{ t: hello, ch }]);

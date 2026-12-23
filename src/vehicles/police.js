@@ -92,7 +92,7 @@ export function policeDialog() {
       if (
         C_.kind !== 'yaya' &&
         C_.kind !== 'aranma' &&
-        (storyFlags.itibar >= 2 || skillLevel('ikna') >= 3) &&
+        (storyFlags.itibar >= 20 || skillLevel('ikna') >= 3) &&
         random() < .45 + .07 * skillLevel('ikna')
       ) {
         addSkillXp('ikna', 30);

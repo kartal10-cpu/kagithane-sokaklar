@@ -14,7 +14,7 @@ import { edgePosition, randomEdgeNear } from './population.js';
 import { applySittingPose } from './routines.js';
 import { weather } from '../world/weather.js';
 import { isOpen } from '../world/shopHours.js';
-import { crewOnDuty, streetCrewTick } from './streetCrew.js';
+import { streetCrewTick } from './streetCrew.js';
 import { hourOfDay } from '../systems/calendar.js';
 
 const MAX_SHOPKEEPERS = 4, MAX_SIMIT = 2, MAX_BALCONY = 3;
@@ -131,7 +131,6 @@ function cleanup(h) {
     if (a.streetLife === 'esnaf') gone = gone || h < 8 || h > 20 || weather.rain > 0.4 || !isOpen(a.shopFront.s);
     if (a.streetLife === 'simit') gone = gone || h < 7 || h > 19 || weather.rain > 0.4;
     if (a.streetLife === 'balkon') gone = gone || h < 9 || h > 21 || weather.rain > 0.3;
-    if (a.streetLife === 'kose') gone = gone || !crewOnDuty(h);
     if (gone && d > 25) removeAt(i); // oyuncunun gözü önünde birden kaybolmasın
   }
 }
@@ -144,5 +143,5 @@ export function streetLifeTick() {
   spawnShopkeeper(h);
   spawnSimitci(h);
   spawnBalconyNeighbor(h);
-  streetCrewTick(h);
+  streetCrewTick();
 }

@@ -2,7 +2,7 @@
 // Dosya: { oyun, tarih, kayit } biçiminde JSON; "kayit" localStorage'daki kaydın aynısı.
 import { reportError } from '../core/errors.js';
 import { byId } from '../core/utils.js';
-import { chapters } from '../story/story.js';
+import { quests } from '../story/story.js';
 import { SAVE_VERSION } from './save.js';
 import { vehicleSpecs } from '../vehicles/vehicleModels.js';
 
@@ -38,8 +38,8 @@ const isPlace = n => n == null || Number.isFinite(n);
 export function readSaveText(text) {
   const file = JSON.parse(text);
   const save = file && file.oyun === GAME_ID ? cleanValue(file.kayit) : null;
-  const ok = save && Number.isInteger(save.ch) && Number.isInteger(save.st) && Number.isFinite(save.money) && isPlace(save.x) && isPlace(save.z)
-    && (save.v !== SAVE_VERSION || save.ch === chapters.length || (chapters[save.ch] && chapters[save.ch].steps[save.st]))
+  const ok = save && (Number.isInteger(save.ch) || save.finished) && Number.isInteger(save.st) && Number.isFinite(save.money) && isPlace(save.x) && isPlace(save.z)
+    && (save.v !== SAVE_VERSION || !save.quest || (quests[save.quest] && quests[save.quest].steps[save.st]))
     && (save.veh == null || (Array.isArray(save.veh) && save.veh.every(v => v && (vehicleSpecs[v.type] || ['kamyonet', 'bisiklet', 'taxi'].includes(v.type)) && isPlace(v.x) && isPlace(v.z))));
   if (!ok) throw new Error('Dosya bu oyunun kaydı değil ya da bozuk');
   return save;
@@ -64,8 +64,7 @@ async function onFileChosen(file) {
     const save = readSaveText(await file.text());
     if (!localStorage.getItem(SAVE_KEY)) { useSave(save); return; }
     waiting = save;
-    const c = save.ending ? 'hikâyesi bitmiş' : chapters[save.ch].k;
-    note(`Dosyadaki kayıt: ${c}, ₺ ${Math.round(save.money).toLocaleString('tr-TR')}. Şu anki kaydının yerine geçecek.`);
+    note(`Dosyadaki kayıt: ₺ ${Math.round(save.money).toLocaleString('tr-TR')}. Şu anki kaydının yerine geçecek.`);
     byId('bLoadFile').textContent = 'Evet, yerine koy';
   } catch (e) { reportError('Kayıt dosyası okunamadı', e); note('Bu dosya yüklenemedi: Kağıthane Sokaklar kaydı değil ya da bozuk.'); }
 }

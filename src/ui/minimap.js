@@ -8,6 +8,8 @@ import { stepTarget } from '../story/story.js';
 import { currentJob } from '../systems/jobs.js';
 import {
   waypoint,
+  drawWorkMark,
+  workMarks,
   drawChaseMini,
   drawOwnedBig,
   drawOwnedMini,
@@ -74,6 +76,10 @@ export function drawMiniMap() {
   drawRouteMini(miniMapCtx, W, z);
   drawChaseMini(miniMapCtx, W, z);
   drawOwnedMini(miniMapCtx, W, z);
+  for (const m of workMarks()) {
+    const x = (m.x - player.x) * k, y = (m.z - player.z) * k;
+    if (Math.hypot(x, y) < W / 2 - 10) drawWorkMark(miniMapCtx, W / 2 + x + (m.big ? 0 : 9), W / 2 + y - (m.big ? 0 : 9), m.big ? 12 : 7);
+  }
   mk(stepTarget(), '#f2b134');
   if (waypoint) mk(waypoint, '#c08cff');
   if (currentJob) mk({ x: currentJob.to.x, z: currentJob.to.z }, '#63b3ff');
@@ -97,6 +103,10 @@ export function drawBigMap() {
   bigMapCtx.drawImage(bigMapCanvas, 0, 0, BIG_SIZE, BIG_SIZE);
   drawRouteBig(bigMapCtx, T_);
   drawOwnedBig(bigMapCtx, T_);
+  for (const m of workMarks()) {
+    const [x, y] = T_(m.x, m.z);
+    drawWorkMark(bigMapCtx, x + (m.big ? 0 : 10), y - (m.big ? 0 : 10), m.big ? 13 : 7);
+  }
   const t = stepTarget();
   if (t) {
     const [x, y] = T_(t.x, t.z);

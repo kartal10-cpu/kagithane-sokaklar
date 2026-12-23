@@ -6,7 +6,7 @@ import { contacts, phoneState } from '../ui/phone.js';
 import { dayIndex } from '../systems/calendar.js';
 import { needs } from '../player/stats.js';
 import { edibleItems } from '../player/needs.js';
-import { sideQuest, sideQuestDefs, startSideQuest, sideQuestTalk, startGame } from '../game.js';
+import { npcWorkChoices, sideQuest, sideQuestDefs, startSideQuest, sideQuestTalk, startGame } from '../game.js';
 
 // ---------- İLİŞKİLER ----------
 export const relationships = {
@@ -30,7 +30,7 @@ export const relationshipBonus = id => (
   }[id] ||
     0
 ) +
-  (storyFlags.itibar || 0) * 2;
+  Math.min(20, (storyFlags.itibar || 0));
 export const relationshipOf = id => Math.max(0, Math.min(100, (relationships[id] || 0) + relationshipBonus(id)));
 export const relationshipLabel = v => v >= 75 ? 'Can dostu' : v >= 50 ? 'Yakın dost' : v >= 25 ? 'Dost' : 'Tanıdık';
 
@@ -63,7 +63,8 @@ export const isGiftable = n => ! !(edibleItems[n] || ['Çiçek buketi', 'Kolonya
 export function relationshipTalk(n, line) {
   const id = n.id, day = dayIndex();
   if (relationships[id] == null) {
-    say(n.name, [line]);
+    const work = npcWorkChoices(id);
+    say(n.name, [work.length ? { t: line, ch: [...work, { t: 'Görüşürüz', go: () => [] }] } : line]);
     return;
   }
   if (!phoneState.sent['rt' + id + day]) {
@@ -72,7 +73,7 @@ export function relationshipTalk(n, line) {
   }
   // yan görev adımı?
   if (sideQuest.active && sideQuestTalk(id)) return;
-  const ch = [];
+  const ch = npcWorkChoices(id);
   const gifts = Object.keys(bag).filter(k => bag[k] > 0 && isGiftable(k));
   if (gifts.length) {
     ch.push({ t: 'Hediye ver', go: () => [{ t: 'Ne vereceksin?', ch: gifts.slice(0, 7).map(g => ({

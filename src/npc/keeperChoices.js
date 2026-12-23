@@ -7,6 +7,7 @@ import { careerState, needs } from '../player/stats.js';
 import { clothMenu } from '../player/appearance.js';
 import { skillMultiplier, addSkillXp } from '../player/skills.js';
 import { furnitureMenu } from '../player/home.js';
+import { addDailyCount, dailyCount } from '../systems/jobs.js';
 
 // ---------- dükkân sahiplerine ek seçenekler ----------
 export function extraKeeperChoices(T_, Sh, ch) {
@@ -37,9 +38,10 @@ export function extraKeeperChoices(T_, Sh, ch) {
     });
   }
   const shift = (lab, pay, xpK, xp, earnK) => ({
-    t: `${lab} (2 saat · ~₺ ${pay})`,
-    if: () => needs.su >= 25,
+    t: dailyCount('vardiya/' + Sh.id) ? `${lab} (yarın sabah yine)` : `${lab} (2 saat · ~₺ ${pay})`,
+    if: () => needs.su >= 25 && !dailyCount('vardiya/' + Sh.id),
     go: () => {
+      addDailyCount('vardiya/' + Sh.id);
       const tip = Math.round(randomRange(0, .35) * pay / 10) * 10;
       const tot = Math.round(pay * (xpK === 'usta' ? skillMultiplier('usta', .1) : 1)) + tip;
       fadeThen('Vardiya…', () => {

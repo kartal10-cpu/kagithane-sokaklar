@@ -51,6 +51,9 @@ body.touch #mini {
 }
 body.touch #prompt { pointer-events: auto; font-size: 14px; padding: 10px 16px; touch-action: none; }
 
+/* bildirim görünürken konuşma açılırsa seçenekleri kapatmasın (mesaj telefonda durur) */
+body.touch.uiopen #notif { visibility: hidden; }
+
 /* ---------- düğmeler ---------- */
 body.touch #touch { display: block; }
 #joy { touch-action: none; opacity: .75; }

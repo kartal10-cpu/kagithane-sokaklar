@@ -6,9 +6,9 @@ import { obstacleAt, pushOutOfObstacles } from '../world/collision.js';
 import { vehicleHalfSize, pushOutOfVehicleBox } from '../vehicles/vehicleBox.js';
 import { npcs, player, parkedCars, pedestrians, cameraPitch, cameraYaw, setCameraPitch, setCameraYaw } from './state.js';
 import { storyFlags, choose, dialogue, nextLine, toast } from '../ui/dialogue.js';
-import { currentStep, toggleStory } from '../story/story.js';
+import { currentStep } from '../story/story.js';
 import { enterShop, interactInside } from '../world/interiors.js';
-import { currentSideQuestStep, cutscene, miniGame, isPointerLocked, phoneState, settings, animalInteract, debtTalk, findLostCat, toggleBlinker, carInteract, drawBigMap, endCutscene, eventInteract, honkHorn, jobInteract, jump, lockLostTime, lockedHint, miniGameKey, onEnterCar, onExitCar, isPaused, pedTalk, togglePhone, nextRadioStation, relationshipTalk, setPause, sitToggle, snack, toggleLights, fineInteract, tryLockPointer, isUiOpen, unlockPointer, wave } from '../game.js';
+import { currentSideQuestStep, cutscene, miniGame, isPointerLocked, phoneState, settings, animalInteract, debtTalk, findLostCat, toggleBlinker, buyFuel, carInteract, drawBigMap, endCutscene, eventInteract, honkHorn, jobInteract, jump, lockLostTime, lockedHint, miniGameKey, onEnterCar, onExitCar, isPaused, pedTalk, togglePhone, nextRadioStation, relationshipTalk, setPause, sitToggle, snack, toggleLights, fineInteract, tryLockPointer, isUiOpen, unlockPointer, wave } from '../game.js';
 
 // ---------------- input ----------------
 export const keysDown = {};
@@ -45,7 +45,7 @@ addEventListener('keydown', e => {
       setPause(false);
       return;
     }
-    if (dialogue.open || byId('card').style.display === 'flex') return;
+    if (dialogue.open) return;
     setPause(true);
     return;
   }
@@ -53,16 +53,12 @@ addEventListener('keydown', e => {
     keysDown[k] = false;
     return;
   }
-  if (k === 't' && !dialogue.open && byId('card').style.display !== 'flex') {
+  if (k === 't' && !dialogue.open) {
     togglePhone(!phoneState.open);
     return;
   }
   if (phoneState.open) {
     keysDown[k] = false;
-    return;
-  }
-  if (byId('card').style.display === 'flex') {
-    if (k === 'enter' || k === ' ' || k === 'e') byId('cB').click();
     return;
   }
   if (dialogue.open) {
@@ -86,7 +82,6 @@ addEventListener('keydown', e => {
   if (k === 'c') sitToggle();
   if (k === 'g') wave();
   if (k === 'y') snack();
-  if (k === 'j' && !e.repeat) toggleStory();
 });
 addEventListener('keyup', e => { keysDown[e.key.toLowerCase()] = false; });
 canvas.addEventListener('mousedown', e => {
@@ -243,6 +238,7 @@ export function interact() {
     chatWithNpc(n);
     return;
   }
+  if (buyFuel()) return;
   const s = findNearbyShop();
   if (s) {
     enterShop(s);
@@ -299,6 +295,7 @@ export function chatWithNpc(n) {
     kadir: ["Buyur Burak Bey."],
     ferhat: ["Bak, ama dokunma."],
     gulsum: ["Yemek yedin mi kuzum?"],
+    haydar: ["Para lazımsa kapım açık. Faizi de açık."],
   }[n.id] ||
     ["Merhaba."];
   const t = randomPick(L);

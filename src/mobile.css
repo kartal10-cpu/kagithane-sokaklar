@@ -10,8 +10,8 @@ body.touch { -webkit-touch-callout: none; overscroll-behavior: none; }
 body.touch button, body.touch .tb, body.touch #mini { -webkit-tap-highlight-color: transparent; }
 #mapClose { display: none; }
 
-/* ---------- açılış ekranı ve bölüm kartı: sığmazsa kayar ---------- */
-#start, #card { overflow-y: auto; touch-action: pan-y; justify-content: safe center; }
+/* ---------- açılış ekranı: sığmazsa kayar ---------- */
+#start { overflow-y: auto; touch-action: pan-y; justify-content: safe center; }
 @media (max-height: 480px) {
   #start { padding: 10px calc(20px + var(--r)) 10px calc(20px + var(--l)); }
   #start h1 { font-size: 34px; line-height: 1; }
@@ -21,9 +21,6 @@ body.touch button, body.touch .tb, body.touch #mini { -webkit-tap-highlight-colo
   #start button { margin-top: 12px; font-size: 17px; padding: 10px 32px; }
   #start .small { margin: 10px 0 0; }
   #saveNote { margin-top: 4px; min-height: 0; }
-  #card { padding: 12px 24px; }
-  #card p { font-size: 15px; line-height: 1.5; margin-top: 8px; }
-  #card button { margin-top: 14px; padding: 10px 36px; }
 }
 
 /* ---------- ekran üstü bilgiler ---------- */
@@ -33,7 +30,9 @@ body.touch #money { font-size: 20px; }
 body.touch #clock { font-size: 13px; }
 body.touch #wx { font-size: 12px; }
 body.touch #debt { font-size: 11.5px; padding: 2px 6px; }
-/* yatay telefonda taksit yazısı "Telefon" düğmesinin altına girmesin */
+body.touch #rep { font-size: 12px; }
+body.touch #rep span { display: none; }
+/* yatay telefonda borç yazısı "Telefon" düğmesinin altına girmesin */
 @media (orientation: landscape) { body.touch #debt { margin-top: 15px; } }
 body.touch #bag { font-size: 11px; max-width: 150px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-left: auto; }
 body.touch #obj, body.touch #side { max-width: min(250px, 40vw); padding: 6px 10px; }

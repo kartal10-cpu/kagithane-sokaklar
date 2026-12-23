@@ -1,39 +1,34 @@
-// Ana hikaye: bölümler, adımlar, hedefler ve araba takibi.
+// Hikâye işleri: kimden alınır, hangi adımda, hedefler ve araba takibi.
 import { byId } from '../core/utils.js';
-import { isTouch, scene } from '../core/renderer.js';
+import { scene } from '../core/renderer.js';
 import { roadNodes, neighborhoodAt } from '../world/layout.js';
 import { buildingLots, places, shops } from '../world/cityBuild.js';
 import { createCarMesh } from '../world/models.js';
-import { npcs, player, storyState, money } from '../core/state.js';
+import { npcs, player, storyState } from '../core/state.js';
 import { storyFlags, toast } from '../ui/dialogue.js';
 import { findShop } from '../npc/npcs.js';
-import { buildChapter } from './scriptRunner.js';
-// Hikâye metinleri: data/story/. Yeni bölüm eklerken: chapters.json'a kart, aşağıya dosya, defineStory listesine sıra.
-import chapterCards from '../../data/story/chapters.json';
-import chapter1Data from '../../data/story/chapter1.json';
-import chapter2Data from '../../data/story/chapter2.json';
-import chapter3Data from '../../data/story/chapter3.json';
-import chapter4Data from '../../data/story/chapter4.json';
-import chapter5Data from '../../data/story/chapter5.json';
-import chapter6Data from '../../data/story/chapter6.json';
+import { buildQuest } from './scriptRunner.js';
 import {
+  addReputation,
   currentJob,
   soundEffects,
   arriveAtKiosk,
   giveCg,
-  playChapterCutscene,
+  phoneState,
   pitch,
   saveGame,
   sendMsg,
   spawnStoryCar,
   stopConvoy,
-  unlockPointer,
 } from '../game.js';
+
+// Hikâye metinleri: data/story/isler/. Her dosya bir iş; dosyanın adı işin kalıcı adıdır (kayıtta bu yazar).
+const questFiles = import.meta.glob('../../data/story/isler/*.json', { eager: true, import: 'default' });
 
 // ---------------- STORY ----------------
 // step: {d, who|goto|enter|follow|match, tgt()->{x,z}, act()}
 
-export let chapters = [];
+export const quests = {}; // iş adı → { id, no, t, giver, after, rep, gain, pay, invite, steps }
 // Hikâye JSON dosyalarının ({"action": "isim"}) ile çağırdığı, kod gerektiren olaylar ve hedefler.
 const storyActions = {
   advance: () => advanceStory(),
@@ -41,7 +36,7 @@ const storyActions = {
   gokhanCar: () => spawnStoryCar('jilet', "Cengo'nun Doğan'ı"),
   spawnTamerCar: () => spawnTamerCar(),
   removeVan: () => removeVan(),
-  // 1. bölüm: Cengo CG'yi hediye eder, büfede motordan inilir; gece bilinmeyen numaradan mesaj gelir
+  // Açılış: Cengo CG'yi hediye eder, büfede motordan inilir; gece bilinmeyen numaradan mesaj gelir
   giveCg: () => giveCg(),
   arriveAtKiosk: () => arriveAtKiosk(),
   // Cengo'yla beraber sürülen yolun sonu: ikisi de iner
@@ -81,86 +76,27 @@ const storyActions = {
 };
 
 export function defineStory() {
-  // Sıra chapters.json ile aynı olmalı; yeni bölüm hep sona eklenir. "BÖLÜM N" yazısı sıradan üretilir.
-  const data = [
-    chapter1Data,
-    chapter2Data,
-    chapter3Data,
-    chapter4Data,
-    chapter5Data,
-    chapter6Data,
-  ];
-  chapters = data.map((d, i) => buildChapter({ ...chapterCards[i], k: 'BÖLÜM ' + (i + 1) }, d, storyActions));
+  const list = Object.entries(questFiles).map(([path, data]) => ({ id: path.match(/([^/]+)\.json$/)[1], ...data }));
+  for (const q of list.sort((a, b) => a.no - b.no)) quests[q.id] = buildQuest(q, storyActions);
 }
 
-// Bölümün kalıcı adı: araya bölüm eklenince numara kayar ama ad değişmez (telefon mesajları ve sinematikler bunu kullanır).
-export const chapterKey = i => chapters[i] && chapters[i].key || String(i);
+// ---------- işin durumu ----------
+// storyState.quest: elindeki iş (yoksa null: serbestsin) · progress: yarım bırakılan işlerin adımı · finished: bitenler
+export const activeQuest = () => quests[storyState.quest] || null;
 
-// Yazılmış bölümler bitince ch = bölüm sayısı olur ("devamı yakında"). Yeni bölüm eklenince o kayıt kendiliğinden yeni
-// bölümden devam eder.
-export function resumeChapter(ch, ending) {
-  return ending ? chapters.length : Math.min(ch, chapters.length);
+// Sahibinin sana verebileceği iş mi? (önceki işler bitmiş olmalı; itibar yetmese de listede kilitli görünür)
+const isOffered = q => !!q.giver && !storyState.finished[q.id] && storyState.quest !== q.id &&
+  (q.after || []).every(id => storyState.finished[id]);
+export const questUnlocked = q => (storyFlags.itibar || 0) >= (q.rep || 0);
+export const offeredQuests = () => Object.values(quests).filter(isOffered);
+
+// Yarım bırakılan işe hem sahibinden hem sıradaki kişiden devam edilir.
+export function questsOf(npcId) {
+  return offeredQuests().filter(q => {
+    const at = storyState.progress[q.id];
+    return q.giver === npcId || at !== undefined && q.steps[at].who === npcId;
+  });
 }
-
-let doneCardPending = false; // bölüm bitti, "tamamlandı" kartı birazdan açılacak
-
-export function advanceStory() {
-  const ch = chapters[storyState.ch];
-  storyState.st++;
-  if (storyState.st >= ch.steps.length) {
-    storyState.ch++;
-    storyState.st = 0;
-    storyState.free = true; // yeni bölüm kendiliğinden başlamaz, oyuncu isteyince başlar
-    const done = storyState.ch - 1;
-    doneCardPending = true;
-    setTimeout(() => chapterDoneCard(done), 600);
-    saveGame();
-    updateObjective();
-    return;
-  }
-  const st = ch.steps[storyState.st];
-  if (st.onStart) st.onStart();
-  updateObjective();
-  saveGame();
-}
-
-// Bir bölüm bitince gösterilen ara ekran: "Bölüm 1 tamamlandı". Sonra oyuncu serbest kalır.
-function chapterDoneCard(i) {
-  doneCardPending = false;
-  const c = chapters[i];
-  soundEffects.sting();
-  byId('cK').textContent = c.k + ' TAMAMLANDI';
-  byId('cH').textContent = c.t;
-  byId('cP').textContent = 'Cebinde ' + money + ' ₺ var. Mahalle senin, takıl kafana göre. ' + (
-    i + 1 < chapters.length ? 'Hikâyeye devam: ' + storyKeyHint() + '.' : 'Yeni bölümler yakında.'
-  );
-  byId('card').style.display = 'flex';
-  unlockPointer();
-  byId('cB').onclick = () => {
-    byId('card').style.display = 'none';
-  };
-}
-
-export function chapterCard(i) {
-  const c = chapters[i];
-  soundEffects.sting();
-  byId('cK').textContent = c.k;
-  byId('cH').textContent = c.t;
-  byId('cP').textContent = c.p;
-  byId('card').style.display = 'flex';
-  unlockPointer();
-  byId('cB').onclick = () => {
-    byId('card').style.display = 'none';
-    if (c.on) c.on();
-    updateObjective();
-    playChapterCutscene(i);
-  };
-}
-
-// ---------- serbest gezme ----------
-// Oyuncu istediği an hikâyeyi bırakır, istediği an kaldığı yerden sürdürür. Serbestken currentStep() boş döner:
-// işaret, ok, görev konuşması çıkmaz; taksit günü de işlemez (debt.js).
-const storyKeyHint = () => isTouch ? 'telefonda Görevler' : 'J tuşu ya da telefonda Görevler';
 
 // Yarım bırakılamayan adımlar: Cengo'yla sürüş, araba takibi, maç, süreli görev.
 function busyStep() {
@@ -168,47 +104,73 @@ function busyStep() {
   return !!st && !!(st.motos || st.follow || st.match || st.limit);
 }
 
-export function toggleStory() {
-  if (doneCardPending) return;
-  if (!chapters[storyState.ch]) {
-    toast('Yeni bölümler yakında', 'Şimdilik mahalle senin');
-    return;
+export function pauseQuest() {
+  const q = activeQuest();
+  if (!q) return true;
+  if (busyStep()) {
+    toast('Önce şu işi bitir', currentStep().d);
+    return false;
   }
-  if (!storyState.free && busyStep()) {
-    toast('Önce şu işi bitir', 'Sonra serbestsin');
-    return;
-  }
-  storyState.free = !storyState.free;
+  storyState.progress[q.id] = storyState.st;
+  storyState.quest = null;
   updateObjective();
-  if (storyState.free) toast('Serbestsin', 'Hikâyeye dönmek için: ' + storyKeyHint());
-  else if (storyState.st === 0) chapterCard(storyState.ch);
-  else toast('Hikâyeye döndün', currentStep().d);
+  saveGame();
+  return true;
+}
+
+// İşe başlar ya da yarım kalan işe döner. npcId: konuştuğun kişi; sıradaki adım onunsa konuşma hemen açılır.
+export function startQuest(id, npcId) {
+  if (!pauseQuest()) return;
+  storyState.quest = id;
+  storyState.st = storyState.progress[id] || 0;
+  delete storyState.progress[id];
+  beginStep();
+  const st = currentStep();
+  if (npcId && st.who === npcId) st.act();
+}
+
+function beginStep() {
+  const st = currentStep();
+  if (st.onStart) st.onStart();
+  const key = storyState.quest + '.' + storyState.st;
+  if (st.msg && !phoneState.sent[key]) {
+    phoneState.sent[key] = true;
+    st.msg.forEach((m, i) => setTimeout(() => sendMsg(...m), 900 + i * 5200));
+  }
+  updateObjective();
+  saveGame();
+}
+
+export function advanceStory() {
+  const q = activeQuest();
+  storyState.st++;
+  if (storyState.st < q.steps.length) {
+    beginStep();
+    return;
+  }
+  storyState.finished[q.id] = true;
+  storyState.quest = null;
+  storyState.st = 0;
+  if (q.giver) {
+    soundEffects.sting();
+    toast('İş tamam: ' + q.t, '+' + q.gain + ' itibar');
+  }
+  addReputation(q.gain);
+  updateObjective();
   saveGame();
 }
 
 export function currentStep() {
-  if (storyState.free) return undefined;
-  const c = chapters[storyState.ch];
-  return c && c.steps[storyState.st];
+  const q = activeQuest();
+  return q ? q.steps[storyState.st] : undefined;
 }
 
+// Sol üstteki kutu: elindeki hikâye işi, yoksa dükkân işi, o da yoksa serbest.
 export function updateObjective() {
-  const c = chapters[storyState.ch];
-  if (!c) {
-    byId('oT').textContent = 'DEVAMI YAKINDA';
-    byId('oD').textContent = 'Takıl kafana göre.';
-    byId('oX').textContent = '';
-    return;
-  }
-  if (storyState.free) {
-    byId('oT').textContent = 'SERBEST';
-    byId('oD').textContent = 'Hikâye: ' + (isTouch ? 'telefon › Görevler' : 'J');
-    byId('oX').textContent = '';
-    return;
-  }
-  const st = c.steps[storyState.st];
-  byId('oT').textContent = c.k + ' · ' + c.t;
-  byId('oD').textContent = st.d;
+  const q = activeQuest();
+  byId('oT').textContent = q ? q.t : currentJob ? currentJob.t : 'SERBEST';
+  byId('oD').textContent = q ? q.steps[storyState.st].d : currentJob ? currentJob.to.d : 'İş için ! olan yerlere uğra.';
+  if (!q && !currentJob) byId('oX').textContent = '';
 }
 
 export function stepTarget() {

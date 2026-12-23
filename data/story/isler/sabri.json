@@ -1,0 +1,71 @@
+{
+  "no": 5,
+  "t": "Sabri'nin senedi",
+  "giver": "kadir",
+  "after": [
+    "cekirdek"
+  ],
+  "gain": 2,
+  "invite": [
+    "bilinmeyen",
+    "Emekliler Kahvesi. Çay benden. Gel."
+  ],
+  "steps": [
+    {
+      "d": "Mesajı atan seni bekliyor: Emekliler Kahvesi.",
+      "who": "kadir",
+      "speaker": "Makbuz Sabri",
+      "lines": [
+        "Otur Burak Bey. Mesajı ben attım. Bana Makbuz Sabri derler.",
+        "Yusuf benden beş bin lira aldı. Kefili sensin. Bak, imzan.",
+        {
+          "who": "Burak",
+          "t": "(Yusuf görüşte bir kâğıt uzatmıştı. \"Formalite\" demişti.)"
+        },
+        "Yusuf yok. O yoksa sen varsın.",
+        {
+          "t": "Parça parça getir, fark etmez. Yeter ki getir.",
+          "choices": [
+            {
+              "t": "\"İmza benimse borç da benim.\"",
+              "effects": {
+                "flags": {
+                  "sabriSaygi": true
+                }
+              },
+              "then": [
+                "Adam gibi adam."
+              ]
+            },
+            {
+              "t": "\"Yusuf'u bulursam bu iş biter mi?\"",
+              "effects": {
+                "flags": {
+                  "okanSoz": true
+                }
+              },
+              "then": [
+                "Bulursan iki kişi ödersiniz."
+              ]
+            },
+            {
+              "t": "\"Ödemezsem ne olur?\"",
+              "effects": {
+                "flags": {
+                  "sabriInat": true
+                }
+              },
+              "then": [
+                "Ödersin. Herkes öder, ben beklemeyi bilirim."
+              ]
+            }
+          ]
+        },
+        "Acelem yok. Ama unutmam. Çay benden."
+      ],
+      "after": [
+        "advance"
+      ]
+    }
+  ]
+}

@@ -10,20 +10,22 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 
 ## Projenin durumu (Aralık 2026)
 - Repo: github.com/kartal10-cpu/kagithane-sokaklar (herkese açık). Canlı oyun: https://kartal10-cpu.github.io/kagithane-sokaklar/
-- Hikâye baştan yazılıyor: 15 bölümün 1–6'sı hazır, 7–15 sırada (plan: `data/story/TASLAK.md`). İlk 6 bölüm 22 Aralık 2026'da yayınlandı (Kartal istedi), 6. bölümden sonra "DEVAMI YAKINDA" yazar; yeni bölümler hazır oldukça eklenir.
-- Yan görevler, işler (kurye, garsonluk) ve mini oyunlar çalışıyor.
+- **Bölüm yok (Kartal, 23 Aralık 2026):** oyuncu dükkânlara ve kişilere gidip iş alır, para ve itibar kazanır. Eski 6 bölüm 11 ayrı işe dönüştü (`data/story/isler/`), yeni işler eklendikçe büyür (plan: `data/story/TASLAK.md`).
+- Günlük dükkân işleri, tag, kurye, garsonluk, yan görevler ve mini oyunlar çalışıyor.
 - Vite + Three.js. Kod `src/` altında klasörlere bölünmüş; hikâye metinleri `data/story/` altında JSON dosyalarında.
 - İnsanlar kendi yaptığımız çizgi film modelleri, araçlar gerçek modeller, apartmanlar kodla çiziliyor.
 - Kayıt tarayıcıda (`localStorage`) tutuluyor; dosyaya indirilip geri yüklenebiliyor.
 
 ## Alınmış kararlar
 - Oyun web'de kalacak, Three.js ile devam edecek. Motor değişmeyecek.
-- **2. oyun olmayacak** (Kartal, Aralık 2026). Hikâye bu oyunda 15 bölümde bitecek; devam kodu sistemi koddan çıkarıldı. (Eski karar "önce sadece Bölüm 1" yerine artık yeni bölümler tek tek ekleniyor.)
-- **Ana karakter Burak** (Kartal, Aralık 2026): beş yıl sonra hapisten çıkar, evde tek yaşar, annesi ve kardeşi yok. Görünüşü hırt: keko tıraşı, Cengo gibi şeritli eşofman takımı. 1. bölüm Kartal'ın kendi senaryosu.
-- **İdare – Nurtepe kavgası (Kartal, Aralık 2026; "savaş" denmez):** Burak'ın evi İdare'de, mahallenin abisi Sedat Abi, Nurtepe çetesinin başı Gökhan. Hamidiye'nin adı İdare, eski İdare'nin adı Telsizler oldu.
-- **Kayıp arkadaşın adı Yusuf; herkes racon keser gibi konuşur; Nurtepeliler geri adım atmaz (Kartal, Aralık 2026).** Cengo, Burak'ı cezaevinden iki CG ile alır, birini hediye eder; hediye CG'nin 2.000 ₺ borcu Nurtepeli tefeci Haydar'a, süre bir hafta (Cengo'nun kendi CG'si borçsuz). Yusuf'un motoru Burak'a verilmez, Rıfat Usta'da kalır. Nurtepe'de ve İdare'de köşe başını tutan eşofmanlı gençler var.
-- **Kısa konuşma ve serbest gezme (Kartal, Aralık 2026):** konuşmalar kısa ve sokak ağzı ("iki gözüm", "yeğenim"; kurallar `data/story/README.md`). Oyun hikâyeyi zorlamaz: her bölümden sonra oyuncu serbest kalır, J tuşu ya da telefonda Görevler ile hikâyeye döner ya da bırakır. Serbestken taksit günü işlemez.
-- **Şehirden kalkanlar (Kartal, Aralık 2026):** otobüs, dolmuş, metro, taksi, bisiklet, Gülbahçe, Harmantepe, Şişli, Kuştepe, Beşiktaş, Telsizler (yerinde cezaevi var), sular (dere yeşil park, havuz çiçeklik oldu). Dükkânlar sadece on tür: bakkal, market, berber, kahvehane, çaycı, tamirci (tek: Rıfat Usta), modifiyeci, marketli benzinlik, kıyafetçi, kuyumcu.
+- **2. oyun olmayacak; 15 bölümlük hikâyeden de vazgeçildi (Kartal, Aralık 2026).** Oyun Hırt Simulator düzeninde: iş bul, kazan, büyü. Sadece düzeni örnek alınır; onun adları, kişileri ve cümleleri kullanılmaz.
+- **Günlük işler (Kartal, 23 Aralık 2026):** işler her sabah yenilenir. Motorla tag (yolcu taşıma) günde en çok 5 kişi. Borçlar (Sabri 5.000, Haydar 2.000) zorlamaz: süresi yok, araca el konmaz.
+- **Ana karakter Burak** (Kartal, Aralık 2026): beş yıl sonra hapisten çıkar, evde tek yaşar, annesi ve kardeşi yok. Görünüşü hırt: keko tıraşı, Cengo gibi şeritli eşofman takımı. Açılış Kartal'ın kendi senaryosu.
+- **İdare – Nurtepe kavgası (Kartal, Aralık 2026; "savaş" denmez):** Burak'ın evi İdare'de, mahallenin abisi Sedat Abi, Nurtepe çetesinin başı Gökhan. Telsizler İdare'ye, Ortabayır Nurtepe'ye katıldı; Nurtepe haritada kırmızı.
+- **Kayıp arkadaşın adı Yusuf; herkes racon keser gibi konuşur; Nurtepeliler geri adım atmaz (Kartal, Aralık 2026).** Cengo, Burak'ı cezaevinden iki CG ile alır, birini hediye eder; hediye CG'nin 2.000 ₺ borcu Nurtepeli tefeci Haydar'a (Cengo'nun kendi CG'si borçsuz). Yusuf'un motoru Burak'a verilmez, Rıfat Usta'da kalır. Nurtepe'de ve İdare'de sabah akşam mahalleyi kollayan eşofmanlı gruplar var.
+- **Kısa konuşma ve serbest gezme (Kartal, Aralık 2026):** konuşmalar kısa ve sokak ağzı ("iki gözüm", "yeğenim"; kurallar `data/story/README.md`). Oyun hiçbir işi zorlamaz: açılıştan sonra oyuncu serbesttir, alınan iş telefondaki Görevler'den bırakılabilir.
+- **Dükkânlar yan yana durmaz, haritaya dağınıktır. Telefonda harita, banka, radyo, araçlarım, cüzdan, ayarlar ve profil yok (Kartal, Aralık 2026).** Harita M tuşunda, radyo araçta R tuşunda, ayarlar menüde.
+- **Şehirden kalkanlar (Kartal, Aralık 2026):** otobüs, dolmuş, metro, taksi, bisiklet, Gülbahçe, Harmantepe, Şişli, Kuştepe, Beşiktaş, sular (dere yeşil park, havuz çiçeklik oldu). Dükkânlar sadece on tür: bakkal, market, berber, kahvehane, çaycı, tamirci (tek: Rıfat Usta), modifiyeci, marketli benzinlik, kıyafetçi, kuyumcu.
 - Şimdilik backend ya da veritabanı yok. İleride bulut kaydı gerekirse Supabase kullanılacak, ama şimdi değil.
 - Her hafta oynanabilir yeni bir sürüm yayınlanacak.
 

@@ -3,13 +3,9 @@ import { reportError } from '../core/errors.js';
 import { places } from '../world/cityBuild.js';
 import { bag, player, storyState, clockMinutes, money, setClockMinutes, setMoney } from '../core/state.js';
 import { addMoney, updateBagText, toast } from '../ui/dialogue.js';
-import {
-  chapterCard,
-  chapters,
-  currentStep,
-  resumeChapter,
-  updateObjective,
-} from '../story/story.js';
+import { currentStep, quests, updateObjective } from '../story/story.js';
+import { currentJob, setCurrentJob } from './jobs.js';
+import { oldChapterToQuests } from './oldChapters.js';
 import {
   bank,
   sideQuestFlags,
@@ -28,6 +24,7 @@ import {
   addOwned,
   assignWaypoint,
   updateBadge,
+  updateReputationText,
   buildTeaStand,
   findCurbSpot,
   radioStation,
@@ -42,7 +39,7 @@ import {
 // ---------------- save / load ----------------
 // Kayıt sürümü. Kaydın biçimini değiştirdiğinde (bir alanın adı ya da anlamı değişirse) bu sayıyı
 // bir artır ve aşağıdaki saveMigrations listesine eski kaydı yeni biçime çeviren bir adım ekle.
-export const SAVE_VERSION = 15;
+export const SAVE_VERSION = 17;
 // saveMigrations[n]: sürüm n olan kaydı sürüm n+1'e çevirir.
 // Sürüm numarası olmayan kayıtlar (bu sistemden önceki kayıtlar) sürüm 0 sayılır.
 const saveMigrations = [
@@ -223,6 +220,21 @@ const saveMigrations = [
     if (!look.hs || look.hs === 'short') look.hs = 'keko';
     return data;
   },
+  // 15 → 16: gardiyanla vedalaşma adımı kalktı, dükkânlar haritaya dağıldı, telefondaki banka kalktı (hesaptaki para cebe
+  // geçer, kredi borcu ondan düşülür, faturalar silinir).
+  data => {
+    if (data.ch === 0 && data.st > 0) data.st--;
+    data.npcPos = {};
+    data.wp = null;
+    const old = data.ex && data.ex.bank;
+    if (old) {
+      data.money = Math.max(0, data.money + Math.max(0, (old.acct || 0) - (old.loan || 0)));
+      Object.assign(old, { acct: 0, loan: 0, bills: [] });
+    }
+    return data;
+  },
+  // 16 → 17: bölümler kalktı, hikâye tek tek alınan işlere bölündü; taksit yerine istenince ödenen borç geldi.
+  data => oldChapterToQuests(data),
 ];
 
 // Eski bir kaydı bugünkü biçime getirir.
@@ -245,13 +257,13 @@ export function migrateSave(data) {
 export function saveSnapshot() {
   return {
     v: SAVE_VERSION,
-    ch: storyState.ch,
+    quest: storyState.quest,
     st: storyState.st,
-    free: storyState.free,
+    progress: storyState.progress,
+    finished: storyState.finished,
+    daily: storyState.daily,
+    job: currentJob,
     f: storyState.f,
-    done: storyState.done,
-    sig: storyState.sig,
-    ending: storyState.ending,
     money,
     x: player.inside ? (player.inside === 'home' ? places.home.x : player.inside.x) : player.x,
     z: player.inside ? (player.inside === 'home' ? places.home.z : player.inside.z) : player.z,
@@ -307,17 +319,17 @@ export function saveGame() {
 export function loadGame(d) {
   if (!d) return;
   d = migrateSave(d);
-  storyState.ch = resumeChapter(d.ch, d.ending);
-  storyState.st = d.st;
-  storyState.free = !!d.free;
+  storyState.quest = quests[d.quest] ? d.quest : null;
+  storyState.st = storyState.quest ? d.st : 0;
+  storyState.progress = d.progress || {};
+  storyState.finished = d.finished || {};
+  storyState.daily = d.daily || null;
+  setCurrentJob(d.job || null);
   Object.assign(storyState.f, d.f || {});
-  storyState.done = d.done || {};
-  storyState.sig = d.sig || {};
-  storyState.ending = d.ending || null;
   setMoney(d.money);
   if (d.x == null) {
     // hikâyenin en başındaki kayıt cezaevi kapısından, diğerleri evin önünden başlar
-    const spot = storyState.ch === 0 && storyState.st <= 1 ? places.prison : places.home;
+    const spot = storyState.quest === 'acilis' && storyState.st === 0 ? places.prison : places.home;
     player.x = spot.x;
     player.z = spot.z;
   } else {
@@ -410,10 +422,7 @@ export function loadGame(d) {
   }
   updateBadge();
   updateObjective();
-  // Bölümün ilk adımında kalmış kayıt: bölüm kartı yeniden açılır ki bölüm başında olması gerekenler (saat, karakter yerleri) olsun
-  if (storyState.st === 0 && !storyState.free && storyState.ch < chapters.length) {
-    setTimeout(() => chapterCard(storyState.ch), 800);
-  }
+  updateReputationText();
 }
 
 {

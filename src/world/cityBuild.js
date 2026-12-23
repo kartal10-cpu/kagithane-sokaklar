@@ -4,7 +4,22 @@ import { linearColor, seededRandom, seededPick, seededInt, seededRange } from '.
 import { camera, scene } from '../core/renderer.js';
 import { facadeTextures, materials, textures } from './textures.js';
 import { GeometryBuilder, whiteColor } from './geometry.js';
-import { cityBlocks, districtInfo, mainRoadWidth, districtEdgesZ, PITCH_CELL, roadNodes, roads, stripX, sidewalkWidth, cityScale, cityBounds, cityX, cityZ, STRIP_HALF } from './layout.js';
+import {
+  cellAt,
+  cityBlocks,
+  districtInfo,
+  mainRoadWidth,
+  districtEdgesZ,
+  PITCH_CELL,
+  roadNodes,
+  roads,
+  stripX,
+  sidewalkWidth,
+  cityBounds,
+  cityX,
+  cityZ,
+  STRIP_HALF,
+} from './layout.js';
 import { businessList, businessTypes } from './businesses.js';
 import { ChunkedInstances, addSplitByArea } from './chunkedInstances.js';
 import { apartmentFacadeVariants, railMaterial, paneMaterial, flagMaterial } from './apartmentFacades.js';
@@ -405,46 +420,41 @@ export function lotFront(l) {
   }
 }
 
+// Dükkân yeri eskiden zarla seçilirdi. Şehrin geri kalanı kaymasın diye aynı sayıda zar yine atılır.
+function rollOldShopDice(free) {
+  const fixed = ['sukru', 'cinaralti', 'yasar', 'derya', 'kuyumcu', 'rifat', 'sanayicay', 'jilet', 'mahmarket'];
+  const taken = {};
+  for (const [id, , , dist] of businessList) {
+    taken[dist] ||= 0;
+    const rolls = fixed.includes(id) ? 0 : free.filter(l => l.d === dist).length - taken[dist];
+    for (let k = 0; k < rolls; k++) seededRandom();
+    taken[dist]++;
+  }
+}
+
 export function placeBusinesses() {
-  // Hikâye dükkânlarının tercih ettiği yerler (ilk şehrin ölçüsünde yazılı, cityScale ile küçültülür).
-  const pref = Object.fromEntries(Object.entries({
-      sukru: [300, 190],
-      cinaralti: [-240, 60],
-      yasar: [-120, -230],
-      derya: [30, -230],
-      kuyumcu: [100, 250],
-      rifat: [620, -40],
-      sanayicay: [600, -120],
-      jilet: [-560, 310],
-      mahmarket: [660, 340],
-      home: [-240, -70],
-    }).map(([k, [x, z]]) => [k, [cityX(x), cityZ(z)]]));
+  const homeSpot = [cityX(-240), cityZ(-70)];
   const free = buildingLots.filter(l => lotFront(l).w >= 8);
   const used = new Set();
-  const placed = [];
-  const choose = (id, type, dist, near) => {
-    let best = null, bs = 1e9;
+  const placed = [{ x: homeSpot[0], z: homeSpot[1] }];
+  rollOldShopDice(free);
+  // Kartal'ın isteği: dükkânlar yan yana durmasın. Her dükkân kendi karesinde, öbürlerinden en uzak yere kurulur.
+  const choose = ([ci, cj]) => {
+    let best = null, bestGap = -1;
     for (const l of free) {
       if (used.has(l)) continue;
-      if (l.d !== dist && !(dist === 'carsi' && l.d === 'carsi')) continue;
-      const f = lotFront(l);
-      if (type === 'benzin' && !l.corner) continue;
-      let s = near ? Math.hypot(f.x - near[0], f.z - near[1]) : seededRange(0, cityScale(400));
-      for (const p of placed) {
-        const d = Math.hypot(p.x - f.x, p.z - f.z);
-        if (d < 14) s += 1000;
-        if (p.type === type && d < cityScale(160)) s += 500;
-      }
-      if (type === 'bakkal' && l.corner) s -= 60;
-      if (s < bs) {
-        bs = s;
+      const [i, j] = cellAt((l.x0 + l.x1) / 2, (l.z0 + l.z1) / 2);
+      if (i !== ci || j !== cj) continue;
+      const f = lotFront(l), gap = Math.min(...placed.map(p => Math.hypot(p.x - f.x, p.z - f.z)));
+      if (gap > bestGap) {
+        bestGap = gap;
         best = l;
       }
     }
     return best;
   };
-  for (const [id, name, type, dist] of businessList) {
-    const l = choose(id, type, dist, pref[id]);
+  for (const [id, name, type, dist, cell] of businessList) {
+    const l = choose(cell);
     if (!l) continue;
     used.add(l);
     const f = lotFront(l);
@@ -474,7 +484,7 @@ export function placeBusinesses() {
     for (const l of free) {
       if (used.has(l) || l.d !== 'dere') continue;
       const f = lotFront(l);
-      const s = Math.hypot(f.x - pref.home[0], f.z - pref.home[1]);
+      const s = Math.hypot(f.x - homeSpot[0], f.z - homeSpot[1]);
       if (s < bs) {
         bs = s;
         best = l;
@@ -496,8 +506,8 @@ export function placeBusinesses() {
   }
   // gas stations: 2 corner lots on main roads
   const gs = [
-    ['Yol Akaryakıt ve Market', [cityX(-200), cityZ(200)]],
-    ['Kent Petrol ve Market', [cityX(520), cityZ(-160)]],
+    ['Yol Benzinlik', [cityX(-200), cityZ(200)]],
+    ['Kent Benzinlik', [cityX(520), cityZ(-160)]],
   ];
   for (const [n, near] of gs) {
     let bb = null, bs = 1e9;
@@ -553,7 +563,7 @@ export function placeBusinesses() {
     best.shop = S;
     shops.push(S);
   }
-  // Mahallenin girişi (Ortabayır, güneydeki ana yol): Minik Ali burada durur, 3. bölümde Yusuf'un notu burada bulunur
+  // Nurtepe'nin girişi ( güneydeki ana yol): Minik Ali burada durur, motor işinde Yusuf'un notu burada bulunur
   places.start = { x: stripX + 26, z: cityBounds.z1 - mainRoadWidth / 2 - 1.5 };
 }
 

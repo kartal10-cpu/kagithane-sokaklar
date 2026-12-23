@@ -1,0 +1,217 @@
+{
+  "no": 1,
+  "t": "Beş yıl sonra",
+  "gain": 3,
+  "steps": [
+    {
+      "d": "Cengo kapıda. Yanına git, konuş.",
+      "who": "cengo",
+      "speaker": "Cengo",
+      "lines": [
+        "İki gözüm! Hoş geldin lan!",
+        {
+          "t": "Gel bir sarılayım. Ağlamıyorum, gözüme toz kaçtı.",
+          "choices": [
+            {
+              "t": "\"Beş sene bekledin. Unutmam.\"",
+              "effects": {
+                "flags": {
+                  "cengo": 1
+                }
+              },
+              "then": [
+                "Kardeş beklenir oğlum, ne sandın."
+              ]
+            },
+            {
+              "t": "\"Ağlama lan, gardiyan bakıyor.\"",
+              "then": [
+                "Baksın. Beş sene sana baktı, biraz da bana baksın."
+              ]
+            }
+          ]
+        },
+        "Şu iki CG'yi gördün mü? Öndeki senin. Hediyem.",
+        {
+          "who": "Burak",
+          "t": "Parayı nereden buldun lan?",
+          "choices": [
+            {
+              "t": "\"Gözüme bak. Nereden?\"",
+              "effects": {
+                "flags": {
+                  "cgSordun": true
+                }
+              },
+              "then": [
+                "(Gözünü kaçırdı.) Hediyenin fiyatı sorulmaz iki gözüm."
+              ]
+            },
+            {
+              "t": "\"Eyvallah kardeşim.\"",
+              "then": [
+                "Lafı mı olur. (Sesi biraz kısıldı.)"
+              ]
+            }
+          ]
+        },
+        "Atla, sen önden git. Büfede tost yiyelim."
+      ],
+      "after": [
+        {
+          "action": "giveCg"
+        },
+        "advance"
+      ],
+      "motos": "gate"
+    },
+    {
+      "d": "CG'ye bin (F), büfeye sür. İn, tezgâha yürü.",
+      "goto": {
+        "place": "bufe"
+      },
+      "r": 2.6,
+      "before": [
+        {
+          "action": "arriveAtKiosk"
+        }
+      ],
+      "speaker": "Büfeci",
+      "lines": [
+        "Burak! Hoş geldin aslanım. Tostlar benden.",
+        {
+          "who": "",
+          "t": "(İki tost, iki ayran. Beş yıldır böyle tost yemedin.)",
+          "effects": {
+            "item": "Tost"
+          }
+        },
+        {
+          "who": "Burak",
+          "t": "Mahallede ne var ne yok?"
+        },
+        {
+          "who": "Cengo",
+          "t": "Herkes yerinde. Ben de dürümcü oldum, tabelada yüzüm var."
+        },
+        {
+          "who": "Burak",
+          "t": "Başka?",
+          "choices": [
+            {
+              "t": "\"Yusuf nerede?\"",
+              "effects": {
+                "flags": {
+                  "okanSordun": true
+                }
+              },
+              "then": [
+                {
+                  "who": "Cengo",
+                  "t": "(Ayranını karıştırdı.) Onu akşam konuşalım iki gözüm."
+                }
+              ]
+            },
+            {
+              "t": "\"Dur, önce tostumu yiyeyim.\"",
+              "then": [
+                {
+                  "who": "Cengo",
+                  "t": "Hah, işte benim Burak'ım."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "who": "Cengo",
+          "t": "Karşısı Nurtepe. Sakın tek girme. Kavgalıyız."
+        },
+        {
+          "who": "Cengo",
+          "t": "Başlarında Gökhan var. Hırt herif, ama sözünün eri."
+        },
+        {
+          "who": "Cengo",
+          "t": "Hadi kahveye. Bilo seni görünce düşüp bayılacak."
+        }
+      ],
+      "after": [
+        "advance"
+      ],
+      "motos": "ride"
+    },
+    {
+      "d": "Cengo'yla Çınaraltı Kahvesi'ne sür, Bilo ile konuş.",
+      "who": "bilo",
+      "speaker": "Bilo",
+      "lines": [
+        "Lan! Moruk! Sen misin?",
+        {
+          "who": "Burak",
+          "t": "Benim Bilo. Sandalyem duruyor mu?"
+        },
+        "Duruyor! Oturanı kaldırdım, iki kere dayak yedim. Bak, bıyık da bıraktım.",
+        {
+          "who": "Hakan Abi",
+          "t": "Hoş geldin yeğenim. Çayın hazır."
+        },
+        {
+          "who": "Hakan Abi",
+          "t": "Burada geçmişin hesabı sorulmaz. İç çayını.",
+          "choices": [
+            {
+              "t": "\"Sağ ol abi. Temiz yaşayacağım.\"",
+              "effects": {
+                "flags": {
+                  "itibar": 1
+                }
+              },
+              "then": [
+                {
+                  "who": "Hakan Abi",
+                  "t": "Aferin yeğenim."
+                }
+              ]
+            },
+            {
+              "t": "\"Hesabı ben soracağım abi.\"",
+              "then": [
+                {
+                  "who": "Hakan Abi",
+                  "t": "Sorarsın. Önce çayını iç."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "who": "Cengo",
+          "t": "Al, evinin anahtarı. Beş sene boynumda taşıdım.",
+          "effects": {
+            "item": "Ev anahtarı"
+          }
+        },
+        {
+          "who": "Cengo",
+          "t": "Eve geçmeden Sedat Abi'nin elini sık. Ayıp olmasın."
+        }
+      ],
+      "after": [
+        "advance",
+        {
+          "toast": [
+            "Artık serbestsin",
+            "Haritada ! olan yerlerde iş var"
+          ]
+        }
+      ],
+      "motos": "ride",
+      "before": [
+        {
+          "action": "stopConvoy"
+        }
+      ]
+    }
+  ]
+}

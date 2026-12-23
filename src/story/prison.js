@@ -1,9 +1,9 @@
-// 1. bölümün açılışı: Telsizler'in yerindeki cezaevi kapısı, yol kenarındaki büfe ve Cengo'nun getirdiği iki CG.
+// Oyunun açılışı: cezaevi kapısı, yol kenarındaki büfe ve Cengo'nun getirdiği iki CG.
 import * as THREE from 'three';
 import { linearColor } from '../core/utils.js';
 import { scene } from '../core/renderer.js';
 import { npcs, player, parkedCars } from '../core/state.js';
-import { cityBounds, cityBlocks, districtEdgesX, mainRoadWidth, sidewalkWidth } from '../world/layout.js';
+import { cityBounds, cityBlocks, districtEdgesX, mainRoadWidth, ontoSidewalk, sidewalkWidth } from '../world/layout.js';
 import { addOwned, findCurbSpot } from '../vehicles/ownership.js';
 import { createMotoMesh } from '../vehicles/vehicleModels.js';
 import { addCollider, places, signTexture } from '../world/cityBuild.js';
@@ -141,7 +141,7 @@ export function prisonTick(dt) {
   followPlayer(dt);
   // oyuncu gideceği yerde motordan indiyse Cengo da yanaşıp iner, konuşmayı ayakta bekler
   const t = stepTarget();
-  if (st.who && !player.car && ride.v < 1 && t && Math.hypot(t.x - player.x, t.z - player.z) < DISMOUNT) stopConvoy();
+  if ((st.who || st.goto) && !player.car && ride.v < 1 && t && Math.hypot(t.x - player.x, t.z - player.z) < DISMOUNT) stopConvoy();
 }
 
 // Cengo hediyeyi verir: öndeki CG oyuncunun olur, Cengo kendi motoruna biner.
@@ -201,6 +201,7 @@ export function stopConvoy(spot) {
   if (player.car) {
     player.car.v = 0;
     enterOrExitCar();
+    [player.x, player.z] = ontoSidewalk(player.x, player.z);
   }
   arrivedStep = currentStep();
   npcs.cengo.m.visible = true;
@@ -222,5 +223,6 @@ function standBesideMoto(c) {
 
 export function arriveAtKiosk() {
   stopConvoy({ x: places.bufe.x + 3, z: places.bufe.z + .6, h: Math.PI / 2 });
-  setNpcPosition('cengo', places.bufe.x, places.bufe.z);
+  setNpcPosition('cengo', places.bufe.x + 1.3, places.bufe.z);
+  player.h = 0; // tezgâha (güneye) bakar
 }

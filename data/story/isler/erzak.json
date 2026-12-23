@@ -1,0 +1,82 @@
+{
+  "no": 7,
+  "t": "Gülsüm Teyze'nin kolisi",
+  "giver": "sukru",
+  "after": [
+    "cay"
+  ],
+  "gain": 3,
+  "pay": 250,
+  "invite": [
+    "sukru",
+    "Yeğenim, bir koli var. Kolu sağlam adam lazım."
+  ],
+  "steps": [
+    {
+      "d": "Bakkal Şükrü'den koliyi al.",
+      "who": "sukru",
+      "speaker": "Bakkal Şükrü",
+      "lines": [
+        "Gel yeğenim. Gülsüm Teyze'ye bir koli gidecek.",
+        "İki yüz lira, peşin. Kimseye deme, herkes ister.",
+        {
+          "who": "",
+          "t": "(Koliyi kucakladın. Nohut değil taş sanki.)",
+          "effects": {
+            "money": 200,
+            "item": [
+              "Gülsüm Teyze'nin kolisi",
+              1
+            ]
+          }
+        }
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Koliyi Gülsüm Teyze'ye götür (Lale Apartmanı'nın önü).",
+      "who": "gulsum",
+      "speaker": "Gülsüm Teyze",
+      "lines": [
+        {
+          "effects": {
+            "item": [
+              "Gülsüm Teyze'nin kolisi",
+              -1
+            ]
+          }
+        },
+        "Ellerin dert görmesin kuzum. Dolmayı yedin mi?",
+        {
+          "t": "Otur hele. Dedikodu var mı?",
+          "choices": [
+            {
+              "t": "\"Yusuf'un yarım bıyığı Yaşar'daymış.\"",
+              "effects": {
+                "money": 50,
+                "flags": {
+                  "itibar": 1
+                }
+              },
+              "then": [
+                "Kavanozda mı? Ay bu bana bir hafta yeter! Al şu elli lirayı."
+              ]
+            },
+            {
+              "t": "\"Ben laf taşımam teyzem.\"",
+              "then": [
+                "Aferin kuzum. Sınadım seni."
+              ]
+            }
+          ]
+        },
+        "Yusuf o gece motorunu ite ite sanayiye götürdü. Ağlıyordu çocuk."
+      ],
+      "after": [
+        "advance"
+      ]
+    }
+  ]
+}

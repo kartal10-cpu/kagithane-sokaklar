@@ -1,20 +1,18 @@
-// Mahalleyi tutan gençler: Nurtepe'nin ve İdare'nin köşe başlarında eşofmanlı üçer kişi bekler.
+// Mahalleyi tutan gençler: Nurtepe'nin ve İdare'nin köşe başlarında dörder kişi, sabah akşam mahalleyi kollar.
 // Yanlarına yaklaşınca laf atarlar, E ile konuşulur. "Yaya" listesindedirler ama yürümezler (custom: true).
 import * as THREE from 'three';
 import { linearColor, randomPick } from '../core/utils.js';
-import { cityBlocks, neighborhoodAt, roadEdges, sidewalkWidth } from '../world/layout.js';
+import { cityBlocks, roadEdges, sidewalkWidth } from '../world/layout.js';
 import { pushOutOfObstacles } from '../world/collision.js';
 import { createPerson } from '../world/models.js';
 import { setRigMode } from '../world/peopleAssets.js';
 import { speechBubble } from '../world/events/market.js';
-import { scene } from '../core/renderer.js';
 import { player, pedestrians } from '../core/state.js';
 import { storyFlags } from '../ui/dialogue.js';
 import { dialogue } from '../ui/dialogue.js';
-import { weather } from '../world/weather.js';
 import { applySittingPose } from './routines.js';
 
-const SPAWN_MIN = 18, SPAWN_MAX = 95; // oyuncuya bu uzaklıklar arasındayken belirirler (m)
+const SPAWN_MIN = 18, SPAWN_MAX = 80; // oyuncuya bu uzaklıklar arasındayken belirirler (m)
 const SHOUT_DISTANCE = 8, SHOUT_PAUSE = 40; // laf atma uzaklığı (m) ve iki laf arası (sn)
 const GAP = 1.15; // yan yana iki kişinin arası (m)
 
@@ -49,20 +47,22 @@ const CREWS = {
   },
 };
 
-// Köşe başları: mahallenin en büyük adasının hangi köşesi, hangi kenarı (side: 1 doğu, -1 batı).
+// Köşe başları: haritadaki karenin [sütun, satır] en büyük adasının hangi köşesi, hangi kenarı (side: 1 doğu, -1 batı).
 const CORNERS = [
-  { hood: 'Nurtepe', side: 1, south: false },
-  { hood: 'Nurtepe', side: 1, south: true },
-  { hood: 'İdare', side: -1, south: true },
-  { hood: 'İdare', side: 1, south: false },
+  { hood: 'Nurtepe', cell: [0, 3], side: 1, south: false },
+  { hood: 'Nurtepe', cell: [1, 3], side: -1, south: true },
+  { hood: 'Nurtepe', cell: [1, 3], side: 1, south: false },
+  { hood: 'İdare', cell: [0, 2], side: 1, south: true },
+  { hood: 'İdare', cell: [1, 2], side: -1, south: true },
+  { hood: 'İdare', cell: [1, 2], side: 1, south: false },
 ];
 
 const area = b => (b.x1 - b.x0) * (b.z1 - b.z0);
 let spots = null;
 function crewSpots() {
-  spots ||= CORNERS.map(({ hood, side, south }) => {
+  spots ||= CORNERS.map(({ hood, cell, side, south }) => {
     const b = cityBlocks
-      .filter(k => neighborhoodAt((k.x0 + k.x1) / 2, (k.z0 + k.z1) / 2) === hood)
+      .filter(k => k.ci === cell[0] && k.cj === cell[1])
       .reduce((best, k) => (area(k) > area(best) ? k : best));
     // kaldırımın bina tarafı: yayalar ortadan yürür, içlerinden geçmesin
     const inset = sidewalkWidth * .86;
@@ -70,8 +70,6 @@ function crewSpots() {
   });
   return spots;
 }
-
-export const crewOnDuty = h => (h >= 10 || h < 1) && weather.rain <= .4;
 
 // İçecek kasası: ortadaki bunun üstünde oturur.
 function createCrate() {
@@ -84,7 +82,7 @@ function createCrate() {
 
 function spawnCrew(spot) {
   const crew = CREWS[spot.hood];
-  for (const k of [-1, 0, 1]) {
+  for (const k of [-1, 0, 1, 2]) {
     const suit = randomPick(crew.suits), sits = k === 0;
     const m = createPerson({
       model: true, gender: 'm', toon: k < 0 ? 'y_esofman' : 'y_esofman2',
@@ -99,7 +97,7 @@ function spawnCrew(spot) {
     const [x, z] = pushOutOfObstacles(spot.x + (sits ? 0 : spot.side * .35), spot.z + k * GAP, .35);
     m.position.set(x, sits ? .05 : .16, z);
     // yola bakarlar, kenardakiler biraz ortaya döner
-    m.rotation.y = spot.side * (Math.PI / 2 + k * .5);
+    m.rotation.y = spot.side * (Math.PI / 2 + Math.min(k, 1) * .5);
     pedestrians.push({
       m, e: roadEdges[0], s: 0, dir: 1, side: 1, v: 0, t: 0, lines: randomPick(crew.lines), name: crew.name,
       pause: 1e9, stay: true, sit: sits, custom: true, streetLife: 'kose', crewSpot: spot,
@@ -119,11 +117,11 @@ function shout(spot, members) {
 }
 
 // streetLife.js yarım saniyede bir çağırır; uzaklaşanları da o kaldırır.
-export function streetCrewTick(h) {
+export function streetCrewTick() {
   for (const spot of crewSpots()) {
     const members = pedestrians.filter(a => a.crewSpot === spot);
     const d = Math.hypot(spot.x - player.x, spot.z - player.z);
-    if (!members.length && crewOnDuty(h) && d > SPAWN_MIN && d < SPAWN_MAX) spawnCrew(spot);
+    if (!members.length && d > SPAWN_MIN && d < SPAWN_MAX) spawnCrew(spot);
     shout(spot, members);
   }
 }

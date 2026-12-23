@@ -1,11 +1,16 @@
 {
-  "onStart": [
-    {
-      "setTime": {
-        "hour": 10,
-        "addDays": 1
-      }
-    }
+  "no": 8,
+  "t": "Emanet motor",
+  "giver": "cengo",
+  "after": [
+    "sabri",
+    "cay"
+  ],
+  "rep": 15,
+  "gain": 4,
+  "invite": [
+    "cengo",
+    "Uyan lan! Yusuf'un motorunu buldum. Gel."
   ],
   "steps": [
     {
@@ -13,10 +18,10 @@
       "who": "cengo",
       "speaker": "Cengo",
       "lines": [
-        "İki gözüm, dün seni tepsiyle gördüm. Yakışmış.",
+        "İki gözüm, seni tepsiyle gördüm. Yakışmış.",
         "Bak şimdi: Yusuf'un motoru Rıfat Usta'daymış. O motoru kimseye bırakmazdı.",
         {
-          "t": "Haydar da adam yollamış, \"süre işliyor\" diyor. Yusuf'u bulalım. Var mısın?",
+          "t": "Yusuf'u bulalım. Var mısın?",
           "choices": [
             {
               "t": "\"Varım. Bulacağız onu.\"",
@@ -136,14 +141,14 @@
           "who": "Burak",
           "t": "Motora gelmedim usta. Yusuf'u arıyorum."
         },
-        "O zaman al. Selenin altından çıktı. (\"Ortabayır. Top oynadığımız duvar. Gevşek taş.\")"
+        "O zaman al. Selenin altından çıktı. (\"Nurtepe girişi. Top oynadığımız duvar. Gevşek taş.\")"
       ],
       "after": [
         "advance"
       ]
     },
     {
-      "d": "Ortabayır'a git, Yusuf'un yazdığı duvarı bul.",
+      "d": "Nurtepe'nin girişine git, Yusuf'un yazdığı duvarı bul.",
       "goto": {
         "place": "start"
       },
@@ -225,10 +230,16 @@
             }
           ]
         },
-        "Taksitini öde, yüzüne gül. O defterin de günü gelir."
+        "Borcunu öde, yüzüne gül. O defterin de günü gelir."
       ],
       "after": [
         "advance"
+      ],
+      "msg": [
+        [
+          "kemal",
+          "Motor bende güvende aslanım."
+        ]
       ]
     }
   ]

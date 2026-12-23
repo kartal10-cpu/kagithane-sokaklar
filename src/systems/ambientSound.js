@@ -4,13 +4,13 @@ import { isTouch } from '../core/renderer.js';
 import { districtAt } from '../world/layout.js';
 import { aiCars, player, pedestrians, clockMinutes } from '../core/state.js';
 import { joystick, keysDown, runToggle } from '../core/input.js';
-import { settings, saveSettings } from './settings.js';
+import { settings } from './settings.js';
 import { formatTime, isPaused } from '../ui/pause.js';
 import { phoneApps, phoneState, phoneElement, phoneHeader, renderPhone, setRenderPhone } from '../ui/phone.js';
 import { randomRange } from '../core/periodic.js';
 import { audioCtx, ambienceFilter, soundEffects, ambientSounds } from './audio.js';
 import { silenceVehicle, vehicleSoundTick } from '../vehicles/vehicleSound.js';
-import { musicState, radioStations, radioStation, setRadioStation, showRadioName } from './radio.js';
+import { showRadioName } from './radio.js';
 import {
   weather,
   weatherTypes,
@@ -137,8 +137,8 @@ export function honkHorn() {
   }
 }
 
-// telefon: hava ve radyo uygulamaları
-phoneApps.splice(4, 0, ['wx', 'Hava', '#3a8fd0', '☁'], ['radio', 'Radyo', '#c0392b', '♫']);
+// telefon: hava durumu uygulaması
+phoneApps.splice(4, 0, ['wx', 'Hava', '#3a8fd0', '☁']);
 export const renderPhoneBeforeWeather = renderPhone;
 setRenderPhone(function () {
   if (phoneState.view === 'wx') {
@@ -174,41 +174,6 @@ setRenderPhone(function () {
     }[weather.cur];
     B.append(phoneElement('div', 'pcard', tip));
     if (!settings.wxOn) B.append(phoneElement('div', 'pempty', 'Hava değişimi ayarlardan kapalı.'));
-    return;
-  }
-  if (phoneState.view === 'radio') {
-    const B = byId('pBody');
-    B.innerHTML = '';
-    byId('pTime').textContent = formatTime(clockMinutes);
-    B.append(phoneHeader('Radyo'));
-    radioStations.forEach((s, i) => {
-      const r = phoneElement('button', 'pthr');
-      const av = phoneElement('i', 'pav', s.id === 'off' ? '×' : '♫');
-      av.style.background = i === radioStation ? '#f2b134' : '#3a3a42';
-      const tx = phoneElement('div', '');
-      tx.append(phoneElement('b', '', s.n), phoneElement('span', '', s.s || 'Sessizlik'));
-      r.append(av, tx);
-      r.onclick = () => {
-        setRadioStation(i);
-        musicState.st = i;
-        showRadioName();
-        renderPhone();
-      };
-      B.append(r);
-    });
-    const k = phoneElement('div', 'pcard');
-    const b = phoneElement(
-      'button',
-      'pbtn' + (settings.walkMus ? '' : ' alt'),
-      settings.walkMus ? 'Kulaklık: açık' : 'Kulaklık: kapalı'
-    );
-    b.onclick = () => {
-      settings.walkMus = !settings.walkMus;
-      saveSettings();
-      renderPhone();
-    };
-    k.append(phoneElement('div', '', 'Yürürken de dinlemek için kulaklığı tak. Arabada radyo kendiliğinden çalar.'), b);
-    B.append(k);
     return;
   }
   renderPhoneBeforeWeather();

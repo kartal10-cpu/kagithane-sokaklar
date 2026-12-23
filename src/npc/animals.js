@@ -6,7 +6,7 @@ import { roadEdges, sidewalkWidth, districtAt } from '../world/layout.js';
 import { places } from '../world/cityBuild.js';
 import { pushOutOfObstacles } from '../world/collision.js';
 import { bag, player } from '../core/state.js';
-import { storyFlags, addItem, toast } from '../ui/dialogue.js';
+import { addItem, toast } from '../ui/dialogue.js';
 import { findShop } from './npcs.js';
 import { edgePosition } from './population.js';
 import { keysDown, runToggle } from '../core/input.js';
@@ -18,6 +18,7 @@ import { weather } from '../world/weather.js';
 import { addBox } from '../vehicles/vehicleModels.js';
 import { hourOfDay } from '../systems/calendar.js';
 import { market } from '../game.js';
+import { addReputation } from '../game.js';
 
 // ---------- hayvanlar ----------
 export const animals = [];
@@ -181,7 +182,12 @@ export function animalsTick(dt) {
         a.st = 'sit';
         a.t = 8;
       }
-      if (d > 60) {
+      if (a.special && d > 25) {
+        // görevdeki kedi (Sarman) kaybolmaz: çok geride kalınca ya da takılınca oyuncunun 10 m gerisine gelir
+        const [cx, cz] = pushOutOfObstacles(player.x - dx / d * 10, player.z - dz / d * 10, .25);
+        m.position.x = cx;
+        m.position.z = cz;
+      } else if (d > 60) {
         a.follow = 0;
         a.free = true;
       }
@@ -329,7 +335,7 @@ export function animalInteract() {
       toast(a.name + ' mamayı bayıldı!', 'Bir süre peşinden gelecek');
       phoneState.stats.fed = (phoneState.stats.fed || 0) + 1;
       if (phoneState.stats.fed === 3) {
-        storyFlags.itibar++;
+        addReputation(1);
         toast('Mahallenin kedi dostu', 'İtibarın arttı');
       }
     } else {

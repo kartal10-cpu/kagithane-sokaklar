@@ -5,7 +5,7 @@ import { eventInteract, eventPrompt, setEventInteract, setEventPrompt } from '..
 import { jobInteract, jobPrompt, setJobInteract, setJobPrompt } from '../systems/economyTick.js';
 import { pitchInteract, pitchPrompt, pitchMatchTick } from '../world/events/pitchMatch.js';
 import { sideQuestInteract, sideQuestPrompt, sideQuestStepTick } from '../story/sideQuests.js';
-import { prisonTick, stepExtrasTick } from '../game.js';
+import { jobsTick, prisonTick, stepExtrasTick } from '../game.js';
 
 // ---------- tik ----------
 export function sideQuestTick(dt) {
@@ -13,6 +13,7 @@ export function sideQuestTick(dt) {
   pitchMatchTick(dt);
   sideQuestStepTick(dt);
   stepExtrasTick(dt);
+  jobsTick(dt);
   prisonTick(dt);
 }
 

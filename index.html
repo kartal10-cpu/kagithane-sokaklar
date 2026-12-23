@@ -7,13 +7,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Kağıthane Sokaklar</title>
-<meta name="claude:search" content="Kağıthane Sokaklar: tarayıcıda oynanan, GTA tarzı arkadan kameralı 3D açık dünya sokak oyunu. Özgün bir İstanbul mahalle şehri; bakkal, berber, kahvehane, kafe, tamirci, benzinlik ve apartmanlar. Yürü, koş, araba sür, dükkânlara gir, evine git, para kazan. Kararların sonucu değiştirdiği altı bölümlük Türkçe hikâye modu.">
+<meta name="claude:search" content="Kağıthane Sokaklar: tarayıcıda oynanan, GTA tarzı arkadan kameralı 3D açık dünya sokak oyunu. Özgün bir İstanbul mahalle şehri; bakkal, berber, kahvehane, tamirci, benzinlik ve apartmanlar. Yürü, koş, araba sür, dükkânlara gir, evine git, her gün yenilenen işlerle para ve itibar kazan. Kararların sonucu değiştirdiği Türkçe hikâye işleri.">
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="topL" class="hud"><div id="loc">Kağıthane</div><div id="street"></div></div>
-<div id="topR" class="hud"><div id="money">₺ 200</div><div id="debt"></div><div id="clock">08:00</div><div id="wx"></div><div id="bag"></div><div id="needs"><span>Tokluk</span><i><em id="nHun"></em></i><span>Su</span><i><em id="nSu"></em></i></div></div>
-<div id="obj" class="hud"><b id="oT">BÖLÜM 1</b><span id="oD"></span><div class="d" id="oX"></div></div>
+<div id="topR" class="hud"><div id="money">₺ 200</div><div id="rep"></div><div id="debt"></div><div id="clock">08:00</div><div id="wx"></div><div id="bag"></div><div id="needs"><span>Tokluk</span><i><em id="nHun"></em></i><span>Su</span><i><em id="nSu"></em></i></div></div>
+<div id="obj" class="hud"><b id="oT"></b><span id="oD"></span><div class="d" id="oX"></div></div>
 <div id="side" class="hud"></div>
 <div id="prompt" class="hud"></div>
 <div id="toast" class="hud"></div>
@@ -21,7 +21,6 @@
 <canvas id="mini" width="380" height="380"></canvas>
 <div id="big"><canvas id="bigc" width="2000" height="2000"></canvas><button id="mapClose">Haritayı kapat</button><div id="bigHint">Haritaya tıkla: işaret koy / kaldır · M veya ESC: kapat</div></div>
 <div id="dlg"><div id="dWho"></div><div id="dTxt"></div><div id="dCh"></div><div id="dNext">E / Boşluk / tıkla → devam</div></div>
-<div id="card"><div class="k" id="cK"></div><h2 id="cH"></h2><p id="cP"></p><div><button id="cB">DEVAM</button></div></div>
 <div id="fade"></div>
 <div id="touch"><div id="joy"><div id="knob"></div></div><div class="tb" id="tE">E</div><div class="tb" id="tF">ARAÇ</div><div class="tb" id="tR">KOŞ</div><div class="tb" id="tJ">ZIPLA</div><div class="tb ped fren" id="tB">FREN</div><div class="tb ped gaz" id="tG">GAZ</div><div class="tb" id="tW">KALDIR</div></div>
 <div id="hudBtns"><button class="hb" id="hbMenu" aria-label="Duraklat">☰ Menü</button><button class="hb" id="hbPhone" aria-label="Telefon">Telefon <em class="bd" id="hbPhoneBd" style="display:none">0</em></button></div>

@@ -1,11 +1,16 @@
 {
-  "onStart": [
-    {
-      "setTime": {
-        "hour": 10,
-        "addDays": 1
-      }
-    }
+  "no": 9,
+  "t": "Çalınan tabela",
+  "giver": "cengo",
+  "after": [
+    "motor"
+  ],
+  "rep": 22,
+  "gain": 5,
+  "pay": 400,
+  "invite": [
+    "cengo",
+    "TABELAM ÇALINDI!!! YÜZÜM ÇALINDI!!!"
   ],
   "steps": [
     {
@@ -273,6 +278,12 @@
       ],
       "after": [
         "advance"
+      ],
+      "msg": [
+        [
+          "tuna",
+          "Cengo'nun hurdası kapımda lan. Çekin şunu."
+        ]
       ]
     },
     {

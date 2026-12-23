@@ -6,7 +6,7 @@ import { currentStep } from '../story/story.js';
 import { gameStarted } from './input.js';
 import { settings } from '../systems/settings.js';
 import { formatTime, isPaused, setPause } from '../ui/pause.js';
-import { phoneState, togglePhone, phoneStoryHook } from '../ui/phone.js';
+import { phoneState, togglePhone } from '../ui/phone.js';
 import { waypoint, waypointBeam, routeLength, routeTimer, setRouteTimer, setWaypoint, updateRoute } from '../ui/gps.js';
 
 // ---------- periyodik güncelleme ----------
@@ -29,7 +29,6 @@ export function periodicTick(dt) {
   }
   if (periodicTimer <= 0) {
     periodicTimer = .5;
-    phoneStoryHook();
     if (waypoint && !player.inside && Math.hypot(waypoint.x - player.x, waypoint.z - player.z) < 12) {
       setWaypoint(null);
       toast('Vardın', 'İşaret kaldırıldı');

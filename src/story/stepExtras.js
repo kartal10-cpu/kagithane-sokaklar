@@ -10,9 +10,9 @@ export const stepTimer = { key: '', left: 0 };
 export function stepExtrasTick(dt) {
   const st = currentStep();
   if (!st || !st.limit) { stepTimer.key = ''; return; }
-  const key = storyState.ch + '.' + storyState.st;
+  const key = storyState.quest + '.' + storyState.st;
   if (stepTimer.key !== key) { stepTimer.key = key; stepTimer.left = st.limit; storyFlags[st.late] = false; }
-  if (dialogue.open || cutscene.on || byId('card').style.display === 'flex') return;
+  if (dialogue.open || cutscene.on) return;
   if (stepTimer.left > 0) {
     stepTimer.left -= dt;
     if (stepTimer.left <= 0) { storyFlags[st.late] = true; toast('Süre doldu', 'Yine de git, belki geç değildir'); }

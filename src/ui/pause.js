@@ -1,8 +1,8 @@
 // Duraklatma menüsü.
 import { byId, escapeHtml } from '../core/utils.js';
 import { isTouch } from '../core/renderer.js';
-import { storyState, clockMinutes, money } from '../core/state.js';
-import { chapters } from '../story/story.js';
+import { clockMinutes, money } from '../core/state.js';
+import { activeQuest } from '../story/story.js';
 import { keysDown, setIsDragging, gameStarted } from '../core/input.js';
 import { saveGame } from '../systems/save.js';
 import { settings, applySettings, saveSettings } from '../systems/settings.js';
@@ -41,9 +41,9 @@ export const dayNumber = () => Math.floor(clockMinutes / 1440) + 1;
 
 export function showPause(v) {
   const p = byId('ppan');
-  const c = chapters[storyState.ch];
+  const q = activeQuest();
   if (v === 'main') {
-    p.innerHTML = `<h3>DURAKLATILDI</h3><div class="pinfo">${c?escapeHtml(storyState.free?'Serbest geziyorsun':c.k+' · '+c.t):'Hikâyenin devamı yakında'} · Gün ${dayNumber()}, ${formatTime(clockMinutes)} · ₺ ${money.toLocaleString('tr-TR')}</div>
+    p.innerHTML = `<h3>DURAKLATILDI</h3><div class="pinfo">${q ? escapeHtml(q.t) : 'Serbest geziyorsun'} · Gün ${dayNumber()}, ${formatTime(clockMinutes)} · ₺ ${money.toLocaleString('tr-TR')}</div>
   <button class="mb" data-a="resume">Devam et</button><button class="mb" data-a="set">Ayarlar</button><button class="mb" data-a="save">Kaydet</button><button class="mb" data-a="saveFile">Kaydı dosyaya indir</button><button class="mb" data-a="keys">Kontroller</button><button class="mb" data-a="credits">Emeği geçenler</button><button class="mb" data-a="quit">Ana menüye dön</button><div class="pnote" id="pnote"></div>`;
   } else if (v === 'set') {
     const seg = (
@@ -74,7 +74,7 @@ export function showPause(v) {
   } else if (v === 'keys') {
     p.innerHTML = `<h3>KONTROLLER</h3><div class="klist">
   <div><kbd>W A S D</kbd><span>Yürü / sür</span></div><div><kbd>Shift</kbd><span>Koş</span></div><div><kbd>Fare</kbd><span>Etrafa bak (imleç kilitli)</span></div><div><kbd>Tıkla</kbd><span>Fareyi yeniden kilitle</span></div>
-  <div><kbd>E</kbd><span>Konuş, gir, incele</span></div><div><kbd>F</kbd><span>Araca bin / in</span></div><div><kbd>T</kbd><span>Telefon</span></div><div><kbd>J</kbd><span>Hikâyeyi bırak / sürdür</span></div>
+  <div><kbd>E</kbd><span>Konuş, gir, incele</span></div><div><kbd>F</kbd><span>Araca bin / in</span></div><div><kbd>T</kbd><span>Telefon</span></div>
   <div><kbd>M</kbd><span>Harita (tıkla: işaret koy)</span></div><div><kbd>R</kbd><span>Radyo kanalı (araçta)</span></div><div><kbd>Boşluk</kbd><span>Motorla ön kaldır (gazdayken)</span></div><div><kbd>H</kbd><span>Korna</span></div><div><kbd>L</kbd><span>Farlar</span></div><div><kbd>Z / X</kbd><span>Sol / sağ sinyal</span></div><div><kbd>E (araçta)</kbd><span>Benzinlikte yakıt, tamircide tamir</span></div><div><kbd>1–4</kbd><span>Diyalog seçimi</span></div><div><kbd>Boşluk</kbd><span>Zıpla</span></div><div><kbd>C</kbd><span>Otur / kalk</span></div><div><kbd>G</kbd><span>El salla</span></div><div><kbd>Y</kbd><span>Çantadan atıştır</span></div><div><kbd>ESC / P</kbd><span>Duraklat</span></div></div>
   <button class="mb" data-a="main">← Geri</button>`;
   } else if (v === 'quit') {

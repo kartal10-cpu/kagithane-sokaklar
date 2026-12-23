@@ -7,7 +7,7 @@ import { places, addCollider, lotFront, signTexture } from '../world/cityBuild.j
 import { obstacleAt } from '../world/collision.js';
 import { personMaterial } from '../world/models.js';
 import { bag, npcs, player, parkedCars, money } from '../core/state.js';
-import { storyFlags, addItem, addMoney, say, toast } from '../ui/dialogue.js';
+import { addItem, addMoney, say, toast } from '../ui/dialogue.js';
 import { findShop } from '../npc/npcs.js';
 import { edgePosition, makeParkedCar, clearParkingSpot } from '../npc/population.js';
 import { enterOrExitCar } from '../core/input.js';
@@ -20,6 +20,7 @@ import { findCurbSpot } from '../vehicles/ownership.js';
 import { animals, createCatMesh } from '../npc/animals.js';
 import { addSkillXp } from '../player/skills.js';
 import { sideQuestFlags, addRelationship } from '../npc/relationships.js';
+import { addReputation } from '../game.js';
 
 // ---------- YAN GÖREVLER ----------
 export const sideQuest = { active: null, done: new Set() };
@@ -46,14 +47,13 @@ export const sideQuestDefs = {
     done: "Eline sağlık! Park nefes aldı.",
     reward: () => {
       addRelationship('deniz', 15);
-      storyFlags.itibar++;
     },
   },
   husnu: {
     t: 'Eski fotoğraflar',
     intro: "Yeğenim, Moda Giyim'de bir albümüm var. İçinde baban da var. Alıp gelir misin?",
     steps: [
-      { d: "Moda Giyim'den albümü al (çarşı)", shop: 'modagiyim', item: 'Fotoğraf albümü' },
+      { d: "Moda Giyim'den albümü al (Sarıyer)", shop: 'modagiyim', item: 'Fotoğraf albümü' },
       { d: "Albümü Hakan Abi'ye götür", talk: 'husnu' },
     ],
     done: "Bak, bıyıklı olan baban. Al, bu sende kalsın yeğenim.",
@@ -209,6 +209,7 @@ export function finishSideQuest() {
   const n = npcs[id];
   say(n ? n.name : '', [q.done], () => {
     q.reward();
+    addReputation(3);
     toast('Yan görev tamam: ' + q.t, 'İlişkin güçlendi');
     saveGame();
   });
@@ -293,6 +294,7 @@ export function sideQuestStepTick(dt) {
       sideQuest.active.st++;
       say('Minik Ali', [sideQuestDefs.ali.done], () => {
         sideQuestDefs.ali.reward();
+        addReputation(3);
         sideQuest.done.add('ali');
         sideQuest.active = null;
         setWaypoint(null);

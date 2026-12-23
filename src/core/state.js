@@ -5,17 +5,16 @@ export const player = { x: 0, z: 0, h: 0, t: 0, car: null, m: null, inside: null
 export let money = 200, cameraYaw = 0, cameraPitch = .28, clockMinutes = 8 * 60;
 export const bag = {};
 export const storyState = {
-  ch: 0,
-  st: 0,
-  free: false, // true: oyuncu serbest geziyor, hikâye bekliyor (story.js: toggleStory)
+  quest: null, // elindeki hikâye işi (data/story/isler/ dosya adı); null: serbest
+  st: 0, // o işin kaçıncı adımı
+  progress: {}, // yarım bırakılan işler: { iş: adım }
+  finished: {}, // biten işler: { iş: true }
+  daily: null, // günlük işlerin defteri (systems/jobs.js)
   f: {
     itibar: 0,
     cengo: 0,
     deniz: 0,
   },
-  done: {},
-  sig: {},
-  ending: null,
 };
 export let aiCars = [], pedestrians = [], parkedCars = [];
 export const npcs = {};

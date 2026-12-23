@@ -36,6 +36,7 @@ import { applyTime } from '../systems/time.js';
 import {
   cutscene,
   careerState,
+  fuelPrompt,
   miniGame,
   isPointerLocked,
   needs,
@@ -78,7 +79,7 @@ export function showPrompt(pr) {
 
 export function updateWorld(dt) {
   const Tm = performance.now() / 1000;
-  if (byId('card').style.display !== 'flex') setClockMinutes(clockMinutes + (dt));
+  setClockMinutes(clockMinutes + dt);
   let ix = 0, iz = 0;
   if (keysDown['w'] || keysDown['arrowup']) iz += 1;
   if (keysDown['s'] || keysDown['arrowdown']) iz -= 1;
@@ -95,8 +96,7 @@ export function updateWorld(dt) {
     isMapOpen ||
     phoneState.open ||
     player.danceT > 0 ||
-    cutscene.on ||
-    byId('card').style.display === 'flex'
+    cutscene.on
   ) {
     ix = 0;
     iz = 0;
@@ -193,12 +193,15 @@ export function updateWorld(dt) {
     const t = st.goto();
     // needCar: "any" → herhangi bir araç; araç adı → o araç
     const okCar = !st.needCar || !!player.car && (st.needCar === 'any' || st.needCar === player.car.name);
-    if (t && Math.hypot(player.x - t.x, player.z - t.z) < st.r && okCar) {
+    const near = !!t && Math.hypot(player.x - t.x, player.z - t.z) < st.r;
+    // konuşma yolun ortasında, motorun üstünde başlamasın: önce inilir ("fromCar": true olan adım hariç)
+    const mustGetOff = !!player.car && !st.needCar && !st.fromCar;
+    if (near && okCar && !mustGetOff) {
       if (st.needCar && player.car) {
         player.car.v = 0;
       }
       st.act();
-    } else if (t && Math.hypot(player.x - t.x, player.z - t.z) < st.r && !okCar) {
+    } else if (near && !okCar) {
       showPrompt('<kbd>!</kbd>' + (st.needCar === 'any' ? 'Buraya araçla gelmelisin' : 'Lazım olan araç: ' + st.needCar));
     }
   }
@@ -233,6 +236,8 @@ export function updateWorld(dt) {
         pr = '<kbd>E</kbd>Konuş: ' +
           escapeHtml(n.name) +
           (st && st.who === n.id ? ' ★' : '');
+      } else if (fuelPrompt()) {
+        pr = fuelPrompt();
       } else if (s) {
         pr = '<kbd>E</kbd>Gir: ' + escapeHtml(s === 'home' ? 'Evin (Lale Apt.)' : s.name + ' · ' + hoursText(s));
       } else if (eventPrompt()) {

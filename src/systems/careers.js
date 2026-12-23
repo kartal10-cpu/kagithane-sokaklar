@@ -7,10 +7,17 @@ import { sendMsg } from '../ui/phone.js';
 import { setWaypoint } from '../ui/gps.js';
 import { careerState } from '../player/stats.js';
 import { skillLevel, addSkillXp } from '../player/skills.js';
+import { addDailyCount, dailyCount } from './jobs.js';
 
 // ---------- kuryelik ----------
+export const COURIER_LIMIT = 5; // günde en çok bu kadar paket
 export function courierTick() {
   if (!careerState.kurye || careerState.kjob) return;
+  if (dailyCount('kurye') >= COURIER_LIMIT) {
+    careerState.kurye = false;
+    toast('Bugünlük kurye bitti', 'Yarın sabah yine gel');
+    return;
+  }
   const L = shops.map(s => [
     Math.hypot(s.x - player.x, s.z - player.z),
     s,
@@ -43,6 +50,7 @@ export function courierDeliver() {
   careerState.earn.kurye += tot;
   addSkillXp('drive', 15);
   careerState.kjob = null;
+  addDailyCount('kurye');
   setWaypoint(null);
   toast('Teslim edildi · ₺ ' + tot, bonus > 1 ? 'Motor bonusu dahil' : 'Sıradaki iş geliyor…');
   setTimeout(courierTick, 2500);

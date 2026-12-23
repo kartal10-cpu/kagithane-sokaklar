@@ -7,8 +7,6 @@ import { places } from '../world/cityBuild.js';
 import { obstacleAt } from '../world/collision.js';
 import { npcs, player } from '../core/state.js';
 import { dialogue } from '../ui/dialogue.js';
-import { findShop } from '../npc/npcs.js';
-import { chapterKey } from './story.js';
 
 // ---------- ARA SAHNELER ----------
 export const cutscene = { on: false };
@@ -55,68 +53,33 @@ export function endCutscene() {
   if (f) f();
 }
 
-export const shopCameraShot = (id, dist, h, side, text, dur) => {
-  return {
-    from: () => {
-      const s = findShop(id);
-      return [s.fx + s.nx * dist * 1.6 - s.nz * side * dist, h * 1.8, s.fz + s.nz * dist * 1.6 + s.nx * side * dist];
-    },
-    to: () => {
-      const s = findShop(id);
-      return [s.fx + s.nx * dist - s.nz * side * dist * .3, h, s.fz + s.nz * dist + s.nx * side * dist * .3];
-    },
-    look: () => {
-      const s = findShop(id);
-      return [s.fx, 2.4, s.fz];
-    },
-    dur: dur || 5,
-    text,
-  };
-};
-export const chapterCutscenes = {
-  donus: () => [
-    {
-      from: () => [cityX(-120), 210, cityZ(720)],
-      to: () => [cityX(160), 140, cityZ(420)],
-      look: () => [cityX(0), 0, cityZ(0)],
-      look2: () => [cityX(0), 0, cityZ(100)],
-      dur: 6,
-      text: 'Kağıthane. Bir İstanbul mahallesi: kahve, çarşı, sanayi… ve bitmeyen dertler.',
-    },
-    {
-      from: () => [places.prison.x + 34, 16, places.prison.z + 26],
-      to: () => [places.prison.x + 16, 6, places.prison.z + 12],
-      look: () => [places.prison.x - 3, 3, places.prison.z],
-      dur: 4.5,
-      text: 'Şehrin kenarında bir kapı. Beş yıldır hep içeriden bakıyordu.',
-    },
-    {
-      from: () => [player.x + 9, 3.4, player.z + 7],
-      to: () => [player.x + 4.5, 2.2, player.z + 3],
-      look: () => [player.x, 1.6, player.z],
-      dur: 4,
-      text: 'Burak bugün çıktı.',
-    },
-  ],
-  taksit: () => [shopCameraShot('derya', 18, 6, 1, 'Çarşı. Derya\'nın Çay Ocağı\'nda su kaynıyor, sabır da.', 5)],
-  motor: () => [shopCameraShot('rifat', 22, 9, 1, 'Sanayi. Köşede bir motosiklet yatıyor. Emekli olmuş gibi.', 5.5)],
-  yaka: () => [shopCameraShot('jilet', 22, 8, -1, 'Nurtepe. Gökhan\'ın çetesinin karargâhı. Gürültü var, tabela yok.', 5.5)],
-  koli: () => [shopCameraShot('emekli', 20, 7, 1, 'Emekliler Kahvesi. Masada bir çay, bir makbuz, bir koli. Çay soğuyor.', 5)],
-  mac: () => [
-    {
-      from: () => [places.pitch.x + 48, 26, places.pitch.z + 40],
-      to: () => [places.pitch.x + 26, 11, places.pitch.z + 24],
-      look: () => [places.pitch.x, 1, places.pitch.z],
-      dur: 5.5,
-      text: 'Emniyetevler. Bu akşam burada tarih yazılacak. Ya da birinin beli tutulacak.',
-    },
-  ],
-};
+// Açılış: oyun ilk başladığında
+const openingShots = () => [
+  {
+    from: () => [cityX(-120), 210, cityZ(720)],
+    to: () => [cityX(160), 140, cityZ(420)],
+    look: () => [cityX(0), 0, cityZ(0)],
+    look2: () => [cityX(0), 0, cityZ(100)],
+    dur: 6,
+    text: 'Kağıthane. Bir İstanbul mahallesi: kahve, çarşı, sanayi… ve bitmeyen dertler.',
+  },
+  {
+    from: () => [places.prison.x + 34, 16, places.prison.z + 26],
+    to: () => [places.prison.x + 16, 6, places.prison.z + 12],
+    look: () => [places.prison.x - 3, 3, places.prison.z],
+    dur: 4.5,
+    text: 'Şehrin kenarında bir kapı. Beş yıldır hep içeriden bakıyordu.',
+  },
+  {
+    from: () => [player.x + 9, 3.4, player.z + 7],
+    to: () => [player.x + 4.5, 2.2, player.z + 3],
+    look: () => [player.x, 1.6, player.z],
+    dur: 4,
+    text: 'Burak bugün çıktı.',
+  },
+];
 
-export function playChapterCutscene(i) {
-  const f = chapterCutscenes[chapterKey(i)];
-  if (f) playCutscene(f());
-}
+export function playOpening() { playCutscene(openingShots()); }
 
 // konuşma kamerası
 export let dialogCamState = { n: null };

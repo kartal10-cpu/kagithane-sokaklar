@@ -4,15 +4,15 @@
 import { money, storyState, clockMinutes, setClockMinutes } from '../core/state.js';
 import { storyFlags, addItem, addMoney, say, toast } from '../ui/dialogue.js';
 import { clearNpcOverride, setNpcPosition, findShop } from '../npc/npcs.js';
-import { cancelInstallment, contacts, debtLeft, installmentsPaid, nextInstallment, payInstallment, shiftDueDay } from '../game.js';
+import { addReputation, contacts, cutDebt, debtLeft } from '../game.js';
 
 // ---------------- koşullar ----------------
 // { flag: "kanit" }                 → işaret açıksa (true / 0'dan farklı / boş değil)
 // { flag: "yol", is: "kanit" }      → işaret tam olarak bu değerse
 // { flag: "itibar", atLeast: 2 }    → işaret en az bu sayıysa
 // { money: 5000 }                   → en az bu kadar para varsa
-// { installment: true }             → sıradaki taksiti ödeyecek para varsa
-// { installmentsPaid: 1 }           → en az bu kadar taksit ödendiyse
+// { debt: 1000 }                    → Sabri'ye en az bu kadar borç kaldıysa
+// { debtTo: "haydar" }              → bu kişiye borç varsa
 // { hourBefore: 21 }                → saat 21:00'den önceyse
 // { not: {...} }, { any: [...] }, { all: [...] } → değil / herhangi biri / hepsi
 export function check(cond) {
@@ -20,8 +20,8 @@ export function check(cond) {
   if (cond.any) return cond.any.some(check);
   if (cond.all) return cond.all.every(check);
   if (cond.money != null && money < cond.money) return false;
-  if (cond.installment && money < nextInstallment()) return false;
-  if (cond.installmentsPaid != null && installmentsPaid() < cond.installmentsPaid) return false;
+  if (cond.debt != null && debtLeft('kadir') < cond.debt) return false;
+  if (cond.debtTo && !debtLeft(cond.debtTo)) return false;
   if (cond.hourBefore != null && clockMinutes % 1440 >= cond.hourBefore * 60) return false;
   if (cond.flag != null) {
     const v = storyFlags[cond.flag];
@@ -36,30 +36,29 @@ export function check(cond) {
 // Yazıldıkları sırayla uygulanır.
 //   money: 60 / -50              → para ekle / düş
 //   flags: { itibar: 1 }         → sayıysa ekle, değilse (true/false/yazı) olduğu gibi ata
-//   payInstallment: true         → sıradaki taksiti öde (systems/debt.js)
-//   installmentOff: true         → sıradaki taksit parasız silinir
+//   debtOff: 1000                → Sabri'ye olan borçtan bu kadarı parasız silinir (systems/debt.js)
 //   item: "Ekmek"                → çantaya 1 tane ekle
 //   item: ["Yangın tüpü", -2]    → çantaya bu kadar ekle (eksi: çıkar)
 function applyEffects(effects) {
   for (const [key, value] of Object.entries(effects)) {
     if (key === 'money') addMoney(value);
-    else if (key === 'payInstallment') payInstallment();
-    else if (key === 'installmentOff') cancelInstallment();
+    else if (key === 'debtOff') cutDebt('kadir', value);
     else if (key === 'item') { if (Array.isArray(value)) addItem(value[0], value[1]); else addItem(value); }
     else if (key === 'flags') {
       for (const [flag, change] of Object.entries(value)) {
-        if (typeof change === 'number') storyFlags[flag] = (storyFlags[flag] || 0) + change;
+        if (flag === 'itibar') addReputation(change);
+        else if (typeof change === 'number') storyFlags[flag] = (storyFlags[flag] || 0) + change;
         else storyFlags[flag] = change;
       }
     } else console.warn('[Kağıthane] Bilinmeyen etki:', key);
   }
 }
 
-// Yazının içindeki {money} → oyuncunun o anki parası (ör. 1.650), {debt} → kalan borç
+// Yazının içindeki {money} → oyuncunun o anki parası (ör. 1.650), {debt} → Sabri'ye kalan borç
 function fillText(text) {
   return text
     .replace('{money}', () => money.toLocaleString('tr-TR'))
-    .replace('{debt}', () => debtLeft().toLocaleString('tr-TR'));
+    .replace('{debt}', () => debtLeft('kadir').toLocaleString('tr-TR'));
 }
 
 // ---------------- konuşma satırları ----------------
@@ -104,10 +103,10 @@ function compileChoice(choice) {
 }
 
 // ---------------- komutlar ("before" / "after" / "onStart") ----------------
-//   "advance"                                   → hikâyede bir sonraki adıma geç
+//   "advance"                                   → işin bir sonraki adımına geç
 //   { skipSteps: 1 }                            → sonraki adım(lar)ı atla (genelde ardından "advance")
 //   { effects: {...} }                          → etkileri uygula (para, eşya, işaret)
-//   { setTime: { hour: 21.5, addDays: 0 } }     → saati ayarla (21.5 = 21:30)
+//   { setTime: { hour: 21.5 } }                 → saati ileri al (21.5 = 21:30)
 //   { clearNpc: "kadir" }                       → karakteri normal yerine geri gönder
 //   { placeNpc: "kadir", nearShop: "cinaralti", dx: 6, dz: 4 } → karakteri bir dükkânın yanına koy
 //   { placeNpc: "tuna", nearShop: "kose", side: 2.5, out: .5 }  → kapıya göre: yanına ve kaldırıma doğru
@@ -123,9 +122,9 @@ export function runCommands(list, actions) {
     else if (item.skipSteps != null) storyState.st += item.skipSteps;
     else if (item.effects) applyEffects(item.effects);
     else if (item.setTime) {
-      const day = Math.floor(clockMinutes / 1440) + (item.setTime.addDays || 0);
-      setClockMinutes(day * 1440 + item.setTime.hour * 60);
-      if (item.setTime.addDays) shiftDueDay(item.setTime.addDays);
+      // saat geri gitmez: o saat bugün geçtiyse ertesi güne kurulur
+      const target = Math.floor(clockMinutes / 1440) * 1440 + item.setTime.hour * 60;
+      setClockMinutes(target < clockMinutes ? target + 1440 : target);
     } else if (item.clearNpc) clearNpcOverride(item.clearNpc);
     else if (item.placeNpc) {
       const shop = item.at ? { nx: 0, nz: 1, ...actions.targets[item.at]() } : findShop(item.nearShop);
@@ -172,9 +171,7 @@ export function buildStep(step, actions) {
   return out;
 }
 
-// Bir bölümü kurar: kartı (k, t, p), bölüm başında olanlar (onStart) ve adımları.
-export function buildChapter(card, chapterData, actions) {
-  const chapter = { ...card, steps: chapterData.steps.map(step => buildStep(step, actions)) };
-  if (chapterData.onStart) chapter.on = () => runCommands(chapterData.onStart, actions);
-  return chapter;
+// Bir işi kurar: bilgileri (t, giver, after, rep...) ve adımları.
+export function buildQuest(data, actions) {
+  return { ...data, steps: data.steps.map(step => buildStep(step, actions)) };
 }

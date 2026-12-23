@@ -1,6 +1,7 @@
 // Hikaye karakterleri (NPC): kim nerede durur, isim etiketleri.
 import * as THREE from 'three';
 import { places, shops } from '../world/cityBuild.js';
+import { ontoSidewalk } from '../world/layout.js';
 import { pushOutOfObstacles } from '../world/collision.js';
 import { createPerson } from '../world/models.js';
 import { npcs, clockMinutes } from '../core/state.js';
@@ -37,7 +38,7 @@ export const npcDefs = {
     pos: h =>
       h < 21
         ? { x: places.start.x + 3, z: places.start.z - 2 }
-        : { x: places.home.x + 6, z: places.home.z },
+        : { x: places.home.x - places.home.nz * 5, z: places.home.z + places.home.nx * 5 },
   },
   husnu: {
     name: 'Hakan Abi',
@@ -111,6 +112,11 @@ export const npcDefs = {
     o: { scarf: '#7a3a5a', shirt: '#5a4a4a', pants: '#3a2f2f', template: 'martha', toon: 'gulsum' },
     pos: h => ({ x: places.home.x + places.home.nz * 4, z: places.home.z - places.home.nx * 4 }),
   },
+  haydar: {
+    name: 'Tefeci Haydar',
+    o: { shirt: '#3a1f4a', jacket: '#1c1c20', pants: '#1f1f24', hairc: '#8a8a8a', mustache: true, template: 'joe', toon: 'y_abi' },
+    pos: h => doorPos('jilet', -5),
+  },
   // hidden: sadece hikâye bir yere koyunca (placeNpc) görünürler
   riza: {
     name: 'Kayıp Yusuf',
@@ -142,7 +148,7 @@ export function spawnNpcs() {
 export function placeNpc(id) {
   const n = npcs[id];
   const p = n.def.pos(Math.floor(clockMinutes / 60) % 24);
-  const [x, z] = pushOutOfObstacles(p.x, p.z, .4);
+  const [x, z] = pushOutOfObstacles(...ontoSidewalk(p.x, p.z), .4);
   n.m.position.set(x, .16, z);
   n.x = x;
   n.z = z;
@@ -176,7 +182,7 @@ export const npcOverrides = {};
 export function setNpcPosition(id, x, z) {
   npcOverrides[id] = { x, z };
   const n = npcs[id];
-  const [px, pz] = pushOutOfObstacles(x, z, .4);
+  const [px, pz] = pushOutOfObstacles(...ontoSidewalk(x, z), .4);
   n.m.position.set(px, .16, pz);
   n.x = px;
   n.z = pz;

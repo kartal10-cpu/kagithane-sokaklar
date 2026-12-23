@@ -1,13 +1,57 @@
 {
-  "onStart": [
-    {
-      "setTime": {
-        "hour": 10,
-        "addDays": 1
-      }
-    }
+  "no": 11,
+  "t": "Kapalı koli",
+  "giver": "kadir",
+  "after": [
+    "mac"
+  ],
+  "rep": 38,
+  "gain": 6,
+  "invite": [
+    "kadir",
+    "Emekliler Kahvesi. Hemen."
   ],
   "steps": [
+    {
+      "d": "Makbuz Sabri seni çağırıyor (Emekliler Kahvesi).",
+      "who": "kadir",
+      "speaker": "Makbuz Sabri",
+      "lines": [
+        "Otur Burak Bey. Maçı duydum.",
+        "Kapalı bir koli var. Götürürsün, borcundan bin lira silerim.",
+        {
+          "t": "Tek kural: içine bakmak yok.",
+          "choices": [
+            {
+              "t": "\"Yusuf'a da böyle mi demiştin?\"",
+              "effects": {
+                "flags": {
+                  "sabriInat": true
+                }
+              },
+              "then": [
+                "(Kalemi durdu.) ...O isim burada anılmaz. Koli birazdan hazır."
+              ]
+            },
+            {
+              "t": "\"Düşüneyim.\"",
+              "effects": {
+                "flags": {
+                  "sabriSaygi": true
+                }
+              },
+              "then": [
+                "Düşün. Ama çok değil."
+              ]
+            }
+          ]
+        },
+        "(Masanın altında siyah bir defter var. Ayağıyla geri itti.)"
+      ],
+      "after": [
+        "advance"
+      ]
+    },
     {
       "d": "Derya seni çağırıyor (Derya'nın Çay Ocağı).",
       "who": "deniz",
@@ -51,6 +95,12 @@
       ],
       "after": [
         "advance"
+      ],
+      "msg": [
+        [
+          "deniz",
+          "Koliye evet deme. Önce bana uğra."
+        ]
       ]
     },
     {
@@ -65,7 +115,7 @@
           "t": "Nurtepe'den beni geçirmezler."
         },
         {
-          "t": "O yüzden bir taksit siliyorum. Açma, sorma.",
+          "t": "O yüzden bin lira siliyorum. Açma, sorma.",
           "choices": [
             {
               "t": "\"Söz. Açmam.\"",
@@ -242,7 +292,8 @@
       ],
       "after": [
         "advance"
-      ]
+      ],
+      "fromCar": true
     },
     {
       "d": "Koliyi Tamer Bey'e yetiştir! (Altın Kuyumcu)",
@@ -366,8 +417,16 @@
           "t": "Yürüyün. Bugünlük söz verdim. Yarına yok."
         },
         {
-          "who": "Cengo",
-          "t": "(Fısıldadı.) Haydar'ın adamı geçti. Süre yarın doluyor iki gözüm."
+          "when": {
+            "debtTo": "haydar"
+          },
+          "then": [
+            {
+              "who": "Cengo",
+              "t": "(Fısıldadı.) Haydar'ın adamı geçti. Parasını soruyor iki gözüm."
+            }
+          ],
+          "else": []
         }
       ],
       "after": [
@@ -388,15 +447,17 @@
         "Koli hâlâ sende. Kuyumcu korktu demek.",
         {
           "who": "Burak",
-          "t": "Ben yolumu geçtim. Taksiti sil."
+          "t": "Ben yolumu geçtim. Borcumu sil."
         },
         {
           "when": {
-            "installmentsPaid": 4
+            "not": {
+              "debt": 1000
+            }
           },
           "then": [
             {
-              "t": "Son taksit silinmez. Al, üç yüz lira.",
+              "t": "Borcun az kalmış. Al, üç yüz lira.",
               "effects": {
                 "money": 300
               }
@@ -404,9 +465,9 @@
           ],
           "else": [
             {
-              "t": "(Bir sayfa yırttı.) Bir taksit silindi.",
+              "t": "(Bir sayfa yırttı.) Bin lira silindi.",
               "effects": {
-                "installmentOff": true
+                "debtOff": 1000
               }
             }
           ]
@@ -484,10 +545,26 @@
             }
           ]
         },
-        "(Kimse yok. Eşikte bir tespih tanesi. Haydar!)"
+        {
+          "when": {
+            "debtTo": "haydar"
+          },
+          "then": [
+            "(Kimse yok. Eşikte bir tespih tanesi. Haydar!)"
+          ],
+          "else": [
+            "(Kimse yok. Eşikte tek bir tespih tanesi.)"
+          ]
+        }
       ],
       "after": [
         "advance"
+      ],
+      "msg": [
+        [
+          "bilinmeyen",
+          "Kolunun altındakini gördük."
+        ]
       ]
     }
   ]

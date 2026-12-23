@@ -17,6 +17,7 @@ const COLORS = {
   mainRoad: '#f7eed4',
   street: '#ebe5d6',
   prison: '#8d8a84',
+  enemy: 'rgba(196,24,24,.42)',
 };
 
 // Haritada simgesi olan yerler. label: büyük haritadaki yazı.
@@ -63,6 +64,26 @@ export function drawMapGround(ctx) {
   const p = places.prison.box;
   ctx.fillStyle = COLORS.prison;
   rect(p.x0, p.z0, p.x1, p.z1);
+  // düşman mahalle kırmızı görünür
+  ctx.fillStyle = COLORS.enemy;
+  for (const n of neighborhoodAreas()) if (n.name === ENEMY) rect(n.x0, n.z0, n.x1, n.z1);
+}
+
+const ENEMY = 'Nurtepe';
+
+// Semtlerin alanı: aynı adı taşıyan yan yana kareler tek alan sayılır.
+function neighborhoodAreas() {
+  const areas = [];
+  neighborhoodData.grid.forEach((row, j) => row.forEach((name, i) => {
+    if (!name) return;
+    if (i && row[i - 1] === name) areas[areas.length - 1].x1 = districtEdgesX[i + 1];
+    else {
+      areas.push({
+        name, x0: districtEdgesX[i], x1: districtEdgesX[i + 1], z0: districtEdgesZ[j], z1: districtEdgesZ[j + 1],
+      });
+    }
+  }));
+  return areas;
 }
 
 function drawIcon(ctx, x, y, r, place) {
@@ -155,23 +176,21 @@ export function buildBigImage(W, density) {
 
   // semt adları: adanın ortası doluysa yukarı ya da aşağı kayar
   const districts = [];
-  neighborhoodData.grid.forEach((row, j) => row.forEach((name, i) => {
-    if (!name) return;
-    const [x, y0] = at((districtEdgesX[i] + districtEdgesX[i + 1]) / 2, districtEdgesZ[j]);
-    const [, y1] = at(0, districtEdgesZ[j + 1]);
-    const room = (districtEdgesX[i + 1] - districtEdgesX[i]) * s - 8, text = name.toLocaleUpperCase('tr-TR');
+  for (const { name, x0, x1, z0, z1 } of neighborhoodAreas()) {
+    const [x, y0] = at((x0 + x1) / 2, z0), [, y1] = at(0, z1);
+    const room = (x1 - x0) * s - 8, text = name.toLocaleUpperCase('tr-TR');
     let size = 23;
     do ctx.font = `800 ${--size}px ${TEXT_FONT}`;
     while (size > 12 && ctx.measureText(text).width > room);
     const mid = (y0 + y1) / 2, reach = (y1 - y0) / 2 - 24;
     const ys = [0, -.3, .3, -.6, .6, -.9, .9].map(k => [x, mid + k * reach]);
     const box = placeLabel(taken, ctx.measureText(text).width, size, ys, W);
-    districts.push([text, box.x, box.y, ctx.font]);
-  }));
+    districts.push([text, box.x, box.y, ctx.font, name === ENEMY ? '#ff8d7d' : '#ffe2a8']);
+  }
   for (const p of icons) drawIcon(ctx, ...p.at, R, p);
-  for (const [text, x, y, font] of districts) {
+  for (const [text, x, y, font, color] of districts) {
     ctx.font = font;
-    drawLabel(ctx, text, x, y, '#ffe2a8', 5);
+    drawLabel(ctx, text, x, y, color, 5);
   }
 
   ctx.font = `700 14px ${TEXT_FONT}`;

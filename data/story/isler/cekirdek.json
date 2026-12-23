@@ -1,0 +1,243 @@
+{
+  "no": 4,
+  "t": "Parkta çekirdek",
+  "giver": "cengo",
+  "after": [
+    "top"
+  ],
+  "gain": 3,
+  "invite": [
+    "cengo",
+    "İki gözüm, akşam boş musun? Bir uğra."
+  ],
+  "steps": [
+    {
+      "d": "Cengo ile konuş.",
+      "who": "cengo",
+      "speaker": "Cengo",
+      "lines": [
+        "Akşam parka gel iki gözüm. Oturur konuşuruz.",
+        "Gelirken Dere Bakkal'dan ekmekle su al. Çekirdek benden."
+      ],
+      "after": [
+        "advance"
+      ]
+    },
+    {
+      "d": "Dere Bakkal'dan ekmek ve su al.",
+      "goto": {
+        "shop": "derebakkal"
+      },
+      "r": 4,
+      "speaker": "Bakkalcı",
+      "lines": [
+        "Hoş geldin yeğenim.",
+        {
+          "who": "Burak",
+          "t": "Beş yıl önce ekmek kaç liraydı abi?"
+        },
+        {
+          "t": "Hiç açma o konuyu. Ekmek, su, yirmi beş lira.",
+          "choices": [
+            {
+              "t": "Parasını öde (25 ₺)",
+              "if": {
+                "money": 25
+              },
+              "effects": {
+                "money": -25
+              },
+              "then": [
+                "Bereket versin."
+              ]
+            },
+            {
+              "t": "\"Veresiye yazar mısın?\"",
+              "then": [
+                "Kefilin var mı? Sen hiç kefil oldun mu?",
+                {
+                  "who": "Burak",
+                  "t": "(Yusuf'un imzalattığı kâğıt aklına geldi.)"
+                },
+                "Rengin attı yeğenim. Hadi, bugünlük benden."
+              ]
+            }
+          ]
+        },
+        {
+          "effects": {
+            "item": "Ekmek"
+          }
+        },
+        {
+          "effects": {
+            "item": "Su"
+          }
+        }
+      ],
+      "after": [
+        {
+          "placeNpc": "cengo",
+          "at": "idarePark"
+        },
+        {
+          "setTime": {
+            "hour": 20.5
+          }
+        },
+        {
+          "toast": [
+            "Akşam oldu",
+            "Cengo parkta bekliyor"
+          ]
+        },
+        "advance"
+      ]
+    },
+    {
+      "d": "Cengo ile parkta otur (İdare'deki yeşil yol).",
+      "who": "cengo",
+      "speaker": "Cengo",
+      "lines": [
+        "Gel iki gözüm, çekirdek aldım.",
+        {
+          "who": "Burak",
+          "t": "Cengo. Yusuf nerede?"
+        },
+        {
+          "when": {
+            "flag": "okanSordun"
+          },
+          "then": [
+            "Yine sordun. Kaçışım yok."
+          ],
+          "else": [
+            "Ne zaman soracaksın diye bekliyordum."
+          ]
+        },
+        "İki haftadır yok. Telefonu da kapalı. Ya saklanıyor ya saklıyorlar.",
+        {
+          "who": "Burak",
+          "t": "Beni içeri yolladı, kendi kayboldu."
+        },
+        {
+          "t": "Kızgın mısın ona?",
+          "choices": [
+            {
+              "t": "\"Kızgınım. Yüzüne soracağım.\"",
+              "effects": {
+                "flags": {
+                  "okanKizgin": true
+                }
+              },
+              "then": [
+                "Önce sarıl, sonra vur."
+              ]
+            },
+            {
+              "t": "\"Bilmiyorum. Özledim galiba.\"",
+              "effects": {
+                "flags": {
+                  "okanKizgin": false,
+                  "cengo": 1
+                }
+              },
+              "then": [
+                "Ben de. Kimseye söyleme."
+              ]
+            }
+          ]
+        },
+        {
+          "who": "Burak",
+          "t": "Bir de Haydar var. Gökhan söyledi. Dökül."
+        },
+        "...CG'nin parasını ondan aldım. Nurtepeli tefeci. İki bin lira.",
+        {
+          "who": "Burak",
+          "t": "Tefeciden motor mu aldın lan?"
+        },
+        "Ne yapayım, karşına eli boş mu çıksaydım?",
+        {
+          "who": "Cengo",
+          "t": "Süre vermedi. Ama ödemezsek önce motoru alırmış, sonra bacaklarımızı."
+        },
+        {
+          "who": "Burak",
+          "t": "(İki bin lira. Cebinde {money} lira var.)",
+          "choices": [
+            {
+              "t": "\"Beraber öderiz.\"",
+              "effects": {
+                "flags": {
+                  "haydarBorc": true,
+                  "haydarOrtak": true,
+                  "cengo": 1
+                }
+              },
+              "then": [
+                "Adamsın iki gözüm."
+              ]
+            },
+            {
+              "t": "\"Bana niye yalan söyledin?\"",
+              "effects": {
+                "flags": {
+                  "haydarBorc": true,
+                  "haydarOrtak": false
+                }
+              },
+              "then": [
+                "Haklısın. Bir daha olmaz, valla."
+              ]
+            }
+          ]
+        },
+        "Hadi git yat. Yarına bir iş bakarız."
+      ],
+      "after": [
+        {
+          "clearNpc": "cengo"
+        },
+        {
+          "setTime": {
+            "hour": 22.5
+          }
+        },
+        {
+          "toast": [
+            "Gece oldu",
+            "Evine dön"
+          ]
+        },
+        "advance"
+      ],
+      "msg": [
+        [
+          "cengo",
+          "Parktayım iki gözüm. Çekirdek aldım, gel."
+        ]
+      ]
+    },
+    {
+      "d": "Evine dön, yat.",
+      "enter": "home",
+      "speaker": "Burak",
+      "lines": [
+        "(Köşede iki Nurtepeli evini gözlüyor. Sedat Abi sokağa çıkınca gittiler.)",
+        "(Tam ışığı kapatacaktın, telefon titredi.)",
+        {
+          "who": "Bilinmeyen Numara",
+          "t": "Yarın seninle konuşmamız lazım."
+        },
+        "(Kim lan bu?)"
+      ],
+      "after": [
+        {
+          "action": "unknownMessage"
+        },
+        "advance"
+      ]
+    }
+  ]
+}

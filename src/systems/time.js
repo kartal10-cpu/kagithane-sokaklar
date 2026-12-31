@@ -7,6 +7,7 @@ import { materials } from '../world/textures.js';
 import { facadeTextures } from '../world/baseFacades.js';
 import { setShopWindowLight } from '../world/shopWindow.js';
 import { apartmentFacadeVariants } from '../world/apartmentFacades.js';
+import { setHorizonLight } from '../world/landscape.js';
 import { setLampGlow } from '../world/lampGlow.js';
 import { places, signMaterials } from '../world/cityBuild.js';
 import { npcs, player, clockMinutes } from '../core/state.js';
@@ -41,6 +42,7 @@ export function applyTime() {
   scene.environmentIntensity = .16 + .62 * (1 - nk);
   skyUniforms.night.value = nk;
   setLampGlow(nk);
+  setHorizonLight(tmpHorizonColor, nk);
   updateSkyEnvironment(nk);
   hemiLight.color.copy(new THREE.Color(0xcfe0f6)).lerp(new THREE.Color(0x6277ad), nk);
   for (const k in facadeTextures) facadeTextures[k].emissiveIntensity = nk * 1.1;

@@ -74,7 +74,10 @@ export function setWeather(k, instant) {
 // yüzeylere ıslaklık ve kar
 export function addSnowEffect(m, wetK, snK) {
   snK = snK || 1;
+  // malzemenin kendi eklemesi varsa (çim lekeleri gibi) önce o çalışır
+  const before = m.onBeforeCompile, beforeKey = m.customProgramCacheKey();
   m.onBeforeCompile = sh => {
+    before.call(m, sh);
     sh.uniforms.uSnow = weatherUniforms.uSnow;
     sh.uniforms.uWet = weatherUniforms.uWet;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vUp;').replace(
@@ -93,7 +96,7 @@ export function addSnowEffect(m, wetK, snK) {
         '*smoothstep(.5,.93,vUp));'
     );
   };
-  m.customProgramCacheKey = () => 'wx' + wetK + '_' + snK;
+  m.customProgramCacheKey = () => 'wx' + wetK + '_' + snK + beforeKey;
 }
 
 [
@@ -103,6 +106,8 @@ export function addSnowEffect(m, wetK, snK) {
   [materials.roof, .2, 1],
   [materials.leaf, .1, .8],
   [materials.curb, .25, 1],
+  [materials.roadDetail, .38, .62],
+  [materials.line, .2, .62],
   [materials.stone, .25, 1],
 ].forEach(([m, k, n]) => addSnowEffect(m, k, n));
 export const nightLamp = new THREE.PointLight(0xffd29a, 0, 30, 1.4);

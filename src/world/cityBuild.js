@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { linearColor, seededRandom, seededPick, seededInt, seededRange } from '../core/utils.js';
 import { camera, scene } from '../core/renderer.js';
-import { materials, textures } from './textures.js';
+import { materials } from './textures.js';
 import { facadeTextures } from './baseFacades.js';
 import { addWallSurface } from './wallSurfaces.js';
 import { shopWindowKind, shopWindowMaterials } from './shopWindow.js';
@@ -29,6 +29,7 @@ import { apartmentFacadeVariants, railMaterial, paneMaterial, flagMaterial } fro
 import { buildShopFrontProps } from './shopFronts.js';
 import { buildTrees, buildLamps, buildBenches, buildStreetFurniture } from './streetProps.js';
 import { buildLampGlow } from './lampGlow.js';
+import { buildRoadDetails } from './roadDetails.js';
 import {
   buildingRng,
   addFloorBands,
@@ -128,7 +129,6 @@ export function buildCity() {
   // ground
   window.__cam = camera;
   const g0 = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), materials.grass);
-  textures.grass.repeat.set(400, 400);
   g0.rotation.x = -Math.PI / 2;
   g0.position.y = -0.05;
   g0.receiveShadow = true;
@@ -285,6 +285,7 @@ export function buildCity() {
   add(curb, materials.curb, false);
   add(lines, materials.line, false);
   add(stoneG, materials.stone);
+  buildRoadDetails(scene, roads);
   placeBusinesses();
   buildBuildings();
   buildProps();

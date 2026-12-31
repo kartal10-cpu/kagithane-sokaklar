@@ -60,7 +60,10 @@ Oyunun parçalarının nasıl çalıştığını ve nelere dikkat edileceğini a
 - **Müstakil ev ve depo yok** (Kartal'ın isteği, Aralık 2026): bütün semtler apartman (`apt`) ya da eski bina (`old`). Tamirci ve modifiyeci apartmanların altında.
 - **Ağaç ve sokak eşyası:** `world/streetProps.js`. 4 ağaç türü (`trees` girdilerinin 4. değeri yer: street/park/yard; park artık sadece meydanda), lamba, bank, çöp kutusu, kaldırım babası, tabela, yangın musluğu, elektrik kutusu (`streetEdges`). Ağaç gizleme `hideTreesInArea`. Sokak eşyalarında çarpma yok (kaldırıma park eden arabalar sıkışmasın).
 - Dükkân önü kasa/masa/tabela: `world/shopFronts.js`.
-- **Çizgi film binalar (istek üzerine, sırası gelmedi):** Kartal binalarda da bu tarzı istedi; deneme yapıldı, yerleri değişmeyecek. Sonra ağaç/yol/ışık.
+- **Yapraklar** `world/treeLeaves.js`: taç, yaprak resimli kartlardan ve ortadaki çekirdekten kurulur. Kart sayısı `CARD_SHARE` ile ayarlanır (telefonda daha az); ekran kartını en çok bu yorar. Gövdenin demiri ayrı parçadır (`guard`).
+- **Yol ayrıntıları** `world/roadDetails.js`: yama, çatlak, yağ, rögar, lastik izi tek resimde (atlas); yol çizgisinin yıpranmış boyası da orada.
+- **Çim ve ufuk** `world/landscape.js`: kuru/koyu çim lekeleri ve kamerayla giden siluet (`setHorizonLight`).
+- `weather.js` → `addSnowEffect` malzemenin önceki eklemesini (`onBeforeCompile`) korur; yeni ekleme ondan önce ya da onu çağırarak yapılır.
 
 ## İnsanlar
 - **Tarz:** "Hırt Simulator" gibi çizgi film, iri burun yok; kadınlarda sakal/bıyık olmaz. Modeller kodla üretilir: `tools/characters/` → `cast.mjs` (hikâye kişileri), `crowd.mjs` (yayalar), `build.mjs` (şekil → üçgen, köşe renkleri, gölge, kemik ağırlıkları), `shrink.mjs` (üçgen azaltma; paketleri proje dışında kurulu).

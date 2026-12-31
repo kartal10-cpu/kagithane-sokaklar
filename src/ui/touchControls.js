@@ -3,7 +3,7 @@
 // bir parmak yürürken öbürü kamerayı çevirebilir.
 import { byId } from '../core/utils.js';
 import { canvas, isTouch } from '../core/renderer.js';
-import { cameraPitch, cameraYaw, player, setCameraPitch, setCameraYaw } from '../core/state.js';
+import { cameraLook, cameraPitch, cameraYaw, LOOK_UP, player, setCameraPitch, setCameraYaw } from '../core/state.js';
 import {
   enterOrExitCar,
   gameStarted,
@@ -77,9 +77,10 @@ function moveCamera(e) {
   const dx = e.clientX - cameraFinger.x, dy = e.clientY - cameraFinger.y;
   cameraFinger.x = e.clientX;
   cameraFinger.y = e.clientY;
+  cameraLook.at = performance.now();
   setCameraYaw(cameraYaw - dx * .007 * settings.sens);
   const pitch = cameraPitch + dy * .005 * settings.sens * (settings.invY ? -1 : 1);
-  setCameraPitch(Math.max(-.3, Math.min(1.1, pitch)));
+  setCameraPitch(Math.max(LOOK_UP, Math.min(1.1, pitch)));
 }
 
 function release(e) {

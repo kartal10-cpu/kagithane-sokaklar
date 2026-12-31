@@ -151,8 +151,8 @@ export function updateWorld(dt) {
       animateWalk(player.m, player.t, (run ? .85 : .6) * k);
       if (isPointerLocked()) player.h = cameraYaw;
     } else {
+      // dururken karakter dönmez: kamera etrafında 360 derece dolaşır
       animateWalk(player.m, 0, 0);
-      if (isPointerLocked() && !player.seat) player.h = cameraYaw;
     }
     const onSlab = b => player.x > b.x0 && player.x < b.x1 && player.z > b.z0 && player.z < b.z1;
     const onWalk = cityBlocks.some(onSlab) || places.parkStrips.some(onSlab);
@@ -342,10 +342,12 @@ export function updateWorld(dt) {
   } else {
     camera.position.lerp(want, Math.min(1, dt * (f < 1 ? 14 : 8)));
   }
+  // duvara sıkışan kamera yaklaşınca karakterin ilerisine değil kendisine bakar, yoksa karakter ekrandan çıkar
+  const ahead = 2 * Math.min(1, Math.hypot(camera.position.x - tx, camera.position.z - tz) / dist);
   camera.lookAt(
-    tx + Math.sin(cameraYaw) * 2,
+    tx + Math.sin(cameraYaw) * ahead,
     ty - .1 + Math.max(0, .2 - cameraPitch) * 7,
-    tz + Math.cos(cameraYaw) * 2
+    tz + Math.cos(cameraYaw) * ahead
   );
   const sd = places.sunDir || new THREE.Vector3(-.5, .8, .4);
   sunLight.position.set(tx + sd.x * 250, sd.y * 250, tz + sd.z * 250);

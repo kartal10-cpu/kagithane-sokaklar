@@ -46,7 +46,7 @@ export function updateDistanceCulling(scene, camera, dt) {
   const smallLimit = fog.near + (fog.far - fog.near) * SMALL_FOG_SHARE;
   camera.getWorldPosition(camPos);
   for (const obj of scene.children) {
-    if (obj.isLight || obj.isCamera) continue;
+    if (obj.isLight || obj.isCamera || obj.userData.noCull) continue;
     let info = known.get(obj);
     if (info === undefined) { info = measure(obj); known.set(obj, info); }
     if (!info) continue;

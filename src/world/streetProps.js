@@ -9,6 +9,7 @@ import { linearColor } from '../core/utils.js';
 import { makeCanvas } from './textures.js';
 import { makeRng } from './apartmentFacades.js';
 import { ChunkedInstances } from './chunkedInstances.js';
+import { leafCluster, leafTexture } from './treeLeaves.js';
 
 // ---------- şekil kurma yardımcıları ----------
 const tmpObj = new THREE.Object3D();
@@ -40,28 +41,8 @@ function rod(a, b, r0, r1, color, seg) {
 
 function merge(parts) { const g = mergeGeometries(parts); g.computeBoundingSphere(); return g; }
 
-// Yaprak öbeği: yamuk yumuk bir top. Altı koyu, üstü açık renk (ışığın üstten geldiği hissi).
-// Köşe noktaları konuma göre itilir; böylece komşu üçgenler arasında çatlak oluşmaz.
-function leafBlob(cx, cy, cz, r, sy, seed) {
-  const g = new THREE.IcosahedronGeometry(r, 1);
-  const p = g.attributes.position, n = p.count, col = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    const h = Math.sin(x * 3.1 + seed) * Math.cos(z * 2.7 - seed) + Math.sin(y * 3.7 + seed * 2);
-    const k = 1 + 0.13 * h;
-    p.setXYZ(i, cx + x * k, cy + y * k * (sy || 1), cz + z * k);
-    const shade = 0.62 + 0.42 * ((y / r) * 0.5 + 0.5) + 0.06 * h;
-    col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = shade;
-  }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  // Yumuşak gölge: her noktanın yönü, öbeğin merkezinden o noktaya doğru (köşeli değil, yuvarlak görünür)
-  const nr = g.attributes.normal;
-  for (let i = 0; i < n; i++) { const v = new THREE.Vector3(p.getX(i) - cx, (p.getY(i) - cy) / (sy || 1), p.getZ(i) - cz).normalize(); nr.setXYZ(i, v.x, v.y, v.z); }
-  return g;
-}
-
 // ---------- ağaç türleri ----------
-// Her tür: gövde (dallarla birlikte) ve taç (yaprak öbekleri). Ölçüler ağaç büyüklüğü 1 için; her ağaç kendi büyüklüğüyle çarpılır.
+// Her tür: gövde (dallarla birlikte) ve taç (yaprak öbekleri: treeLeaves.js). Ölçüler ağaç büyüklüğü 1 için; her ağaç kendi büyüklüğüyle çarpılır.
 const TREE_SPECIES = {
   cinar: { // çınar: kalın, açık renkli gövde, geniş taç
     trunk: () => merge([
@@ -70,33 +51,66 @@ const TREE_SPECIES = {
       rod([0, 3.2, 0], [-1.0, 4.4, -0.5], 0.12, 0.07, '#8a7c68'),
     ]),
     crown: () => merge([
-      leafBlob(0, 5.0, 0, 2.1, 0.85, 1), leafBlob(1.6, 4.6, 0.6, 1.6, 0.85, 2), leafBlob(-1.5, 4.7, -0.5, 1.7, 0.85, 3),
-      leafBlob(0.4, 5.7, -1.2, 1.5, 0.85, 4), leafBlob(-0.5, 4.3, 1.4, 1.4, 0.85, 5),
+      leafCluster(0, 5.0, 0, 2.1, 0.85, 1, 44, 1.5), leafCluster(1.6, 4.6, 0.6, 1.6, 0.85, 2, 30, 1.4),
+      leafCluster(-1.5, 4.7, -0.5, 1.7, 0.85, 3, 32, 1.4), leafCluster(0.4, 5.7, -1.2, 1.5, 0.85, 4, 28, 1.4),
+      leafCluster(-0.5, 4.3, 1.4, 1.4, 0.85, 5, 26, 1.3),
     ]),
     tint: 1.05,
   },
   ihlamur: { // ıhlamur: koyu gövde, yuvarlak taç
     trunk: () => merge([part(new THREE.CylinderGeometry(0.15, 0.24, 2.8, 6), '#5a4434', [0, 1.4, 0])]),
-    crown: () => merge([leafBlob(0, 4.0, 0, 1.9, 1.1, 6), leafBlob(0.8, 4.7, 0.3, 1.3, 1.05, 7), leafBlob(-0.7, 3.7, -0.4, 1.4, 1.05, 8)]),
+    crown: () => merge([
+      leafCluster(0, 4.0, 0, 1.9, 1.1, 6, 50, 1.3), leafCluster(0.8, 4.7, 0.3, 1.3, 1.05, 7, 28, 1.2),
+      leafCluster(-0.7, 3.7, -0.4, 1.4, 1.05, 8, 30, 1.2),
+    ]),
     tint: 1,
   },
   servi: { // servi: uzun, ince, koyu yeşil (park ve cami çevresi)
     trunk: () => merge([part(new THREE.CylinderGeometry(0.1, 0.16, 1.4, 6), '#4a3a2c', [0, 0.7, 0])]),
-    crown: () => merge([leafBlob(0, 3.9, 0, 1.0, 3.2, 9), leafBlob(0, 6.8, 0, 0.6, 2.2, 10)]),
+    crown: () => merge([leafCluster(0, 3.9, 0, 0.95, 3.2, 9, 74, 0.95), leafCluster(0, 6.8, 0, 0.55, 2.2, 10, 26, 0.75)]),
     tint: 0.6,
   },
   genc: { // genç kaldırım ağacı: ince gövde, küçük taç; dibinde demir koruma ve toprak yuvası
     trunk: () => merge([
       part(new THREE.CylinderGeometry(0.06, 0.09, 2.9, 6), '#5d4a39', [0, 1.45, 0]),
+      rod([0, 2.5, 0], [0.35, 3.5, 0.15], 0.05, 0.03, '#5d4a39'),
+    ]),
+    guard: () => merge([
       part(new THREE.BoxGeometry(1.2, 0.03, 1.2), '#3e3328', [0, 0.02, 0]),
       ...[[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]].map(([x, z]) => part(new THREE.BoxGeometry(0.04, 1.1, 0.04), '#2d3033', [x, 0.55, z])),
       part(new THREE.BoxGeometry(0.94, 0.04, 0.04), '#2d3033', [0, 1.05, -0.45]), part(new THREE.BoxGeometry(0.94, 0.04, 0.04), '#2d3033', [0, 1.05, 0.45]),
       part(new THREE.BoxGeometry(0.04, 0.04, 0.94), '#2d3033', [-0.45, 1.05, 0]), part(new THREE.BoxGeometry(0.04, 0.04, 0.94), '#2d3033', [0.45, 1.05, 0]),
     ]),
-    crown: () => merge([leafBlob(0, 3.4, 0, 1.1, 1.1, 11), leafBlob(0.35, 4.1, 0.2, 0.8, 1.05, 12), leafBlob(-0.4, 3.2, -0.2, 0.75, 1, 13)]),
+    crown: () => merge([
+      leafCluster(0, 3.4, 0, 1.1, 1.1, 11, 38, 0.95), leafCluster(0.35, 4.1, 0.2, 0.8, 1.05, 12, 22, 0.9),
+      leafCluster(-0.4, 3.2, -0.2, 0.75, 1, 13, 20, 0.85),
+    ]),
     tint: 1.1,
   },
 };
+
+// Yaprakların rengi biraz sarıya çekilir; yoksa gerçek ışıkta plastik yeşili gibi durur
+const LEAF_TONE = linearColor('#8c9a4c');
+
+// Yaprak parlamasın: güneşe karşı bakınca yapraklar bembeyaz oluyordu. (Kar eklemesi weather.js'te, önce o çalışır.)
+function removeShine(material) {
+  const before = material.onBeforeCompile, key = material.customProgramCacheKey();
+  material.onBeforeCompile = sh => {
+    before.call(material, sh);
+    sh.fragmentShader = sh.fragmentShader.replace(
+      '#include <lights_physical_fragment>',
+      '#include <lights_physical_fragment>\nmaterial.specularColor *= .12;\nmaterial.specularF90 = .12;'
+    );
+  };
+  material.customProgramCacheKey = () => key + 'mat';
+}
+
+// Kabuk resmi gövdede uzamasın: çevrede 1, boyda yaklaşık her 1,2 m'de bir tekrar eder
+function scaleBark(geo) {
+  const uv = geo.attributes.uv, p = geo.attributes.position;
+  for (let i = 0; i < uv.count; i++) uv.setY(i, p.getY(i) / 1.2);
+  return geo;
+}
 
 // Ağacın türünü yerine ve konumuna göre seç
 function pickSpecies(x, z, where) {
@@ -111,14 +125,22 @@ let treeParts = null;
 
 // trees: [x, z, büyüklük, yer] listesi. random: şehrin ortak zarı (eski kodla aynı sayıda çağrılır ki düzen kaymasın).
 export function buildTrees(scene, trees, materials, random, randomRange, randomPick, addCollider) {
-  materials.trunk.vertexColors = true; materials.trunk.color.set(0xffffff);
+  materials.trunk.vertexColors = true;
+  // kabuk resmi daha önce yüklendiyse rengine dokunma (surfaceTextures.js)
+  if (!materials.trunk.map) materials.trunk.color.set(0xffffff);
   materials.leaf.vertexColors = true;
+  materials.leaf.map = leafTexture;
+  materials.leaf.alphaTest = 0.35;
+  removeShine(materials.leaf);
+  const guardMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
   const n = trees.length, species = {};
   for (const k in TREE_SPECIES) {
     const sp = TREE_SPECIES[k];
-    const trunk = new ChunkedInstances(sp.trunk(), materials.trunk, n), crown = new ChunkedInstances(sp.crown(), materials.leaf, n);
+    const trunk = new ChunkedInstances(scaleBark(sp.trunk()), materials.trunk, n), crown = new ChunkedInstances(sp.crown(), materials.leaf, n);
     trunk.castShadow = crown.castShadow = true; trunk.receiveShadow = crown.receiveShadow = true;
-    species[k] = { trunk, crown, tint: sp.tint };
+    const guard = sp.guard && new ChunkedInstances(sp.guard(), guardMaterial, n);
+    const parts = [trunk, crown, guard].filter(Boolean);
+    species[k] = { parts, crown, tint: sp.tint };
   }
   const which = new Array(n);
   trees.forEach(([x, z, s, where], i) => {
@@ -131,12 +153,12 @@ export function buildTrees(scene, trees, materials, random, randomRange, randomP
     const k = pickSpecies(x, z, where), sp = species[k];
     which[i] = k;
     tmpObj.position.set(x, 0.16, z); tmpObj.rotation.set(0, rotation, 0); tmpObj.scale.set(s, s, s); tmpObj.updateMatrix();
-    sp.trunk.setMatrixAt(i, tmpObj.matrix); sp.crown.setMatrixAt(i, tmpObj.matrix);
-    sp.crown.setColorAt(i, linearColor(colors[0]).multiplyScalar(sp.tint));
+    for (const p of sp.parts) p.setMatrixAt(i, tmpObj.matrix);
+    sp.crown.setColorAt(i, linearColor(colors[0]).lerp(LEAF_TONE, 0.3).multiplyScalar(sp.tint));
     addCollider({ x0: x - 0.3, x1: x + 0.3, z0: z - 0.3, z1: z + 0.3, h: 3, kind: 'tree' });
     addCollider({ x0: x - 1.5 * s, x1: x + 1.5 * s, z0: z - 1.5 * s, z1: z + 1.5 * s, y0: 2.1 * s, h: 6 * s, kind: 'crown', cam: true });
   });
-  for (const k in species) { species[k].trunk.addTo(scene); species[k].crown.addTo(scene); }
+  for (const k in species) for (const p of species[k].parts) p.addTo(scene);
   treeParts = { species, which };
 }
 
@@ -147,10 +169,11 @@ export function hideTreesInArea(trees, x0, x1, z0, z1) {
   trees.forEach(([x, z], i) => {
     if (x > x0 && x < x1 && z > z0 && z < z1) {
       const sp = treeParts.species[treeParts.which[i]];
-      sp.trunk.setMatrixAt(i, Z); sp.crown.setMatrixAt(i, Z); touched.add(sp);
+      for (const p of sp.parts) p.setMatrixAt(i, Z);
+      touched.add(sp);
     }
   });
-  for (const sp of touched) { sp.trunk.update(); sp.crown.update(); }
+  for (const sp of touched) for (const p of sp.parts) p.update();
 }
 
 // ---------- sokak lambası ve bank ----------

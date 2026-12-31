@@ -17,6 +17,7 @@ import { audioCtx, brownNoise, soundEffects, sfxBus, envelopeGain, playNoiseHit 
 import { weather } from '../world/weather.js';
 import { addBox } from '../vehicles/vehicleModels.js';
 import { hourOfDay } from '../systems/calendar.js';
+import { addFarCopy } from '../world/farModels.js';
 import { market } from '../game.js';
 import { addReputation } from '../game.js';
 
@@ -49,6 +50,7 @@ export function createCatMesh() {
   }
   const tail = addBox(g, .04, .04, .3, m1, 0, .36, -.33);
   tail.rotation.x = -.8;
+  addFarCopy(g, 'kedi' + pal);
   scene.add(g);
   g.userData = { legs, tail, head, body };
   return g;
@@ -82,6 +84,7 @@ export function createDogMesh() {
   }
   const tail = addBox(g, .05, .05, .32, m1, 0, .62, -.5);
   tail.rotation.x = -.6;
+  addFarCopy(g, 'kopek' + c);
   scene.add(g);
   g.userData = { legs, tail, head, body };
   return g;

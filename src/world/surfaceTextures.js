@@ -39,4 +39,10 @@ export function loadSurfaceTextures() {
       m.needsUpdate = true;
     }).catch(e => reportError('Yüzey dokusu yüklenemedi: ' + s.color, e));
   }
+  // Ağaç kabuğu: türün rengi köşe renginden gelir, resmin ortalaması 1'e çekilir
+  load('bark_color.jpg', true, 1).then(map => {
+    materials.trunk.map = map;
+    materials.trunk.color.setRGB(7, 8.4, 13);
+    materials.trunk.needsUpdate = true;
+  }).catch(e => reportError('Ağaç kabuğu yüklenemedi', e));
 }

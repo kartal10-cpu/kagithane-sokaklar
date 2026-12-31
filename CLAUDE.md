@@ -13,7 +13,7 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 - **Bölüm yok (Kartal, 23 Aralık 2026):** oyuncu dükkânlara ve kişilere gidip iş alır, para ve itibar kazanır. Eski 6 bölüm 11 ayrı işe dönüştü (`data/story/isler/`), yeni işler eklendikçe büyür (plan: `data/story/TASLAK.md`).
 - Günlük dükkân işleri, tag, kurye, garsonluk, yan görevler ve mini oyunlar çalışıyor.
 - Vite + Three.js. Kod `src/` altında klasörlere bölünmüş; hikâye metinleri `data/story/` altında JSON dosyalarında.
-- İnsanlar kendi yaptığımız çizgi film modelleri, araçlar gerçek modeller, apartmanlar kodla çiziliyor.
+- İnsanlar kendi yaptığımız çizgi film modelleri, araçlar gerçek modeller, apartmanlar kodla kuruluyor ve gerçek duvar fotoğraflarıyla kaplanıyor.
 - Kayıt tarayıcıda (`localStorage`) tutuluyor; dosyaya indirilip geri yüklenebiliyor.
 
 ## Alınmış kararlar
@@ -26,6 +26,7 @@ Bu dosya, Claude'un her oturumda projeyi ve çalışma kurallarını hatırlamas
 - **Kısa konuşma ve serbest gezme (Kartal, Aralık 2026):** konuşmalar kısa ve sokak ağzı ("iki gözüm", "yeğenim"; kurallar `data/story/README.md`). Oyun hiçbir işi zorlamaz: açılıştan sonra oyuncu serbesttir, alınan iş telefondaki Görevler'den bırakılabilir.
 - **Dükkânlar yan yana durmaz, haritaya dağınıktır. Telefonda harita, banka, radyo, araçlarım, cüzdan, ayarlar ve profil yok (Kartal, Aralık 2026).** Harita M tuşunda, radyo araçta R tuşunda, ayarlar menüde.
 - **Şehirden kalkanlar (Kartal, Aralık 2026):** otobüs, dolmuş, metro, taksi, bisiklet, Gülbahçe, Harmantepe, Şişli, Kuştepe, Beşiktaş, sular (dere yeşil park, havuz çiçeklik oldu). Dükkânlar sadece on tür: bakkal, market, berber, kahvehane, çaycı, tamirci (tek: Rıfat Usta), modifiyeci, marketli benzinlik, kıyafetçi, kuyumcu.
+- **Şehir gerçekçi, karakterler çizgi film (Kartal, Aralık 2026).** Sıra: ışık, binalar, ağaçlar ve yerler, telefon ayarı.
 - Şimdilik backend ya da veritabanı yok. İleride bulut kaydı gerekirse Supabase kullanılacak, ama şimdi değil.
 - Her hafta oynanabilir yeni bir sürüm yayınlanacak.
 
@@ -37,7 +38,7 @@ Kartal'ın sırası (22 Aralık 2026):
 4. [x] Kod temizliği
 5. [ ] Kendi alan adımız (domain); satın almayı Kartal yapar
 
-**Kartal isteyince araya girer:** çizgi film tarzı binalar, itch.io'ya yükleme için yol gösterme.
+**Kartal isteyince araya girer:** itch.io'ya yükleme için yol gösterme.
 
 **Daha önce bitenler:** kodu klasörlere bölme, otomatik yayın, hata mesajları, güncel Three.js, hikâyeyi JSON'a taşıma, kayıt sürümü, performans, Bölüm 1 cilası, görsel yenileme (ışık, apartman, ağaç, sokak hayatı, karakterler), gerçek araçlar, 15 bölüm.
 

@@ -60,7 +60,10 @@ Oyunun parçalarının nasıl çalıştığını ve nelere dikkat edileceğini a
 - **Müstakil ev ve depo yok** (Kartal'ın isteği, Aralık 2026): bütün semtler apartman (`apt`) ya da eski bina (`old`). Tamirci ve modifiyeci apartmanların altında.
 - **Ağaç ve sokak eşyası:** `world/streetProps.js`. 4 ağaç türü (`trees` girdilerinin 4. değeri yer: street/park/yard; park artık sadece meydanda), lamba, bank, çöp kutusu, kaldırım babası, tabela, yangın musluğu, elektrik kutusu (`streetEdges`). Ağaç gizleme `hideTreesInArea`. Sokak eşyalarında çarpma yok (kaldırıma park eden arabalar sıkışmasın).
 - Dükkân önü kasa/masa/tabela: `world/shopFronts.js`.
-- **Çizgi film binalar (istek üzerine, sırası gelmedi):** Kartal binalarda da bu tarzı istedi; deneme yapıldı, yerleri değişmeyecek. Sonra ağaç/yol/ışık.
+- **Yapraklar** `world/treeLeaves.js`: taç, yaprak resimli kartlardan ve ortadaki çekirdekten kurulur. Kart sayısı `CARD_SHARE` ile ayarlanır (telefonda daha az); ekran kartını en çok bu yorar. Gövdenin demiri ayrı parçadır (`guard`).
+- **Yol ayrıntıları** `world/roadDetails.js`: yama, çatlak, yağ, rögar, lastik izi tek resimde (atlas); yol çizgisinin yıpranmış boyası da orada.
+- **Çim ve ufuk** `world/landscape.js`: kuru/koyu çim lekeleri ve kamerayla giden siluet (`setHorizonLight`).
+- `weather.js` → `addSnowEffect` malzemenin önceki eklemesini (`onBeforeCompile`) korur; yeni ekleme ondan önce ya da onu çağırarak yapılır.
 
 ## İnsanlar
 - **Tarz:** "Hırt Simulator" gibi çizgi film, iri burun yok; kadınlarda sakal/bıyık olmaz. Modeller kodla üretilir: `tools/characters/` → `cast.mjs` (hikâye kişileri), `crowd.mjs` (yayalar), `build.mjs` (şekil → üçgen, köşe renkleri, gölge, kemik ağırlıkları), `shrink.mjs` (üçgen azaltma; paketleri proje dışında kurulu).
@@ -84,6 +87,7 @@ Oyunun parçalarının nasıl çalıştığını ve nelere dikkat edileceğini a
 - **Sürüş (`driveCar`):** direksiyon `c.steer` yavaş kırılır/toplanır, dönüş hızı = hız ÷ dingil mesafesi (`L`×0,58) × tan(direksiyon); dururken dönmez.
 - **Çarpışma:** aracın gerçek ölçüsünde dönen kutu, `vehicles/vehicleBox.js` (`vehicleHalfSize`, `pushOutOfVehicleBox`); yürürken `core/loop.js`, sürerken `driveCar`. İç içe giren araçlar birbirinden uzaklaşabilir (`hitBox`), araçtan boş tarafa inilir (`exitSpot`).
 - **Trafik kuralları ve hasar kapalı (Kartal'ın isteği):** `trafficRules=false` (`vehicles/police.js`: ceza, radar, kovalama yok), `vehicleDamage=false` (`vehicles/playerVehicle.js`: çarpınca seker). Geri açmak için `true`.
+- **Etrafa bakma:** yürürken durunca karakter dönmez, kamera etrafında 360 derece dolaşır. Araçta kamera oyuncunun açısını korur; 2,5 sn dokunulmazsa ve araç gidiyorsa arkaya döner (`followWithCamera`, `cameraLook`).
 - **Bisiklet kaldırıldı (Kartal'ın isteği, Aralık 2026):** oyun yaya başlar. Eski kayıttaki bisiklet `saveMigrations` 3 → 4 adımında silinir.
 - **Taksi kaldırıldı (Kartal'ın isteği, Aralık 2026):** meslek, galeri ve trafikteki taksiler yok; trafikte yerlerini sedan aldı. Eski kayıttaki taksinin 9.000 ₺'si geri verilir (`saveMigrations` 4 → 5).
 - **Yol verme (`aiTraffic.js` → `trafficRelation`):** aynı yöndeki araç beklenir, karşıdan gelen engel sayılmaz, yandan gelende numarası (`no`) büyük olan yol verir; 3 sn bekleyen 2,5 sn kimseye yol vermeden geçer. `a.waitFor` kimi beklediğini gösterir. Kavşakta kavis çizilir (görünen konum `a.vx/a.vz`), çıkmaz sokakta geri dönülür.
@@ -93,14 +97,24 @@ Oyunun parçalarının nasıl çalıştığını ve nelere dikkat edileceğini a
 - `core/shaderWarmup.js` → `warmUpShaders`: yükleme ekranında her araç ve insan türünden birer tane kurup ekran kartı programlarını önceden derletir. Modellerdeki `transmission` cam kaldırılır (`removeTransmission`), yoksa sahne her karede iki kez çizilir.
 - `world/chunkedInstances.js` → `ChunkedInstances` (ağaç, lamba, bank, çatı eşyası) ve `addSplitByArea` (binalar) şehri 160 m'lik karelere böler; ekranda olmayan kare çizilmez.
 - `core/distanceCulling.js` sisin kapattığı nesneleri katman (layer 31) ile çizimden çıkarır; `visible` ayarına dokunmaz.
-- `tickVehicleShadows` sadece 35 m içindeki araçlara gölge verir. Aynı malzemeli araç parçaları birleştirilir (`plainAttribute`).
+- **Uzaktaki hafif modeller** `world/farModels.js`: 38 m'den uzak araç 4, 22 m'den uzak hayvan 1 parça çizilir (yakında 9-26 parça). Yeni araç modeli kendiliğinden bu hâli de alır (`addFarParts`, `realVehicles.js`).
+- **Otomatik netlik** `core/autoResolution.js`: oyun saniyede 32 karenin altına inince 3B görüntü %87, sonra %75 boyda çizilir; hızlanınca geri büyür. Kaliteyi `setBaseResolution` ile değiştir, `setPixelRatio`'yu doğrudan çağırma.
+- **Telefon:** duvar kabartması ve geniş lekeler yok, kabartma resimleri indirilmez (`wallSurfaces.js`); pencere resimleri yarı boy (`FACADE_SCALE`), yaprak kartı az (`CARD_SHARE`), gölge kapalı ('dusuk').
+- `tickVehicleShadows` sadece 35 m içindeki araçların büyük parçalarına gölge verir. Aynı malzemeli araç parçaları birleştirilir (`plainAttribute`).
 - Hareket `dt` ile kare hızından bağımsız (en fazla 0,05 sn). Asıl yük ekran kartında piksel ve gölge; Ayarlar'daki kalite seçeneği bunları değiştirir.
 - Model küçültme gltf-transform ve `lod.mjs` ile proje dışında yapıldı. Golf ve remy sadeleşince bozuluyor, orijinal kaldılar.
 
 ## Işık ve görüntü
 - Three.js npm'den (r187): `import * as THREE from 'three'`. Oyun renkleri kendisi dönüştürdüğü için `main.js`'te `THREE.ColorManagement.enabled = false`.
 - Işık değerleri eski (r128) birimlerle yazılı; `core/renderer.js` → `renderWithLegacyLights` çizimden hemen önce çevirir. Yeni ışığı eski birimle düşün; nokta ışığına `decay` vermeyi unutma (eskiden varsayılan 1'di). Gölge türü `PCFShadowMap`.
-- `core/skyEnvironment.js` gökyüzünü çevre haritasına çevirir (`scene.environment`, en sık 3 sn'de bir); `systems/time.js` → `applyTime` içinde `environmentIntensity`. Bina camları `roughnessMap` ile parlak (`facadeRoughnessCanvas`).
+- `core/skyEnvironment.js` gökyüzünü çevre haritasına çevirir (`scene.environment`, en sık 3 sn'de bir); `systems/time.js` → `applyTime` içinde `environmentIntensity`. Bina camları `roughnessMap` ile parlak (`windowDrawing.js` → `drawRoughness`).
+- **Gökyüzü** `core/renderer.js` içindeki `skyDome` gölgelendiricisi: güneş ve çevresindeki parıltı, gece yıldız ve ay (`skyUniforms.night`).
+- **Gölge karesi** `SHADOW_REACH` (±62 m); `core/loop.js` → `aimSun` kareyi bakılan yöne kaydırır ve gölge pikseline oturtur (yoksa gölge kenarı titrer).
+- **Gece lambaları** `world/lampGlow.js`: yere düşen ışık ve parıltı gerçek ışık değil, üst üste binen saydam resim. Işık sayısı değişmez.
+- **Ayak altı koyuluğu** `world/groundShadows.js`: araç ve insanların altındaki yumuşak gölge, tek çizimde en çok 90 tane; kalite "Düşük"te de açık.
+- **Duvar fotoğrafları** `world/wallSurfaces.js` → `addWallSurface(malzeme, 'brick' | 'plaster' | 'smooth' | 'concrete', maskeli)`: şehirdeki yere göre metreyle döşenir. Pürüzlülük resminin kırmızı kanalı 255 olan yer duvardır, 0 olan yer (pencere, çerçeve) fotoğrafsız kalır.
+- **Pencereler** `world/windowDrawing.js` (cam, perde, gömme gölgesi, yağmur izi); cepheler `world/baseFacades.js` (apt, old) ve `world/apartmentFacades.js` (4 çeşit). `baseFacades.js` şehrin zarını kullanır: çağrı sırasını bozma.
+- **Vitrinler** `world/shopWindow.js`: 'raf' (bakkal, market, giyim, kuyumcu) ve 'oda' (diğerleri). Gece ışığı `setShopWindowLight`.
 - Asfalt/kaldırım dokuları `public/textures/` (Poly Haven CC0, 512 px), `world/surfaceTextures.js`; yüklenemezse eski kod dokuları kalır. Asfalt 3 m, kaldırım 1,8 m kaplar.
 
 ## Oynanış

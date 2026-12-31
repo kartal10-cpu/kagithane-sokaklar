@@ -11,6 +11,7 @@ import {
   player,
   parkedCars,
   pedestrians,
+  cameraLook,
   cameraYaw,
   clockMinutes,
   money,
@@ -99,6 +100,15 @@ export function spawnSmoke(x, y, z, dark) {
 
 // Hasar kapalı (Kartal'ın isteği, Aralık 2026): çarpınca araç seker ama bozulmaz. Geri açmak için true yap.
 export const vehicleDamage = false;
+
+// Kamera aracın arkasını izler. Oyuncu etrafa bakıyorsa açısını korur; bakmayı bırakınca, araç gidiyorsa arkaya döner.
+const LOOK_HOLD = 2500; // ms
+function followWithCamera(c, dt) {
+  const turned = c.cameraH === undefined ? 0 : angleDiff(c.cameraH, c.h);
+  c.cameraH = c.h;
+  const looking = performance.now() - cameraLook.at < LOOK_HOLD || Math.abs(c.v) < 1 && cameraLook.at > c.boardedAt;
+  setCameraYaw(cameraYaw + (looking ? turned : angleDiff(cameraYaw, c.h) * Math.min(1, dt * 2.4)));
+}
 
 export function driveCar(dt, ix, iz) {
   const c = player.car, sp = c.spec || vehicleSpecs.sedan;
@@ -232,7 +242,7 @@ export function driveCar(dt, ix, iz) {
     applySeatPose(player.m);
     setRideVehicle(player.m, c.m);
   }
-  setCameraYaw(cameraYaw + (angleDiff(cameraYaw, c.h) * Math.min(1, dt * 2.4)));
+  followWithCamera(c, dt);
   // hasar dumanı, gövde kirlenmesi
   if (c.dmg > .55) {
     lastDamageSmoke -= dt;

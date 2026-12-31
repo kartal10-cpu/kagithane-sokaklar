@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { byId, angleDiff, escapeHtml, seededInt } from './utils.js';
 import { keyText } from './touchText.js';
-import { camera, isTouch, renderWithLegacyLights, scene, skyDome, sunLight } from './renderer.js';
+import { camera, isTouch, renderWithLegacyLights, scene, SHADOW_REACH, skyDome, sunLight } from './renderer.js';
 import { updateDistanceCulling } from './distanceCulling.js';
 import { cityBlocks, neighborhoodAt, cityScale, cityX, cityZ } from '../world/layout.js';
 import { collisionGrid, places, collisionCellKey } from '../world/cityBuild.js';
@@ -10,6 +10,8 @@ import { isInsideCity, pushOutOfObstacles, obstacleAt, streetAt } from '../world
 import { animateWalk } from '../world/models.js';
 import { tickPeopleRigs } from '../world/peopleAssets.js';
 import { tickVehicleShadows } from '../world/realVehicles.js';
+import { tickFarModels } from '../world/farModels.js';
+import { autoResolutionTick } from './autoResolution.js';
 import { vehicleHalfSize, pushOutOfVehicleBox } from '../vehicles/vehicleBox.js';
 import { npcs, player, parkedCars, cameraPitch, cameraYaw, clockMinutes, setClockMinutes } from './state.js';
 import { addMoney, dialogue, toast } from '../ui/dialogue.js';
@@ -64,6 +66,7 @@ import {
   updatePedestrians,
   finePrompt,
   weatherTick,
+  groundShadowsTick,
 } from '../game.js';
 
 // ---------------- main loop ----------------
@@ -151,8 +154,8 @@ export function updateWorld(dt) {
       animateWalk(player.m, player.t, (run ? .85 : .6) * k);
       if (isPointerLocked()) player.h = cameraYaw;
     } else {
+      // dururken karakter dönmez: kamera etrafında 360 derece dolaşır
       animateWalk(player.m, 0, 0);
-      if (isPointerLocked() && !player.seat) player.h = cameraYaw;
     }
     const onSlab = b => player.x > b.x0 && player.x < b.x1 && player.z > b.z0 && player.z < b.z1;
     const onWalk = cityBlocks.some(onSlab) || places.parkStrips.some(onSlab);
@@ -174,6 +177,7 @@ export function updateWorld(dt) {
   updatePedestrians(dt);
   tickPeopleRigs(dt, player.x, player.z);
   tickVehicleShadows(dt, player.x, player.z);
+  tickFarModels(dt, player.x, player.z);
   for (const id in npcs) {
     const n = npcs[id];
     const d = Math.hypot(n.x - player.x, n.z - player.z);
@@ -342,15 +346,33 @@ export function updateWorld(dt) {
   } else {
     camera.position.lerp(want, Math.min(1, dt * (f < 1 ? 14 : 8)));
   }
+  // duvara sıkışan kamera yaklaşınca karakterin ilerisine değil kendisine bakar, yoksa karakter ekrandan çıkar
+  const ahead = 2 * Math.min(1, Math.hypot(camera.position.x - tx, camera.position.z - tz) / dist);
   camera.lookAt(
-    tx + Math.sin(cameraYaw) * 2,
+    tx + Math.sin(cameraYaw) * ahead,
     ty - .1 + Math.max(0, .2 - cameraPitch) * 7,
-    tz + Math.cos(cameraYaw) * 2
+    tz + Math.cos(cameraYaw) * ahead
   );
   const sd = places.sunDir || new THREE.Vector3(-.5, .8, .4);
-  sunLight.position.set(tx + sd.x * 250, sd.y * 250, tz + sd.z * 250);
-  sunLight.target.position.set(tx, 0, tz);
+  aimSun(tx, tz, sd);
   skyDome.position.set(camera.position.x, 0, camera.position.z);
+}
+
+// Gölge karesi oyuncunun biraz ilerisini ortalar (arkayı kimse görmüyor). Kare, gölge resminin piksellerine
+// oturtularak kayar; yoksa yürürken gölgelerin kenarı titrer.
+const sunRight = new THREE.Vector3(), sunUp = new THREE.Vector3(), sunSpot = new THREE.Vector3();
+const UP = new THREE.Vector3(0, 1, 0);
+function aimSun(x, z, dir) {
+  sunSpot.set(x + Math.sin(cameraYaw) * SHADOW_REACH * .45, 0, z + Math.cos(cameraYaw) * SHADOW_REACH * .45);
+  sunRight.crossVectors(UP, dir).normalize();
+  sunUp.crossVectors(dir, sunRight);
+  const pixel = SHADOW_REACH * 2 / sunLight.shadow.mapSize.x;
+  for (const axis of [sunRight, sunUp]) {
+    const p = sunSpot.dot(axis);
+    sunSpot.addScaledVector(axis, Math.round(p / pixel) * pixel - p);
+  }
+  sunLight.target.position.copy(sunSpot);
+  sunLight.position.copy(sunSpot).addScaledVector(dir, 250);
 }
 
 export function updateVanChase(dt) {
@@ -393,7 +415,8 @@ scene.add(jobBeam);
 
 export function gameLoop() {
   requestAnimationFrame(gameLoop);
-  const dt = Math.min(.05, frameClock.getDelta());
+  const elapsed = frameClock.getDelta(), dt = Math.min(.05, elapsed);
+  autoResolutionTick(elapsed);
   periodicTick(dt);
   if (miniGame.on) {
     miniGameTick(dt);
@@ -419,7 +442,10 @@ export function gameLoop() {
     camera.lookAt(cityX(0), 0, cityZ(100));
     skyDome.position.copy(camera.position);
   }
-  if (!player.inside) updateDistanceCulling(scene, camera, dt);
+  if (!player.inside) {
+    groundShadowsTick();
+    updateDistanceCulling(scene, camera, dt);
+  }
   renderWithLegacyLights(player.inside ? interiorScene : scene, camera);
   frameCount++;
   if (gameStarted && !player.inside && frameCount % 2 === 0) drawMiniMap();

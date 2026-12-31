@@ -27,12 +27,16 @@ addEventListener('resize', resizeRenderer);
 resizeRenderer();
 export const hemiLight = new THREE.HemisphereLight(0xdfe9f5, 0x5a5045, 0.75);
 scene.add(hemiLight);
+export const SHADOW_REACH = 62; // gölge çizilen karenin yarısı (m); küçük olunca gölge netleşir
 export const sunLight = new THREE.DirectionalLight(0xfff1dc, 1.6);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
-Object.assign(sunLight.shadow.camera, { left: -95, right: 95, top: 95, bottom: -95, near: 5, far: 600 });
+Object.assign(sunLight.shadow.camera, {
+  left: -SHADOW_REACH, right: SHADOW_REACH, top: SHADOW_REACH, bottom: -SHADOW_REACH, near: 5, far: 600,
+});
+sunLight.shadow.radius = 1.8; // gölgenin kenarı ne kadar yumuşak
 sunLight.shadow.bias = -0.0004;
-sunLight.shadow.normalBias = 0.04;
+sunLight.shadow.normalBias = 0.07;
 scene.add(sunLight, sunLight.target);
 // sky dome
 export const skyUniforms = {
@@ -40,6 +44,7 @@ export const skyUniforms = {
   hor: { value: new THREE.Color() },
   sunDir: { value: new THREE.Vector3(0, 1, 0) },
   sunCol: { value: new THREE.Color(1, .9, .7) },
+  night: { value: 0 }, // 0 gündüz, 1 gece: yıldızlar ve ay
 };
 export const skyDome = new THREE.Mesh(new THREE.SphereGeometry(1800, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide,
@@ -47,7 +52,28 @@ export const skyDome = new THREE.Mesh(new THREE.SphereGeometry(1800, 32, 16), ne
     fog: false,
     uniforms: skyUniforms,
     vertexShader: 'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'uniform vec3 top;uniform vec3 hor;uniform vec3 sunDir;uniform vec3 sunCol;varying vec3 vP;void main(){float h=clamp(vP.y,0.,1.);vec3 c=mix(hor,top,pow(h,.6));float s=max(dot(normalize(vP),normalize(sunDir)),0.);c+=sunCol*(pow(s,600.)*3.+pow(s,8.)*.25);gl_FragColor=vec4(c,1.);}',
+    fragmentShader: `
+      uniform vec3 top, hor, sunDir, sunCol;
+      uniform float night;
+      varying vec3 vP;
+      float hash(vec3 p) { p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+      void main() {
+        vec3 d = normalize(vP);
+        float h = clamp(d.y, 0., 1.);
+        // ufka yakın hava tozlu ve açık, tepeye doğru koyu mavi
+        vec3 c = mix(hor, top, pow(h, .5));
+        c = mix(c, top * .8, smoothstep(.35, 1., h) * .6);
+        float s = max(dot(d, normalize(sunDir)), 0.);
+        c += sunCol * (smoothstep(.99955, .9998, s) * 4. + pow(s, 900.) * .9 + pow(s, 48.) * .22 + pow(s, 6.) * .14);
+        if (night > .01) {
+          vec3 q = d * 210., cell = floor(q);
+          float star = step(.9972, hash(cell)) * smoothstep(.5, .1, length(fract(q) - .5));
+          c += vec3(.85, .9, 1.) * star * night * smoothstep(.04, .3, d.y) * .8;
+          float m = dot(d, normalize(vec3(.45, .55, -.7)));
+          c += vec3(.95, .93, .82) * (smoothstep(.99965, .9998, m) * .9 + pow(max(m, 0.), 300.) * .1) * night;
+        }
+        gl_FragColor = vec4(c, 1.);
+      }`,
   }));
 scene.add(skyDome);
 

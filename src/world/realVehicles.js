@@ -11,6 +11,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { reportError } from '../core/errors.js';
 import { linearColor } from '../core/utils.js';
+import { farMaterial, mergeForDistance } from './farModels.js';
 
 const G = 1.15; // oyun ölçeği
 
@@ -213,7 +214,30 @@ function prepare(name, cfg, scene) {
   }
   const finalBox = new THREE.Box3().setFromObject(root);
   const s = finalBox.getSize(new THREE.Vector3());
+  addFarParts(root);
   templates[name] = { root, length: s.z, width: s.x, height: s.y, cfg };
+}
+
+// Uzaktan görünen hafif hâl: boya, far ve stop kendi malzemesinde, geri kalan her şey tek parçada (farModels.js)
+const UNSEEN = /interior|engine|calliper|caliper|badge|logo/i; // uzaktan görünmeyen parçalar
+function addFarParts(root) {
+  const near = root.children.slice(), rest = [], far = [];
+  for (const mesh of near) {
+    const role = mesh.userData.role;
+    if (['paint', 'head', 'tail'].includes(role)) {
+      const copy = mesh.clone();
+      copy.userData = { role };
+      far.push(copy);
+    } else if (role !== 'interior' && !UNSEEN.test(mesh.material.name)) {
+      rest.push(mesh);
+    }
+  }
+  if (rest.length) far.push(new THREE.Mesh(mergeForDistance(rest), farMaterial));
+  for (const mesh of far) {
+    mesh.userData.far = true;
+    mesh.visible = false;
+    root.add(mesh);
+  }
 }
 
 // Bütün modelleri yükler. Hata olursa reddetmez: sadece raporlar, oyun eski araçlarla açılır.
@@ -262,10 +286,10 @@ export function buildRealVehicle(name, { color = null, lights = null, shadow = t
   const t = templates[name];
   if (!t) return null;
   const model = t.root.clone(true);
-  const meshes = [];
+  const meshes = [], farMeshes = [];
   model.traverse(o => {
     if (!o.isMesh) return;
-    meshes.push(o);
+    (o.userData.far ? farMeshes : meshes).push(o);
     o.castShadow = false;  // gölgeyi tickVehicleShadows yakındayken açar
     const role = o.userData.role;
     if (role === 'paint' && color) o.material = paintMaterial(o.material, color);
@@ -280,7 +304,7 @@ export function buildRealVehicle(name, { color = null, lights = null, shadow = t
   g.userData.top = t.height;
   if (t.cfg.seat) g.userData.seat = [t.cfg.seat[0] * G, t.cfg.seat[1] * G];
   if (t.cfg.grip) { const [y, z, w, lean] = t.cfg.grip; g.userData.grips = [[w * G, y * G, z * G], [-w * G, y * G, z * G]]; g.userData.rideLean = lean; }
-  if (shadow) shadowVehicles.add({ g, meshes, on: false });
+  if (shadow) shadowVehicles.add({ g, meshes, casters: meshes.filter(isBigPart), farMeshes, on: false, far: false });
   return g;
 }
 
@@ -288,9 +312,15 @@ export function buildRealVehicle(name, { color = null, lights = null, shadow = t
 // Gölge, ekran kartının sahneyi bir kez daha çizmesi demek. Araç modelleri ağır olduğu için
 // sadece oyuncuya SHADOW_DIST metreden yakın olanlar gölge düşürür (yarım saniyede bir bakılır).
 const SHADOW_DIST = 35;
+const FAR_DIST = 38; // bundan uzaktaki araçların hafif hâli çizilir
 const shadowVehicles = new Set();
 const tmpVehiclePos = new THREE.Vector3();
 let shadowTimer = 0;
+// Küçük parçanın gölgesi kaportanın gölgesinde kaybolur, çizmeye değmez
+function isBigPart(mesh) {
+  if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
+  return mesh.geometry.boundingSphere.radius > .55;
+}
 function inScene(o) { while (o.parent) o = o.parent; return o.isScene; }
 export function tickVehicleShadows(dt, px, pz) {
   shadowTimer -= dt;
@@ -300,7 +330,13 @@ export function tickVehicleShadows(dt, px, pz) {
     if (!inScene(v.g)) { if (v.seen) shadowVehicles.delete(v); continue; }
     v.seen = true;
     v.g.getWorldPosition(tmpVehiclePos);
-    const on = Math.hypot(tmpVehiclePos.x - px, tmpVehiclePos.z - pz) < SHADOW_DIST;
-    if (on !== v.on) { v.on = on; for (const m of v.meshes) m.castShadow = on; }
+    const distance = Math.hypot(tmpVehiclePos.x - px, tmpVehiclePos.z - pz);
+    const on = distance < SHADOW_DIST, far = distance > FAR_DIST;
+    if (on !== v.on) { v.on = on; for (const m of v.casters) m.castShadow = on; }
+    if (far !== v.far) {
+      v.far = far;
+      for (const m of v.meshes) m.visible = !far;
+      for (const m of v.farMeshes) m.visible = far;
+    }
   }
 }

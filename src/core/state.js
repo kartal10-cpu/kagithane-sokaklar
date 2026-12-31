@@ -19,6 +19,10 @@ export const storyState = {
 export let aiCars = [], pedestrians = [], parkedCars = [];
 export const npcs = {};
 
+// Oyuncu kamerayı en son ne zaman eliyle çevirdi (ms). Araçta kamera hemen arkaya dönmesin diye.
+export const cameraLook = { at: -1e9 };
+export const LOOK_UP = -1.1; // kamera en çok bu kadar yukarı bakar (gökyüzü, çatılar)
+
 // Başka dosyalardan değiştirilebilmesi için (import edilen değişkene doğrudan atama yapılamaz):
 export function setMoney(value) { return (money = value); }
 export function setClockMinutes(value) { return (clockMinutes = value); }

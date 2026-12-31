@@ -4,7 +4,9 @@ import { canvas, isTouch } from './renderer.js';
 import { places, shops } from '../world/cityBuild.js';
 import { obstacleAt, pushOutOfObstacles } from '../world/collision.js';
 import { vehicleHalfSize, pushOutOfVehicleBox } from '../vehicles/vehicleBox.js';
-import { npcs, player, parkedCars, pedestrians, cameraPitch, cameraYaw, setCameraPitch, setCameraYaw } from './state.js';
+import {
+  cameraLook, cameraPitch, cameraYaw, LOOK_UP, npcs, parkedCars, pedestrians, player, setCameraPitch, setCameraYaw,
+} from './state.js';
 import { storyFlags, choose, dialogue, nextLine, toast } from '../ui/dialogue.js';
 import { currentStep } from '../story/story.js';
 import { enterShop, interactInside } from '../world/interiors.js';
@@ -97,17 +99,19 @@ addEventListener('mouseup', () => isDragging = false);
 addEventListener('mousemove', e => {
   if (isPointerLocked()) {
     if (miniGame.on || isUiOpen()) return;
+    if (Math.abs(e.movementX) > 1) cameraLook.at = performance.now();
     setCameraYaw(cameraYaw - (e.movementX * .0026 * settings.sens));
     setCameraPitch(
-      Math.max(-.45, Math.min(1.2, cameraPitch + e.movementY * .0022 * settings.sens * (settings.invY ? -1 : 1)))
+      Math.max(LOOK_UP, Math.min(1.2, cameraPitch + e.movementY * .0022 * settings.sens * (settings.invY ? -1 : 1)))
     );
     return;
   }
   if (!isDragging) return;
+  cameraLook.at = performance.now();
   setCameraYaw(cameraYaw - ((e.clientX - lastMouseX) * .006 * settings.sens));
   setCameraPitch(
     Math.max(
-      .05,
+      LOOK_UP,
       Math.min(1.1, cameraPitch + (e.clientY - lastMouseY) * .004 * settings.sens * (settings.invY ? -1 : 1))
     )
   );
@@ -340,6 +344,9 @@ export function enterOrExitCar() {
     return;
   }
   player.car = c;
+  c.boardedAt = performance.now();
+  cameraLook.at = -1e9; // binince kamera arkaya geçsin
+  c.cameraH = c.h;
   player.m.visible = false;
   onEnterCar(c);
   byId('speed').style.display = 'block';

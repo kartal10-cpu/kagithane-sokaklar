@@ -2,7 +2,10 @@
 import * as THREE from 'three';
 import { linearColor, seededRandom, seededPick, seededInt, seededRange } from '../core/utils.js';
 import { camera, scene } from '../core/renderer.js';
-import { facadeTextures, materials, textures } from './textures.js';
+import { materials, textures } from './textures.js';
+import { facadeTextures } from './baseFacades.js';
+import { addWallSurface } from './wallSurfaces.js';
+import { shopWindowKind, shopWindowMaterials } from './shopWindow.js';
 import { GeometryBuilder, whiteColor } from './geometry.js';
 import {
   cellAt,
@@ -25,6 +28,7 @@ import { ChunkedInstances, addSplitByArea } from './chunkedInstances.js';
 import { apartmentFacadeVariants, railMaterial, paneMaterial, flagMaterial } from './apartmentFacades.js';
 import { buildShopFrontProps } from './shopFronts.js';
 import { buildTrees, buildLamps, buildBenches, buildStreetFurniture } from './streetProps.js';
+import { buildLampGlow } from './lampGlow.js';
 import {
   buildingRng,
   addFloorBands,
@@ -575,6 +579,7 @@ export function buildBuildings() {
   const roofG = new GeometryBuilder(),
     dark = new GeometryBuilder(),
     glass = new GeometryBuilder(),
+    shopGlass = { raf: new GeometryBuilder(), oda: new GeometryBuilder() },
     white = new GeometryBuilder(),
     awn = new GeometryBuilder(),
     metal = new GeometryBuilder();
@@ -704,7 +709,11 @@ export function buildBuildings() {
       const col2 = linearColor(S.col);
       if (f.nz) {
         const z = f.nz < 0 ? z0 : z1, x = f.x;
-        glass.box(x - w / 2, .16, Math.min(z, z + f.nz * .08), x + w / 2, 2.8, Math.max(z, z + f.nz * .08), whiteColor);
+        shopGlass[shopWindowKind(S.type)].box(
+          x - w / 2, .16, Math.min(z, z + f.nz * .08),
+          x + w / 2, 2.8, Math.max(z, z + f.nz * .08),
+          whiteColor
+        );
         awn.box(
           x - w / 2 - .2,
           3.0,
@@ -726,7 +735,11 @@ export function buildBuildings() {
         });
       } else {
         const x = f.nx < 0 ? x0 : x1, z = f.z;
-        glass.box(Math.min(x, x + f.nx * .08), .16, z - w / 2, Math.max(x, x + f.nx * .08), 2.8, z + w / 2, whiteColor);
+        shopGlass[shopWindowKind(S.type)].box(
+          Math.min(x, x + f.nx * .08), .16, z - w / 2,
+          Math.max(x, x + f.nx * .08), 2.8, z + w / 2,
+          whiteColor
+        );
         awn.box(
           Math.min(x, x + f.nx * 1.4),
           3.0,
@@ -763,7 +776,7 @@ export function buildBuildings() {
     if (m) addSplitByArea(scene, m);
   });
   {
-    const m = stoneG.mesh(new THREE.MeshStandardMaterial({ map: textures.stone, vertexColors: true, roughness: .85 }));
+    const m = stoneG.mesh(addWallSurface(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 }), 'concrete'));
     if (m) addSplitByArea(scene, m);
   }
   {
@@ -786,7 +799,9 @@ export function buildBuildings() {
     [roofG, materials.roof],
     [dark, materials.dark],
     [glass, materials.glass],
-    [white, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 })],
+    [shopGlass.raf, shopWindowMaterials.raf],
+    [shopGlass.oda, shopWindowMaterials.oda],
+    [white, addWallSurface(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 }), 'smooth')],
     [awn, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7 })],
     [metal, materials.metal],
   ];
@@ -923,6 +938,7 @@ export function buildProps() {
   // ağaçlar, lambalar, banklar ve sokak eşyaları: world/streetProps.js
   buildTrees(scene, trees, materials, seededRandom, seededRange, seededPick, addCollider);
   buildLamps(scene, lamps, materials);
+  buildLampGlow(scene, lamps);
   buildBenches(scene, benches);
   buildStreetFurniture(scene, streetEdges, trees.map(t => [t[0], t[1]]).concat(lamps.map(l => [l[0], l[1]])));
   const o = new THREE.Object3D();

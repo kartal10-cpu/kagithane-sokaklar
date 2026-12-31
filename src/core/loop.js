@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { byId, angleDiff, escapeHtml, seededInt } from './utils.js';
 import { keyText } from './touchText.js';
-import { camera, isTouch, renderWithLegacyLights, scene, skyDome, sunLight } from './renderer.js';
+import { camera, isTouch, renderWithLegacyLights, scene, SHADOW_REACH, skyDome, sunLight } from './renderer.js';
 import { updateDistanceCulling } from './distanceCulling.js';
 import { cityBlocks, neighborhoodAt, cityScale, cityX, cityZ } from '../world/layout.js';
 import { collisionGrid, places, collisionCellKey } from '../world/cityBuild.js';
@@ -64,6 +64,7 @@ import {
   updatePedestrians,
   finePrompt,
   weatherTick,
+  groundShadowsTick,
 } from '../game.js';
 
 // ---------------- main loop ----------------
@@ -350,9 +351,25 @@ export function updateWorld(dt) {
     tz + Math.cos(cameraYaw) * ahead
   );
   const sd = places.sunDir || new THREE.Vector3(-.5, .8, .4);
-  sunLight.position.set(tx + sd.x * 250, sd.y * 250, tz + sd.z * 250);
-  sunLight.target.position.set(tx, 0, tz);
+  aimSun(tx, tz, sd);
   skyDome.position.set(camera.position.x, 0, camera.position.z);
+}
+
+// Gölge karesi oyuncunun biraz ilerisini ortalar (arkayı kimse görmüyor). Kare, gölge resminin piksellerine
+// oturtularak kayar; yoksa yürürken gölgelerin kenarı titrer.
+const sunRight = new THREE.Vector3(), sunUp = new THREE.Vector3(), sunSpot = new THREE.Vector3();
+const UP = new THREE.Vector3(0, 1, 0);
+function aimSun(x, z, dir) {
+  sunSpot.set(x + Math.sin(cameraYaw) * SHADOW_REACH * .45, 0, z + Math.cos(cameraYaw) * SHADOW_REACH * .45);
+  sunRight.crossVectors(UP, dir).normalize();
+  sunUp.crossVectors(dir, sunRight);
+  const pixel = SHADOW_REACH * 2 / sunLight.shadow.mapSize.x;
+  for (const axis of [sunRight, sunUp]) {
+    const p = sunSpot.dot(axis);
+    sunSpot.addScaledVector(axis, Math.round(p / pixel) * pixel - p);
+  }
+  sunLight.target.position.copy(sunSpot);
+  sunLight.position.copy(sunSpot).addScaledVector(dir, 250);
 }
 
 export function updateVanChase(dt) {
@@ -421,7 +438,10 @@ export function gameLoop() {
     camera.lookAt(cityX(0), 0, cityZ(100));
     skyDome.position.copy(camera.position);
   }
-  if (!player.inside) updateDistanceCulling(scene, camera, dt);
+  if (!player.inside) {
+    groundShadowsTick();
+    updateDistanceCulling(scene, camera, dt);
+  }
   renderWithLegacyLights(player.inside ? interiorScene : scene, camera);
   frameCount++;
   if (gameStarted && !player.inside && frameCount % 2 === 0) drawMiniMap();

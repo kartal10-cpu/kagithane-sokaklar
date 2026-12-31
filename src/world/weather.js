@@ -105,7 +105,7 @@ export function addSnowEffect(m, wetK, snK) {
   [materials.curb, .25, 1],
   [materials.stone, .25, 1],
 ].forEach(([m, k, n]) => addSnowEffect(m, k, n));
-export const nightLamp = new THREE.PointLight(0xffd29a, 0, 44, 1.4);
+export const nightLamp = new THREE.PointLight(0xffd29a, 0, 30, 1.4);
 scene.add(nightLamp);
 // yağmur ve kar parçacıkları
 export const precipBox = { x: 34, y0: -14, y1: 26 };
@@ -231,7 +231,7 @@ export function applyWeatherToTime(nk, el, dusk) {
   }
   weatherUniforms.uWet.value = weather.wet;
   weatherUniforms.uSnow.value = weather.acc;
-  nightLamp.intensity = nk * 1.25 * (1 - .25 * f);
+  nightLamp.intensity = nk * .5 * (1 - .25 * f);
   hemiLight.intensity = Math.max(hemiLight.intensity, .34 * nk + hemiLight.intensity * (1 - nk));
   weather.baseHemi = hemiLight.intensity;
   skyBaseTop.copy(skyUniforms.top.value);

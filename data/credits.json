@@ -25,7 +25,11 @@
       "items": [
         { "name": "Polis arabası (Car Kit)", "by": "Kenney", "license": "CC0", "url": "https://www.kenney.nl" },
         { "name": "İnsan hareketleri, iskelet ve yedek karakterler", "by": "Mixamo (Adobe)", "url": "https://www.mixamo.com" },
-        { "name": "Asfalt ve kaldırım dokuları", "by": "Poly Haven", "license": "CC0", "url": "https://polyhaven.com" }
+        { "name": "Asfalt ve kaldırım dokuları", "by": "Poly Haven", "license": "CC0", "url": "https://polyhaven.com" },
+        { "name": "Tuğla ve ağaç kabuğu dokuları", "by": "Rob Tuytel (Poly Haven)", "license": "CC0", "url": "https://polyhaven.com/a/red_brick" },
+        { "name": "Boyalı sıva dokusu", "by": "Amal Kumar (Poly Haven)", "license": "CC0", "url": "https://polyhaven.com/a/painted_plaster_wall" },
+        { "name": "Düz duvar dokusu", "by": "Dimitrios Savva, Rico Cilliers (Poly Haven)", "license": "CC0", "url": "https://polyhaven.com/a/beige_wall_001" },
+        { "name": "Beton dokusu", "by": "Charlotte Baglioni, Dario Barresi (Poly Haven)", "license": "CC0", "url": "https://polyhaven.com/a/concrete_wall_004" }
       ]
     },
     {

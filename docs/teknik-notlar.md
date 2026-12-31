@@ -101,7 +101,14 @@ Oyunun parçalarının nasıl çalıştığını ve nelere dikkat edileceğini a
 ## Işık ve görüntü
 - Three.js npm'den (r187): `import * as THREE from 'three'`. Oyun renkleri kendisi dönüştürdüğü için `main.js`'te `THREE.ColorManagement.enabled = false`.
 - Işık değerleri eski (r128) birimlerle yazılı; `core/renderer.js` → `renderWithLegacyLights` çizimden hemen önce çevirir. Yeni ışığı eski birimle düşün; nokta ışığına `decay` vermeyi unutma (eskiden varsayılan 1'di). Gölge türü `PCFShadowMap`.
-- `core/skyEnvironment.js` gökyüzünü çevre haritasına çevirir (`scene.environment`, en sık 3 sn'de bir); `systems/time.js` → `applyTime` içinde `environmentIntensity`. Bina camları `roughnessMap` ile parlak (`facadeRoughnessCanvas`).
+- `core/skyEnvironment.js` gökyüzünü çevre haritasına çevirir (`scene.environment`, en sık 3 sn'de bir); `systems/time.js` → `applyTime` içinde `environmentIntensity`. Bina camları `roughnessMap` ile parlak (`windowDrawing.js` → `drawRoughness`).
+- **Gökyüzü** `core/renderer.js` içindeki `skyDome` gölgelendiricisi: güneş ve çevresindeki parıltı, gece yıldız ve ay (`skyUniforms.night`).
+- **Gölge karesi** `SHADOW_REACH` (±62 m); `core/loop.js` → `aimSun` kareyi bakılan yöne kaydırır ve gölge pikseline oturtur (yoksa gölge kenarı titrer).
+- **Gece lambaları** `world/lampGlow.js`: yere düşen ışık ve parıltı gerçek ışık değil, üst üste binen saydam resim. Işık sayısı değişmez.
+- **Ayak altı koyuluğu** `world/groundShadows.js`: araç ve insanların altındaki yumuşak gölge, tek çizimde en çok 90 tane; kalite "Düşük"te de açık.
+- **Duvar fotoğrafları** `world/wallSurfaces.js` → `addWallSurface(malzeme, 'brick' | 'plaster' | 'smooth' | 'concrete', maskeli)`: şehirdeki yere göre metreyle döşenir. Pürüzlülük resminin kırmızı kanalı 255 olan yer duvardır, 0 olan yer (pencere, çerçeve) fotoğrafsız kalır.
+- **Pencereler** `world/windowDrawing.js` (cam, perde, gömme gölgesi, yağmur izi); cepheler `world/baseFacades.js` (apt, old) ve `world/apartmentFacades.js` (4 çeşit). `baseFacades.js` şehrin zarını kullanır: çağrı sırasını bozma.
+- **Vitrinler** `world/shopWindow.js`: 'raf' (bakkal, market, giyim, kuyumcu) ve 'oda' (diğerleri). Gece ışığı `setShopWindowLight`.
 - Asfalt/kaldırım dokuları `public/textures/` (Poly Haven CC0, 512 px), `world/surfaceTextures.js`; yüklenemezse eski kod dokuları kalır. Asfalt 3 m, kaldırım 1,8 m kaplar.
 
 ## Oynanış

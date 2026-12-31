@@ -1,6 +1,7 @@
 // Ayarlar: ses, grafik kalitesi, fare hassasiyeti.
 import { reportError } from '../core/errors.js';
 import { byId } from '../core/utils.js';
+import { setBaseResolution } from '../core/autoResolution.js';
 import { isTouch, renderer, resizeRenderer, scene, sunLight } from '../core/renderer.js';
 import { interiorScene } from '../world/interiors.js';
 import { gameStarted } from '../core/input.js';
@@ -37,7 +38,7 @@ export let quality = qualityLevels[settings.q] || qualityLevels.orta;
 
 export function applySettings(first) {
   quality = qualityLevels[settings.q] || qualityLevels.orta;
-  renderer.setPixelRatio(quality.pr);
+  setBaseResolution(quality.pr);
   resizeRenderer();
   const shChanged = renderer.shadowMap.enabled !== quality.sh;
   renderer.shadowMap.enabled = quality.sh;

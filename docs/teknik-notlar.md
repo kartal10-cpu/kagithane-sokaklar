@@ -97,7 +97,10 @@ Oyunun parçalarının nasıl çalıştığını ve nelere dikkat edileceğini a
 - `core/shaderWarmup.js` → `warmUpShaders`: yükleme ekranında her araç ve insan türünden birer tane kurup ekran kartı programlarını önceden derletir. Modellerdeki `transmission` cam kaldırılır (`removeTransmission`), yoksa sahne her karede iki kez çizilir.
 - `world/chunkedInstances.js` → `ChunkedInstances` (ağaç, lamba, bank, çatı eşyası) ve `addSplitByArea` (binalar) şehri 160 m'lik karelere böler; ekranda olmayan kare çizilmez.
 - `core/distanceCulling.js` sisin kapattığı nesneleri katman (layer 31) ile çizimden çıkarır; `visible` ayarına dokunmaz.
-- `tickVehicleShadows` sadece 35 m içindeki araçlara gölge verir. Aynı malzemeli araç parçaları birleştirilir (`plainAttribute`).
+- **Uzaktaki hafif modeller** `world/farModels.js`: 38 m'den uzak araç 4, 22 m'den uzak hayvan 1 parça çizilir (yakında 9-26 parça). Yeni araç modeli kendiliğinden bu hâli de alır (`addFarParts`, `realVehicles.js`).
+- **Otomatik netlik** `core/autoResolution.js`: oyun saniyede 32 karenin altına inince 3B görüntü %87, sonra %75 boyda çizilir; hızlanınca geri büyür. Kaliteyi `setBaseResolution` ile değiştir, `setPixelRatio`'yu doğrudan çağırma.
+- **Telefon:** duvar kabartması ve geniş lekeler yok, kabartma resimleri indirilmez (`wallSurfaces.js`); pencere resimleri yarı boy (`FACADE_SCALE`), yaprak kartı az (`CARD_SHARE`), gölge kapalı ('dusuk').
+- `tickVehicleShadows` sadece 35 m içindeki araçların büyük parçalarına gölge verir. Aynı malzemeli araç parçaları birleştirilir (`plainAttribute`).
 - Hareket `dt` ile kare hızından bağımsız (en fazla 0,05 sn). Asıl yük ekran kartında piksel ve gölge; Ayarlar'daki kalite seçeneği bunları değiştirir.
 - Model küçültme gltf-transform ve `lod.mjs` ile proje dışında yapıldı. Golf ve remy sadeleşince bozuluyor, orijinal kaldılar.
 

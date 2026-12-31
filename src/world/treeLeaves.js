@@ -8,7 +8,7 @@ import { canvasTexture, makeCanvas } from './textures.js';
 
 const SIZE = 256;
 // Yaprak kartları ekran kartını en çok yoran parçadır: sayı azalınca kart büyütülür, taç dolu kalır
-const CARD_SHARE = isTouch ? .45 : .68, CARD_GROW = isTouch ? 1.35 : 1.14;
+const CARD_SHARE = isTouch ? .6 : .68, CARD_GROW = isTouch ? 1.3 : 1.14;
 
 function drawLeaf(c, x, y, length, angle, light) {
   c.save();

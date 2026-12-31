@@ -10,6 +10,8 @@ import { isInsideCity, pushOutOfObstacles, obstacleAt, streetAt } from '../world
 import { animateWalk } from '../world/models.js';
 import { tickPeopleRigs } from '../world/peopleAssets.js';
 import { tickVehicleShadows } from '../world/realVehicles.js';
+import { tickFarModels } from '../world/farModels.js';
+import { autoResolutionTick } from './autoResolution.js';
 import { vehicleHalfSize, pushOutOfVehicleBox } from '../vehicles/vehicleBox.js';
 import { npcs, player, parkedCars, cameraPitch, cameraYaw, clockMinutes, setClockMinutes } from './state.js';
 import { addMoney, dialogue, toast } from '../ui/dialogue.js';
@@ -175,6 +177,7 @@ export function updateWorld(dt) {
   updatePedestrians(dt);
   tickPeopleRigs(dt, player.x, player.z);
   tickVehicleShadows(dt, player.x, player.z);
+  tickFarModels(dt, player.x, player.z);
   for (const id in npcs) {
     const n = npcs[id];
     const d = Math.hypot(n.x - player.x, n.z - player.z);
@@ -412,7 +415,8 @@ scene.add(jobBeam);
 
 export function gameLoop() {
   requestAnimationFrame(gameLoop);
-  const dt = Math.min(.05, frameClock.getDelta());
+  const elapsed = frameClock.getDelta(), dt = Math.min(.05, elapsed);
+  autoResolutionTick(elapsed);
   periodicTick(dt);
   if (miniGame.on) {
     miniGameTick(dt);

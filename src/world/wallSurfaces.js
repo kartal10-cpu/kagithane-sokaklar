@@ -4,6 +4,7 @@
 // Fotoğraf yüklenemezse duvar, fotoğrafın ortalama renginde düz kalır; oyun bozulmaz.
 import * as THREE from 'three';
 import { reportError } from '../core/errors.js';
+import { isTouch } from '../core/renderer.js';
 
 const BASE = import.meta.env.BASE_URL + 'textures/';
 const loader = new THREE.TextureLoader();
@@ -61,7 +62,7 @@ const colorChunk = masked => `#include <map_fragment>
   float wallMask = ${masked ? 'texture2D(roughnessMap, vRoughnessMapUv).r' : '1.'};
   vec3 wallColor = texture2D(wallMap, wallUv).rgb * wallTone;
   // aynı fotoğrafın çok büyütülmüş hâli: tekrar ettiği belli olmasın diye geniş, yumuşak lekeler
-  wallColor *= mix(1., texture2D(wallMap, wallUv * .137 + .31, 1.5).g * wallTone.g, wallSet.y * .45);
+  ${isTouch ? '' : 'wallColor *= mix(1., texture2D(wallMap, wallUv * .137 + .31, 1.5).g * wallTone.g, wallSet.y * .45);'}
   // duvarın dibi yoldan sıçrayan çamurla koyulaşır
   wallColor *= mix(1., .78, (1. - smoothstep(.2, 2.4, vWallPos.y)) * wallSet.y);
   diffuseColor.rgb *= mix(vec3(1.), mix(vec3(1.), wallColor, wallSet.y), wallMask);`;
@@ -90,13 +91,14 @@ export function addWallSurface(material, finish, masked) {
       .replace('#include <begin_vertex>', VERTEX);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', HEAD)
-      .replace('#include <map_fragment>', colorChunk(masked))
-      .replace('#include <normal_fragment_maps>', NORMAL);
+      .replace('#include <map_fragment>', colorChunk(masked));
+    if (!isTouch) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', NORMAL);
   };
   material.customProgramCacheKey = () => 'duvar' + (masked ? 1 : 0);
-  Promise.all([load(f.color, true), load(f.normal, false)]).then(([map, bump]) => {
+  // Telefonda kabartma resmi hiç indirilmez: hem indirme küçülür hem ekran kartı rahatlar
+  Promise.all([load(f.color, true), isTouch ? null : load(f.normal, false)]).then(([map, bump]) => {
     uniforms.wallMap.value = map;
-    uniforms.wallBump.value = bump;
+    if (bump) uniforms.wallBump.value = bump;
   }).catch(e => reportError('Duvar dokusu yüklenemedi: ' + finish, e));
   return material;
 }
